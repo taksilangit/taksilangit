@@ -169,6 +169,7 @@ let state = {
   vis: JSON.parse(JSON.stringify(VIS_DEF)),
 };
 
+const APP_VERSION = 'v68';
 let ui = { metric: 'km', selDate: null, period: 'all', metric2: null, filterDate: '', areaGroup: 'all', tripFilter: 'all', tripMonth: '2026-11', tripLimit: 5, tripExpanded: false, routeMonth: 'all', routeQuery: '', routeLimit: 15, mstatExpanded: false, dearnMonth: '2026-10', dearnExpanded: false, mstatMetric: 'trips', selMstatPeriod: null, selDearnDate: null, tripSearch: '', editingTripId: null, zoneFilter: 'all', hasUnpublished: false, pubTab: 'misi-hijau', sceneTerm: 'T1', sceneSpeed: 'normal', scenePhaseIdx: 0, scenePaused: false, gmvFilter: 'all', homeRepTab: 'gmv', prestasiSubTab: 'gmv', trophyModalOpen: false, selBadgeId: null, ecoSimRoute: 'sudirman', selEcoMonth: null, safeCat: 'all', openSafeArtId: 'defensive-driving-3detik', safeSpeed: 60, safeRoad: 'dry', quizIdx: 0, quizAns: {}, safeDemoChk: [true, true, true, true, true], mitraSub: 'baterai', mitraBatPct: 65, mitraBatRoute: 'bekasi', mitraBatLoad: 'normal', mitraPhraseCat: 'pickup', mitraTargetNet: 10000000, mitraWorkDays: 24, lang: getSavedLang(), spkluZone: 'all' };
 let published = null;
 let netizenItems = null; // usulan netizen (dari /api/netizen)
@@ -3172,7 +3173,7 @@ function mountPublic() {
   
 
   $('pfoot').textContent = m && published.at
-    ? `Terakhir diperbarui: ${published.at} · Taksi Langit Bandara Soekarno-Hatta`
+    ? `Terakhir diperbarui: ${published.at} · Taksi Langit Bandara Soekarno-Hatta · Versi ${APP_VERSION}`
     : 'Taksi Langit · Mitra Driver Green SM Bandara Soekarno-Hatta';
   if (ui.lang === 'en') applyEnglishDomTranslation($('pfoot'));
 }
@@ -3429,8 +3430,8 @@ if (!window.__tlLangHooked) {
     if (pfoot) {
       pfoot.textContent = published && published.at
         ? (ui.lang === 'en'
-          ? 'Last updated: ' + published.at + ' · Taksi Langit · Soekarno-Hatta Airport'
-          : 'Terakhir diperbarui: ' + published.at + ' · Taksi Langit Bandara Soekarno-Hatta')
+          ? 'Last updated: ' + published.at + ' · Taksi Langit · Soekarno-Hatta Airport · Version ' + APP_VERSION
+          : 'Terakhir diperbarui: ' + published.at + ' · Taksi Langit Bandara Soekarno-Hatta · Versi ' + APP_VERSION)
         : (ui.lang === 'en'
           ? 'Taksi Langit · Green SM Electric Taxi · Soekarno-Hatta Airport'
           : 'Taksi Langit · Mitra Driver Green SM Bandara Soekarno-Hatta');

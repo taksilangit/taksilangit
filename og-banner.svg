@@ -29,19 +29,19 @@
   <g transform="translate(88, 355)">
     <rect width="318" height="168" rx="20" fill="#102b36" stroke="#1f4c5c" stroke-width="2"/>
     <text x="28" y="54" fill="#8cc4cf" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="600">TOTAL PERJALANAN</text>
-    <text x="28" y="114" fill="#ffffff" font-family="Sora, Inter, system-ui, sans-serif" font-size="48" font-weight="700">1.224+</text>
-    <text x="28" y="146" fill="#2DCCD3" font-family="Inter, system-ui, sans-serif" font-size="18">Periode 12/2025 – 11/2026</text>
+    <text x="28" y="114" fill="#ffffff" font-family="Sora, Inter, system-ui, sans-serif" font-size="48" font-weight="700">3.422</text>
+    <text x="28" y="146" fill="#2DCCD3" font-family="Inter, system-ui, sans-serif" font-size="18">Trip selesai · 02/2025 – 11/2026</text>
   </g>
   <g transform="translate(441, 355)">
     <rect width="318" height="168" rx="20" fill="#102b36" stroke="#1f4c5c" stroke-width="2"/>
-    <text x="28" y="54" fill="#8cc4cf" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="600">JARAK EKSEKUSI</text>
-    <text x="28" y="114" fill="#ffffff" font-family="Sora, Inter, system-ui, sans-serif" font-size="46" font-weight="700">35.508 km</text>
-    <text x="28" y="146" fill="#2DCCD3" font-family="Inter, system-ui, sans-serif" font-size="18">Rasio Eksekusi/ODO 44,9%</text>
+    <text x="28" y="54" fill="#8cc4cf" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="600">TANPA PELANGGARAN</text>
+    <text x="28" y="114" fill="#ffffff" font-family="Sora, Inter, system-ui, sans-serif" font-size="46" font-weight="700">524 hari</text>
+    <text x="28" y="146" fill="#2DCCD3" font-family="Inter, system-ui, sans-serif" font-size="18">Rekam jejak keselamatan</text>
   </g>
   <g transform="translate(794, 355)">
     <rect width="318" height="168" rx="20" fill="#102b36" stroke="#FFCE00" stroke-width="2"/>
     <text x="28" y="54" fill="#ffe680" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="600">PENILAIAN PENUMPANG</text>
     <text x="28" y="114" fill="#FFCE00" font-family="Sora, Inter, system-ui, sans-serif" font-size="48" font-weight="700">5.0 ★</text>
-    <text x="28" y="146" fill="#e6f6f7" font-family="Inter, system-ui, sans-serif" font-size="18">Konsisten 12 Bulan Berturut</text>
+    <text x="28" y="146" fill="#e6f6f7" font-family="Inter, system-ui, sans-serif" font-size="18">Dari 660 ulasan penumpang</text>
   </g>
 </svg>

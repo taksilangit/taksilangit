@@ -1,4 +1,4 @@
-import { checkName, checkPhone, checkSimNumber, checkSimType } from './validasi.js?v=62';
+import { checkName, checkPhone, checkSimNumber, checkSimType } from './validasi.js?v=63';
 import {
   MITRA_SUBTABS,
   AIRPORT_WAVES,
@@ -8,7 +8,7 @@ import {
   SAFETY_CATEGORIES,
   SAFETY_ARTICLES,
   SAFETY_QUIZ
-} from './content-data.js?v=62';
+} from './content-data.js?v=63';
 import {
   getSavedLang,
   saveLang,
@@ -20,7 +20,7 @@ import {
   initPwaInstallHook,
   triggerPwaInstall,
   openCampaignInterestModal
-} from './extras-v27.js?v=62';
+} from './extras-v27.js?v=63';
 let EN_ARTICLE_MAP = {};
 let EN_QUIZ = [];
 let __tlEnLoaded = false;
@@ -34,7 +34,7 @@ function applyEnglishDomTranslation(root) {
 async function ensureEnglishLoaded() {
   if (__tlEnLoaded) return true;
   if (!__tlEnLoading) {
-    __tlEnLoading = import('./i18n-en.js?v=62')
+    __tlEnLoading = import('./i18n-en.js?v=63')
       .then((mod) => {
         EN_ARTICLE_MAP = mod.EN_ARTICLE_MAP || {};
         EN_QUIZ = mod.EN_QUIZ || [];
@@ -1052,7 +1052,7 @@ function ensureReconRoutesLoaded(onReady) {
   if (reconRoutesMod) return reconRoutesMod;
   if (!reconRoutesLoading) {
     reconRoutesLoading = true;
-    import('./routes-recon.js?v=62')
+    import('./routes-recon.js?v=63')
       .then((mod) => {
         reconRoutesMod = mod;
         reconRoutesLoading = false;
@@ -1066,7 +1066,7 @@ function ensureReconRoutesLoaded(onReady) {
 
 async function openEcoPosterModal(m) {
   try {
-    const mod = await import('./poster-gen.js?v=62');
+    const mod = await import('./poster-gen.js?v=63');
     mod.openEcoPosterModal(m, {
       esc,
       getTheme: () => currentTheme,
@@ -1089,7 +1089,7 @@ async function ensureRouteArchiveLoaded(rerenderFn) {
   if (__tlRouteArchive || __tlRouteArchiveLoading) return;
   __tlRouteArchiveLoading = true;
   try {
-    const r = await fetch('./routes-history.json?v=62', { cache: 'no-cache' });
+    const r = await fetch('./routes-history.json?v=63', { cache: 'no-cache' });
     if (r.ok) {
       const data = await r.json();
       __tlRouteArchive = data;
@@ -1315,7 +1315,11 @@ function renderHome(m, el, banner) {
   const v = m.vis || VIS_DEF;
   const p = ui.period;
   const P = (m.periods && m.periods[p]) || {};
-  const op = m.opStatus || { state: 'aktif', label: 'Aktif Beroperasi · Bandara Soetta' };
+  let op = m.opStatus || { state: 'aktif', label: 'Aktif Beroperasi · Bandara Soetta' };
+  // Status sementara (mis. libur) kembali otomatis ke aktif pada tanggal `until` (WIB).
+  if (op.until && new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10) >= op.until) {
+    op = { state: 'aktif', label: 'Aktif Beroperasi · Bandara Soetta' };
+  }
   const opCls = op.state === 'aktif' ? 'aktif' : (op.state === 'off' ? 'off' : 'cuti');
   const gmv = m.gmvAchievements || DEFAULT_GMV_ACHIEVEMENTS;
   const gm = computeGamificationModel(m);

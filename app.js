@@ -1,4 +1,4 @@
-import { checkName, checkPhone, checkSimNumber, checkSimType } from './validasi.js?v=64';
+import { checkName, checkPhone, checkSimNumber, checkSimType } from './validasi.js?v=65';
 import {
   MITRA_SUBTABS,
   AIRPORT_WAVES,
@@ -8,7 +8,7 @@ import {
   SAFETY_CATEGORIES,
   SAFETY_ARTICLES,
   SAFETY_QUIZ
-} from './content-data.js?v=64';
+} from './content-data.js?v=65';
 import {
   getSavedLang,
   saveLang,
@@ -20,7 +20,7 @@ import {
   initPwaInstallHook,
   triggerPwaInstall,
   openCampaignInterestModal
-} from './extras-v27.js?v=64';
+} from './extras-v27.js?v=65';
 let EN_ARTICLE_MAP = {};
 let EN_QUIZ = [];
 let __tlEnLoaded = false;
@@ -34,7 +34,7 @@ function applyEnglishDomTranslation(root) {
 async function ensureEnglishLoaded() {
   if (__tlEnLoaded) return true;
   if (!__tlEnLoading) {
-    __tlEnLoading = import('./i18n-en.js?v=64')
+    __tlEnLoading = import('./i18n-en.js?v=65')
       .then((mod) => {
         EN_ARTICLE_MAP = mod.EN_ARTICLE_MAP || {};
         EN_QUIZ = mod.EN_QUIZ || [];
@@ -1053,7 +1053,7 @@ function ensureReconRoutesLoaded(onReady) {
   if (reconRoutesMod) return reconRoutesMod;
   if (!reconRoutesLoading) {
     reconRoutesLoading = true;
-    import('./routes-recon.js?v=64')
+    import('./routes-recon.js?v=65')
       .then((mod) => {
         reconRoutesMod = mod;
         reconRoutesLoading = false;
@@ -1067,7 +1067,7 @@ function ensureReconRoutesLoaded(onReady) {
 
 async function openEcoPosterModal(m) {
   try {
-    const mod = await import('./poster-gen.js?v=64');
+    const mod = await import('./poster-gen.js?v=65');
     mod.openEcoPosterModal(m, {
       esc,
       getTheme: () => currentTheme,
@@ -1090,7 +1090,7 @@ async function ensureRouteArchiveLoaded(rerenderFn) {
   if (__tlRouteArchive || __tlRouteArchiveLoading) return;
   __tlRouteArchiveLoading = true;
   try {
-    const r = await fetch('./routes-history.json?v=64', { cache: 'no-cache' });
+    const r = await fetch('./routes-history.json?v=65', { cache: 'no-cache' });
     if (r.ok) {
       const data = await r.json();
       __tlRouteArchive = data;
@@ -1379,13 +1379,16 @@ function renderHome(m, el, banner) {
           <span class="hero-campaign-kicker">🌿 Penjaga Langit Biru</span>
           <b>Hanya dari 1 unit taksi listrik Green SM: ±${esc(gm.eco.co2SavedTon)} ton CO₂ dihemat · ${gm.eco.treesEq.toLocaleString('id-ID')} pohon setara</b>
         </div>
-        <span data-hero-camp-slot="1">${curTab === 'misi-hijau'
-          ? '<button type="button" class="hero-campaign-btn" data-share-eco="1">Bagikan Energi Bersih</button>'
-          : '<button type="button" class="hero-campaign-btn" data-pub-tab="misi-hijau">Buka Misi Hijau EV →</button>'}</span>
+        <div class="hero-campaign-actions">
+          <span data-hero-camp-slot="1">${curTab === 'misi-hijau'
+            ? '<button type="button" class="hero-campaign-btn" data-share-eco="1">Bagikan Energi Bersih</button>'
+            : '<button type="button" class="hero-campaign-btn" data-pub-tab="misi-hijau">Buka Misi Hijau EV →</button>'}</span>
+          <button type="button" class="hero-join-cta" data-open-mitra-modal="1">🚕 <span>Gabung Jadi Mitra Driver</span></button>
+        </div>
       </div>
       <div class="hero-hud-bottom">
         <div class="op-status"><span class="op-dot ${opCls}" aria-hidden="true"></span><span>Status: <b>${esc(op.label)}</b></span></div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button type="button" class="pwa-install-btn" data-pwa-install="1">📲 ${tr(ui.lang, 'installBtn')}</button><button type="button" class="share-btn mitra-join-hero-btn" data-open-mitra-modal="1">🚕 <span>Gabung Jadi Mitra Driver</span></button></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button type="button" class="pwa-install-btn" data-pwa-install="1">📲 ${tr(ui.lang, 'installBtn')}</button></div>
       </div>
     </div>
   </section>`;

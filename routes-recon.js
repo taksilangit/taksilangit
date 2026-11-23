@@ -149,7 +149,7 @@ const JABODETABEK_CITY_DESTS = [
 const SPECIAL_MILESTONES = {
   '2026-04-23': {
     origin: 'Terminal 3 Domestik · Bandara Soetta',
-    destination: 'Markas Kopassus (Pusdiklatpassus) Padjajaran, Bandung',
+    destination: 'Padjajaran, Bandung',
     km: 168.4,
     time: '09:15',
     isAirport: true,

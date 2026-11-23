@@ -1,4 +1,4 @@
-import { checkName, checkPhone, checkSimNumber, checkSimType } from './validasi.js?v=69';
+import { checkName, checkPhone, checkSimNumber, checkSimType } from './validasi.js?v=70';
 import {
   MITRA_SUBTABS,
   AIRPORT_WAVES,
@@ -8,7 +8,7 @@ import {
   SAFETY_CATEGORIES,
   SAFETY_ARTICLES,
   SAFETY_QUIZ
-} from './content-data.js?v=69';
+} from './content-data.js?v=70';
 import {
   getSavedLang,
   saveLang,
@@ -20,7 +20,7 @@ import {
   initPwaInstallHook,
   triggerPwaInstall,
   openCampaignInterestModal
-} from './extras-v27.js?v=69';
+} from './extras-v27.js?v=70';
 let EN_ARTICLE_MAP = {};
 let EN_QUIZ = [];
 let __tlEnLoaded = false;
@@ -34,7 +34,7 @@ function applyEnglishDomTranslation(root) {
 async function ensureEnglishLoaded() {
   if (__tlEnLoaded) return true;
   if (!__tlEnLoading) {
-    __tlEnLoading = import('./i18n-en.js?v=69')
+    __tlEnLoading = import('./i18n-en.js?v=70')
       .then((mod) => {
         EN_ARTICLE_MAP = mod.EN_ARTICLE_MAP || {};
         EN_QUIZ = mod.EN_QUIZ || [];
@@ -169,7 +169,7 @@ let state = {
   vis: JSON.parse(JSON.stringify(VIS_DEF)),
 };
 
-const APP_VERSION = 'v69';
+const APP_VERSION = 'v70';
 let ui = { metric: 'km', selDate: null, period: 'all', metric2: null, filterDate: '', areaGroup: 'all', tripFilter: 'all', tripMonth: '2026-11', tripLimit: 5, tripExpanded: false, routeMonth: 'all', routeQuery: '', routeLimit: 15, mstatExpanded: false, dearnMonth: '2026-10', dearnExpanded: false, mstatMetric: 'trips', selMstatPeriod: null, selDearnDate: null, tripSearch: '', editingTripId: null, zoneFilter: 'all', hasUnpublished: false, pubTab: 'misi-hijau', sceneTerm: 'T1', sceneSpeed: 'normal', scenePhaseIdx: 0, scenePaused: false, gmvFilter: 'all', homeRepTab: 'gmv', prestasiSubTab: 'gmv', trophyModalOpen: false, selBadgeId: null, ecoSimRoute: 'sudirman', selEcoMonth: null, safeCat: 'all', openSafeArtId: 'defensive-driving-3detik', safeSpeed: 60, safeRoad: 'dry', quizIdx: 0, quizAns: {}, safeDemoChk: [true, true, true, true, true], mitraSub: 'baterai', mitraBatPct: 65, mitraBatRoute: 'bekasi', mitraBatLoad: 'normal', mitraPhraseCat: 'pickup', mitraTargetNet: 10000000, mitraWorkDays: 24, lang: getSavedLang(), spkluZone: 'all' };
 let published = null;
 
@@ -1053,7 +1053,7 @@ function ensureReconRoutesLoaded(onReady) {
   if (reconRoutesMod) return reconRoutesMod;
   if (!reconRoutesLoading) {
     reconRoutesLoading = true;
-    import('./routes-recon.js?v=69')
+    import('./routes-recon.js?v=70')
       .then((mod) => {
         reconRoutesMod = mod;
         reconRoutesLoading = false;
@@ -1067,7 +1067,7 @@ function ensureReconRoutesLoaded(onReady) {
 
 async function openEcoPosterModal(m) {
   try {
-    const mod = await import('./poster-gen.js?v=69');
+    const mod = await import('./poster-gen.js?v=70');
     mod.openEcoPosterModal(m, {
       esc,
       getTheme: () => currentTheme,
@@ -1090,7 +1090,7 @@ async function ensureRouteArchiveLoaded(rerenderFn) {
   if (__tlRouteArchive || __tlRouteArchiveLoading) return;
   __tlRouteArchiveLoading = true;
   try {
-    const r = await fetch('./routes-history.json?v=69', { cache: 'no-cache' });
+    const r = await fetch('./routes-history.json?v=70', { cache: 'no-cache' });
     if (r.ok) {
       const data = await r.json();
       __tlRouteArchive = data;
@@ -1255,6 +1255,7 @@ async function handleMitraJoinFormSubmit(form, sourceTag) {
     <div style="font-size:1.9rem;line-height:1">✅</div>
     <b>Pendaftaran Calon Mitra Berhasil Dikirim!</b>
     <p>Terima kasih, <b>${esc(nameClean)}</b>. Data Anda (<b>${esc(phoneClean)}</b> · <b>${esc(simType)} ${esc(simClean)}</b>) dan seluruh 4 persyaratan telah tercatat.</p>
+    <p><b>Langkah berikutnya:</b> kami akan menghubungi Anda lewat nomor di atas. Sementara itu, pastikan HP aktif dan dokumen SIM siap.</p>
   </div>`;
 }
 
@@ -1538,11 +1539,11 @@ function renderHome(m, el, banner) {
       <div class="faq-list">
         <details class="faq-item" open>
           <summary>Bagaimana cara memesan taksi listrik Green SM di Bandara Soekarno-Hatta?</summary>
-          <p>Penumpang dapat memesan melalui aplikasi <b>Green SM</b>, menghubungi call center <b>14068</b>, atau langsung menuju antrean resmi taksi listrik Green SM di area kedatangan Terminal 1, Terminal 2, dan Terminal 3 Bandara Soekarno-Hatta.</p>
+          <p>Penumpang dapat memesan melalui aplikasi <b>Green SM</b>, menghubungi call center <a href="tel:14068"><b>14068</b></a>, atau langsung menuju antrean resmi taksi listrik Green SM di area kedatangan Terminal 1, Terminal 2, dan Terminal 3 Bandara Soekarno-Hatta.</p>
         </details>
         <details class="faq-item">
-          <summary>Mengapa hanya dari 1 unit kendaraan saja bisa menghemat hampir 10 ton CO₂?</summary>
-          <p>Taksi bandara menempuh jarak operasional harian yang jauh lebih tinggi dibanding mobil pribadi (hingga puluhan ribu kilometer per tahun). Dengan mengganti 1 unit taksi bensin ke 100% mobil listrik VinFast VF e34 sejauh ${Number(gm.eco.ecoBaseKm).toLocaleString('id-ID')} km, estimasi emisi yang tidak dilepas mencapai ±${esc(gm.eco.co2SavedTon)} ton CO₂.</p>
+          <summary>Mengapa hanya dari 1 unit kendaraan saja bisa menghindari lebih dari ${Math.floor(Number(gm.eco.co2SavedTon))} ton emisi CO₂ knalpot?</summary>
+          <p>Taksi bandara menempuh jarak operasional harian yang jauh lebih tinggi dibanding mobil pribadi (hingga puluhan ribu kilometer per tahun). Dengan mengganti 1 unit taksi bensin ke 100% mobil listrik VinFast VF e34 sejauh ${Number(gm.eco.ecoBaseKm).toLocaleString('id-ID')} km, estimasi emisi knalpot yang tidak dilepas mencapai ±${esc(gm.eco.co2SavedTon)} ton CO₂ (belum memperhitungkan emisi pembangkit listrik untuk mengisi baterai).</p>
         </details>
         <details class="faq-item">
           <summary>Bagaimana dasar perhitungan penghematan CO₂, pohon, dan BBM di website ini?</summary>
@@ -1590,7 +1591,7 @@ function renderHome(m, el, banner) {
         ? (hof.bestDay.date.slice(8, 10) + '/' + hof.bestDay.date.slice(5, 7) + '/' + hof.bestDay.date.slice(0, 4))
         : '-';
       const longestKmVal = (m.insights && m.insights.longest && Number(m.insights.longest.km)) || Number(hof.longestKm || 0) || 178.4;
-      const longestRouteVal = (m.insights && m.insights.longest && m.insights.longest.route) || hof.longestRoute || 'Bandara Soetta → Markas Kopassus, Padjajaran Bandung';
+      const longestRouteVal = (m.insights && m.insights.longest && m.insights.longest.route) || hof.longestRoute || 'Bandara Soetta → Padjajaran, Bandung';
 
       h += `<section class="panel">
         <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
@@ -1930,7 +1931,7 @@ function renderHome(m, el, banner) {
               <div class="trip-meta">
                 <span class="trip-badge ${isAp ? 'ap' : 'non'}">${isAp ? 'Bandara' : 'Reguler'}</span>
                 ${tagExtra}
-                <span>${esc(t.date.slice(8) + '/' + t.date.slice(5, 7) + '/' + t.date.slice(2, 4))} · ${esc(t.time || '-')}</span>
+                <span>${esc(t.date.slice(8) + '/' + t.date.slice(5, 7) + '/' + t.date.slice(2, 4))}</span>
               </div>
               <span class="trip-km">${kmText}</span>
             </div>
@@ -2418,7 +2419,7 @@ function renderHome(m, el, banner) {
         <span class="hud-tag">Siaga 24 Jam</span>
       </div>
       <div class="emg-grid">
-        <div class="emg-card priority"><span>Call Center Resmi Green SM</span><b>14068</b><small>Layanan pelanggan, bantuan armada &amp; barang tertinggal.</small></div>
+        <div class="emg-card priority"><span>Call Center Resmi Green SM</span><b><a href="tel:14068" style="color:inherit">14068</a></b><small>Layanan pelanggan, bantuan armada &amp; barang tertinggal.</small></div>
         <div class="emg-card"><span>Call Center Tol Jasa Marga</span><b>14080</b><small>Derek tol resmi, patroli &amp; info lalu lintas tol Jabodetabek.</small></div>
         <div class="emg-card"><span>Kepolisian (Darurat)</span><b>110</b><small>Laporan kecelakaan lalu lintas &amp; gangguan keamanan jalan.</small></div>
         <div class="emg-card"><span>Ambulans / Medis Darurat</span><b>118 / 119</b><small>Pertolongan medis gawat darurat 24 jam.</small></div>
@@ -3201,15 +3202,15 @@ function simplifyPublicPlace(raw) {
   if (l.includes('terminal 3') && (l.includes('arrival international') || l.includes('internasional') || l.includes('terminal 3 int'))) return 'Terminal 3 Internasional · Bandara Soetta';
   if (l.includes('terminal 3')) return 'Terminal 3 · Bandara Soetta';
   if (l.includes('-6.119983') || l.includes('area bandara soetta') || l.includes('soekarno-hatta')) return 'Area Bandara Soekarno-Hatta';
-  if (l.includes("d'primahotel") || l.includes('yuan garden')) return "d'primahotel ITC Mangga Dua & Yuan Garden Hotel";
+  if (l.includes("d'primahotel") || l.includes('yuan garden')) return "Mangga Dua, Jakarta Utara";
   if (l.includes('northland ancol')) return 'Northland Ancol Residence, Jakarta Utara';
   if (l.includes('sinarmas land')) return 'Sinarmas Land Campus, BSD';
   if (l.includes('robinson pasar minggu')) return 'Robinson Pasar Minggu, Jakarta Selatan';
-  if (l.includes('rspad')) return 'RSPAD Gatot Soebroto, Jakarta Pusat';
-  if (l.includes('botanica')) return 'Apartemen Botanica, Kebayoran Lama';
-  if (l.includes('smp negeri 178')) return 'SMP Negeri 178 Jakarta, Bintaro';
-  if (l.includes('horison ultima')) return 'Horison Ultima Suites Rasuna, Jakarta Selatan';
-  if (l.includes('sdn sukabumi utara')) return 'SDN Sukabumi Utara 03, Kebon Jeruk';
+  if (l.includes('rspad')) return 'Gatot Subroto, Jakarta Pusat';
+  if (l.includes('botanica')) return 'Kebayoran Lama, Jakarta Selatan';
+  if (l.includes('smp negeri 178')) return 'Bintaro, Tangerang Selatan';
+  if (l.includes('horison ultima')) return 'Kuningan, Jakarta Selatan';
+  if (l.includes('sdn sukabumi utara')) return 'Kebon Jeruk, Jakarta Barat';
   if (l.includes('karmila') || l.includes('jalan ayat') || l.includes('pondok gede')) return 'Pondok Gede, Bekasi';
   if (l.includes('lumintu') || l.includes('halim')) return 'Halim Perdanakusuma, Jakarta Timur';
   if (l.includes('rawamangun')) return 'Rawamangun, Jakarta Timur';

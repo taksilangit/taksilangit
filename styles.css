@@ -23,3 +23,5 @@
 /* Pangkalan Netizen */
 
 /* Cerita Pengendapan Taksi */
+
+.faq-item>summary{min-height:44px;display:flex;align-items:center}

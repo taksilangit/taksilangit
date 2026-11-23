@@ -1,4 +1,4 @@
-import { checkName, checkPhone, checkSimNumber, checkSimType } from './validasi.js?v=66';
+import { checkName, checkPhone, checkSimNumber, checkSimType } from './validasi.js?v=67';
 import {
   MITRA_SUBTABS,
   AIRPORT_WAVES,
@@ -8,7 +8,7 @@ import {
   SAFETY_CATEGORIES,
   SAFETY_ARTICLES,
   SAFETY_QUIZ
-} from './content-data.js?v=66';
+} from './content-data.js?v=67';
 import {
   getSavedLang,
   saveLang,
@@ -20,7 +20,7 @@ import {
   initPwaInstallHook,
   triggerPwaInstall,
   openCampaignInterestModal
-} from './extras-v27.js?v=66';
+} from './extras-v27.js?v=67';
 let EN_ARTICLE_MAP = {};
 let EN_QUIZ = [];
 let __tlEnLoaded = false;
@@ -34,7 +34,7 @@ function applyEnglishDomTranslation(root) {
 async function ensureEnglishLoaded() {
   if (__tlEnLoaded) return true;
   if (!__tlEnLoading) {
-    __tlEnLoading = import('./i18n-en.js?v=66')
+    __tlEnLoading = import('./i18n-en.js?v=67')
       .then((mod) => {
         EN_ARTICLE_MAP = mod.EN_ARTICLE_MAP || {};
         EN_QUIZ = mod.EN_QUIZ || [];
@@ -1053,7 +1053,7 @@ function ensureReconRoutesLoaded(onReady) {
   if (reconRoutesMod) return reconRoutesMod;
   if (!reconRoutesLoading) {
     reconRoutesLoading = true;
-    import('./routes-recon.js?v=66')
+    import('./routes-recon.js?v=67')
       .then((mod) => {
         reconRoutesMod = mod;
         reconRoutesLoading = false;
@@ -1067,7 +1067,7 @@ function ensureReconRoutesLoaded(onReady) {
 
 async function openEcoPosterModal(m) {
   try {
-    const mod = await import('./poster-gen.js?v=66');
+    const mod = await import('./poster-gen.js?v=67');
     mod.openEcoPosterModal(m, {
       esc,
       getTheme: () => currentTheme,
@@ -1090,7 +1090,7 @@ async function ensureRouteArchiveLoaded(rerenderFn) {
   if (__tlRouteArchive || __tlRouteArchiveLoading) return;
   __tlRouteArchiveLoading = true;
   try {
-    const r = await fetch('./routes-history.json?v=66', { cache: 'no-cache' });
+    const r = await fetch('./routes-history.json?v=67', { cache: 'no-cache' });
     if (r.ok) {
       const data = await r.json();
       __tlRouteArchive = data;
@@ -2722,17 +2722,43 @@ function renderHome(m, el, banner) {
     ['.eco-chart-bars', bodyHost.querySelector('.eco-chart-bars')]
   ].map(([sel, node]) => [sel, node ? node.scrollLeft : null]);
   if (curTab === 'netizen') {
-    const stLbl = { dibangun: '✅ Sudah dibangun', dikerjakan: '🛠️ Sedang dikerjakan', diusulkan: '💡 Diusulkan' };
     const list = Array.isArray(netizenItems) ? netizenItems : [];
+    const built = list.filter((it) => it.status === 'dibangun' || it.status === 'dikerjakan').slice().reverse();
+    const cands = list.filter((it) => it.status === 'diusulkan').sort((x, y) => (y.likes || 0) - (x.likes || 0));
+    const PLOTS = 12;
+    const maxLikes = Math.max(1, ...cands.map((c) => c.likes || 0));
+    const plotHtml = Array.from({ length: PLOTS }, (_, k) => {
+      const b = built[k];
+      return b
+        ? `<div class="nz-plot is-built${b.status === 'dikerjakan' ? ' is-wip' : ''}" title="${esc(b.title)}"><span class="nz-ico">${esc(b.icon || '🏠')}</span><small>${esc(b.title)}</small></div>`
+        : '<div class="nz-plot"><span class="nz-ico">▫️</span><small>Lahan kosong</small></div>';
+    }).join('');
     h += `<section class="panel panel-anim-outline">
       <div class="kicker">🏗️ Dibangun Netizen</div>
-      <h2 style="margin:4px 0 6px">Taksi Langit dibangun oleh netizen Indonesia</h2>
-      <p class="fineprint" style="margin:0 0 10px">Tulis usulan kontenmu di kolom komentar TikTok, Instagram, atau YouTube @taksi.langit. Usulan terbaik dipilih, dibangun, lalu dicatat di sini lengkap dengan nama pengusulnya.</p>
-      <ol class="fineprint" style="margin:0 0 10px;padding-left:18px"><li>Netizen mengusulkan di kolom komentar.</li><li>Usulan dipilih dan diurutkan.</li><li>Usulan yang dipilih dibangun menjadi konten di situs ini.</li><li>Hasilnya dicatat di bawah ini.</li></ol>
-      <p class="fineprint" style="margin:0"><b>Catatan:</b> ini proyek komunitas mitra pengemudi, bukan situs resmi Green SM.</p>
+      <h2 style="margin:4px 0 6px">Pangkalan Netizen</h2>
+      <p class="fineprint" style="margin:0 0 10px">Pangkalan taksi ini masih hampir kosong, dan Pak Sopir menunggu warga pertamanya. Kamu yang menentukan apa yang dibangun berikutnya!</p>
+      <div class="nz-rules">
+        <div><b>FOLLOW</b><span>= jadi warga pangkalan</span></div>
+        <div><b>KOMEN</b><span>= usul bangunan berikutnya</span></div>
+        <div><b>LIKE TERBANYAK</b><span>= dibangun di episode berikutnya</span></div>
+      </div>
+      <p class="fineprint" style="margin:10px 0 0">Kolom komentar ada di TikTok, Instagram, dan YouTube @taksi.langit. Proyek komunitas mitra pengemudi, bukan situs resmi Green SM.</p>
+    </section>
+    <section class="panel">
+      <div class="kicker">🗺️ Peta Pangkalan · ${built.length}/${PLOTS} lahan terisi</div>
+      <div class="nz-grid">${plotHtml}</div>
+    </section>
+    <section class="panel">
+      <div class="kicker">🗳️ Usulan warga ronde ini</div>
+      ${cands.length ? cands.map((c, k) => `<div class="nz-cand">
+        <div class="nz-cand-top"><b>${k === 0 ? '🥇 ' : ''}${esc(c.icon || '💡')} ${esc(c.title)}</b><span>${(c.likes || 0).toLocaleString('id-ID')} ❤️</span></div>
+        <div class="nz-bar"><i style="width:${Math.round(((c.likes || 0) / maxLikes) * 100)}%"></i></div>
+        <div class="fineprint" style="margin:3px 0 0">${c.by ? 'usulan ' + esc(c.by) : ''}${c.platform ? ' via ' + esc(c.platform) : ''}</div>
+      </div>`).join('') : '<p class="fineprint" style="margin:6px 0 0">Belum ada usulan. Jadilah warga pertama: tulis usulan bangunanmu di komentar!</p>'}
+      <p class="fineprint" style="margin:8px 0 0">Jumlah like dihitung dari komentar di media sosial dan diperbarui berkala.</p>
     </section>
     <section class="panel panel-anim-outline nz-story">
-      <div class="kicker">🎬 Episode 0</div>
+      <div class="kicker">🎬 Kisah awal · Episode 0</div>
       <h2 style="margin:4px 0 4px">Awal Mula Taksi Hijau di Indonesia</h2>
       <p class="fineprint" style="margin:0 0 12px">Kamu masih ingat pertama kali lihat taksi hijau lewat? Ikuti ceritanya, lalu bantu bangun episode berikutnya lewat komentar.</p>
       <ol class="nz-timeline">
@@ -2749,12 +2775,12 @@ function renderHome(m, el, banner) {
       <p class="fineprint" style="margin:10px 0 0">Sumber: <a href="https://www.vingroup.net/en/news/detail/3287/xanh-sm-launches-electric-taxi-service-in-indonesia" target="_blank" rel="noopener">Vingroup</a> · <a href="https://www.cnnindonesia.com/otomotif/20250916121113-608-1274202/green-sm-resmikan-layanan-taksi-listrik-di-makassar-jadi-yang-pertama" target="_blank" rel="noopener">CNN Indonesia</a>. Proyek komunitas mitra pengemudi, bukan akun resmi Green SM.</p>
     </section>
     <section class="panel">
-      <div class="kicker">Catatan pembangunan</div>
-      ${list.length ? list.map((it) => `<div class="item" style="padding:10px 0;border-top:1px solid var(--line)">
-        <div><b>${esc(it.title)}</b></div>
-        <div class="fineprint" style="margin:2px 0">${stLbl[it.status] || ''}${it.by ? ' · usulan ' + esc(it.by) : ''}${it.platform ? ' via ' + esc(it.platform) : ''}${it.date ? ' · ' + esc(it.date) : ''}</div>
+      <div class="kicker">📜 Catatan pembangunan</div>
+      ${built.length ? built.slice().reverse().map((it) => `<div class="item" style="padding:10px 0;border-top:1px solid var(--line)">
+        <div><b>${esc(it.icon || '🏠')} ${esc(it.title)}</b></div>
+        <div class="fineprint" style="margin:2px 0">${it.status === 'dikerjakan' ? '🛠️ Sedang dikerjakan' : '✅ Sudah dibangun'}${it.by ? ' · usulan ' + esc(it.by) : ''}${it.platform ? ' via ' + esc(it.platform) : ''}${it.date ? ' · ' + esc(it.date) : ''}</div>
         ${it.note ? `<div class="fineprint" style="margin:0">${esc(it.note)}</div>` : ''}
-      </div>`).join('') : '<p class="fineprint" style="margin:6px 0 0">Belum ada usulan yang dibangun. Jadilah yang pertama: tulis usulanmu di komentar!</p>'}
+      </div>`).join('') : '<p class="fineprint" style="margin:6px 0 0">Belum ada yang dibangun. Bangunan pertama menunggu usulanmu.</p>'}
     </section>`;
   }
 

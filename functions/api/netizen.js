@@ -20,6 +20,8 @@ export async function onRequestGet(context) {
         platform: clip(d.platform, 20),
         date: clip(d.date, 10),
         note: clip(d.note, 300),
+        icon: clip(d.icon, 4),
+        likes: Math.max(0, Math.min(Number(d.likes) || 0, 10000000)),
         status: STATUS.includes(d.status) ? d.status : 'diusulkan'
       };
     }).filter((i) => i.title);

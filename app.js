@@ -1,4 +1,4 @@
-import { checkName, checkPhone, checkSimNumber, checkSimType } from './validasi.js?v=67';
+import { checkName, checkPhone, checkSimNumber, checkSimType } from './validasi.js?v=68';
 import {
   MITRA_SUBTABS,
   AIRPORT_WAVES,
@@ -8,7 +8,7 @@ import {
   SAFETY_CATEGORIES,
   SAFETY_ARTICLES,
   SAFETY_QUIZ
-} from './content-data.js?v=67';
+} from './content-data.js?v=68';
 import {
   getSavedLang,
   saveLang,
@@ -20,7 +20,7 @@ import {
   initPwaInstallHook,
   triggerPwaInstall,
   openCampaignInterestModal
-} from './extras-v27.js?v=67';
+} from './extras-v27.js?v=68';
 let EN_ARTICLE_MAP = {};
 let EN_QUIZ = [];
 let __tlEnLoaded = false;
@@ -34,7 +34,7 @@ function applyEnglishDomTranslation(root) {
 async function ensureEnglishLoaded() {
   if (__tlEnLoaded) return true;
   if (!__tlEnLoading) {
-    __tlEnLoading = import('./i18n-en.js?v=67')
+    __tlEnLoading = import('./i18n-en.js?v=68')
       .then((mod) => {
         EN_ARTICLE_MAP = mod.EN_ARTICLE_MAP || {};
         EN_QUIZ = mod.EN_QUIZ || [];
@@ -1053,7 +1053,7 @@ function ensureReconRoutesLoaded(onReady) {
   if (reconRoutesMod) return reconRoutesMod;
   if (!reconRoutesLoading) {
     reconRoutesLoading = true;
-    import('./routes-recon.js?v=67')
+    import('./routes-recon.js?v=68')
       .then((mod) => {
         reconRoutesMod = mod;
         reconRoutesLoading = false;
@@ -1067,7 +1067,7 @@ function ensureReconRoutesLoaded(onReady) {
 
 async function openEcoPosterModal(m) {
   try {
-    const mod = await import('./poster-gen.js?v=67');
+    const mod = await import('./poster-gen.js?v=68');
     mod.openEcoPosterModal(m, {
       esc,
       getTheme: () => currentTheme,
@@ -1090,7 +1090,7 @@ async function ensureRouteArchiveLoaded(rerenderFn) {
   if (__tlRouteArchive || __tlRouteArchiveLoading) return;
   __tlRouteArchiveLoading = true;
   try {
-    const r = await fetch('./routes-history.json?v=67', { cache: 'no-cache' });
+    const r = await fetch('./routes-history.json?v=68', { cache: 'no-cache' });
     if (r.ok) {
       const data = await r.json();
       __tlRouteArchive = data;
@@ -2727,12 +2727,6 @@ function renderHome(m, el, banner) {
     const cands = list.filter((it) => it.status === 'diusulkan').sort((x, y) => (y.likes || 0) - (x.likes || 0));
     const PLOTS = 12;
     const maxLikes = Math.max(1, ...cands.map((c) => c.likes || 0));
-    const plotHtml = Array.from({ length: PLOTS }, (_, k) => {
-      const b = built[k];
-      return b
-        ? `<div class="nz-plot is-built${b.status === 'dikerjakan' ? ' is-wip' : ''}" title="${esc(b.title)}"><span class="nz-ico">${esc(b.icon || '🏠')}</span><small>${esc(b.title)}</small></div>`
-        : '<div class="nz-plot"><span class="nz-ico">▫️</span><small>Lahan kosong</small></div>';
-    }).join('');
     h += `<section class="panel panel-anim-outline">
       <div class="kicker">🏗️ Dibangun Netizen</div>
       <h2 style="margin:4px 0 6px">Pangkalan Netizen</h2>
@@ -2746,7 +2740,7 @@ function renderHome(m, el, banner) {
     </section>
     <section class="panel">
       <div class="kicker">🗺️ Peta Pangkalan · ${built.length}/${PLOTS} lahan terisi</div>
-      <div class="nz-grid">${plotHtml}</div>
+      ${nzMapSvg(built, PLOTS)}
     </section>
     <section class="panel">
       <div class="kicker">🗳️ Usulan warga ronde ini</div>
@@ -3145,6 +3139,41 @@ function homeEvents(el, rawRerender) {
 }
 
 /* ---------- Tampilan Publik ---------- */
+/* ---------- Peta Pangkalan (isometrik 2D, SVG) ---------- */
+function nzMapSvg(built, plots) {
+  const COLS = 4, ROWS = 3, CX = 200, CY = 64, HW = 44, HH = 22;
+  const pos = (c, r) => ({ x: CX + (c - r) * HW, y: CY + (c + r) * HH });
+  const diamond = (x, y, k = 1) => `${x},${y - HH * k} ${x + HW * k},${y} ${x},${y + HH * k} ${x - HW * k},${y}`;
+  const top = pos(0, 0), right = pos(COLS - 1, 0), bottom = pos(COLS - 1, ROWS - 1), left = pos(0, ROWS - 1);
+  const m = 14;
+  const road = `M${top.x},${top.y - HH - m} L${right.x + HW + m},${right.y} L${bottom.x},${bottom.y + HH + m} L${left.x - HW - m},${left.y} Z`;
+  const cut = (t) => (t.length > 15 ? t.slice(0, 14) + '…' : t);
+  let tiles = '';
+  let labels = '';
+  for (let i = 0; i < plots; i++) {
+    const r = Math.floor(i / COLS), c = i % COLS;
+    const p = pos(c, r);
+    const b = built[i];
+    if (b) {
+      tiles += `<g class="nz-bld${b.status === 'dikerjakan' ? ' is-wip' : ''}" style="animation-delay:${i * 90}ms"><title>${esc(b.title)}</title>
+        <polygon points="${diamond(p.x, p.y)}" class="nz-tile-b"/>
+        <polygon points="${diamond(p.x, p.y - 7, 0.72)}" class="nz-roof"/>
+        <text x="${p.x}" y="${p.y - 4}" text-anchor="middle" class="nz-emo">${esc(b.status === 'dikerjakan' ? '🚧' : (b.icon || '🏠'))}</text></g>`;
+      labels += `<text x="${p.x}" y="${p.y + 15}" text-anchor="middle" class="nz-lbl">${esc(cut(b.title))}</text>`;
+    } else {
+      tiles += `<g class="nz-empty"><polygon points="${diamond(p.x, p.y)}" class="nz-tile-e"/><text x="${p.x}" y="${p.y + 4}" text-anchor="middle" class="nz-plus">+</text></g>`;
+    }
+  }
+  const label = 'Peta pangkalan: ' + built.length + ' dari ' + plots + ' lahan terisi' + (built.length ? ' (' + built.map((x) => x.title).join(', ') + ')' : '');
+  return `<svg class="nz-map" viewBox="0 0 400 238" role="img" aria-label="${esc(label)}" xmlns="http://www.w3.org/2000/svg">
+    <path d="${road}" class="nz-road"/>
+    <path d="${road}" class="nz-road-line"/>
+    ${tiles}
+    ${labels}
+    <g class="nz-taxi"><text class="nz-taxi-ico" text-anchor="middle" dy="5">🚕</text><animateMotion dur="16s" repeatCount="indefinite" path="${road}" rotate="0"/></g>
+  </svg>`;
+}
+
 function mountPublic() {
   const m = published && published.m;
   $('app').innerHTML = `

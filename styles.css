@@ -45,3 +45,23 @@
 .nz-cand-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .nz-bar{height:8px;margin-top:5px;border-radius:99px;background:var(--line);overflow:hidden}
 .nz-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#16a34a,#ffd200)}
+
+/* Peta isometrik 2D */
+.nz-map{display:block;width:100%;height:auto;margin-top:6px;border-radius:14px;background:linear-gradient(180deg,#d9f4f6,#eaf8ee)}
+@media (prefers-color-scheme:dark){.nz-map{background:linear-gradient(180deg,#0e2a33,#10261f)}}
+:root[data-theme="dark"] .nz-map{background:linear-gradient(180deg,#0e2a33,#10261f)}
+.nz-road{fill:none;stroke:#5b6b73;stroke-width:12;stroke-linejoin:round;opacity:.85}
+.nz-road-line{fill:none;stroke:#fff;stroke-width:1.2;stroke-dasharray:6 7;stroke-linejoin:round;opacity:.8}
+.nz-tile-e{fill:rgba(255,255,255,.35);stroke:rgba(80,110,120,.55);stroke-width:1.2;stroke-dasharray:4 3}
+.nz-plus{font-size:14px;fill:rgba(80,110,120,.7);animation:nzBlink 2.8s ease-in-out infinite}
+.nz-tile-b{fill:#bde8c9;stroke:#16a34a;stroke-width:1.6}
+.nz-roof{fill:#16a34a;opacity:.22}
+.nz-bld.is-wip .nz-tile-b{fill:#fff0b3;stroke:#e5a800;stroke-dasharray:4 3}
+.nz-emo{font-size:24px}
+.nz-lbl{font-size:7.5px;font-weight:700;fill:#0b1f29;paint-order:stroke;stroke:rgba(255,255,255,.85);stroke-width:2.5px}
+:root[data-theme="dark"] .nz-lbl{fill:#eef7fa}
+.nz-bld{transform-box:fill-box;transform-origin:50% 100%;animation:nzPop .6s cubic-bezier(.2,1.4,.4,1) both}
+.nz-taxi-ico{font-size:16px}
+@keyframes nzPop{from{transform:scale(.4) translateY(8px);opacity:0}to{transform:none;opacity:1}}
+@keyframes nzBlink{0%,100%{opacity:.35}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.nz-bld,.nz-plus{animation:none}.nz-taxi animateMotion{display:none}}

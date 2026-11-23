@@ -1,6 +1,7 @@
 import { jsonRes } from './_utils.js';
 import { cleanText, validateMitraJoin, validateInterest } from '../../validasi.js';
 
+const MAX_PER_10_MIN = 30; // batas global untuk meredam banjir pendaftaran palsu
 const MIN_FILL_MS = 4000; // formulir yang terisi lebih cepat dari ini hampir pasti bot
 
 export async function onRequestPost(context) {
@@ -31,6 +32,13 @@ export async function onRequestPost(context) {
 
     const db = context.env.DB;
 
+
+    // Batas laju global: terlalu banyak kiriman dalam 10 menit terakhir.
+    const since = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+    const recent = await db.prepare('SELECT COUNT(*) AS n FROM pendaftaran_mitra WHERE submitted_at > ?').bind(since).first();
+    if (recent && Number(recent.n) >= MAX_PER_10_MIN) {
+      return jsonRes({ ok: false, error: 'Terlalu banyak pendaftaran sekaligus. Silakan coba lagi beberapa menit lagi.' }, 429);
+    }
 
     // Cegah pendaftaran ganda (nomor HP atau nomor SIM yang sama).
     if (!isInterest) {
@@ -73,6 +81,18 @@ export async function onRequestPost(context) {
         new Date().toISOString()
       )
       .run();
+
+    // Pemberitahuan ke Telegram (opsional; aktif jika TELEGRAM_BOT_TOKEN dan TELEGRAM_CHAT_ID diisi).
+    const env = context.env || {};
+    if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {
+      const text = (isInterest ? '🌿 Minat kampanye baru' : '🚕 Pendaftar mitra baru') + '\n' + clean.name + (clean.contact ? '\n' + clean.contact : '') + (simType ? '\n' + simType : '');
+      const send = fetch('https://api.telegram.org/bot' + env.TELEGRAM_BOT_TOKEN + '/sendMessage', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text })
+      }).catch(() => {});
+      if (typeof context.waitUntil === 'function') context.waitUntil(send);
+    }
 
     return jsonRes({ ok: true, id: (result.meta && result.meta.last_row_id) || null });
   } catch (err) {

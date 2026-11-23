@@ -1,4 +1,4 @@
-import { checkName, checkPhone, checkSimNumber, checkSimType } from './validasi.js?v=68';
+import { checkName, checkPhone, checkSimNumber, checkSimType } from './validasi.js?v=69';
 import {
   MITRA_SUBTABS,
   AIRPORT_WAVES,
@@ -8,7 +8,7 @@ import {
   SAFETY_CATEGORIES,
   SAFETY_ARTICLES,
   SAFETY_QUIZ
-} from './content-data.js?v=68';
+} from './content-data.js?v=69';
 import {
   getSavedLang,
   saveLang,
@@ -20,7 +20,7 @@ import {
   initPwaInstallHook,
   triggerPwaInstall,
   openCampaignInterestModal
-} from './extras-v27.js?v=68';
+} from './extras-v27.js?v=69';
 let EN_ARTICLE_MAP = {};
 let EN_QUIZ = [];
 let __tlEnLoaded = false;
@@ -34,7 +34,7 @@ function applyEnglishDomTranslation(root) {
 async function ensureEnglishLoaded() {
   if (__tlEnLoaded) return true;
   if (!__tlEnLoading) {
-    __tlEnLoading = import('./i18n-en.js?v=68')
+    __tlEnLoading = import('./i18n-en.js?v=69')
       .then((mod) => {
         EN_ARTICLE_MAP = mod.EN_ARTICLE_MAP || {};
         EN_QUIZ = mod.EN_QUIZ || [];
@@ -169,10 +169,9 @@ let state = {
   vis: JSON.parse(JSON.stringify(VIS_DEF)),
 };
 
-const APP_VERSION = 'v68';
+const APP_VERSION = 'v69';
 let ui = { metric: 'km', selDate: null, period: 'all', metric2: null, filterDate: '', areaGroup: 'all', tripFilter: 'all', tripMonth: '2026-11', tripLimit: 5, tripExpanded: false, routeMonth: 'all', routeQuery: '', routeLimit: 15, mstatExpanded: false, dearnMonth: '2026-10', dearnExpanded: false, mstatMetric: 'trips', selMstatPeriod: null, selDearnDate: null, tripSearch: '', editingTripId: null, zoneFilter: 'all', hasUnpublished: false, pubTab: 'misi-hijau', sceneTerm: 'T1', sceneSpeed: 'normal', scenePhaseIdx: 0, scenePaused: false, gmvFilter: 'all', homeRepTab: 'gmv', prestasiSubTab: 'gmv', trophyModalOpen: false, selBadgeId: null, ecoSimRoute: 'sudirman', selEcoMonth: null, safeCat: 'all', openSafeArtId: 'defensive-driving-3detik', safeSpeed: 60, safeRoad: 'dry', quizIdx: 0, quizAns: {}, safeDemoChk: [true, true, true, true, true], mitraSub: 'baterai', mitraBatPct: 65, mitraBatRoute: 'bekasi', mitraBatLoad: 'normal', mitraPhraseCat: 'pickup', mitraTargetNet: 10000000, mitraWorkDays: 24, lang: getSavedLang(), spkluZone: 'all' };
 let published = null;
-let netizenItems = null; // usulan netizen (dari /api/netizen)
 
 
 try {
@@ -1054,7 +1053,7 @@ function ensureReconRoutesLoaded(onReady) {
   if (reconRoutesMod) return reconRoutesMod;
   if (!reconRoutesLoading) {
     reconRoutesLoading = true;
-    import('./routes-recon.js?v=68')
+    import('./routes-recon.js?v=69')
       .then((mod) => {
         reconRoutesMod = mod;
         reconRoutesLoading = false;
@@ -1068,7 +1067,7 @@ function ensureReconRoutesLoaded(onReady) {
 
 async function openEcoPosterModal(m) {
   try {
-    const mod = await import('./poster-gen.js?v=68');
+    const mod = await import('./poster-gen.js?v=69');
     mod.openEcoPosterModal(m, {
       esc,
       getTheme: () => currentTheme,
@@ -1091,7 +1090,7 @@ async function ensureRouteArchiveLoaded(rerenderFn) {
   if (__tlRouteArchive || __tlRouteArchiveLoading) return;
   __tlRouteArchiveLoading = true;
   try {
-    const r = await fetch('./routes-history.json?v=68', { cache: 'no-cache' });
+    const r = await fetch('./routes-history.json?v=69', { cache: 'no-cache' });
     if (r.ok) {
       const data = await r.json();
       __tlRouteArchive = data;
@@ -1339,7 +1338,6 @@ function renderHome(m, el, banner) {
   pubTabs.push({ id: 'rute', lbl: tLbl.rute, ico: '🗺️' });
   if (hasMonthlyStats) pubTabs.push({ id: 'statistik', lbl: tLbl.statistik, ico: '📊' });
   pubTabs.push({ id: 'prestasi', lbl: tLbl.prestasi, ico: '🏆' });
-  pubTabs.push({ id: 'netizen', lbl: 'Cerita Pengendapan', ico: '🚕' });
 
   const curTab = pubTabs.some((tb) => tb.id === ui.pubTab) ? ui.pubTab : 'misi-hijau';
 
@@ -2722,62 +2720,8 @@ function renderHome(m, el, banner) {
     ['.mstat-bars', bodyHost.querySelector('.mstat-bars')],
     ['.eco-chart-bars', bodyHost.querySelector('.eco-chart-bars')]
   ].map(([sel, node]) => [sel, node ? node.scrollLeft : null]);
-  if (curTab === 'netizen') {
-    const list = Array.isArray(netizenItems) ? netizenItems : [];
-    const built = list.filter((it) => it.status === 'dibangun' || it.status === 'dikerjakan').slice().reverse();
-    const cands = list.filter((it) => it.status === 'diusulkan').sort((x, y) => (y.likes || 0) - (x.likes || 0));
-    const maxLikes = Math.max(1, ...cands.map((c) => c.likes || 0));
-    h += `<section class="panel panel-anim-outline">
-      <div class="kicker">🚕 Cerita Pengendapan Taksi</div>
-      <h2 style="margin:4px 0 6px">Dari palang masuk sampai pintu keluar</h2>
-      <p class="fineprint" style="margin:0 0 10px">Ikuti perjalanan taksi bandara: masuk lewat palang parkir, antri di barisan sesuai jenisnya, lalu keluar satu per satu dengan urutan yang tertib (FIFO). 35 baris taksi biru, 7 baris silver, 13 baris Green SM, dan 5 baris putih, tiap baris berisi 11 mobil.</p>
-      <div id="nzSim">
-        <div class="nz-ctrl">
-          <button type="button" class="nz-btn" data-nz-preset="sepi" aria-pressed="false">😴 Terminal sepi</button>
-          <button type="button" class="nz-btn" data-nz-preset="normal" aria-pressed="true">🙂 Normal</button>
-          <button type="button" class="nz-btn" data-nz-preset="ramai" aria-pressed="false">🔥 Terminal ramai</button>
-          <button type="button" class="nz-btn nz-pause" data-nz-pause="1">⏸ Jeda</button>
-        </div>
-        <canvas class="nz-canvas" role="img" aria-label="Animasi pengendapan taksi bandara: mobil masuk lewat palang parkir, antri di barisan, lalu keluar lewat pintu masing-masing jenis taksi menuju papan arah Bandara T1 T2 T3"></canvas>
-        <div class="nz-status" data-nz-status="1" role="status" aria-live="polite"></div>
-        <div class="nz-stats" data-nz-stats="1"></div>
-      </div>
-      <p class="fineprint" style="margin:10px 0 0">Sepi: barisan penuh dan antrian mengular di luar. Ramai: barisan bisa kosong sehingga taksi yang baru masuk langsung menuju pos keluar. Pintu masuk dan pintu keluar berbeda tempat, dan tiap jenis taksi punya pintu keluar sendiri. Ilustrasi cerita, bukan data resmi.</p>
-    </section>
-    <section class="panel">
-      <div class="kicker">🏗️ Dibangun Netizen</div>
-      <h2 style="margin:4px 0 6px">Mau dibangun apa berikutnya?</h2>
-      <div class="nz-rules">
-        <div><b>FOLLOW</b><span>= jadi warga pengendapan</span></div>
-        <div><b>KOMEN</b><span>= usul fasilitas atau cerita berikutnya</span></div>
-        <div><b>LIKE TERBANYAK</b><span>= dibangun di episode berikutnya</span></div>
-      </div>
-      <p class="fineprint" style="margin:10px 0 0">Tulis usulanmu di komentar TikTok, Instagram, atau YouTube @taksi.langit. Proyek komunitas mitra pengemudi, bukan situs resmi Green SM.</p>
-    </section>
-    <section class="panel">
-      <div class="kicker">🗳️ Usulan warga ronde ini</div>
-      ${cands.length ? cands.map((c, k) => `<div class="nz-cand">
-        <div class="nz-cand-top"><b>${k === 0 ? '🥇 ' : ''}${esc(c.icon || '💡')} ${esc(c.title)}</b><span>${(c.likes || 0).toLocaleString('id-ID')} ❤️</span></div>
-        <div class="nz-bar"><i style="width:${Math.round(((c.likes || 0) / maxLikes) * 100)}%"></i></div>
-        <div class="fineprint" style="margin:3px 0 0">${c.by ? 'usulan ' + esc(c.by) : ''}${c.platform ? ' via ' + esc(c.platform) : ''}</div>
-      </div>`).join('') : '<p class="fineprint" style="margin:6px 0 0">Belum ada usulan. Tulis usulanmu di komentar!</p>'}
-      <p class="fineprint" style="margin:8px 0 0">Jumlah like dihitung dari komentar di media sosial dan diperbarui berkala.</p>
-    </section>
-    <section class="panel">
-      <div class="kicker">📜 Catatan pembangunan</div>
-      ${built.length ? built.slice().reverse().map((it) => `<div class="item" style="padding:10px 0;border-top:1px solid var(--line)">
-        <div><b>${esc(it.icon || '🏠')} ${esc(it.title)}</b></div>
-        <div class="fineprint" style="margin:2px 0">${it.status === 'dikerjakan' ? '🛠️ Sedang dikerjakan' : '✅ Sudah dibangun'}${it.by ? ' · usulan ' + esc(it.by) : ''}${it.platform ? ' via ' + esc(it.platform) : ''}${it.date ? ' · ' + esc(it.date) : ''}</div>
-        ${it.note ? `<div class="fineprint" style="margin:0">${esc(it.note)}</div>` : ''}
-      </div>`).join('') : '<p class="fineprint" style="margin:6px 0 0">Belum ada yang dibangun.</p>'}
-    </section>`;
-  }
 
   bodyHost.innerHTML = h;
-  if (curTab === 'netizen') {
-    const simRoot = bodyHost.querySelector('#nzSim');
-    if (simRoot) import('./pengendapan.js?v=68').then((m) => m.mountPengendapan(simRoot)).catch(() => {});
-  }
   for (let __i = 0; __i < __savedHScrolls.length; __i++) {
     const [__sel, __sl] = __savedHScrolls[__i];
     if (__sl !== null) {
@@ -3451,11 +3395,6 @@ async function boot() {
     await loadPublicSnapshot();
   } catch (e) {}
   mountPublic();
-  try {
-    const r = await fetch('/api/netizen', { cache: 'no-store' });
-    const d = await r.json();
-    if (d && Array.isArray(d.items)) { netizenItems = d.items; mountPublic(); }
-  } catch (e) {}
 }
 
 

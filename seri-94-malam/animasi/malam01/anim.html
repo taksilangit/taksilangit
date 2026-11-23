@@ -1,0 +1,86 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#071126}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');const W=1080,H=1920;
+const F='Inter, "DejaVu Sans", sans-serif';
+const P={n:1,total:94,hari:93,tanggal:'Sel 25 Feb 2025',trips:6,km:70.3,argo:430714,perKm:'Rp6.100',
+ legs:[['SCBD','Summarecon Serpong',[106.810,-6.225],[106.628,-6.241],27],['Tomang','Cawang UKI',[106.797,-6.172],[106.874,-6.250],5],['Kelapa Gading','Mall Kelapa Gading',[106.906,-6.158],[106.912,-6.150],6.8],['Menteng','Pacific Place',[106.833,-6.196],[106.810,-6.224],6.8],['Puri Indah','Pondok Indah Mall',[106.735,-6.187],[106.784,-6.266],10.8],['Cawang','Stasiun KCIC Halim',[106.874,-6.250],[106.887,-6.266],13.9]],
+ caps:[[0.6,2.9,'Sembilan puluh tiga malam lagi,\nTaksi Langit genap dua tahun.'],[3.4,13.6,'Hari pertama: enam penumpang,\ntujuh puluh kilometer.'],[15.6,28.4,'Argo hari pertama berhenti\ndi empat ratus tiga puluh ribu.'],[31,43.5,'Enam penumpang. Satu mobil hijau.\nDari sinilah semuanya dimulai.'],[45.5,54,'Besok: hari kedua.\nKapan pertama kali\nkamu naik taksi listrik?']],
+ next:'Besok: hari kedua',q:'Kapan pertama kali kamu naik taksi listrik?'};
+const DUR=55;
+const C={green:'#22c55e',mint:'#6ee7b7',white:'#f8fafc',dim:'#94a3b8',amber:'#fbbf24'};
+const cl=x=>x<0?0:x>1?1:x,E=x=>{x=cl(x);return x*x*(3-2*x)},S=(t,a,b)=>E((t-a)/(b-a));
+const rnd=n=>{const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)};
+const fmt=n=>'Rp'+Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const MX=60,MY=590,MW=960,MH=600,LON0=106.60,LON1=106.93,LAT0=-6.11,LAT1=-6.29;
+const pj=([lo,la])=>[MX+(lo-LON0)/(LON1-LON0)*MW,MY+(LAT0-la)/(LAT0-LAT1)*MH];
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function txt(s,x,y,size,col,w='700',al='left',ls=0){ctx.font=`${w} ${size}px ${F}`;ctx.fillStyle=col;ctx.textAlign=al;ctx.letterSpacing=ls+'px';ctx.fillText(s,x,y);ctx.letterSpacing='0px'}
+function bg(t){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#071126');g.addColorStop(1,'#0e2a52');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.globalAlpha=.06;ctx.strokeStyle='#fff';ctx.lineWidth=2;for(let i=0;i<22;i++){const y=(i*90+t*12)%H;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}ctx.globalAlpha=1;
+ for(let i=0;i<40;i++){const x=rnd(i)*W,y=rnd(i+50)*H*.55,a=.25+.5*Math.abs(Math.sin(t*1.3+i));ctx.globalAlpha=a*.5;ctx.fillStyle='#cfe3ff';ctx.fillRect(x,y,3,3)}ctx.globalAlpha=1}
+function car(x,y,ang,sc=1,glow=1){ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.scale(sc,sc);
+ ctx.shadowColor=C.green;ctx.shadowBlur=26*glow;ctx.fillStyle=C.green;rr(-30,-15,60,30,10);ctx.fill();ctx.shadowBlur=0;
+ ctx.fillStyle='#bbf7d0';rr(-12,-12,24,24,6);ctx.fill();ctx.fillStyle='#0b3b1f';rr(-5,-7,12,14,3);ctx.fill();
+ ctx.fillStyle='#fff';ctx.fillRect(26,-11,4,6);ctx.fillRect(26,5,4,6);ctx.restore()}
+function header(t){txt('TAKSI LANGIT',60,120,38,C.white,'800','left',6);txt('MALAM '+P.n+' / '+P.total,W-60,120,38,C.mint,'800','right',3);
+ ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(60,146,W-120,6);ctx.fillStyle=C.green;ctx.fillRect(60,146,(W-120)*P.n/P.total,6)}
+function footer(){txt('Proyek komunitas mitra pengemudi, bukan situs resmi Green SM.',W/2,1850,27,'rgba(203,213,225,.75)','500','center')}
+function caption(t){for(const [a,b,s] of P.caps){if(t>=a&&t<=b){const al=cl(Math.min((t-a)/.25,(b-t)/.25));const L=s.split('\n');ctx.globalAlpha=al;
+ ctx.font=`800 52px ${F}`;const w=Math.max(...L.map(l=>ctx.measureText(l).width))+80,h=L.length*72+40;rr((W-w)/2,1500+(1-al)*14,w,h,34);ctx.fillStyle='rgba(7,17,38,.82)';ctx.fill();
+ L.forEach((l,i)=>txt(l,W/2,1500+(1-al)*14+62+i*72,52,C.white,'800','center'));ctx.globalAlpha=1}}}
+function digit(s,x,y,size,col){txt(s,x,y,size,col,'800','center',2)}
+function scene1(t){const a=S(t,0,.5)*(1-S(t,2.6,3.2));ctx.globalAlpha=a;
+ const n=t<.9?94:t<1.25?Math.round(94-(t-.9)/.35):93;txt('H-'+n,W/2,760,330,C.white,'900','center',-6);
+ txt('menuju 2 tahun Taksi Langit',W/2,850,50,C.mint,'700','center');
+ txt(P.tanggal+' · hari pertama',W/2,1010,56,C.white,'700','center');
+ ctx.fillStyle='rgba(2,10,25,.7)';rr(240,1090,600,170,26);ctx.fill();ctx.strokeStyle='rgba(34,197,94,.5)';ctx.lineWidth=3;ctx.stroke();
+ txt('TOTAL ARGO',W/2,1140,26,C.dim,'700','center',5);digit('Rp000.000',W/2,1225,84,'rgba(34,197,94,.55)');
+ txt('Malam '+P.n+' dari '+P.total,W/2,1400,46,C.dim,'700','center');ctx.globalAlpha=1}
+function scene2(t){const a=S(t,2.9,3.5)*(1-S(t,14.6,15.2));ctx.globalAlpha=a;const u=t-3.2;
+ // water + panel
+ ctx.save();rr(MX,MY,MW,MH,30);ctx.clip();const g=ctx.createLinearGradient(0,MY,0,MY+MH);g.addColorStop(0,'#0a2a55');g.addColorStop(1,'#0d3a3a');ctx.fillStyle=g;ctx.fillRect(MX,MY,MW,MH);
+ ctx.fillStyle='rgba(30,100,200,.35)';ctx.beginPath();ctx.moveTo(MX,MY);ctx.lineTo(MX+MW,MY);ctx.lineTo(MX+MW,MY+70);for(let x=MX+MW;x>=MX;x-=40)ctx.lineTo(x,MY+60+Math.sin(x*.02)*16);ctx.fill();
+ ctx.strokeStyle='rgba(255,255,255,.07)';ctx.lineWidth=2;for(let i=0;i<13;i++){ctx.beginPath();ctx.moveTo(MX+i*80,MY);ctx.lineTo(MX+i*80,MY+MH);ctx.stroke()}for(let i=0;i<8;i++){ctx.beginPath();ctx.moveTo(MX,MY+i*80);ctx.lineTo(MX+MW,MY+i*80);ctx.stroke()}
+ ctx.strokeStyle='rgba(148,163,184,.25)';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(...pj([106.64,-6.13]));ctx.quadraticCurveTo(...pj([106.76,-6.17]),...pj([106.93,-6.16]));ctx.stroke();ctx.beginPath();ctx.moveTo(...pj([106.66,-6.24]));ctx.quadraticCurveTo(...pj([106.78,-6.22]),...pj([106.92,-6.25]));ctx.stroke();
+ const ap=pj([106.656,-6.126]);ctx.fillStyle=C.amber;ctx.beginPath();ctx.arc(ap[0],ap[1],9,0,7);ctx.fill();txt('BANDARA',ap[0]+16,ap[1]+9,24,C.amber,'700');
+ // legs
+ let done=0,cur=-1,kmNow=0;P.legs.forEach((L,i)=>{const s0=i*2,p=cl((u-s0)/1.5);const [x0,y0]=pj(L[2]),[x1,y1]=pj(L[3]);const cx=(x0+x1)/2,cy=Math.min(y0,y1)-60-i*6;
+  if(u>=s0){const k=E(p);const N=40;ctx.strokeStyle=C.green;ctx.lineWidth=7;ctx.shadowColor=C.green;ctx.shadowBlur=14;ctx.globalAlpha=a*(p>=1?.55:1);ctx.beginPath();
+   for(let j=0;j<=N*k;j++){const q=j/N,x=(1-q)*(1-q)*x0+2*(1-q)*q*cx+q*q*x1,y=(1-q)*(1-q)*y0+2*(1-q)*q*cy+q*q*y1;j?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=a;
+   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x0,y0,8,0,7);ctx.fill();
+   if(p>=1){const pp=E((u-s0-1.5)/.4);ctx.fillStyle=C.mint;ctx.beginPath();ctx.arc(x1,y1,14*(1+.6*(1-pp)),0,7);ctx.fill();ctx.globalAlpha=a*pp;txt(L[1].replace('Mall ','').replace('Stasiun ',''),x1+(x1>800?-20:20),y1-(i%2?-34:20),26,C.white,'700',x1>800?'right':'left');ctx.globalAlpha=a;done=i+1}
+   else{const q=k,x=(1-q)*(1-q)*x0+2*(1-q)*q*cx+q*q*x1,y=(1-q)*(1-q)*y0+2*(1-q)*q*cy+q*q*y1,q2=Math.min(1,q+.02),xx=(1-q2)*(1-q2)*x0+2*(1-q2)*q2*cx+q2*q2*x1,yy=(1-q2)*(1-q2)*y0+2*(1-q2)*q2*cy+q2*q2*y1;car(x,y,Math.atan2(yy-y,xx-x),1);cur=i}}
+  kmNow+=u>=s0?L[4]*E(p):0});
+ ctx.restore();rr(MX,MY,MW,MH,30);ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=3;ctx.stroke();txt('ilustrasi rute, bukan peta akurat',MX+MW-20,MY+MH-18,22,'rgba(203,213,225,.6)','500','right');
+ // counters
+ const tr=Math.min(P.trips,done+(cur>=0?1:0));txt('TRIP',300,380,32,C.dim,'700','center',6);txt(tr+' / '+P.trips,300,490,130,C.white,'900','center');
+ txt('JARAK',780,380,32,C.dim,'700','center',6);txt(kmNow.toFixed(1).replace('.',',')+' km',780,490,100,C.mint,'900','center');
+ // chips
+ P.legs.forEach((L,i)=>{const x=60+(i%3)*330,y=1240+Math.floor(i/3)*78,on=done>i;ctx.globalAlpha=a*(on?1:.28);ctx.fillStyle=on?'rgba(34,197,94,.22)':'rgba(255,255,255,.07)';rr(x,y,310,62,20);ctx.fill();txt((i+1)+'  '+L[1].replace('Mall ','').replace('Stasiun ','').slice(0,17),x+18,y+42,25,C.white,'700');ctx.globalAlpha=a});ctx.globalAlpha=1}
+function scene3(t){const a=S(t,14.9,15.5)*(1-S(t,29.4,30));ctx.globalAlpha=a;const p=S(t,16,26.5);const v=P.argo*p;
+ txt('ARGO HARI PERTAMA',W/2,420,40,C.mint,'800','center',6);
+ ctx.fillStyle='#02121a';rr(90,520,900,470,40);ctx.fill();ctx.strokeStyle='rgba(34,197,94,.7)';ctx.lineWidth=5;ctx.shadowColor=C.green;ctx.shadowBlur=30;ctx.stroke();ctx.shadowBlur=0;
+ txt('TOTAL ARGO',W/2,600,32,C.dim,'700','center',8);
+ const done=p>=1,flick=done?1:.82+.18*Math.sin(t*40);ctx.globalAlpha=a*flick;digit(fmt(v),W/2,810,142,done?C.white:C.green);ctx.globalAlpha=a;
+ ctx.fillStyle='rgba(34,197,94,.18)';rr(150,880,780,14,7);ctx.fill();ctx.fillStyle=C.green;rr(150,880,780*p,14,7);ctx.fill();
+ txt('berjalan sepanjang hari pertama',W/2,950,30,C.dim,'600','center');
+ const st=[[P.trips+' trip','TRIP'],[String(P.km).replace('.',',')+' km','JARAK'],[P.perKm+' /km','RATA-RATA']];
+ st.forEach((s,i)=>{const x=90+i*305,y=1080,k=S(t,19+i*.8,19.8+i*.8);ctx.globalAlpha=a*k;ctx.fillStyle='rgba(255,255,255,.08)';rr(x,y+(1-k)*30,290,190,28);ctx.fill();txt(s[0],x+145,y+(1-k)*30+95,52,C.white,'900','center');txt(s[1],x+145,y+(1-k)*30+150,26,C.dim,'700','center',5)});
+ ctx.globalAlpha=a;if(done){const k=S(t,26.6,27.4);ctx.globalAlpha=a*k;txt('Hari pertama selesai',W/2,1360,50,C.amber,'800','center');}
+ ctx.globalAlpha=1}
+function scene4(t){const a=S(t,29.8,30.5)*(1-S(t,44.2,44.9));ctx.globalAlpha=a;
+ const L=[['Enam penumpang.',31.2],['Satu mobil hijau.',34.2],['Tujuh puluh kilometer.',37.2],['Dari sinilah semuanya dimulai.',40.2]];
+ L.forEach((l,i)=>{const k=S(t,l[1],l[1]+.7);ctx.globalAlpha=a*k;txt(l[0],W/2,560+i*150+(1-k)*30,i==3?62:68,i==3?C.amber:C.white,'900','center')});ctx.globalAlpha=a;
+ // road parallax
+ ctx.fillStyle='#0b1b36';ctx.fillRect(0,1230,W,200);ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=6;ctx.setLineDash([60,50]);ctx.lineDashOffset=-(t*260)%110;ctx.beginPath();ctx.moveTo(0,1330);ctx.lineTo(W,1330);ctx.stroke();ctx.setLineDash([]);
+ for(let i=0;i<9;i++){const x=((i*260-t*120)%2340+2340)%2340-200;ctx.fillStyle='rgba(148,163,184,.25)';rr(x,1000+(i%3)*30,110,230-(i%3)*30,8);ctx.fill()}
+ const cx=140+S(t,30.5,44)*820;car(cx,1290,0,2.2,1.2);ctx.globalAlpha=1}
+function scene5(t){const a=S(t,44.6,45.3)*(1-S(t,54.4,55));ctx.globalAlpha=a;
+ txt('PROGRES SERI',W/2,470,36,C.dim,'800','center',7);ctx.fillStyle='rgba(255,255,255,.12)';rr(90,520,900,56,28);ctx.fill();ctx.fillStyle=C.green;rr(90,520,Math.max(56,900*P.n/P.total*S(t,45.2,47)),56,28);ctx.fill();txt(P.n+' dari '+P.total+' malam',W/2,650,64,C.white,'900','center');
+ const k=S(t,47,47.9);ctx.globalAlpha=a*k;txt(P.next,W/2,830+(1-k)*24,84,C.mint,'900','center');
+ const k2=S(t,48.6,49.5);ctx.globalAlpha=a*k2;ctx.fillStyle='rgba(255,255,255,.1)';rr(110,930,860,300,44);ctx.fill();
+ const ql=P.q.match(/.{1,28}(\s|$)/g)||[P.q];ql.slice(0,3).forEach((l,i)=>txt(l.trim(),W/2,1040+i*78,56,C.white,'800','center'));
+ ctx.globalAlpha=a*S(t,50,50.8);txt('Jawab di kolom komentar',W/2,1330,40,C.amber,'700','center');ctx.globalAlpha=1}
+function draw(t){ctx.clearRect(0,0,W,H);bg(t);header(t);scene1(t);scene2(t);scene3(t);scene4(t);scene5(t);caption(t);footer()}
+draw(0);window.DUR=DUR;
+</script></body></html>

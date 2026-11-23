@@ -34,11 +34,13 @@ export async function sha256Hex(text) {
 }
 
 export function getAdminPin(env) {
-  return String((env && env.ADMIN_PIN) || '140680').trim();
+  // Tanpa nilai cadangan: jika ADMIN_PIN belum diisi di Cloudflare, akses admin ditutup.
+  return String((env && env.ADMIN_PIN) || '').trim();
 }
 
 export function getTokenSecret(env) {
-  return String((env && env.SESSION_SECRET) || (env && env.ADMIN_PIN) || 'taksilangit-secret-2026');
+  // Tanpa nilai cadangan tertulis di kode. Jika kosong, token tidak dibuat/diterima.
+  return String((env && env.SESSION_SECRET) || (env && env.ADMIN_PIN) || '').trim();
 }
 
 function toBase64Url(str) {
@@ -69,6 +71,8 @@ async function hmacSign(payloadB64, secret) {
 }
 
 export async function createSessionToken(payloadObj, env) {
+  const secret = getTokenSecret(env);
+  if (!secret) throw new Error('Server belum dikonfigurasi (SESSION_SECRET kosong). Hubungi admin.');
   const exp = Date.now() + 1000 * 60 * 60 * 24 * 30; // 30 hari
   const payloadB64 = toBase64Url(JSON.stringify({ ...payloadObj, exp }));
   const sig = await hmacSign(payloadB64, getTokenSecret(env));
@@ -81,6 +85,7 @@ export async function verifySessionToken(request, env) {
   if (!token || !token.includes('.')) return null;
   const [payloadB64, sig] = token.split('.');
   if (!payloadB64 || !sig) return null;
+  if (!getTokenSecret(env)) return null;
   const expected = await hmacSign(payloadB64, getTokenSecret(env));
   if (sig !== expected) return null;
   try {

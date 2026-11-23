@@ -84,6 +84,17 @@
     </section>
 
     <main id="mainDash" class="hidden">
+      <section class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px">
+          <strong style="font-size:.98rem">📡 Pemantauan langsung</strong>
+          <span class="sub" id="monClock"></span>
+        </div>
+        <div class="grid4" id="mon"></div>
+        <div class="row" style="margin-top:10px">
+          <button type="button" id="notifBtn" class="btn-ghost">🔔 Aktifkan notifikasi pendaftar baru</button>
+          <span class="sub">Halaman ini menyegarkan diri tiap 30 detik selama terbuka.</span>
+        </div>
+      </section>
       <section class="card"><div class="grid4" id="stats"></div></section>
       <div class="row" style="justify-content:space-between;margin-bottom:10px">
         <select id="filterStatus">
@@ -141,11 +152,66 @@
       }).join('') : '<p class="sub">Belum ada pendaftar pada filter ini.</p>';
     }
 
+    let health = null, seenMax = null;
+
+    async function checkHealth() {
+      const t0 = Date.now();
+      try {
+        const r = await fetch('/api/health', { cache: 'no-store' });
+        health = await r.json();
+        health.rtt = Date.now() - t0;
+      } catch (e) {
+        health = { ok: false, error: 'Situs tidak merespons', rtt: Date.now() - t0 };
+      }
+    }
+
+    function renderMon() {
+      const h = health || {};
+      const pending = apps.filter((a) => (a.status || 'pending') === 'pending').length;
+      const newest = apps[0] ? String(apps[0].submitted_at || '').slice(0, 16).replace('T', ' ') : '-';
+      const cell = (l, v, good) => `<div class="stat"><span>${l}</span><b style="color:${good === false ? 'var(--bad)' : (good ? 'var(--ok)' : 'inherit')}">${v}</b></div>`;
+      $('mon').innerHTML =
+        cell('Situs', h.ok ? 'Normal' : 'Bermasalah', !!h.ok) +
+        cell('Database D1', h.db ? 'Terhubung' + (h.dbMs != null ? ' (' + h.dbMs + ' ms)' : '') : 'Putus', !!h.db) +
+        cell('Snapshot publik', h.snapshot && h.snapshot.exists ? 'Ada' : 'Belum ada', h.snapshot ? !!h.snapshot.exists : undefined) +
+        cell('Pendaftar menunggu', pending, pending ? undefined : true) +
+        cell('Pendaftar terbaru', newest) +
+        cell('Versi', h.version || '-');
+      $('monClock').textContent = 'Diperbarui ' + new Date().toLocaleTimeString('id-ID');
+    }
+
+    function notifyNew() {
+      const maxId = apps.reduce((m, a) => Math.max(m, Number(a.id) || 0), 0);
+      if (seenMax !== null && maxId > seenMax) {
+        const fresh = apps.filter((a) => Number(a.id) > seenMax && a.source !== 'campaign-interest-modal');
+        if (fresh.length) {
+          document.title = '(' + fresh.length + ') Pendaftar baru — Admin Taksi Langit';
+          try {
+            if ('Notification' in window && Notification.permission === 'granted') {
+              new Notification('Pendaftar baru: ' + fresh[0].name, { body: fresh.length > 1 ? '+' + (fresh.length - 1) + ' lainnya' : String(fresh[0].contact || '') });
+            }
+          } catch (e) {}
+        }
+      }
+      seenMax = maxId;
+    }
+
     async function load() {
       const d = await api('GET');
       apps = d.applications || [];
+      notifyNew();
+      await checkHealth();
       render();
+      renderMon();
     }
+
+    $('notifBtn').addEventListener('click', async () => {
+      try {
+        const p = await Notification.requestPermission();
+        $('notifBtn').textContent = p === 'granted' ? '🔔 Notifikasi aktif' : '🔕 Notifikasi tidak diizinkan';
+      } catch (e) { $('notifBtn').textContent = 'Browser tidak mendukung notifikasi'; }
+    });
+    setInterval(() => { if (adminPin && !$('mainDash').classList.contains('hidden')) load().catch(() => {}); }, 30000);
 
     async function enter() {
       try {

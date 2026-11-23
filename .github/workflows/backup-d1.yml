@@ -1,0 +1,20 @@
+name: Cadangan D1
+on:
+  schedule:
+    - cron: '17 20 * * *' # tiap hari 03.17 WIB
+  workflow_dispatch:
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ekspor database
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@3 d1 export taksilangit-db --remote --output=taksilangit-db.sql
+      - name: Simpan sebagai artefak (30 hari)
+        uses: actions/upload-artifact@v4
+        with:
+          name: d1-${{ github.run_id }}
+          path: taksilangit-db.sql
+          retention-days: 30

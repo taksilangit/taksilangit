@@ -1,4 +1,4 @@
-import { checkName, checkPhone, checkSimNumber, checkSimType } from './validasi.js?v=61';
+import { checkName, checkPhone, checkSimNumber, checkSimType } from './validasi.js?v=62';
 import {
   MITRA_SUBTABS,
   AIRPORT_WAVES,
@@ -8,7 +8,7 @@ import {
   SAFETY_CATEGORIES,
   SAFETY_ARTICLES,
   SAFETY_QUIZ
-} from './content-data.js?v=61';
+} from './content-data.js?v=62';
 import {
   getSavedLang,
   saveLang,
@@ -20,7 +20,7 @@ import {
   initPwaInstallHook,
   triggerPwaInstall,
   openCampaignInterestModal
-} from './extras-v27.js?v=61';
+} from './extras-v27.js?v=62';
 let EN_ARTICLE_MAP = {};
 let EN_QUIZ = [];
 let __tlEnLoaded = false;
@@ -34,7 +34,7 @@ function applyEnglishDomTranslation(root) {
 async function ensureEnglishLoaded() {
   if (__tlEnLoaded) return true;
   if (!__tlEnLoading) {
-    __tlEnLoading = import('./i18n-en.js?v=61')
+    __tlEnLoading = import('./i18n-en.js?v=62')
       .then((mod) => {
         EN_ARTICLE_MAP = mod.EN_ARTICLE_MAP || {};
         EN_QUIZ = mod.EN_QUIZ || [];
@@ -1052,7 +1052,7 @@ function ensureReconRoutesLoaded(onReady) {
   if (reconRoutesMod) return reconRoutesMod;
   if (!reconRoutesLoading) {
     reconRoutesLoading = true;
-    import('./routes-recon.js?v=61')
+    import('./routes-recon.js?v=62')
       .then((mod) => {
         reconRoutesMod = mod;
         reconRoutesLoading = false;
@@ -1066,7 +1066,7 @@ function ensureReconRoutesLoaded(onReady) {
 
 async function openEcoPosterModal(m) {
   try {
-    const mod = await import('./poster-gen.js?v=61');
+    const mod = await import('./poster-gen.js?v=62');
     mod.openEcoPosterModal(m, {
       esc,
       getTheme: () => currentTheme,
@@ -1089,7 +1089,7 @@ async function ensureRouteArchiveLoaded(rerenderFn) {
   if (__tlRouteArchive || __tlRouteArchiveLoading) return;
   __tlRouteArchiveLoading = true;
   try {
-    const r = await fetch('./routes-history.json?v=61', { cache: 'no-cache' });
+    const r = await fetch('./routes-history.json?v=62', { cache: 'no-cache' });
     if (r.ok) {
       const data = await r.json();
       __tlRouteArchive = data;
@@ -3082,7 +3082,7 @@ function mountPublic() {
           <div class="brand-row">
             <div class="tl-brand-mark">${TL_BRAND_SVG}</div>
             <div>
-              <h1>${m && m.name ? esc(m.name) : 'Green SM Airport Tracker'}</h1>
+              <p class="brand-name">${m && m.name ? esc(m.name) : 'Green SM Airport Tracker'}</p>
               <p id="pubBrandSub">${tr(ui.lang, 'brandSub')}</p>
             </div>
           </div>

@@ -419,8 +419,8 @@ const REGEX_RULES = [
     "From just 1 Green SM EV taxi: ±$1 tons CO₂ saved · $2 trees eq."
   ],
   [
-    "Terakhir diperbarui:\\s*(.+?)\\s*·\\s*Taksi Langit Bandara Soekarno-Hatta",
-    "Last updated: $1 · Taksi Langit · Soekarno-Hatta Airport"
+    "Terakhir diperbarui:\\s*(.+?)\\s*·\\s*Taksi Langit Bandara Soekarno-Hatta(?:\\s*·\\s*Versi\\s*(\\S+))?",
+    "Last updated: $1 · Taksi Langit · Soekarno-Hatta Airport · Version $2"
   ],
   [
     "Sedang Libur Cuti \\(s\\.d\\.\\s*([^)]+)\\)",

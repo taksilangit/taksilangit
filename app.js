@@ -1,14 +1,15 @@
-import { checkName, checkPhone, checkSimNumber, checkSimType } from './validasi.js?v=70';
+import { checkName, checkPhone, checkSimNumber, checkSimType } from './validasi.js?v=71';
 import {
   MITRA_SUBTABS,
   AIRPORT_WAVES,
+  ANTREAN_DATA,
   PHRASE_CATS,
   AIRPORT_PHRASES,
   VFE34_TROUBLESHOOT,
   SAFETY_CATEGORIES,
   SAFETY_ARTICLES,
   SAFETY_QUIZ
-} from './content-data.js?v=70';
+} from './content-data.js?v=71';
 import {
   getSavedLang,
   saveLang,
@@ -20,7 +21,7 @@ import {
   initPwaInstallHook,
   triggerPwaInstall,
   openCampaignInterestModal
-} from './extras-v27.js?v=70';
+} from './extras-v27.js?v=71';
 let EN_ARTICLE_MAP = {};
 let EN_QUIZ = [];
 let __tlEnLoaded = false;
@@ -34,7 +35,7 @@ function applyEnglishDomTranslation(root) {
 async function ensureEnglishLoaded() {
   if (__tlEnLoaded) return true;
   if (!__tlEnLoading) {
-    __tlEnLoading = import('./i18n-en.js?v=70')
+    __tlEnLoading = import('./i18n-en.js?v=71')
       .then((mod) => {
         EN_ARTICLE_MAP = mod.EN_ARTICLE_MAP || {};
         EN_QUIZ = mod.EN_QUIZ || [];
@@ -169,7 +170,65 @@ let state = {
   vis: JSON.parse(JSON.stringify(VIS_DEF)),
 };
 
-const APP_VERSION = 'v70';
+
+function aqBars(vals, labels, opt) {
+  const o = opt || {};
+  const max = Math.max.apply(null, vals);
+  const mn = Math.min.apply(null, vals);
+  return `<div class="aq-bars" role="img" aria-label="${esc(o.aria || 'Grafik')}">${vals.map((v, i) => {
+    const cls = v === mn ? 'aq-bar best' : v === max ? 'aq-bar worst' : 'aq-bar';
+    return `<div class="aq-col"><span class="aq-val">${v}</span><div class="${cls}" style="height:${Math.max(6, Math.round((v / max) * 100))}%"></div><span class="aq-lbl">${esc(labels[i])}</span></div>`;
+  }).join('')}</div>`;
+}
+
+function renderAntreanHtml() {
+  const D = ANTREAN_DATA;
+  const fmtN = (n) => Number(n).toLocaleString('id-ID');
+  let s = `<section class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <div><h2>Analisa Antrean Taksi Bandara Soetta</h2>
+      <p class="fineprint" style="margin:3px 0 0">Berapa lama sebenarnya antre di T1, T2, dan T3? Angka gabungan dari ${fmtN(D.kunjungan)} kunjungan antrean, ${esc(D.periode)}.</p></div>
+      <span class="hud-tag">Perkiraan</span>
+    </div>
+    <div class="aq-kpis">
+      <div class="aq-kpi"><b>${D.median} mnt</b><span>median tunggu</span></div>
+      ${D.terminal.map((t) => `<div class="aq-kpi"><b>${t.median} mnt</b><span>${esc(t.id)} · 10% terlama ${t.p90}+</span></div>`).join('')}
+    </div>
+  </section>`;
+  s += `<section class="panel"><h2>Waktu Tunggu per Jam Masuk</h2>
+    <p class="fineprint" style="margin:3px 0 0">Median menit, menurut jam saat taksi masuk antrean. Hijau = tercepat, merah = terlama.</p>
+    ${['T3', 'T2', 'T1'].map((k) => `<h3 class="aq-h3">${k}</h3>${aqBars(D.jam[k], D.jam.labels, { aria: 'Waktu tunggu ' + k + ' per jam' })}`).join('')}
+    <div class="wave-tip">💡 Pagi (06.00–12.00) paling lama, 25–36 menit. Sore sampai malam (16.00–21.00) paling cepat, sekitar 13–18 menit di T3.</div>
+  </section>`;
+  s += `<section class="panel"><h2>Hari Paling Cepat di T3</h2>
+    <p class="fineprint" style="margin:3px 0 0">Median menit per hari dalam seminggu.</p>
+    ${aqBars(D.hari.T3, D.hari.labels, { aria: 'Waktu tunggu T3 per hari' })}
+    <div class="wave-tip">💡 Jumat paling cepat (16 menit), Senin paling lambat (22 menit).</div>
+  </section>`;
+  s += `<section class="panel"><h2>Tren Bulanan</h2>
+    <p class="fineprint" style="margin:3px 0 0">Antrean makin ramai tetapi makin cepat. *Jun = 16–30 Jun, Nov = 1–23 Nov.</p>
+    <div class="aq-table-wrap"><table class="aq-table"><thead><tr><th>Bulan</th><th>Kunjungan/hari</th><th>Median</th><th>10% terlama</th><th>Pagi</th><th>Sore–malam</th></tr></thead><tbody>${
+      D.bulan.map((b) => `<tr><td>${esc(b.lbl)}</td><td>${fmtN(b.kunj)}</td><td><b>${b.median}</b></td><td>${b.p90}</td><td>${b.pagi}</td><td>${b.sore}</td></tr>`).join('')
+    }</tbody></table></div>
+    <div class="wave-tip">💡 Kunjungan harian naik sekitar 55% (411 → 636), sedangkan median tunggu turun dari 25 ke 18 menit.</div>
+  </section>`;
+  s += `<section class="panel"><h2>Tren Mingguan</h2>
+    <p class="fineprint" style="margin:3px 0 0">Median tunggu semua terminal per minggu (tanggal = hari Senin awal minggu).</p>
+    ${aqBars(D.minggu.median, D.minggu.labels, { aria: 'Median tunggu per minggu' })}
+    <div class="wave-tip">💡 Sejak awal Oktober tunggu stabil di 17–19 menit. Jumat malam sering ada tambahan unit dari bandara lain.</div>
+  </section>`;
+  s += `<section class="panel"><h2>Strategi Antre</h2>
+    <div class="step-list">
+      <div class="step-item"><span class="step-num">1</span><div class="step-body"><b>Hindari antre pagi bila bisa</b><p>Pukul 06.00–12.00 tunggu 25–36 menit di semua terminal.</p></div></div>
+      <div class="step-item"><span class="step-num">2</span><div class="step-body"><b>Incar pukul 16.00–21.00</b><p>Median tunggu 13–18 menit di T3, jendela paling efisien.</p></div></div>
+      <div class="step-item"><span class="step-num">3</span><div class="step-body"><b>Jumat malam paling lancar</b><p>Walau ada unit tambahan, tunggu justru paling pendek.</p></div></div>
+    </div>
+    <p class="fineprint">Perkiraan dari laporan koordinasi mitra, bukan data resmi Green SM. Antrean yang tidak dilaporkan tidak terhitung. Tidak memuat nomor lambung atau nama siapa pun.</p>
+  </section>`;
+  return s;
+}
+
+const APP_VERSION = 'v71';
 let ui = { metric: 'km', selDate: null, period: 'all', metric2: null, filterDate: '', areaGroup: 'all', tripFilter: 'all', tripMonth: '2026-11', tripLimit: 5, tripExpanded: false, routeMonth: 'all', routeQuery: '', routeLimit: 15, mstatExpanded: false, dearnMonth: '2026-10', dearnExpanded: false, mstatMetric: 'trips', selMstatPeriod: null, selDearnDate: null, tripSearch: '', editingTripId: null, zoneFilter: 'all', hasUnpublished: false, pubTab: 'misi-hijau', sceneTerm: 'T1', sceneSpeed: 'normal', scenePhaseIdx: 0, scenePaused: false, gmvFilter: 'all', homeRepTab: 'gmv', prestasiSubTab: 'gmv', trophyModalOpen: false, selBadgeId: null, ecoSimRoute: 'sudirman', selEcoMonth: null, safeCat: 'all', openSafeArtId: 'defensive-driving-3detik', safeSpeed: 60, safeRoad: 'dry', quizIdx: 0, quizAns: {}, safeDemoChk: [true, true, true, true, true], mitraSub: 'baterai', mitraBatPct: 65, mitraBatRoute: 'bekasi', mitraBatLoad: 'normal', mitraPhraseCat: 'pickup', mitraTargetNet: 10000000, mitraWorkDays: 24, lang: getSavedLang(), spkluZone: 'all' };
 let published = null;
 
@@ -1053,7 +1112,7 @@ function ensureReconRoutesLoaded(onReady) {
   if (reconRoutesMod) return reconRoutesMod;
   if (!reconRoutesLoading) {
     reconRoutesLoading = true;
-    import('./routes-recon.js?v=70')
+    import('./routes-recon.js?v=71')
       .then((mod) => {
         reconRoutesMod = mod;
         reconRoutesLoading = false;
@@ -1067,7 +1126,7 @@ function ensureReconRoutesLoaded(onReady) {
 
 async function openEcoPosterModal(m) {
   try {
-    const mod = await import('./poster-gen.js?v=70');
+    const mod = await import('./poster-gen.js?v=71');
     mod.openEcoPosterModal(m, {
       esc,
       getTheme: () => currentTheme,
@@ -1090,7 +1149,7 @@ async function ensureRouteArchiveLoaded(rerenderFn) {
   if (__tlRouteArchive || __tlRouteArchiveLoading) return;
   __tlRouteArchiveLoading = true;
   try {
-    const r = await fetch('./routes-history.json?v=70', { cache: 'no-cache' });
+    const r = await fetch('./routes-history.json?v=71', { cache: 'no-cache' });
     if (r.ok) {
       const data = await r.json();
       __tlRouteArchive = data;
@@ -2519,6 +2578,10 @@ function renderHome(m, el, banner) {
 
       // Direktori Titik SPKLU Strategis
       h += renderSpkluDirectoryHtml(ui.spkluZone);
+    }
+
+    if (mSub === 'antrean') {
+      h += renderAntreanHtml();
     }
 
     // --- MODUL 2: RITME JAM SIBUK & ROTASI TERMINAL ---

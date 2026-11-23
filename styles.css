@@ -25,3 +25,21 @@
 /* Cerita Pengendapan Taksi */
 
 .faq-item>summary{min-height:44px;display:flex;align-items:center}
+
+/* Antrean Bandara */
+.aq-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
+.aq-kpi{background:var(--accent-soft);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:2px}
+.aq-kpi b{font-family:var(--font-display);font-size:1.4rem;color:var(--accent-ink)}
+.aq-kpi span{font-size:.8rem;color:var(--muted)}
+.aq-h3{font-size:.9rem;margin:14px 0 4px;color:var(--muted)}
+.aq-bars{display:flex;align-items:flex-end;gap:3px;height:150px;margin-top:8px;padding-top:16px}
+.aq-col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px}
+.aq-bar{width:100%;background:var(--track);border-radius:4px 4px 0 0;min-height:4px;flex:0 0 auto;max-height:calc(100% - 38px)}
+.aq-bar.best{background:#1fa463}.aq-bar.worst{background:var(--bad)}
+.aq-val{font-size:.62rem;color:var(--muted);line-height:1}
+.aq-lbl{font-size:.62rem;color:var(--muted);line-height:1;white-space:nowrap}
+.aq-table-wrap{overflow-x:auto;margin-top:10px}
+.aq-table{width:100%;border-collapse:collapse;font-size:.85rem}
+.aq-table th,.aq-table td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.aq-table th:first-child,.aq-table td:first-child{text-align:left}
+.aq-table th{color:var(--muted);font-weight:600}

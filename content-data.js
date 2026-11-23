@@ -3,6 +3,7 @@
 export const MITRA_SUBTABS = [
   { id: 'baterai', ico: '🔋', lbl: 'Baterai EV' },
   { id: 'ritme', ico: '✈️', lbl: 'Ritme Terminal' },
+  { id: 'antrean', ico: '⏱️', lbl: 'Antrean Bandara' },
   { id: 'inggris', ico: '🗣️', lbl: 'Inggris Bandara' },
   { id: 'target', ico: '🎯', lbl: 'Target & Shift' },
   { id: 'rawat', ico: '🔧', lbl: 'Rawat VF e34' },
@@ -483,3 +484,35 @@ export const ECO_POSTER_STYLES = [
 ];
 
 
+
+// Analisa antrean bandara: angka gabungan dari laporan koordinasi mitra (16 Jun - 23 Nov 2026).
+// Perkiraan, bukan data resmi. Tidak memuat nomor lambung maupun nama siapa pun.
+export const ANTREAN_DATA = {
+  periode: '16 Jun – 23 Nov 2026',
+  kunjungan: 87234,
+  median: 20,
+  terminal: [
+    { id: 'T1', lbl: 'Terminal 1', median: 22, p90: 54 },
+    { id: 'T2', lbl: 'Terminal 2', median: 22, p90: 53 },
+    { id: 'T3', lbl: 'Terminal 3', median: 18, p90: 45 }
+  ],
+  jam: {
+    labels: ['06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23'],
+    T1: [28, 27, 32, 28, 28, 27, 29, 22, 23, 25, 20, 24, 21, 17, 16, 15, 13, 12],
+    T2: [27, 32, 29, 29, 30, 27, 25, 27, 21, 24, 24, 17, 18, 18, 14, 15, 14, 8],
+    T3: [25, 27, 31, 36, 26, 26, 23, 19, 15, 23, 18, 16, 16, 14, 13, 19, 23, 19]
+  },
+  hari: { labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'], T3: [22, 21, 20, 18, 16, 19, 17] },
+  bulan: [
+    { lbl: 'Jun*', kunj: 411, median: 25, p90: 59, pagi: 35, sore: 21 },
+    { lbl: 'Jul', kunj: 471, median: 23, p90: 54, pagi: 30, sore: 20 },
+    { lbl: 'Agu', kunj: 554, median: 20, p90: 49, pagi: 27, sore: 17 },
+    { lbl: 'Sep', kunj: 559, median: 20, p90: 51, pagi: 28, sore: 17 },
+    { lbl: 'Okt', kunj: 622, median: 19, p90: 45, pagi: 27, sore: 16 },
+    { lbl: 'Nov*', kunj: 636, median: 18, p90: 44, pagi: 26, sore: 15 }
+  ],
+  minggu: {
+    labels: ['15/6', '22/6', '6/7', '13/7', '20/7', '27/7', '3/8', '10/8', '17/8', '24/8', '31/8', '7/9', '14/9', '21/9', '28/9', '5/10', '12/10', '19/10', '26/10', '2/11', '9/11', '16/11'],
+    median: [25, 24, 23, 23, 22, 23, 21, 22, 18, 20, 21, 21, 21, 17, 21, 19, 19, 18, 19, 18, 18, 17]
+  }
+};

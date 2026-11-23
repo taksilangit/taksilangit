@@ -509,9 +509,11 @@ export const ANTREAN_DATA = {
   hari: { labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'], median: [113, 123, 115, 112, 97, 105, 87] },
   bulan: { labels: ['Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov'], tot: [146, 129, 100, 120, 93, 83], peng: [117, 93, 65, 78, 48, 36] },
   minggu: { labels: ["15/6", "22/6", "6/7", "13/7", "20/7", "27/7", "3/8", "10/8", "17/8", "24/8", "31/8", "7/9", "14/9", "21/9", "28/9", "5/10", "12/10", "19/10", "26/10", "2/11", "9/11", "16/11"], tot: [137, 149, 133, 131, 126, 122, 124, 127, 83, 86, 98, 134, 114, 119, 114, 94, 84, 97, 98, 76, 86, 84] },
-  arah: [
-    { lbl: 'Dikirim ke Kedatangan', median: 114 },
-    { lbl: 'Dikirim ke Keberangkatan', median: 105 }
+  // Dikirim ke terminal mana (semua menjemput di lobby kedatangan; T1 dan T2 antre dulu di hub taksi).
+  terminal: [
+    { id: 'T1', lbl: 'Terminal 1', share: 27, tot: 89, peng: 40, transit: 22, term: 20, le2: 74, pagi: 125, siang: 84, malam: 67 },
+    { id: 'T2', lbl: 'Terminal 2', share: 24, tot: 92, peng: 42, transit: 22, term: 21, le2: 76, pagi: 116, siang: 87, malam: 65 },
+    { id: 'T3', lbl: 'Terminal 3', share: 50, tot: 88, peng: 43, transit: 22, term: 18, le2: 75, pagi: 122, siang: 80, malam: 76 }
   ],
   // Tiba di pengendapan jam H: jam tamu (median), peluang dapat tamu sebelum 06.00 / 07.00 / 08.00 (%).
   pagi: [

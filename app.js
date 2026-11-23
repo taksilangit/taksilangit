@@ -1,4 +1,4 @@
-import { checkName, checkPhone, checkSimNumber, checkSimType } from './validasi.js?v=73';
+import { checkName, checkPhone, checkSimNumber, checkSimType } from './validasi.js?v=74';
 import {
   MITRA_SUBTABS,
   AIRPORT_WAVES,
@@ -9,7 +9,7 @@ import {
   SAFETY_CATEGORIES,
   SAFETY_ARTICLES,
   SAFETY_QUIZ
-} from './content-data.js?v=73';
+} from './content-data.js?v=74';
 import {
   getSavedLang,
   saveLang,
@@ -21,7 +21,7 @@ import {
   initPwaInstallHook,
   triggerPwaInstall,
   openCampaignInterestModal
-} from './extras-v27.js?v=73';
+} from './extras-v27.js?v=74';
 let EN_ARTICLE_MAP = {};
 let EN_QUIZ = [];
 let __tlEnLoaded = false;
@@ -35,7 +35,7 @@ function applyEnglishDomTranslation(root) {
 async function ensureEnglishLoaded() {
   if (__tlEnLoaded) return true;
   if (!__tlEnLoading) {
-    __tlEnLoading = import('./i18n-en.js?v=73')
+    __tlEnLoading = import('./i18n-en.js?v=74')
       .then((mod) => {
         EN_ARTICLE_MAP = mod.EN_ARTICLE_MAP || {};
         EN_QUIZ = mod.EN_QUIZ || [];
@@ -354,10 +354,22 @@ function renderAntreanHtml() {
     ${aqLine([{ v: D.minggu.tot }], D.minggu.labels, 'Tren waktu tunggu mingguan')}
     <div class="wave-tip">💡 Turun tajam sejak pertengahan Agustus; sejak Oktober stabil di 76–98 menit.</div>
   </section>`;
-  s += `<section class="panel aq-card"><h2>Dikirim ke Mana?</h2>
-    <p class="fineprint" style="margin:3px 0 0">Median menit total menurut tujuan pengiriman dari pengendapan.</p>
-    ${aqBars(D.arah.map((x) => x.median), D.arah.map((x) => x.lbl), 'Total tunggu menurut tujuan', '', true)}
-    <div class="wave-tip">💡 Dikirim ke Keberangkatan sedikit lebih cepat (105 menit) dibanding Kedatangan (114 menit).</div>
+  s += `<section class="panel aq-card"><h2>Dikirim ke Terminal Mana?</h2>
+    <p class="fineprint" style="margin:3px 0 0">Semua taksi menjemput di lobby kedatangan. Di T1 dan T2 antre dulu di hub taksi; di T3 langsung di area antrean T3. Median menit, Oktober–November.</p>
+    ${D.terminal.map((t) => `<div class="aq-trow"><div class="aq-trow-h"><b>${esc(t.lbl)}</b><span>${t.share}% dari pengiriman</span><em>${t.tot} mnt</em></div>
+      <div class="aq-split aq-anim"><i class="a" style="flex:${t.peng}"></i><i class="b" style="flex:${t.transit}"></i><i class="c" style="flex:${t.term}"></i></div>
+      <div class="aq-trow-f"><span>Pengendapan ${t.peng}</span><span>Ke terminal ${t.transit}</span><span>Antre ${t.id === 'T3' ? 'T3' : 'hub'} ${t.term}</span><span>${t.le2}% dalam 2 jam</span></div></div>`).join('')}
+    <div class="aq-legend"><span><u class="a"></u>Pengendapan</span><span><u class="b"></u>Perjalanan ke terminal</span><span><u class="c"></u>Antre di terminal</span></div>
+    <h3 class="aq-h3">Menurut jam tiba di pengendapan (median total, menit)</h3>
+    <div class="aq-table-wrap"><table class="aq-table"><thead><tr><th>Jam tiba</th>${D.terminal.map((t) => `<th>${t.id}</th>`).join('')}</tr></thead><tbody>${
+      [['Pagi 04.00–11.59', 'pagi'], ['Siang 12.00–17.59', 'siang'], ['Malam 18.00–23.59', 'malam']].map((r) => {
+        const vals = D.terminal.map((t) => t[r[1]]);
+        const mn = Math.min.apply(null, vals);
+        return `<tr><td>${r[0]}</td>${vals.map((v) => `<td>${v === mn ? '<b class="aq-best">' + v + '</b>' : v}</td>`).join('')}</tr>`;
+      }).join('')
+    }</tbody></table></div>
+    <div class="wave-tip">💡 Selisihnya kecil: total 88–92 menit di ketiga terminal. T3 sedikit lebih cepat secara keseluruhan, dan menerima separuh pengiriman. Malam hari T1 dan T2 lebih cepat (65–67 menit dibanding 76 di T3). Pagi hari T2 paling cepat (116 menit).</div>
+    <p class="fineprint">Tujuan ditentukan petugas pengendapan, jadi ini gambaran, bukan pilihan sendiri.</p>
   </section>`;
   s += `<section class="panel aq-card"><h2>Cara Membaca &amp; Seberapa Yakin?</h2>
     <div class="step-list">
@@ -370,7 +382,7 @@ function renderAntreanHtml() {
   return s;
 }
 
-const APP_VERSION = 'v73';
+const APP_VERSION = 'v74';
 
 (function aqObserver() {
   if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
@@ -1291,7 +1303,7 @@ function ensureReconRoutesLoaded(onReady) {
   if (reconRoutesMod) return reconRoutesMod;
   if (!reconRoutesLoading) {
     reconRoutesLoading = true;
-    import('./routes-recon.js?v=73')
+    import('./routes-recon.js?v=74')
       .then((mod) => {
         reconRoutesMod = mod;
         reconRoutesLoading = false;
@@ -1305,7 +1317,7 @@ function ensureReconRoutesLoaded(onReady) {
 
 async function openEcoPosterModal(m) {
   try {
-    const mod = await import('./poster-gen.js?v=73');
+    const mod = await import('./poster-gen.js?v=74');
     mod.openEcoPosterModal(m, {
       esc,
       getTheme: () => currentTheme,
@@ -1328,7 +1340,7 @@ async function ensureRouteArchiveLoaded(rerenderFn) {
   if (__tlRouteArchive || __tlRouteArchiveLoading) return;
   __tlRouteArchiveLoading = true;
   try {
-    const r = await fetch('./routes-history.json?v=73', { cache: 'no-cache' });
+    const r = await fetch('./routes-history.json?v=74', { cache: 'no-cache' });
     if (r.ok) {
       const data = await r.json();
       __tlRouteArchive = data;

@@ -804,7 +804,7 @@ export async function triggerPwaInstall(lang) {
 }
 
 // =========================================================================
-// 8. CAMPAIGN INTEREST SURVEY MODAL -> SAVES DIRECTLY TO WIX CMS `CampaignInterest`
+// 8. CAMPAIGN INTEREST SURVEY MODAL -> SAVES VIA D1 ADAPTER
 // =========================================================================
 export function openCampaignInterestModal(lang, cmsCallFn) {
   const existing = document.getElementById('campaignInterestModal');
@@ -921,6 +921,13 @@ export function openCampaignInterestModal(lang, cmsCallFn) {
         savedToCloud = true;
       }
     } catch (err) {
+      // Data ditolak server (mis. nama/kontak tidak valid): tampilkan alasannya, jangan pura-pura berhasil.
+      if (err && err.validation) {
+        statusMsg.textContent = err.message;
+        submitBtn.disabled = false;
+        submitBtn.textContent = isEn ? '🚀 Submit & Save Response' : '🚀 Kirim & Simpan Jawaban';
+        return;
+      }
       // Save locally as backup if network/cloud temporarily unreachable
       try {
         const key = 'tl_campaign_interest_backup_v1';
@@ -934,7 +941,7 @@ export function openCampaignInterestModal(lang, cmsCallFn) {
       <div style="font-size:2rem;line-height:1">🌿</div>
       <b>${isEn ? 'Thank You! Response Saved' : 'Terima Kasih! Data Anda Tersimpan'}</b>
       <p>${savedToCloud
-        ? (isEn ? 'Your interest response has been recorded in Wix Cloud CMS. We appreciate your support for zero-emission mobility!' : 'Jawaban Anda telah tersimpan di Wix Cloud CMS. Terima kasih atas dukungan Anda untuk gerakan langit biru!')
+        ? (isEn ? 'Your interest response has been recorded in our database. We appreciate your support for zero-emission mobility!' : 'Jawaban Anda telah tersimpan di database kami. Terima kasih atas dukungan Anda untuk gerakan langit biru!')
         : (isEn ? 'Your response has been saved on your device. Thank you for your support!' : 'Jawaban Anda tercatat dengan baik. Terima kasih atas dukungan Anda!')}</p>
       <button type="button" class="eco-cta-primary" id="icDoneBtn">${isEn ? 'Done' : 'Selesai'}</button>
     </div>`;

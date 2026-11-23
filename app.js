@@ -1,4 +1,4 @@
-import { checkName, checkPhone, checkSimNumber, checkSimType } from './validasi.js?v=63';
+import { checkName, checkPhone, checkSimNumber, checkSimType } from './validasi.js?v=64';
 import {
   MITRA_SUBTABS,
   AIRPORT_WAVES,
@@ -8,7 +8,7 @@ import {
   SAFETY_CATEGORIES,
   SAFETY_ARTICLES,
   SAFETY_QUIZ
-} from './content-data.js?v=63';
+} from './content-data.js?v=64';
 import {
   getSavedLang,
   saveLang,
@@ -20,7 +20,7 @@ import {
   initPwaInstallHook,
   triggerPwaInstall,
   openCampaignInterestModal
-} from './extras-v27.js?v=63';
+} from './extras-v27.js?v=64';
 let EN_ARTICLE_MAP = {};
 let EN_QUIZ = [];
 let __tlEnLoaded = false;
@@ -34,7 +34,7 @@ function applyEnglishDomTranslation(root) {
 async function ensureEnglishLoaded() {
   if (__tlEnLoaded) return true;
   if (!__tlEnLoading) {
-    __tlEnLoading = import('./i18n-en.js?v=63')
+    __tlEnLoading = import('./i18n-en.js?v=64')
       .then((mod) => {
         EN_ARTICLE_MAP = mod.EN_ARTICLE_MAP || {};
         EN_QUIZ = mod.EN_QUIZ || [];
@@ -171,6 +171,7 @@ let state = {
 
 let ui = { metric: 'km', selDate: null, period: 'all', metric2: null, filterDate: '', areaGroup: 'all', tripFilter: 'all', tripMonth: '2026-11', tripLimit: 5, tripExpanded: false, routeMonth: 'all', routeQuery: '', routeLimit: 15, mstatExpanded: false, dearnMonth: '2026-10', dearnExpanded: false, mstatMetric: 'trips', selMstatPeriod: null, selDearnDate: null, tripSearch: '', editingTripId: null, zoneFilter: 'all', hasUnpublished: false, pubTab: 'misi-hijau', sceneTerm: 'T1', sceneSpeed: 'normal', scenePhaseIdx: 0, scenePaused: false, gmvFilter: 'all', homeRepTab: 'gmv', prestasiSubTab: 'gmv', trophyModalOpen: false, selBadgeId: null, ecoSimRoute: 'sudirman', selEcoMonth: null, safeCat: 'all', openSafeArtId: 'defensive-driving-3detik', safeSpeed: 60, safeRoad: 'dry', quizIdx: 0, quizAns: {}, safeDemoChk: [true, true, true, true, true], mitraSub: 'baterai', mitraBatPct: 65, mitraBatRoute: 'bekasi', mitraBatLoad: 'normal', mitraPhraseCat: 'pickup', mitraTargetNet: 10000000, mitraWorkDays: 24, lang: getSavedLang(), spkluZone: 'all' };
 let published = null;
+let netizenItems = null; // usulan netizen (dari /api/netizen)
 
 
 try {
@@ -1052,7 +1053,7 @@ function ensureReconRoutesLoaded(onReady) {
   if (reconRoutesMod) return reconRoutesMod;
   if (!reconRoutesLoading) {
     reconRoutesLoading = true;
-    import('./routes-recon.js?v=63')
+    import('./routes-recon.js?v=64')
       .then((mod) => {
         reconRoutesMod = mod;
         reconRoutesLoading = false;
@@ -1066,7 +1067,7 @@ function ensureReconRoutesLoaded(onReady) {
 
 async function openEcoPosterModal(m) {
   try {
-    const mod = await import('./poster-gen.js?v=63');
+    const mod = await import('./poster-gen.js?v=64');
     mod.openEcoPosterModal(m, {
       esc,
       getTheme: () => currentTheme,
@@ -1089,7 +1090,7 @@ async function ensureRouteArchiveLoaded(rerenderFn) {
   if (__tlRouteArchive || __tlRouteArchiveLoading) return;
   __tlRouteArchiveLoading = true;
   try {
-    const r = await fetch('./routes-history.json?v=63', { cache: 'no-cache' });
+    const r = await fetch('./routes-history.json?v=64', { cache: 'no-cache' });
     if (r.ok) {
       const data = await r.json();
       __tlRouteArchive = data;
@@ -1337,6 +1338,7 @@ function renderHome(m, el, banner) {
   pubTabs.push({ id: 'rute', lbl: tLbl.rute, ico: '🗺️' });
   if (hasMonthlyStats) pubTabs.push({ id: 'statistik', lbl: tLbl.statistik, ico: '📊' });
   pubTabs.push({ id: 'prestasi', lbl: tLbl.prestasi, ico: '🏆' });
+  pubTabs.push({ id: 'netizen', lbl: 'Dibangun Netizen', ico: '🏗️' });
 
   const curTab = pubTabs.some((tb) => tb.id === ui.pubTab) ? ui.pubTab : 'misi-hijau';
 
@@ -2716,6 +2718,26 @@ function renderHome(m, el, banner) {
     ['.mstat-bars', bodyHost.querySelector('.mstat-bars')],
     ['.eco-chart-bars', bodyHost.querySelector('.eco-chart-bars')]
   ].map(([sel, node]) => [sel, node ? node.scrollLeft : null]);
+  if (curTab === 'netizen') {
+    const stLbl = { dibangun: '✅ Sudah dibangun', dikerjakan: '🛠️ Sedang dikerjakan', diusulkan: '💡 Diusulkan' };
+    const list = Array.isArray(netizenItems) ? netizenItems : [];
+    h += `<section class="panel panel-anim-outline">
+      <div class="kicker">🏗️ Dibangun Netizen</div>
+      <h2 style="margin:4px 0 6px">Taksi Langit dibangun oleh netizen Indonesia</h2>
+      <p class="fineprint" style="margin:0 0 10px">Tulis usulan kontenmu di kolom komentar TikTok, Instagram, atau YouTube @taksi.langit. Usulan terbaik dipilih, dibangun, lalu dicatat di sini lengkap dengan nama pengusulnya.</p>
+      <ol class="fineprint" style="margin:0 0 10px;padding-left:18px"><li>Netizen mengusulkan di kolom komentar.</li><li>Usulan dipilih dan diurutkan.</li><li>Usulan yang dipilih dibangun menjadi konten di situs ini.</li><li>Hasilnya dicatat di bawah ini.</li></ol>
+      <p class="fineprint" style="margin:0"><b>Catatan:</b> ini proyek komunitas mitra pengemudi, bukan situs resmi Green SM.</p>
+    </section>
+    <section class="panel">
+      <div class="kicker">Catatan pembangunan</div>
+      ${list.length ? list.map((it) => `<div class="item" style="padding:10px 0;border-top:1px solid var(--line)">
+        <div><b>${esc(it.title)}</b></div>
+        <div class="fineprint" style="margin:2px 0">${stLbl[it.status] || ''}${it.by ? ' · usulan ' + esc(it.by) : ''}${it.platform ? ' via ' + esc(it.platform) : ''}${it.date ? ' · ' + esc(it.date) : ''}</div>
+        ${it.note ? `<div class="fineprint" style="margin:0">${esc(it.note)}</div>` : ''}
+      </div>`).join('') : '<p class="fineprint" style="margin:6px 0 0">Belum ada usulan yang dibangun. Jadilah yang pertama: tulis usulanmu di komentar!</p>'}
+    </section>`;
+  }
+
   bodyHost.innerHTML = h;
   for (let __i = 0; __i < __savedHScrolls.length; __i++) {
     const [__sel, __sl] = __savedHScrolls[__i];
@@ -3390,6 +3412,11 @@ async function boot() {
     await loadPublicSnapshot();
   } catch (e) {}
   mountPublic();
+  try {
+    const r = await fetch('/api/netizen', { cache: 'no-store' });
+    const d = await r.json();
+    if (d && Array.isArray(d.items)) { netizenItems = d.items; mountPublic(); }
+  } catch (e) {}
 }
 
 

@@ -1,6 +1,6 @@
 // Taksi Langit — Lazy-Loaded 9:16 Clean Energy Poster Generator (v36)
-import { ECO_POSTER_STYLES } from './content-data.js?v=63';
-import { applyEnglishDomTranslation } from './i18n-en.js?v=63';
+import { ECO_POSTER_STYLES } from './content-data.js?v=64';
+import { applyEnglishDomTranslation } from './i18n-en.js?v=64';
 
 function drawRoundedRect(ctx, x, y, w, h, r) {
   const rad = Math.min(r, w / 2, h / 2);

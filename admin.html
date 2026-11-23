@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Admin Taksi Langit — Pendaftaran &amp; Mitra D1</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <meta name="theme-color" content="#0b1f29" />
+  <style>
+    :root {
+      --bg: #f4f8fa; --surface: #ffffff; --fg: #0b1f29; --muted: #556b74;
+      --line: #dbe7ec; --accent: #18c5f0; --accent-ink: #087f9c; --gold: #e5a800;
+      --ok: #0d9468; --bad: #d93025; --radius: 14px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #07151c; --surface: #0e222d; --fg: #eef7fa; --muted: #8ea9b5;
+        --line: #1d3846; --accent: #18c5f0; --accent-ink: #3ad7ff; --gold: #ffd200;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.5; }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 16px 14px 48px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo { width: 40px; height: 40px; border-radius: 10px; background: #0b1f29; display: grid; place-items: center; font-weight: 800; color: #18c5f0; font-size: 16px; border: 1px solid rgba(24,197,240,.35); }
+    .logo span { color: #ffd200; }
+    h1 { margin: 0; font-size: 1.15rem; }
+    .sub { margin: 0; font-size: .8rem; color: var(--muted); }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+    .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .stat { padding: 12px; border-radius: 12px; background: rgba(24,197,240,.08); border: 1px solid var(--line); }
+    .stat span { display: block; font-size: .75rem; color: var(--muted); }
+    .stat b { font-size: 1.2rem; display: block; margin-top: 2px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    input, select, button { font: inherit; border-radius: 10px; border: 1px solid var(--line); padding: 9px 12px; background: var(--surface); color: var(--fg); }
+    input:focus, select:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    button { cursor: pointer; font-weight: 600; transition: .15s; }
+    .btn-primary { background: #0b1f29; color: #ffffff; border-color: #0b1f29; }
+    .btn-primary:hover { opacity: .9; }
+    .btn-ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .btn-wa { background: #16a34a; color: #fff; border-color: #16a34a; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 9px 12px; border-radius: 10px; font-weight: 600; font-size: .9rem; }
+    .btn-bad { background: transparent; color: var(--bad); border-color: rgba(217,48,37,.4); }
+    .btn-ghost { background: transparent; color: var(--muted); }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tabs button[aria-pressed="true"] { background: var(--accent-ink); color: #fff; border-color: var(--accent-ink); }
+    .item { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .item-top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
+    .badge { font-size: .72rem; font-weight: 700; padding: 3px 8px; border-radius: 99px; text-transform: uppercase; }
+    .b-pending { background: rgba(229,168,0,.18); color: var(--gold); }
+    .b-approved { background: rgba(13,148,104,.16); color: var(--ok); }
+    .b-rejected { background: rgba(217,48,37,.15); color: var(--bad); }
+    .meta { font-size: .84rem; color: var(--muted); margin: 4px 0 8px; }
+    .cred-box { background: rgba(13,148,104,.12); border: 1px solid var(--ok); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+    .err { color: var(--bad); font-size: .85rem; margin-top: 8px; }
+    .hidden { display: none !important; }
+    a.nav-link { color: var(--accent-ink); text-decoration: none; font-size: .85rem; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">T<span>L</span></div>
+        <div>
+          <h1>Admin Taksi Langit</h1>
+          <p class="sub">Kelola Pendaftar &amp; Akun Mitra Cloudflare D1</p>
+        </div>
+      </div>
+      <div class="row">
+        <a class="nav-link" href="/">← Beranda</a>
+        <a class="nav-link" href="/mitra.html">Portal Mitra</a>
+        <button id="logoutBtn" class="btn-ghost hidden" type="button">Keluar</button>
+      </div>
+    </header>
+
+    <!-- Login PIN -->
+    <section id="loginCard" class="card">
+      <h2 style="margin:0 0 6px;font-size:1.05rem">🔒 Masuk Panel Admin</h2>
+      <p class="sub" style="margin-bottom:12px">Masukkan PIN Admin (atur variabel <code>ADMIN_PIN</code> di Cloudflare Pages; bawaan: <code>140680</code>).</p>
+      <form id="loginForm" class="row">
+        <input id="pinInput" type="password" inputmode="numeric" placeholder="Masukkan PIN Admin" required style="flex:1;min-width:180px" />
+        <button type="submit" class="btn-primary">Buka Panel</button>
+      </form>
+      <div id="loginErr" class="err"></div>
+    </section>
+
+    <!-- Dashboard -->
+    <main id="mainDash" class="hidden">
+      <div id="credAlert" class="cred-box hidden"></div>
+
+      <section class="card">
+        <div class="grid4" id="commStats"></div>
+      </section>
+
+      <div class="tabs">
+        <button type="button" data-tab="apps" aria-pressed="true">📝 Pendaftar Masuk (<span id="cntPending">0</span>)</button>
+        <button type="button" data-tab="users" aria-pressed="false">🚕 Mitra Aktif (<span id="cntUsers">0</span>)</button>
+        <button type="button" data-tab="add" aria-pressed="false">➕ Tambah Mitra Manual</button>
+        <button type="button" id="refreshBtn" class="btn-ghost">↻ Segarkan</button>
+      </div>
+
+      <!-- Tab Pendaftar -->
+      <section id="tabApps" class="card">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <strong style="font-size:.98rem">Daftar Formulir Masuk</strong>
+          <select id="filterStatus">
+            <option value="all">Semua Status</option>
+            <option value="pending">Pending (Menunggu)</option>
+            <option value="approved">Disetujui</option>
+            <option value="rejected">Ditolak</option>
+          </select>
+        </div>
+        <div id="appsList"></div>
+      </section>
+
+      <!-- Tab Mitra Aktif -->
+      <section id="tabUsers" class="card hidden">
+        <strong style="font-size:.98rem;display:block;margin-bottom:10px">Daftar Mitra Aktif</strong>
+        <div id="usersList"></div>
+      </section>
+
+      <!-- Tab Tambah Manual -->
+      <section id="tabAdd" class="card hidden">
+        <strong style="font-size:.98rem;display:block;margin-bottom:10px">Buat Akun Mitra Baru Secara Langsung</strong>
+        <form id="addUserForm" style="display:grid;gap:10px;max-width:440px">
+          <input name="name" placeholder="Nama Lengkap Mitra *" required />
+          <input name="phone" type="tel" placeholder="Nomor HP / WhatsApp (08xxx) *" required />
+          <input name="fleetCode" placeholder="Kode Armada (opsional, mis. CG 10350)" />
+          <input name="plateNumber" placeholder="Nomor Polisi (opsional, mis. B 805 GSM)" />
+          <input name="pin" inputmode="numeric" maxlength="6" placeholder="PIN 6 digit (kosongkan untuk acak otomatis)" />
+          <button type="submit" class="btn-primary">Buat Akun Mitra</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const PIN_KEY = 'tl_admin_pin_session';
+    let adminPin = sessionStorage.getItem(PIN_KEY) || '';
+    let stateData = { applications: [], users: [], community: {} };
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const rp = (n) => 'Rp ' + Math.round(Number(n || 0)).toLocaleString('id-ID');
+
+    async function api(method, body) {
+      const res = await fetch('/api/admin', {
+        method,
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Pin': adminPin },
+        body: body ? JSON.stringify(body) : undefined
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.ok === false) throw new Error(data.error || 'Terjadi kesalahan.');
+      return data;
+    }
+
+    function showCredBox(user, pin) {
+      const origin = location.origin;
+      const waNum = String(user.phone || '').replace(/^0/, '62').replace(/[^0-9]/g, '');
+      const waText = encodeURIComponent(
+        `Halo ${user.name}! Akun Portal Mitra Taksi Langit Anda sudah aktif.
+
+` +
+        `Link Masuk: ${origin}/mitra.html
+` +
+        `No HP: ${user.phone}
+` +
+        `PIN 6 Digit: ${pin}
+` +
+        `Profil Publik Anda: ${origin}/mitra.html?u=${user.username}
+
+` +
+        `Silakan login untuk mulai mencatat shift harian & pantau Misi Hijau EV!`
+      );
+      $('credAlert').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:start;gap:8px">
+          <div>
+            <strong>✅ Akun Mitra Siap Digunakan!</strong>
+            <div class="meta" style="color:var(--fg)">
+              Nama: <b>${esc(user.name)}</b> · Username: <b>@${esc(user.username)}</b><br/>
+              No HP: <b>${esc(user.phone)}</b> · PIN Login: <b style="font-size:1.1rem">${esc(pin)}</b>
+            </div>
+            <a class="btn-wa" target="_blank" rel="noopener" href="https://wa.me/${waNum}?text=${waText}">💬 Kirim Info Login via WhatsApp</a>
+          </div>
+          <button type="button" class="btn-ghost" onclick="document.getElementById('credAlert').classList.add('hidden')">✕</button>
+        </div>`;
+      $('credAlert').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderAll() {
+      const c = stateData.community || {};
+      $('commStats').innerHTML = `
+        <div class="stat"><span>Mitra Aktif</span><b>${c.activeUsers || 0} driver</b></div>
+        <div class="stat"><span>Total Trip Komunitas</span><b>${Number(c.totalTrips || 0).toLocaleString('id-ID')} trip</b></div>
+        <div class="stat"><span>Total Jarak EV</span><b>${Number(c.totalKm || 0).toLocaleString('id-ID')} km</b></div>
+        <div class="stat"><span>CO₂ Dihemat</span><b>${Number(c.co2SavedKg || 0).toLocaleString('id-ID')} kg</b></div>
+      `;
+
+      const pendingCount = (stateData.applications || []).filter((a) => (a.status || 'pending') === 'pending').length;
+      $('cntPending').textContent = pendingCount;
+      $('cntUsers').textContent = (stateData.users || []).length;
+
+      const f = $('filterStatus').value;
+      const list = (stateData.applications || []).filter((a) => f === 'all' || (a.status || 'pending') === f);
+      $('appsList').innerHTML = list.length ? list.map((a) => {
+        const st = a.status || 'pending';
+        const bCls = st === 'approved' ? 'b-approved' : (st === 'rejected' ? 'b-rejected' : 'b-pending');
+        return `<div class="item">
+          <div class="item-top">
+            <div><b>${esc(a.name)}</b> · <span>${esc(a.contact)}</span></div>
+            <span class="badge ${bCls}">${esc(st)}</span>
+          </div>
+          <div class="meta">
+            ${a.sim_type || a.sim_number ? `SIM: <b>${esc(a.sim_type)} ${esc(a.sim_number)}</b> · ` : ''}
+            Sumber: ${esc(a.source || '-')} · ${esc(String(a.submitted_at || '').slice(0, 16).replace('T', ' '))}<br/>
+            ${esc(a.message || '')}
+          </div>
+          <div class="row">
+            ${st !== 'approved' ? `<button type="button" class="btn-ok" data-approve="${a.id}">✓ Setujui &amp; Buat Akun</button>` : ''}
+            ${st === 'pending' ? `<button type="button" class="btn-bad" data-reject="${a.id}">Tolak</button>` : ''}
+            <button type="button" class="btn-ghost" data-del-app="${a.id}">Hapus</button>
+          </div>
+        </div>`;
+      }).join('') : '<p class="sub">Belum ada data pendaftar pada filter ini.</p>';
+
+      $('usersList').innerHTML = (stateData.users || []).length ? stateData.users.map((u) => `
+        <div class="item">
+          <div class="item-top">
+            <div><b>${esc(u.name)}</b> <span class="sub">@${esc(u.username)}</span></div>
+            <a class="nav-link" target="_blank" href="/mitra.html?u=${encodeURIComponent(u.username)}">Profil Publik ↗</a>
+          </div>
+          <div class="meta">
+            HP: <b>${esc(u.phone)}</b> ${u.fleet_code ? '· Armada: ' + esc(u.fleet_code) : ''}<br/>
+            Rekap: <b>${u.total_trips || 0} trip</b> · <b>${Math.round(u.total_km || 0)} km</b> · Bersih Murni <b>${rp(u.total_pure_net)}</b>
+          </div>
+          <div class="row">
+            <button type="button" class="btn-ghost" data-reset-pin="${u.id}" data-uname="${esc(u.name)}" data-uphone="${esc(u.phone)}" data-uuser="${esc(u.username)}">🔑 Reset PIN Baru</button>
+          </div>
+        </div>`).join('') : '<p class="sub">Belum ada akun mitra aktif.</p>';
+    }
+
+    async function loadDashboard() {
+      const data = await api('GET');
+      stateData = data;
+      $('loginCard').classList.add('hidden');
+      $('mainDash').classList.remove('hidden');
+      $('logoutBtn').classList.remove('hidden');
+      renderAll();
+    }
+
+    $('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('loginErr').textContent = '';
+      adminPin = $('pinInput').value.trim();
+      try {
+        await loadDashboard();
+        sessionStorage.setItem(PIN_KEY, adminPin);
+      } catch (err) {
+        $('loginErr').textContent = err.message;
+      }
+    });
+
+    $('logoutBtn').addEventListener('click', () => {
+      sessionStorage.removeItem(PIN_KEY);
+      adminPin = '';
+      location.reload();
+    });
+
+    $('filterStatus').addEventListener('change', renderAll);
+    $('refreshBtn').addEventListener('click', loadDashboard);
+
+    document.querySelectorAll('[data-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const t = btn.getAttribute('data-tab');
+        document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-pressed', b === btn));
+        $('tabApps').classList.toggle('hidden', t !== 'apps');
+        $('tabUsers').classList.toggle('hidden', t !== 'users');
+        $('tabAdd').classList.toggle('hidden', t !== 'add');
+      });
+    });
+
+    document.addEventListener('click', async (e) => {
+      const appBtn = e.target.closest('[data-approve]');
+      if (appBtn) {
+        appBtn.disabled = true;
+        try {
+          const res = await api('POST', { action: 'approve', id: Number(appBtn.getAttribute('data-approve')) });
+          await loadDashboard();
+          if (res.generatedPin && res.user) showCredBox(res.user, res.generatedPin);
+          else if (res.message) alert(res.message);
+        } catch (err) { alert(err.message); appBtn.disabled = false; }
+        return;
+      }
+      const rejBtn = e.target.closest('[data-reject]');
+      if (rejBtn) {
+        if (!confirm('Tandai pendaftaran ini sebagai Ditolak?')) return;
+        await api('POST', { action: 'reject', id: Number(rejBtn.getAttribute('data-reject')) });
+        await loadDashboard();
+        return;
+      }
+      const delBtn = e.target.closest('[data-del-app]');
+      if (delBtn) {
+        if (!confirm('Hapus permanen data pendaftaran ini?')) return;
+        await api('POST', { action: 'delete_app', id: Number(delBtn.getAttribute('data-del-app')) });
+        await loadDashboard();
+        return;
+      }
+      const rstBtn = e.target.closest('[data-reset-pin]');
+      if (rstBtn) {
+        if (!confirm('Buat PIN 6 digit baru untuk mitra ini?')) return;
+        const res = await api('POST', { action: 'reset_pin', userId: Number(rstBtn.getAttribute('data-reset-pin')) });
+        showCredBox({
+          name: rstBtn.getAttribute('data-uname'),
+          phone: rstBtn.getAttribute('data-uphone'),
+          username: rstBtn.getAttribute('data-uuser')
+        }, res.generatedPin);
+      }
+    });
+
+    $('addUserForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      try {
+        const res = await api('POST', {
+          action: 'create_user',
+          name: fd.get('name'),
+          phone: fd.get('phone'),
+          fleetCode: fd.get('fleetCode'),
+          plateNumber: fd.get('plateNumber'),
+          pin: fd.get('pin')
+        });
+        e.target.reset();
+        await loadDashboard();
+        showCredBox(res.user, res.generatedPin);
+      } catch (err) { alert(err.message); }
+    });
+
+    if (adminPin) {
+      loadDashboard().catch(() => {
+        sessionStorage.removeItem(PIN_KEY);
+        adminPin = '';
+      });
+    }
+  </script>
+</body>
+</html>

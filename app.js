@@ -1392,10 +1392,13 @@ async function handleMitraJoinFormSubmit(form, sourceTag) {
   };
 
   try {
-    await cmsCall('/wix-data/v2/items', {
-      dataCollectionId: 'CampaignInterest',
-      dataItem: { data: payload }
+    const res = await fetch('/api/daftar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
     });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok || out.ok === false) throw new Error(out.error || 'Gagal menyimpan ke Cloudflare D1');
   } catch (err) {
     try {
       const key = 'tl_mitra_join_backup_v1';
@@ -1534,7 +1537,7 @@ function renderHome(m, el, banner) {
       </div>
       <div class="hero-hud-bottom">
         <div class="op-status"><span class="op-dot ${opCls}" aria-hidden="true"></span><span>Status: <b>${esc(op.label)}</b></span></div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button type="button" class="pwa-install-btn" data-pwa-install="1">📲 ${tr(ui.lang, 'installBtn')}</button><button type="button" class="share-btn mitra-join-hero-btn" data-open-mitra-modal="1">🚕 <span>Gabung Jadi Mitra Driver</span></button></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button type="button" class="pwa-install-btn" data-pwa-install="1">📲 ${tr(ui.lang, 'installBtn')}</button><button type="button" class="share-btn mitra-join-hero-btn" data-open-mitra-modal="1">🚕 <span>Gabung Jadi Mitra Driver</span></button><a class="share-btn" href="/mitra.html" style="text-decoration:none">👤 <span>Portal Mitra</span></a></div>
       </div>
     </div>
   </section>`;
@@ -3092,7 +3095,18 @@ function homeEvents(el, rawRerender) {
     }
 
     if (t.getAttribute('data-open-interest')) {
-      openCampaignInterestModal(ui.lang, cmsCall);
+      const d1InterestAdapter = async (_path, body) => {
+        const itemData = (body && body.dataItem && body.dataItem.data) ? body.dataItem.data : (body || {});
+        const res = await fetch('/api/daftar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...itemData, source: itemData.source || 'campaign-interest-modal' })
+        });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok || out.ok === false) throw new Error(out.error || 'Gagal menyimpan ke Cloudflare D1');
+        return out;
+      };
+      openCampaignInterestModal(ui.lang, d1InterestAdapter);
       return;
     }
 

@@ -921,6 +921,13 @@ export function openCampaignInterestModal(lang, cmsCallFn) {
         savedToCloud = true;
       }
     } catch (err) {
+      // Data ditolak server (mis. nama/kontak tidak valid): tampilkan alasannya, jangan pura-pura berhasil.
+      if (err && err.validation) {
+        statusMsg.textContent = err.message;
+        submitBtn.disabled = false;
+        submitBtn.textContent = isEn ? '🚀 Submit & Save Response' : '🚀 Kirim & Simpan Jawaban';
+        return;
+      }
       // Save locally as backup if network/cloud temporarily unreachable
       try {
         const key = 'tl_campaign_interest_backup_v1';

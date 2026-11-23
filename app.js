@@ -1,3 +1,4 @@
+import { checkName, checkPhone, checkSimNumber, checkSimType } from './validasi.js?v=61';
 import {
   MITRA_SUBTABS,
   AIRPORT_WAVES,
@@ -7,7 +8,7 @@ import {
   SAFETY_CATEGORIES,
   SAFETY_ARTICLES,
   SAFETY_QUIZ
-} from './content-data.js?v=60';
+} from './content-data.js?v=61';
 import {
   getSavedLang,
   saveLang,
@@ -19,7 +20,7 @@ import {
   initPwaInstallHook,
   triggerPwaInstall,
   openCampaignInterestModal
-} from './extras-v27.js?v=60';
+} from './extras-v27.js?v=61';
 let EN_ARTICLE_MAP = {};
 let EN_QUIZ = [];
 let __tlEnLoaded = false;
@@ -33,7 +34,7 @@ function applyEnglishDomTranslation(root) {
 async function ensureEnglishLoaded() {
   if (__tlEnLoaded) return true;
   if (!__tlEnLoading) {
-    __tlEnLoading = import('./i18n-en.js?v=60')
+    __tlEnLoading = import('./i18n-en.js?v=61')
       .then((mod) => {
         EN_ARTICLE_MAP = mod.EN_ARTICLE_MAP || {};
         EN_QUIZ = mod.EN_QUIZ || [];
@@ -1051,7 +1052,7 @@ function ensureReconRoutesLoaded(onReady) {
   if (reconRoutesMod) return reconRoutesMod;
   if (!reconRoutesLoading) {
     reconRoutesLoading = true;
-    import('./routes-recon.js?v=60')
+    import('./routes-recon.js?v=61')
       .then((mod) => {
         reconRoutesMod = mod;
         reconRoutesLoading = false;
@@ -1065,7 +1066,7 @@ function ensureReconRoutesLoaded(onReady) {
 
 async function openEcoPosterModal(m) {
   try {
-    const mod = await import('./poster-gen.js?v=60');
+    const mod = await import('./poster-gen.js?v=61');
     mod.openEcoPosterModal(m, {
       esc,
       getTheme: () => currentTheme,
@@ -1088,7 +1089,7 @@ async function ensureRouteArchiveLoaded(rerenderFn) {
   if (__tlRouteArchive || __tlRouteArchiveLoading) return;
   __tlRouteArchiveLoading = true;
   try {
-    const r = await fetch('./routes-history.json?v=60', { cache: 'no-cache' });
+    const r = await fetch('./routes-history.json?v=61', { cache: 'no-cache' });
     if (r.ok) {
       const data = await r.json();
       __tlRouteArchive = data;
@@ -1121,19 +1122,20 @@ async function ensureRouteArchiveLoaded(rerenderFn) {
 }
 
 function renderMitraJoinFormHtml(formId) {
-  return `<form id="${formId}" class="mitra-join-form" data-mitra-join-form="1" novalidate>
+  return `<form id="${formId}" class="mitra-join-form" data-mitra-join-form="1" data-t0="${Date.now()}" novalidate>
+    <input type="text" name="mfWebsite" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" />
     <div class="mitra-form-grid">
       <label class="mf-field">
         <span>Nama Lengkap *</span>
-        <input type="text" name="mfName" required placeholder="Contoh: Budi Santoso" autocomplete="name" />
+        <input type="text" name="mfName" required maxlength="60" placeholder="Contoh: Budi Santoso" autocomplete="name" />
       </label>
       <label class="mf-field">
         <span>Nomor HP / WhatsApp *</span>
-        <input type="tel" name="mfPhone" required placeholder="Contoh: 0812xxxxxxxx" autocomplete="tel" />
+        <input type="tel" name="mfPhone" required maxlength="18" placeholder="Contoh: 0812xxxxxxxx" autocomplete="tel" />
       </label>
       <label class="mf-field">
         <span>Nomor SIM *</span>
-        <input type="text" name="mfSim" required placeholder="Masukkan nomor SIM aktif Anda" />
+        <input type="text" name="mfSim" required inputmode="numeric" maxlength="20" placeholder="12–14 digit, sesuai kartu SIM" autocomplete="off" />
       </label>
       <label class="mf-field">
         <span>Jenis SIM *</span>
@@ -1172,13 +1174,33 @@ async function handleMitraJoinFormSubmit(form, sourceTag) {
   const reqBoxes = Array.from(form.querySelectorAll('input[name="mfReq"]'));
   const checkedReqs = reqBoxes.filter((b) => b.checked).map((b) => b.value);
 
-  if (!name || !phone || !simNo) {
+  const setErr = (msg) => {
     if (statusEl) {
       statusEl.className = 'mf-status is-err';
-      statusEl.textContent = 'Mohon lengkapi Nama Lengkap, Nomor HP, dan Nomor SIM terlebih dahulu.';
+      statusEl.textContent = msg;
     }
+  };
+  const fields = [
+    ['mfName', checkName(name)],
+    ['mfPhone', checkPhone(phone)],
+    ['mfSim', checkSimNumber(simNo)],
+    ['mfSimType', checkSimType(simType)]
+  ];
+  const problems = [];
+  fields.forEach(([fname, r]) => {
+    const input = form.querySelector('[name="' + fname + '"]');
+    if (input) input.setAttribute('aria-invalid', r.error ? 'true' : 'false');
+    if (r.error) problems.push(r.error);
+  });
+  if (problems.length) {
+    setErr(problems.join(' '));
+    const firstBad = form.querySelector('[aria-invalid="true"]');
+    if (firstBad && firstBad.focus) firstBad.focus();
     return;
   }
+  const nameClean = fields[0][1].value;
+  const phoneClean = fields[1][1].value;
+  const simClean = fields[2][1].value;
   if (checkedReqs.length < reqBoxes.length) {
     if (statusEl) {
       statusEl.className = 'mf-status is-err';
@@ -1197,17 +1219,17 @@ async function handleMitraJoinFormSubmit(form, sourceTag) {
   }
 
   const payload = {
-    name,
-    contact: phone,
+    name: nameClean,
+    contact: phoneClean,
     role: 'Calon Mitra Driver Green SM',
     interestLevel: 'Pendaftaran Calon Mitra',
-    message: 'SIM: ' + simType + ' (' + simNo + ') | Syarat: ' + checkedReqs.length + '/' + reqBoxes.length + ' terpenuhi',
-    simNumber: simNo,
+    simNumber: simClean,
     simType,
     requirementsChecked: checkedReqs,
     source: sourceTag || 'mitra-join-form',
-    submittedAt: new Date().toISOString(),
-    lang: ui.lang === 'en' ? 'en' : 'id'
+    lang: ui.lang === 'en' ? 'en' : 'id',
+    hp: String((form.querySelector('[name="mfWebsite"]') || {}).value || ''),
+    fillMs: Date.now() - (Number(form.getAttribute('data-t0')) || Date.now())
   };
 
   try {
@@ -1217,20 +1239,21 @@ async function handleMitraJoinFormSubmit(form, sourceTag) {
       body: JSON.stringify(payload)
     });
     const out = await res.json().catch(() => ({}));
-    if (!res.ok || out.ok === false) throw new Error(out.error || 'Gagal menyimpan ke Cloudflare D1');
+    if (!res.ok || out.ok === false) {
+      setErr(out.error || 'Pendaftaran belum berhasil dikirim. Silakan coba lagi beberapa saat lagi.');
+      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Kirim Pendaftaran Mitra →'; }
+      return;
+    }
   } catch (err) {
-    try {
-      const key = 'tl_mitra_join_backup_v1';
-      const prev = JSON.parse(localStorage.getItem(key) || '[]');
-      prev.push(payload);
-      localStorage.setItem(key, JSON.stringify(prev));
-    } catch (e) {}
+    setErr('Koneksi bermasalah, pendaftaran belum terkirim. Periksa internet Anda lalu coba lagi.');
+    if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Kirim Pendaftaran Mitra →'; }
+    return;
   }
 
   form.innerHTML = `<div class="mf-success">
     <div style="font-size:1.9rem;line-height:1">✅</div>
     <b>Pendaftaran Calon Mitra Berhasil Dikirim!</b>
-    <p>Terima kasih, <b>${esc(name)}</b>. Data Anda (<b>${esc(phone)}</b> · <b>${esc(simType)} ${esc(simNo)}</b>) dan seluruh 4 persyaratan telah tercatat.</p>
+    <p>Terima kasih, <b>${esc(nameClean)}</b>. Data Anda (<b>${esc(phoneClean)}</b> · <b>${esc(simType)} ${esc(simClean)}</b>) dan seluruh 4 persyaratan telah tercatat.</p>
   </div>`;
 }
 
@@ -1356,7 +1379,7 @@ function renderHome(m, el, banner) {
       </div>
       <div class="hero-hud-bottom">
         <div class="op-status"><span class="op-dot ${opCls}" aria-hidden="true"></span><span>Status: <b>${esc(op.label)}</b></span></div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button type="button" class="pwa-install-btn" data-pwa-install="1">📲 ${tr(ui.lang, 'installBtn')}</button><button type="button" class="share-btn mitra-join-hero-btn" data-open-mitra-modal="1">🚕 <span>Gabung Jadi Mitra Driver</span></button><a class="share-btn" href="/mitra.html" style="text-decoration:none">👤 <span>Portal Mitra</span></a></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button type="button" class="pwa-install-btn" data-pwa-install="1">📲 ${tr(ui.lang, 'installBtn')}</button><button type="button" class="share-btn mitra-join-hero-btn" data-open-mitra-modal="1">🚕 <span>Gabung Jadi Mitra Driver</span></button></div>
       </div>
     </div>
   </section>`;
@@ -2922,7 +2945,11 @@ function homeEvents(el, rawRerender) {
           body: JSON.stringify({ ...itemData, source: itemData.source || 'campaign-interest-modal' })
         });
         const out = await res.json().catch(() => ({}));
-        if (!res.ok || out.ok === false) throw new Error(out.error || 'Gagal menyimpan ke Cloudflare D1');
+        if (!res.ok || out.ok === false) {
+          const e = new Error(out.error || 'Gagal menyimpan ke Cloudflare D1');
+          if (res.status >= 400 && res.status < 500) e.validation = true;
+          throw e;
+        }
         return out;
       };
       openCampaignInterestModal(ui.lang, d1InterestAdapter);

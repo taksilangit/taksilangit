@@ -1,4 +1,4 @@
-import { checkName, checkPhone, checkSimNumber, checkSimType } from './validasi.js?v=72';
+import { checkName, checkPhone, checkSimNumber, checkSimType } from './validasi.js?v=73';
 import {
   MITRA_SUBTABS,
   AIRPORT_WAVES,
@@ -9,7 +9,7 @@ import {
   SAFETY_CATEGORIES,
   SAFETY_ARTICLES,
   SAFETY_QUIZ
-} from './content-data.js?v=72';
+} from './content-data.js?v=73';
 import {
   getSavedLang,
   saveLang,
@@ -21,7 +21,7 @@ import {
   initPwaInstallHook,
   triggerPwaInstall,
   openCampaignInterestModal
-} from './extras-v27.js?v=72';
+} from './extras-v27.js?v=73';
 let EN_ARTICLE_MAP = {};
 let EN_QUIZ = [];
 let __tlEnLoaded = false;
@@ -35,7 +35,7 @@ function applyEnglishDomTranslation(root) {
 async function ensureEnglishLoaded() {
   if (__tlEnLoaded) return true;
   if (!__tlEnLoading) {
-    __tlEnLoading = import('./i18n-en.js?v=72')
+    __tlEnLoading = import('./i18n-en.js?v=73')
       .then((mod) => {
         EN_ARTICLE_MAP = mod.EN_ARTICLE_MAP || {};
         EN_QUIZ = mod.EN_QUIZ || [];
@@ -180,73 +180,197 @@ function aqBars(vals, labels, aria, unit, plain) {
   }).join('')}</div>`;
 }
 
-function aqLine(vals, labels, aria) {
+function aqStack(peng, sisa, labels, aria) {
+  const tot = peng.map((p, i) => p + sisa[i]);
+  const max = Math.max.apply(null, tot);
+  return `<div class="aq-bars aq-anim" role="img" aria-label="${esc(aria)}">${tot.map((t, i) => `<div class="aq-col"><span class="aq-val">${t}</span><div class="aq-seg" style="height:${Math.max(8, Math.round((t / max) * 100))}%;animation-delay:${i * 35}ms"><i class="aq-s2" style="flex:${sisa[i]}"></i><i class="aq-s1" style="flex:${peng[i]}"></i></div><span class="aq-lbl">${esc(labels[i])}</span></div>`).join('')}</div>`;
+}
+
+function aqLine(series, labels, aria) {
   const W = 320, H = 150, P = 22;
-  const lo = Math.min.apply(null, vals) - 2, hi = Math.max.apply(null, vals) + 2;
-  const pts = vals.map((v, i) => [P + (i * (W - 2 * P)) / (vals.length - 1), H - P - ((v - lo) / (hi - lo)) * (H - 2 * P)]);
-  const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
-  const step = Math.ceil(vals.length / 6);
+  const all = series.reduce((x, s) => x.concat(s.v), []);
+  const lo = Math.min.apply(null, all) - 6, hi = Math.max.apply(null, all) + 6;
+  const n = labels.length;
+  const X = (i) => P + (i * (W - 2 * P)) / (n - 1);
+  const Y = (v) => H - P - ((v - lo) / (hi - lo)) * (H - 2 * P);
+  const step = Math.ceil(n / 6);
   return `<svg class="aq-line aq-anim" viewBox="0 0 ${W} ${H + 14}" role="img" aria-label="${esc(aria)}">
-    <path d="${d}" class="aq-path" pathLength="1"/>
-    ${pts.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" class="aq-dot" style="animation-delay:${600 + i * 40}ms"/>`).join('')}
-    <text x="${pts[0][0]}" y="${pts[0][1] - 8}" class="aq-t" text-anchor="start">${vals[0]}</text>
-    <text x="${pts[pts.length - 1][0]}" y="${pts[pts.length - 1][1] - 8}" class="aq-t" text-anchor="end">${vals[vals.length - 1]}</text>
-    ${labels.map((l, i) => (i % step === 0 || i === labels.length - 1 ? `<text x="${pts[i][0].toFixed(1)}" y="${H + 10}" class="aq-l" text-anchor="middle">${esc(l)}</text>` : '')).join('')}
+    ${series.map((s, k) => `<path d="${s.v.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join(' ')}" class="aq-path k${k}" pathLength="1"/>
+    ${s.v.map((v, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="2.8" class="aq-dot k${k}" style="animation-delay:${600 + i * 40}ms"/>`).join('')}
+    <text x="${X(0)}" y="${(Y(s.v[0]) - 8).toFixed(1)}" class="aq-t" text-anchor="start">${s.v[0]}</text>
+    <text x="${X(n - 1)}" y="${(Y(s.v[n - 1]) - 8).toFixed(1)}" class="aq-t" text-anchor="end">${s.v[n - 1]}</text>`).join('')}
+    ${labels.map((l, i) => (i % step === 0 || i === n - 1 ? `<text x="${X(i).toFixed(1)}" y="${H + 10}" class="aq-l" text-anchor="middle">${esc(l)}</text>` : '')).join('')}
   </svg>`;
+}
+
+function aqDur(m) {
+  const t = Math.max(0, Math.round(m));
+  const h = Math.floor(t / 60);
+  const r = t % 60;
+  return h ? (r ? h + ' jam ' + r + ' mnt' : h + ' jam') : r + ' mnt';
+}
+function aqClock(min) {
+  const m = ((Math.round(min) % 1440) + 1440) % 1440;
+  const day = Math.floor(Math.round(min) / 1440);
+  return String(Math.floor(m / 60)).padStart(2, '0') + '.' + String(m % 60).padStart(2, '0') + (day >= 1 ? ' (besok)' : '');
+}
+function aqInterp(x, k) {
+  const C = ANTREAN_DATA.calc;
+  const c = x - 0.5;
+  const i0 = Math.floor(c);
+  const f = c - i0;
+  const a = C[((i0 % 24) + 24) % 24][k];
+  const b = C[(((i0 + 1) % 24) + 24) % 24][k];
+  return a * (1 - f) + b * f;
+}
+
+function aqCalcResult(day, time, target) {
+  const D = ANTREAN_DATA;
+  const parts = String(time || '04:00').split(':');
+  const hh = Math.min(23, Math.max(0, Number(parts[0]) || 0));
+  const mm = Math.min(59, Math.max(0, Number(parts[1]) || 0));
+  const x = hh + mm / 60;
+  const arr = hh * 60 + mm;
+  const mult = D.pengali[day] || 1;
+  const g = (k) => (x < 1 ? D.calc[0][k] : aqInterp(x, k)) * mult;
+  let p25 = g(1), p50 = g(2), p75 = g(3), p90 = g(4), peng = (x < 1 ? D.calc[0][5] : aqInterp(x, 5)) * mult;
+  if (x >= 1 && x < 6.5) {
+    // Dini hari: tamu keluar dalam gelombang pagi, jadi dihitung dari jam tamu, bukan lama tunggu.
+    const c = Math.min(6, Math.max(1, x - 0.5));
+    const i0 = Math.floor(c);
+    const i1 = Math.min(6, i0 + 1);
+    const f = c - i0;
+    const q = (k) => D.pagiQ[i0][k] * (1 - f) + D.pagiQ[i1][k] * f;
+    p25 = Math.max(10, q(0) - arr);
+    p50 = Math.max(15, q(1) - arr);
+    p75 = Math.max(20, q(2) - arr);
+    p90 = Math.max(30, q(3) - arr);
+    peng = Math.max(5, p50 - 40);
+  }
+  const tgtH = Number(String(target || '07:00').split(':')[0]);
+  const row = D.pagi.find((r) => Number(r.h.slice(0, 2)) === hh);
+  const pk = tgtH <= 6 ? 'p06' : tgtH === 7 ? 'p07' : 'p08';
+  const tgtTxt = String(tgtH).padStart(2, '0') + '.00';
+  let cls = 'ok', verdict = '', sleep = '';
+  if (x >= 18 || x < 0.5) {
+    verdict = 'Dapat tamu malam ini sekitar ' + aqClock(arr + p50) + '. Antrean malam relatif lancar.';
+    sleep = 'Tidak perlu menginap. Tamu malam hari datang cepat.';
+  } else if (x < 2.5) {
+    cls = 'warn';
+    verdict = 'Tengah malam: kalau masih ada penerbangan malam, tamu bisa datang dalam 1–2 jam. Kalau antrean sudah beku, baru bergerak sekitar 06.00–07.00.';
+    sleep = 'Menginap dari jam ini tidak mempercepat tamu pagi. Yang tiba pukul 03.00–04.30 mendapat tamu pertama di jam yang sama (sekitar 06.00–07.00).' + (row ? ' Peluang sebelum ' + tgtTxt + ': ' + row[pk] + '%.' : '');
+  } else if (x < 5) {
+    verdict = 'Ini jendela terbaik untuk tamu pertama pagi: perkiraan tamu ' + aqClock(arr + p50) + '.';
+    sleep = 'Tidak perlu menginap. Cukup tiba tepat pukul 03.00–04.30.' + (row ? ' Peluang dapat tamu sebelum ' + tgtTxt + ': ' + row[pk] + '%.' : '');
+  } else if (x < 6) {
+    cls = 'warn';
+    verdict = 'Sudah mulai terlambat untuk gelombang pertama pagi: perkiraan tamu ' + aqClock(arr + p50) + '.';
+    sleep = 'Kalau ingin tamu sebelum 07.00, majukan tiba ke 03.00–04.30 (tidak perlu menginap). Dari jam ini peluang sebelum 07.00 hanya sekitar 46%.';
+  } else if (x < 9) {
+    cls = 'warn';
+    verdict = 'Gelombang pagi pertama sudah lewat; antrean pagi paling panjang. Perkiraan tamu ' + aqClock(arr + p50) + '.';
+    sleep = 'Menginap tidak membantu untuk jam ini. Bila fleksibel, mundur ke sore (pukul 18.00–21.00) jauh lebih cepat.';
+  } else {
+    verdict = 'Antrean siang sampai sore: perkiraan tamu ' + aqClock(arr + p50) + '.';
+    sleep = 'Tidak perlu menginap. Waktu tunggu paling pendek ada pukul 18.00–21.00.';
+  }
+  const span = p90 + 20;
+  return `<div class="aq-out ${cls}">
+    <div class="aq-out-row"><span>Keluar pengendapan</span><b>±${aqClock(arr + peng)}</b><small>setelah menunggu ±${aqDur(peng)}</small></div>
+    <div class="aq-out-row main"><span>Perkiraan dapat tamu</span><b>±${aqClock(arr + p50)}</b><small>total ±${aqDur(p50)} (pengendapan + terminal)</small></div>
+    <div class="aq-range"><div class="aq-range-bar"><i style="left:${Math.min(96, (p25 / span) * 100).toFixed(1)}%;width:${Math.max(4, ((p75 - p25) / span) * 100).toFixed(1)}%"></i></div>
+      <small>Biasanya antara <b>${aqClock(arr + p25)}</b> dan <b>${aqClock(arr + p75)}</b>. Hampir pasti sebelum <b>${aqClock(arr + p90)}</b>.</small></div>
+    <p class="aq-verdict">${esc(verdict)}</p>
+    <p class="aq-sleep"><b>Perlu menginap?</b> ${esc(sleep)}</p>
+  </div>`;
+}
+
+function aqCalcHtml() {
+  const st = (window.__aq = window.__aq || {});
+  if (st.day == null) st.day = (new Date(Date.now() + 7 * 3600e3).getUTCDay() + 6) % 7;
+  st.time = st.time || '04:00';
+  st.target = st.target || '07:00';
+  const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+  return `<div class="aq-calc" data-aq-calc="1">
+    <label>Hari tiba<select data-aq-in="day">${days.map((d, i) => `<option value="${i}"${st.day === i ? ' selected' : ''}>${d}</option>`).join('')}</select></label>
+    <label>Jam tiba di pengendapan<input type="time" data-aq-in="time" value="${st.time}"></label>
+    <label>Target tamu pertama<select data-aq-in="target">${['06:00', '07:00', '08:00'].map((t) => `<option value="${t}"${st.target === t ? ' selected' : ''}>sebelum ${t.replace(':', '.')}</option>`).join('')}</select></label>
+  </div><div id="aqCalcOut" aria-live="polite">${aqCalcResult(st.day, st.time, st.target)}</div>`;
 }
 
 function renderAntreanHtml() {
   const D = ANTREAN_DATA;
   const fmtN = (n) => Number(n).toLocaleString('id-ID');
-  let s = `<section class="panel">
+  let s = `<section class="panel aq-card">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-      <div><h2>Berapa Lama Antre Taksi di Bandara?</h2>
-      <p class="fineprint" style="margin:3px 0 0">Gabungan semua terminal (T1, T2, T3). ${fmtN(D.sampel)} antrean yang waktunya terukur, ${esc(D.periode)}.</p></div>
+      <div><h2>Berapa Lama dari Pengendapan Sampai Dapat Tamu?</h2>
+      <p class="fineprint" style="margin:3px 0 0">Total waktu tunggu = antre di pengendapan + perjalanan ke terminal + antre di T1, T2, atau T3. ${fmtN(D.sampel)} perjalanan antre, ${esc(D.periode)}.</p></div>
       <span class="hud-tag">Perkiraan</span>
     </div>
     <div class="aq-kpis">
-      <div class="aq-kpi big"><b><span data-aq-to="${D.median}">${D.median}</span> menit</b><span>Waktu tunggu tengah (median). Separuh taksi antre lebih cepat dari ini.</span></div>
-      <div class="aq-kpi"><b><span data-aq-to="${D.dalam30}">${D.dalam30}</span>%</b><span>antre 30 menit atau kurang</span></div>
-      <div class="aq-kpi"><b><span data-aq-to="${D.dalam50}">${D.dalam50}</span>%</b><span>antre 50 menit atau kurang</span></div>
+      <div class="aq-kpi big"><b><span data-aq-to="${D.terbaru.tot}">${D.terbaru.tot}</span> menit</b><span>Waktu tunggu total tengah (median) pada Oktober–November. Sekitar ${aqDur(D.terbaru.tot)}.</span></div>
+      <div class="aq-kpi"><b><span data-aq-to="${D.terbaru.peng}">${D.terbaru.peng}</span> mnt</b><span>di pengendapan (waktu tunggu utama)</span></div>
+      <div class="aq-kpi"><b><span data-aq-to="${D.terbaru.dalam2jam}">${D.terbaru.dalam2jam}</span>%</b><span>selesai dalam 2 jam</span></div>
     </div>
+    <div class="aq-split aq-anim"><i class="a" style="flex:${D.terbaru.peng}"></i><i class="b" style="flex:${D.terbaru.transit}"></i><i class="c" style="flex:${D.terbaru.term}"></i></div>
+    <div class="aq-legend"><span><u class="a"></u>Pengendapan ${D.terbaru.peng} mnt</span><span><u class="b"></u>Ke terminal ${D.terbaru.transit} mnt</span><span><u class="c"></u>Antre terminal ${D.terbaru.term} mnt</span></div>
+    <p class="fineprint">Seluruh periode (Juni–November): total ${D.semua.tot} menit, pengendapan ${D.semua.peng} menit. Waktu tunggu terus membaik.</p>
   </section>`;
-  s += `<section class="panel"><h2>Seberapa Lama Biasanya?</h2>
-    <p class="fineprint" style="margin:3px 0 0">Dari 100 kali antre, berapa yang selesai dalam rentang menit tertentu.</p>
-    ${aqBars(D.sebaran.map((x) => x.pct), D.sebaran.map((x) => x.lbl + ' mnt'), 'Sebaran waktu tunggu', '%', true)}
-    <div class="wave-tip">💡 Hampir separuh (49 dari 100) antre kurang dari 20 menit. Hanya 5 dari 100 yang lebih dari 60 menit.</div>
+  s += `<section class="panel aq-card"><h2>Hitung Perkiraan Anda</h2>
+    <p class="fineprint" style="margin:3px 0 0">Pilih hari dan jam tiba di pengendapan, lalu lihat perkiraan jam keluar dan jam dapat tamu.</p>
+    ${aqCalcHtml()}
+    <p class="fineprint">Memakai data terbaru dan pola hari. Ini perkiraan, bukan janji. Jam tiba dihitung sejak unit mulai tercatat di barisan.</p>
   </section>`;
-  s += `<section class="panel"><h2>Jam Berapa Paling Cepat?</h2>
-    <p class="fineprint" style="margin:3px 0 0">Median menit tunggu menurut jam masuk antrean. Hijau = tercepat, merah = terlama.</p>
-    ${aqBars(D.jam.median, D.jam.labels, 'Waktu tunggu per jam', '')}
-    <div class="wave-tip">💡 Paling lama sekitar pukul 09.00 (31 menit). Paling cepat pukul 20.00 (14 menit). Pagi 06.00–12.00 rata-rata 27 menit, sore-malam 16.00–21.00 hanya 14–20 menit.</div>
+  s += `<section class="panel aq-card"><h2>Perlu Menginap di Pengendapan?</h2>
+    <p class="fineprint" style="margin:3px 0 0">Peluang dapat tamu sebelum jam tertentu, menurut jam tiba di pengendapan.</p>
+    <div class="aq-table-wrap"><table class="aq-table aq-anim"><thead><tr><th>Tiba</th><th>Tamu (median)</th><th>&lt; 06.00</th><th>&lt; 07.00</th><th>&lt; 08.00</th></tr></thead><tbody>${
+      D.pagi.map((r) => `<tr><td>${r.h}</td><td><b>${r.med}</b></td>${['p06', 'p07', 'p08'].map((k) => `<td><span class="aq-pbar"><i style="width:${r[k]}%"></i></span>${r[k]}%</td>`).join('')}</tr>`).join('')
+    }</tbody></table></div>
+    <div class="wave-tip">💡 <b>Tidak perlu menginap.</b> Antara sekitar 02.00 dan 06.00 hampir tidak ada tamu keluar. Yang tiba pukul 01.00 maupun 04.00 sama-sama dapat tamu pertama sekitar 06.00–07.00. Waktu terbaik tiba <b>03.00–04.30</b> (peluang sebelum 07.00 sekitar 82–89%). Tiba lewat 05.00 peluangnya turun ke 46%, dan setelah 06.00 gelombang pertama sudah lewat.</div>
+    <p class="fineprint">Data pukul 03.00 dan 04.00 berasal dari sampel kecil (±110–170 perjalanan), jadi angkanya kasar.</p>
   </section>`;
-  s += `<section class="panel"><h2>Hari Apa Paling Cepat?</h2>
-    <p class="fineprint" style="margin:3px 0 0">Median menit tunggu per hari dalam seminggu.</p>
-    ${aqBars(D.hari.median, D.hari.labels, 'Waktu tunggu per hari', '')}
-    <div class="wave-tip">💡 Jumat paling cepat (16 menit). Senin dan Selasa paling lama (23 menit).</div>
+  s += `<section class="panel aq-card"><h2>Seberapa Lama Biasanya?</h2>
+    <p class="fineprint" style="margin:3px 0 0">Dari 100 perjalanan antre (Juni–November), berapa yang selesai dalam rentang waktu tertentu.</p>
+    ${aqBars(D.sebaran.map((x) => x.pct), D.sebaran.map((x) => x.lbl), 'Sebaran waktu tunggu total', '%', true)}
+    <div class="wave-tip">💡 Sekitar 6 dari 10 (${D.semua.dalam2jam}%) selesai dalam 2 jam, dan ${D.semua.dalam3jam}% dalam 3 jam. Hanya 5 dari 100 yang lebih dari 4 jam.</div>
   </section>`;
-  s += `<section class="panel"><h2>Tren Bulanan</h2>
-    <p class="fineprint" style="margin:3px 0 0">Median menit tunggu per bulan (Jun mulai 16 Jun, Nov sampai 23 Nov).</p>
-    ${aqLine(D.bulan.median, D.bulan.labels, 'Tren waktu tunggu bulanan')}
-    <div class="wave-tip">💡 Makin ramai, makin cepat: antrean per hari naik dari ${D.bulan.antrePerHari[0]} ke ${D.bulan.antrePerHari[5]} (sekitar 55%), sementara tunggu turun dari 25 ke 18 menit.</div>
+  s += `<section class="panel aq-card"><h2>Jam Tiba Paling Cepat</h2>
+    <p class="fineprint" style="margin:3px 0 0">Median menit menurut jam tiba di pengendapan. Biru = pengendapan, kuning = perjalanan dan antre terminal.</p>
+    ${aqStack(D.jam.peng, D.jam.sisa, D.jam.labels, 'Waktu tunggu per jam tiba')}
+    <div class="wave-tip">💡 Paling cepat tiba pukul 19.00 (67 menit). Paling lama pukul 05.00 (195 menit). Sore dan malam (13.00–21.00) hanya 67–101 menit.</div>
   </section>`;
-  s += `<section class="panel"><h2>Tren Mingguan</h2>
-    <p class="fineprint" style="margin:3px 0 0">Median menit tunggu per minggu (tanggal = Senin awal minggu). Minggu dengan data terlalu sedikit tidak ditampilkan.</p>
-    ${aqLine(D.minggu.median, D.minggu.labels, 'Tren waktu tunggu mingguan')}
-    <div class="wave-tip">💡 Sejak awal Oktober stabil di 17–19 menit.</div>
+  s += `<section class="panel aq-card"><h2>Hari Paling Cepat</h2>
+    <p class="fineprint" style="margin:3px 0 0">Median menit total per hari tiba.</p>
+    ${aqBars(D.hari.median, D.hari.labels, 'Waktu tunggu total per hari', '')}
+    <div class="wave-tip">💡 Minggu paling cepat (87 menit) dan Jumat 97 menit. Selasa paling lama (123 menit).</div>
   </section>`;
-  s += `<section class="panel"><h2>Cara Membaca &amp; Seberapa Yakin?</h2>
+  s += `<section class="panel aq-card"><h2>Tren Bulanan</h2>
+    <p class="fineprint" style="margin:3px 0 0">Median menit. Garis biru = total, garis kuning = hanya di pengendapan.</p>
+    ${aqLine([{ v: D.bulan.tot }, { v: D.bulan.peng }], D.bulan.labels, 'Tren waktu tunggu bulanan')}
+    <div class="wave-tip">💡 Total turun dari ${D.bulan.tot[0]} ke ${D.bulan.tot[5]} menit, dan waktu di pengendapan turun lebih tajam: dari ${D.bulan.peng[0]} ke ${D.bulan.peng[5]} menit.</div>
+  </section>`;
+  s += `<section class="panel aq-card"><h2>Tren Mingguan</h2>
+    <p class="fineprint" style="margin:3px 0 0">Median menit total per minggu (tanggal = Senin awal minggu).</p>
+    ${aqLine([{ v: D.minggu.tot }], D.minggu.labels, 'Tren waktu tunggu mingguan')}
+    <div class="wave-tip">💡 Turun tajam sejak pertengahan Agustus; sejak Oktober stabil di 76–98 menit.</div>
+  </section>`;
+  s += `<section class="panel aq-card"><h2>Dikirim ke Mana?</h2>
+    <p class="fineprint" style="margin:3px 0 0">Median menit total menurut tujuan pengiriman dari pengendapan.</p>
+    ${aqBars(D.arah.map((x) => x.median), D.arah.map((x) => x.lbl), 'Total tunggu menurut tujuan', '', true)}
+    <div class="wave-tip">💡 Dikirim ke Keberangkatan sedikit lebih cepat (105 menit) dibanding Kedatangan (114 menit).</div>
+  </section>`;
+  s += `<section class="panel aq-card"><h2>Cara Membaca &amp; Seberapa Yakin?</h2>
     <div class="step-list">
-      <div class="step-item"><span class="step-num">1</span><div class="step-body"><b>Kenapa median, bukan rata-rata?</b><p>Beberapa antrean sangat lama menarik rata-rata naik (24,6 menit). Median (20 menit) lebih adil menggambarkan kondisi tipikal.</p></div></div>
-      <div class="step-item"><span class="step-num">2</span><div class="step-body"><b>Sampel besar</b><p>Lebih dari 76 ribu antrean selama 158 hari, jadi median 20 menit sangat stabil (selisihnya di bawah 1 menit).</p></div></div>
-      <div class="step-item"><span class="step-num">3</span><div class="step-body"><b>Keterbatasan</b><p>Angka dihitung dari laporan koordinasi mitra. Antrean yang tidak dilaporkan tidak terhitung, dan lama tunggu bisa sedikit lebih pendek dari aslinya.</p></div></div>
+      <div class="step-item"><span class="step-num">1</span><div class="step-body"><b>Median, bukan rata-rata</b><p>Beberapa antrean sangat lama menarik rata-rata naik. Median menunjukkan kondisi tipikal: separuh lebih cepat, separuh lebih lambat.</p></div></div>
+      <div class="step-item"><span class="step-num">2</span><div class="step-body"><b>Sampel besar</b><p>Lebih dari 56 ribu perjalanan antre selama 158 hari, jadi pola utamanya (pagi lambat, malam cepat) sangat konsisten.</p></div></div>
+      <div class="step-item"><span class="step-num">3</span><div class="step-body"><b>Keterbatasan</b><p>Dihitung dari laporan koordinasi mitra. Antrean yang tidak dilaporkan tidak terhitung, dan jam tiba dihitung sejak unit tercatat di barisan, bukan saat benar-benar parkir.</p></div></div>
     </div>
     <p class="fineprint">Bukan data resmi Green SM. Tidak memuat nomor lambung atau nama siapa pun.</p>
   </section>`;
   return s;
 }
 
-const APP_VERSION = 'v72';
+const APP_VERSION = 'v73';
 
 (function aqObserver() {
   if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
@@ -270,6 +394,17 @@ const APP_VERSION = 'v72';
     });
   }, { threshold: 0.2 });
   const scan = () => document.querySelectorAll('.aq-anim:not(.in), [data-aq-to]').forEach((el) => { if (!el.__aq) { el.__aq = 1; io.observe(el); } });
+  const calcUpdate = (ev) => {
+    const el = ev.target;
+    if (!el || !el.getAttribute || !el.getAttribute('data-aq-in')) return;
+    const st = (window.__aq = window.__aq || {});
+    const k = el.getAttribute('data-aq-in');
+    st[k] = k === 'day' ? Number(el.value) : el.value;
+    const out = document.getElementById('aqCalcOut');
+    if (out) out.innerHTML = aqCalcResult(st.day, st.time, st.target);
+  };
+  document.addEventListener('input', calcUpdate);
+  document.addEventListener('change', calcUpdate);
   new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true });
   document.addEventListener('DOMContentLoaded', scan);
 })();
@@ -1156,7 +1291,7 @@ function ensureReconRoutesLoaded(onReady) {
   if (reconRoutesMod) return reconRoutesMod;
   if (!reconRoutesLoading) {
     reconRoutesLoading = true;
-    import('./routes-recon.js?v=72')
+    import('./routes-recon.js?v=73')
       .then((mod) => {
         reconRoutesMod = mod;
         reconRoutesLoading = false;
@@ -1170,7 +1305,7 @@ function ensureReconRoutesLoaded(onReady) {
 
 async function openEcoPosterModal(m) {
   try {
-    const mod = await import('./poster-gen.js?v=72');
+    const mod = await import('./poster-gen.js?v=73');
     mod.openEcoPosterModal(m, {
       esc,
       getTheme: () => currentTheme,
@@ -1193,7 +1328,7 @@ async function ensureRouteArchiveLoaded(rerenderFn) {
   if (__tlRouteArchive || __tlRouteArchiveLoading) return;
   __tlRouteArchiveLoading = true;
   try {
-    const r = await fetch('./routes-history.json?v=72', { cache: 'no-cache' });
+    const r = await fetch('./routes-history.json?v=73', { cache: 'no-cache' });
     if (r.ok) {
       const data = await r.json();
       __tlRouteArchive = data;

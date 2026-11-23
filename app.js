@@ -7,7 +7,7 @@ import {
   SAFETY_CATEGORIES,
   SAFETY_ARTICLES,
   SAFETY_QUIZ
-} from './content-data.js?v=59';
+} from './content-data.js?v=60';
 import {
   getSavedLang,
   saveLang,
@@ -19,7 +19,7 @@ import {
   initPwaInstallHook,
   triggerPwaInstall,
   openCampaignInterestModal
-} from './extras-v27.js?v=59';
+} from './extras-v27.js?v=60';
 let EN_ARTICLE_MAP = {};
 let EN_QUIZ = [];
 let __tlEnLoaded = false;
@@ -33,7 +33,7 @@ function applyEnglishDomTranslation(root) {
 async function ensureEnglishLoaded() {
   if (__tlEnLoaded) return true;
   if (!__tlEnLoading) {
-    __tlEnLoading = import('./i18n-en.js?v=59')
+    __tlEnLoading = import('./i18n-en.js?v=60')
       .then((mod) => {
         EN_ARTICLE_MAP = mod.EN_ARTICLE_MAP || {};
         EN_QUIZ = mod.EN_QUIZ || [];
@@ -46,10 +46,6 @@ async function ensureEnglishLoaded() {
   return __tlEnLoading;
 }
 
-const SITE_ID = 'f4a09253-c29e-4c88-97f9-69c92ae5d10a';
-const CLIENT_ID = '11737bba-944c-4c54-96c9-b3c5ee54d1ad';
-const TOKEN_STORAGE = 'gsm_wix_auth_v1';
-const LOCAL_CACHE = 'gsm_cloud_cache_v1';
 
 const VIEWS = ['beranda', 'dasbor', 'catat', 'riwayat', 'pencapaian', 'publik', 'pengaturan'];
 const CHECKS = [
@@ -153,50 +149,6 @@ const todayStr = ymd(today);
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const short = (v) => v >= 1e6 ? (Math.round(v / 1e5) / 10).toLocaleString('id-ID') + ' jt' : (v >= 1000 ? Math.round(v / 1000) + ' rb' : String(Math.round(v)));
 
-/* ---------- Wix CMS Client (Tanpa Login) ---------- */
-let visitorTokenCache = null;
-
-async function getVisitorToken() {
-  if (visitorTokenCache) return visitorTokenCache;
-  const res = await fetch('https://www.wixapis.com/oauth2/token', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ clientId: CLIENT_ID, grantType: 'anonymous' })
-  });
-  const data = await res.json();
-  if (data.access_token) {
-    visitorTokenCache = data.access_token;
-    return visitorTokenCache;
-  }
-  throw new Error('Gagal mendapatkan token akses Wix.');
-}
-
-async function cmsCall(path, body) {
-  const token = await getVisitorToken();
-  const res = await fetch(`https://www.wixapis.com${path}`, {
-    method: 'POST',
-    headers: {
-      Authorization: token,
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify(body)
-  });
-  const data = await res.json();
-  if (!res.ok) {
-    throw new Error(data.message || `CMS Error ${res.status}`);
-  }
-  return data;
-}
-
-async function cmsDeleteItem(collectionId, itemId) {
-  const token = await getVisitorToken();
-  const res = await fetch(`https://www.wixapis.com/wix-data/v2/items/${encodeURIComponent(itemId)}?dataCollectionId=${encodeURIComponent(collectionId)}`, {
-    method: 'DELETE',
-    headers: { Authorization: token }
-  });
-  if (!res.ok) throw new Error('Gagal menghapus data dari Wix CMS.');
-}
-
 /* ---------- State Aplikasi ---------- */
 let state = {
   month: todayStr.slice(0, 7),
@@ -214,47 +166,11 @@ let state = {
   trips: [], // [{ _id, tripDate, tripTime, origin, destination, areaId, km, netIncome, note }]
   days: {},  // { 'YYYY-MM-DD': { _id, dayDate, vio, chk, note } }
   vis: JSON.parse(JSON.stringify(VIS_DEF)),
-  configItemId: null,
-  publicItemId: null
 };
 
 let ui = { metric: 'km', selDate: null, period: 'all', metric2: null, filterDate: '', areaGroup: 'all', tripFilter: 'all', tripMonth: '2026-11', tripLimit: 5, tripExpanded: false, routeMonth: 'all', routeQuery: '', routeLimit: 15, mstatExpanded: false, dearnMonth: '2026-10', dearnExpanded: false, mstatMetric: 'trips', selMstatPeriod: null, selDearnDate: null, tripSearch: '', editingTripId: null, zoneFilter: 'all', hasUnpublished: false, pubTab: 'misi-hijau', sceneTerm: 'T1', sceneSpeed: 'normal', scenePhaseIdx: 0, scenePaused: false, gmvFilter: 'all', homeRepTab: 'gmv', prestasiSubTab: 'gmv', trophyModalOpen: false, selBadgeId: null, ecoSimRoute: 'sudirman', selEcoMonth: null, safeCat: 'all', openSafeArtId: 'defensive-driving-3detik', safeSpeed: 60, safeRoad: 'dry', quizIdx: 0, quizAns: {}, safeDemoChk: [true, true, true, true, true], mitraSub: 'baterai', mitraBatPct: 65, mitraBatRoute: 'bekasi', mitraBatLoad: 'normal', mitraPhraseCat: 'pickup', mitraTargetNet: 10000000, mitraWorkDays: 24, lang: getSavedLang(), spkluZone: 'all' };
 let published = null;
-let cloudStatus = 'Tersinkronisasi dengan Wix CMS';
 
-function saveLocalCache() {
-  try {
-    localStorage.setItem(LOCAL_CACHE, JSON.stringify({
-      name: state.name,
-      gate: state.gate,
-      targetKm: state.targetKm,
-      wkDaysTarget: state.wkDaysTarget,
-      wkKmTarget: state.wkKmTarget,
-      tiers: state.tiers,
-      trips: state.trips,
-      days: state.days,
-      vis: state.vis
-    }));
-  } catch (e) {}
-}
-
-function loadLocalCache() {
-  try {
-    const c = JSON.parse(localStorage.getItem(LOCAL_CACHE) || 'null');
-    if (c) {
-      state.name = c.name || state.name;
-      state.gate = c.gate !== false;
-      state.targetKm = c.targetKm || 3000;
-      state.wkDaysTarget = c.wkDaysTarget || 4;
-      state.wkKmTarget = c.wkKmTarget || 700;
-      if (Array.isArray(c.tiers)) state.tiers = c.tiers;
-      if (Array.isArray(c.trips)) state.trips = c.trips;
-      if (c.days && typeof c.days === 'object') state.days = c.days;
-      if (c.vis) state.vis = Object.assign(JSON.parse(JSON.stringify(VIS_DEF)), c.vis);
-    }
-  } catch (e) {}
-}
-loadLocalCache();
 
 try {
   const seedEl = document.getElementById('seedData');
@@ -274,18 +190,14 @@ try {
 } catch (e) {}
 
 
-/* ---------- Cloud Sync Operations ---------- */
+/* ---------- Snapshot Publik (dari Cloudflare D1) ---------- */
 async function loadPublicSnapshot() {
   try {
-    const res = await cmsCall('/wix-data/v2/items/query', {
-      dataCollectionId: 'DriverPublic',
-      query: { filter: { snapKey: { $eq: 'latest' } }, paging: { limit: 1 } }
-    }, false);
-    const it = (res.dataItems || [])[0];
-    if (it && it.data) {
-      state.publicItemId = it.id;
-      if (it.data.snapshot) {
-        published = { at: it.data.publishedAt || '', m: it.data.snapshot };
+    const r = await fetch('/api/snapshot', { cache: 'no-store' });
+    const data = await r.json();
+    if (data && data.ok && data.exists) {
+      if (data.snapshot) {
+        published = { at: data.publishedAt || '', m: data.snapshot };
         try { localStorage.setItem('gsm_pub_snapshot_v1', JSON.stringify(published)); } catch (e) {}
         return;
       }
@@ -310,99 +222,6 @@ async function loadPublicSnapshot() {
       }
     }
   } catch (e) {}
-}
-
-async function syncAllFromWixCms() {
-  cloudStatus = 'Memuat data dari Wix CMS...';
-  // 1. Config
-  const cfgRes = await cmsCall('/wix-data/v2/items/query', {
-    dataCollectionId: 'DriverConfig',
-    query: { filter: { configKey: { $eq: 'main' } }, paging: { limit: 1 } }
-  }, true);
-  const cfgItem = (cfgRes.dataItems || [])[0];
-  if (cfgItem && cfgItem.data && cfgItem.data.payload) {
-    const p = cfgItem.data.payload;
-    state.configItemId = cfgItem.id;
-    state.name = p.name || state.name;
-    state.gate = p.gate !== false;
-    state.targetKm = p.targetKm || 3000;
-    state.wkDaysTarget = p.wkDaysTarget || 4;
-    state.wkKmTarget = p.wkKmTarget || 700;
-    if (Array.isArray(p.tiers)) state.tiers = p.tiers;
-    if (p.vis) state.vis = Object.assign(JSON.parse(JSON.stringify(VIS_DEF)), p.vis);
-    if (p.opStatus && p.opStatus.state) state.opStatus = p.opStatus;
-  }
-
-  // 2. Trips (paginate up to 500)
-  const tripRes = await cmsCall('/wix-data/v2/items/query', {
-    dataCollectionId: 'DriverTrips',
-    query: { sort: [{ fieldName: 'tripDate', order: 'DESC' }], paging: { limit: 500, offset: 0 } }
-  }, true);
-  state.trips = (tripRes.dataItems || []).map((it) => ({
-    _id: it.id,
-    tripDate: it.data.tripDate || todayStr,
-    tripTime: it.data.tripTime || '08:00',
-    origin: it.data.origin || 'Bandara Soetta - Terminal 3',
-    destination: it.data.destination || '',
-    areaId: it.data.areaId || 'soetta_t3',
-    km: Number(it.data.km || 0),
-    netIncome: Number(it.data.netIncome || 0),
-    note: it.data.note || ''
-  }));
-
-  // 3. Days safety
-  const dayRes = await cmsCall('/wix-data/v2/items/query', {
-    dataCollectionId: 'DriverDays',
-    query: { paging: { limit: 500, offset: 0 } }
-  }, true);
-  const dayMap = {};
-  (dayRes.dataItems || []).forEach((it) => {
-    if (it.data && it.data.dayDate) {
-      dayMap[it.data.dayDate] = {
-        _id: it.id,
-        dayDate: it.data.dayDate,
-        monthKey: it.data.monthKey || String(it.data.dayDate).slice(0, 7),
-        grossTotal: Number(it.data.grossTotal || 0),
-        fareAmount: Number(it.data.fareAmount || 0),
-        commissionTax: Number(it.data.commissionTax || 0),
-        netIncome: Number(it.data.netIncome || 0),
-        onlineMinutes: Number(it.data.onlineMinutes || 0),
-        ordersCount: Number(it.data.ordersCount || 0),
-        km: Number(it.data.km || 0),
-        vio: Number(it.data.vio || 0),
-        chk: Array.isArray(it.data.chk) ? it.data.chk : [],
-        note: it.data.note || ''
-      };
-    }
-  });
-  state.days = dayMap;
-
-  // 4. Public snapshot id
-  await loadPublicSnapshot();
-  cloudStatus = 'Tersimpan di Wix Cloud CMS';
-  saveLocalCache();
-}
-
-async function saveConfigToCms() {
-  saveLocalCache();
-  const payload = {
-    name: state.name,
-    gate: state.gate,
-    targetKm: state.targetKm,
-    wkDaysTarget: state.wkDaysTarget,
-    wkKmTarget: state.wkKmTarget,
-    tiers: state.tiers,
-    vis: state.vis
-  };
-  const body = {
-    dataCollectionId: 'DriverConfig',
-    dataItem: {
-      ...(state.configItemId ? { id: state.configItemId } : {}),
-      data: { configKey: 'main', payload }
-    }
-  };
-  const res = await cmsCall('/wix-data/v2/items/save', body, true);
-  if (res.dataItem && res.dataItem.id) state.configItemId = res.dataItem.id;
 }
 
 /* ---------- Agregasi Rekap Harian dari Per Pesanan ---------- */
@@ -1232,7 +1051,7 @@ function ensureReconRoutesLoaded(onReady) {
   if (reconRoutesMod) return reconRoutesMod;
   if (!reconRoutesLoading) {
     reconRoutesLoading = true;
-    import('./routes-recon.js?v=59')
+    import('./routes-recon.js?v=60')
       .then((mod) => {
         reconRoutesMod = mod;
         reconRoutesLoading = false;
@@ -1246,7 +1065,7 @@ function ensureReconRoutesLoaded(onReady) {
 
 async function openEcoPosterModal(m) {
   try {
-    const mod = await import('./poster-gen.js?v=59');
+    const mod = await import('./poster-gen.js?v=60');
     mod.openEcoPosterModal(m, {
       esc,
       getTheme: () => currentTheme,
@@ -1269,7 +1088,7 @@ async function ensureRouteArchiveLoaded(rerenderFn) {
   if (__tlRouteArchive || __tlRouteArchiveLoading) return;
   __tlRouteArchiveLoading = true;
   try {
-    const r = await fetch('./routes-history.json?v=59', { cache: 'no-cache' });
+    const r = await fetch('./routes-history.json?v=60', { cache: 'no-cache' });
     if (r.ok) {
       const data = await r.json();
       __tlRouteArchive = data;
@@ -3267,7 +3086,7 @@ function mountPublic() {
   if (ui.lang === 'en') applyEnglishDomTranslation($('pfoot'));
 }
 
-/* ---------- Shared Trip/Date Helpers & Lazy Owner Panel Loader ---------- */
+/* ---------- Shared Trip/Date Helpers & Loader ---------- */
 function isAirportTrip(t) {
   const o = String(t.origin || '').toLowerCase();
   const d = String(t.destination || '').toLowerCase();
@@ -3380,25 +3199,6 @@ function areaName(id) {
   return a ? a.s : id;
 }
 
-
-async function mountOwnerLazy() {
-  const mod = await import('./owner-panel.js?v=59');
-  mod.mountOwner({
-    $, state, ui, VIEWS, AREAS, CHECKS, LEVELS, VIS_LABEL,
-    TL_BRAND_SVG,
-    rp, nf, esc, pad, ymd, todayStr, short,
-    getDailySummaries, monthDailySummaries, monthTrips, sortedTiers,
-    streaks, daysIn, sum, pct, bar, pointsOf, levelOf, badgesOf,
-    wkStart, addDays, buildPublicModel, renderBadgeCard, areaName,
-    renderHome, homeEvents, applyTheme,
-    getTheme: () => currentTheme,
-    getPublished: () => published,
-    setPublished: (val) => { published = val; },
-    getCloudStatus: () => cloudStatus,
-    setCloudStatus: (val) => { cloudStatus = val; },
-    saveLocalCache, saveConfigToCms, syncAllFromWixCms, cmsCall, cmsDeleteItem
-  });
-}
 
 /* ---------- Automatic 60s Day-Night, Terminal Scroll & Taxi Relay Loop ---------- */
 let sceneCycleTimer = null;
@@ -3548,73 +3348,9 @@ if (!window.__tlLangHooked) {
 }
 
 /* ---------- Bootstrap ---------- */
-function isOwnerRoute() {
-  if (window.__TL_FORCE_OWNER) return true;
-  const path = (window.location.pathname || '').toLowerCase();
-  if (path.endsWith('/kelola') || path.endsWith('/kelola.html')) return true;
-  const params = new URLSearchParams(window.location.search);
-  const q = params.get('kelola');
-  const h = (window.location.hash || '').toLowerCase();
-  return q === '1' || q === 'true' || h === '#kelola' || h.startsWith('#kelola/');
-}
-
-async function openOwnerMode() {
-  const appEl = $('app');
-  if (appEl) {
-    appEl.innerHTML = '<div class="wrap"><div class="panel"><h2>Memuat Panel Pemilik...</h2><p class="fineprint">Menyiapkan dasbor kelola Taksi Langit.</p></div></div>';
-  }
-  try {
-    await mountOwnerLazy();
-  } catch (err) {
-    if (appEl) {
-      appEl.innerHTML = '<div class="wrap"><div class="panel"><h2>Gagal Memuat Panel Pemilik</h2><p class="msg bad">' + esc(err && err.message ? err.message : String(err)) + '</p><p><button type="button" class="primary" onclick="location.reload()">Muat Ulang</button> <button type="button" onclick="location.href=\'/\'">Kembali ke Publik</button></p></div></div>';
-    }
-    return;
-  }
-  try {
-    await syncAllFromWixCms();
-    if (typeof window.__tlRefreshOwner === 'function') {
-      window.__tlRefreshOwner();
-    }
-  } catch (e) {
-    cloudStatus = 'Mode offline (cache lokal)';
-    if (typeof window.__tlRefreshOwner === 'function') {
-      window.__tlRefreshOwner();
-    }
-  }
-}
-
-// Discreet Owner shortcut: tap the TL brand logo 5 times within 3s on public page to open Panel Pemilik
-if (!window.__tlSecretOwnerHooked) {
-  window.__tlSecretOwnerHooked = true;
-  let tapCount = 0;
-  let tapTimer = null;
-  document.addEventListener('click', (ev) => {
-    const logo = ev.target && ev.target.closest && ev.target.closest('.tl-brand-mark');
-    if (!logo || $('v-dasbor')) return;
-    tapCount++;
-    clearTimeout(tapTimer);
-    if (tapCount >= 5) {
-      tapCount = 0;
-      openOwnerMode();
-      return;
-    }
-    tapTimer = setTimeout(() => { tapCount = 0; }, 3000);
-  });
-}
-
 async function boot() {
   if (ui.lang === 'en') await ensureEnglishLoaded();
-  window.addEventListener('hashchange', () => {
-    if ((window.location.hash || '').toLowerCase() === '#kelola' && !$('v-dasbor')) {
-      openOwnerMode();
-    }
-  });
 
-  if (isOwnerRoute()) {
-    await openOwnerMode();
-    return;
-  }
 
   if (published && published.m) {
     mountPublic();

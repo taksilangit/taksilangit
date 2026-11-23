@@ -1,7 +1,7 @@
 import { jsonRes } from './_utils.js';
 
 // Cek kesehatan situs untuk pemantauan. Publik, tanpa data pribadi.
-export const VERSION = 'v61';
+export const VERSION = 'v62';
 
 export async function onRequestGet(context) {
   const out = { ok: true, version: VERSION, time: new Date().toISOString(), db: false, snapshot: null };

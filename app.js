@@ -1,4 +1,4 @@
-import { checkName, checkPhone, checkSimNumber, checkSimType } from './validasi.js?v=75';
+import { checkName, checkPhone, checkSimNumber, checkSimType } from './validasi.js?v=76';
 import {
   MITRA_SUBTABS,
   AIRPORT_WAVES,
@@ -9,7 +9,7 @@ import {
   SAFETY_CATEGORIES,
   SAFETY_ARTICLES,
   SAFETY_QUIZ
-} from './content-data.js?v=75';
+} from './content-data.js?v=76';
 import {
   getSavedLang,
   saveLang,
@@ -21,7 +21,7 @@ import {
   initPwaInstallHook,
   triggerPwaInstall,
   openCampaignInterestModal
-} from './extras-v27.js?v=75';
+} from './extras-v27.js?v=76';
 let EN_ARTICLE_MAP = {};
 let EN_QUIZ = [];
 let __tlEnLoaded = false;
@@ -35,7 +35,7 @@ function applyEnglishDomTranslation(root) {
 async function ensureEnglishLoaded() {
   if (__tlEnLoaded) return true;
   if (!__tlEnLoading) {
-    __tlEnLoading = import('./i18n-en.js?v=75')
+    __tlEnLoading = import('./i18n-en.js?v=76')
       .then((mod) => {
         EN_ARTICLE_MAP = mod.EN_ARTICLE_MAP || {};
         EN_QUIZ = mod.EN_QUIZ || [];
@@ -388,7 +388,7 @@ function renderAntreanHtml() {
   return s;
 }
 
-const APP_VERSION = 'v75';
+const APP_VERSION = 'v76';
 
 (function aqObserver() {
   if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
@@ -1309,7 +1309,7 @@ function ensureReconRoutesLoaded(onReady) {
   if (reconRoutesMod) return reconRoutesMod;
   if (!reconRoutesLoading) {
     reconRoutesLoading = true;
-    import('./routes-recon.js?v=75')
+    import('./routes-recon.js?v=76')
       .then((mod) => {
         reconRoutesMod = mod;
         reconRoutesLoading = false;
@@ -1323,7 +1323,7 @@ function ensureReconRoutesLoaded(onReady) {
 
 async function openEcoPosterModal(m) {
   try {
-    const mod = await import('./poster-gen.js?v=75');
+    const mod = await import('./poster-gen.js?v=76');
     mod.openEcoPosterModal(m, {
       esc,
       getTheme: () => currentTheme,
@@ -1346,7 +1346,7 @@ async function ensureRouteArchiveLoaded(rerenderFn) {
   if (__tlRouteArchive || __tlRouteArchiveLoading) return;
   __tlRouteArchiveLoading = true;
   try {
-    const r = await fetch('./routes-history.json?v=75', { cache: 'no-cache' });
+    const r = await fetch('./routes-history.json?v=76', { cache: 'no-cache' });
     if (r.ok) {
       const data = await r.json();
       __tlRouteArchive = data;
@@ -1568,6 +1568,101 @@ function openMitraJoinModal() {
   if (ui.lang === 'en') applyEnglishDomTranslation(backdrop);
 }
 
+/* ---------- Bagikan halaman & alamat per halaman (#/tab/sub) ---------- */
+const PUB_TAB_IDS = ['misi-hijau', 'ringkasan', 'keselamatan', 'panduan-mitra', 'pendapatan', 'rute', 'statistik', 'prestasi'];
+const PRESTASI_SUBS = ['gmv', 'badges', 'safety'];
+
+function applyHashToUi() {
+  try {
+    const parts = String(location.hash || '').replace(/^#\/?/, '').split('/');
+    const t = parts[0], s = parts[1];
+    if (!PUB_TAB_IDS.includes(t)) return false;
+    ui.pubTab = t;
+    if (t === 'panduan-mitra' && MITRA_SUBTABS.some((x) => x.id === s)) ui.mitraSub = s;
+    if (t === 'prestasi' && PRESTASI_SUBS.includes(s)) ui.prestasiSubTab = s;
+    return true;
+  } catch (e) { return false; }
+}
+
+function currentPageId(m, curTab) {
+  if (curTab === 'panduan-mitra') return 'panduan-mitra/' + (MITRA_SUBTABS.some((x) => x.id === ui.mitraSub) ? ui.mitraSub : 'baterai');
+  if (curTab === 'prestasi') return 'prestasi/' + (ui.prestasiSubTab === 'safety' && m.safety ? 'safety' : (ui.prestasiSubTab === 'badges' ? 'badges' : 'gmv'));
+  return curTab;
+}
+
+function collectShareFacts(m, gm) {
+  const ms = Array.isArray(m.monthlyStats) ? m.monthlyStats : [];
+  const cs = m.driverCareerStats || {};
+  const gmv = m.gmvAchievements || DEFAULT_GMV_ACHIEVEMENTS;
+  const gs = gmv.summary || {};
+  const ser = Array.isArray(m.dailyEarningsSeries) ? m.dailyEarningsSeries : [];
+  const best = ms.slice().sort((x, y) => Number(y.trips || 0) - Number(x.trips || 0))[0];
+  const lg = (m.insights && m.insights.longest) || {};
+  return {
+    eco: gm.eco,
+    antrean: ANTREAN_DATA,
+    totT: cs.totalTrips12m || ms.reduce((s, x) => s + Number(x.trips || 0), 0),
+    totK: cs.totalExecKm || ms.reduce((s, x) => s + Number(x.execKm || 0), 0),
+    months: ms.length || 22,
+    bestMonth: best ? { trips: Number(best.trips || 0), label: best.label } : null,
+    earn: {
+      days: ser.filter((d) => Number(d.ordersCount || 0) > 0).length,
+      trips: ser.reduce((s, d) => s + Number(d.ordersCount || 0), 0),
+      argo: ser.reduce((s, d) => s + Number(d.fareAmount || 0), 0)
+    },
+    gold: gs.gold, silver: gs.silver, bronze: gs.bronze, gmvTotal: gs.total,
+    badgesUnlocked: gm.unlockableBadges.filter((b) => b.unlocked).length,
+    badgesTotal: gm.unlockableBadges.length,
+    streak: m.safety ? Number(m.safety.streak || 0) : 0,
+    safetyLevel: m.safety ? m.safety.level : '',
+    longest: { km: lg.km || (gm.hof && gm.hof.longestKm) || '', route: lg.route || (gm.hof && gm.hof.longestRoute) || '' },
+    routeCount: gm.masteryList ? gm.masteryList.length : 0,
+    phrases: AIRPORT_PHRASES.length,
+    troubleshoot: VFE34_TROUBLESHOOT.length,
+    safetyArticles: SAFETY_ARTICLES.length,
+    safetyQuiz: SAFETY_QUIZ.length
+  };
+}
+
+function afterHomeRender(m, gm, curTab, root) {
+  const id = currentPageId(m, curTab);
+  try {
+    const want = '#/' + id;
+    if (location.hash !== want) history.replaceState(null, '', location.pathname + location.search + want);
+  } catch (e) { /* hash opsional */ }
+  const bar = document.createElement('div');
+  bar.className = 'share-bar';
+  bar.innerHTML = '<button type="button" class="share-page-btn" data-share-page="' + id + '">📤 <span>Bagikan halaman ini</span></button><small>Poster 9:16 + narasi + caption</small>';
+  let anchor = null;
+  if (curTab === 'panduan-mitra') anchor = root.querySelector('.mitra-subnav');
+  else if (curTab === 'prestasi') anchor = root.querySelector('.tabs[aria-label="Sub-Tab Prestasi"]');
+  if (!anchor) anchor = root.querySelector('.pub-nav-tabs');
+  if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(bar, anchor.nextSibling);
+  const foot = bar.cloneNode(true);
+  foot.classList.add('share-bar-foot');
+  root.appendChild(foot);
+}
+
+async function openPageShareModal(id) {
+  const m = lastRenderedPublicModel;
+  if (!m) return;
+  try {
+    const mod = await import('./share-page.js?v=76');
+    const info = mod.getPageInfo(id, collectShareFacts(m, computeGamificationModel(m)));
+    mod.openPageShare(info, { theme: currentTheme });
+  } catch (err) {
+    alert('Gagal membuka menu bagikan. Silakan muat ulang halaman dan coba lagi.');
+  }
+}
+
+if (typeof window !== 'undefined' && !window.__tlHashHooked) {
+  window.__tlHashHooked = true;
+  window.addEventListener('hashchange', () => {
+    if (!lastRenderedPublicModel) return;
+    if (applyHashToUi() && document.getElementById('home')) renderHome(lastRenderedPublicModel, document.getElementById('home'), '');
+  });
+}
+
 function renderHome(m, el, banner) {
   lastRenderedPublicModel = m;
   const v = m.vis || VIS_DEF;
@@ -1630,32 +1725,16 @@ function renderHome(m, el, banner) {
           <span class="hud-badge">100% Penerimaan</span>
         </div>
       </div>
-      <div class="hero-campaign-strip">
-        <div class="hero-campaign-copy">
-          <span class="hero-campaign-kicker">🌿 Penjaga Langit Biru</span>
-          <b>Hanya dari 1 unit taksi listrik Green SM: ±${esc(gm.eco.co2SavedTon)} ton CO₂ dihemat · ${gm.eco.treesEq.toLocaleString('id-ID')} pohon setara</b>
-        </div>
-        <div class="hero-campaign-actions">
-          <span data-hero-camp-slot="1">${curTab === 'misi-hijau'
-            ? '<button type="button" class="hero-campaign-btn" data-share-eco="1">Bagikan Energi Bersih</button>'
-            : '<button type="button" class="hero-campaign-btn" data-pub-tab="misi-hijau">Buka Misi Hijau EV →</button>'}</span>
-          <button type="button" class="hero-join-cta" data-open-mitra-modal="1">🚕 <span>Gabung Jadi Mitra Driver</span></button>
-        </div>
-      </div>
       <div class="hero-hud-bottom">
-        <div class="op-status"><span class="op-dot ${opCls}" aria-hidden="true"></span><span>Status: <b>${esc(op.label)}</b></span></div>
+        <div class="hero-status-row">
+          <div class="op-status"><span class="op-dot ${opCls}" aria-hidden="true"></span><span>Status: <b>${esc(op.label)}</b></span></div>
+          <button type="button" class="hero-join-cta" data-open-mitra-modal="1">🚕 <span>Daftar Mitra</span></button>
+        </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button type="button" class="pwa-install-btn" data-pwa-install="1">📲 ${tr(ui.lang, 'installBtn')}</button></div>
       </div>
     </div>
   </section>`;
 
-  } else {
-    const campActionSlot = heroHost.querySelector('[data-hero-camp-slot]');
-    if (campActionSlot) {
-      campActionSlot.innerHTML = curTab === 'misi-hijau'
-        ? '<button type="button" class="hero-campaign-btn" data-share-eco="1">Bagikan Energi Bersih</button>'
-        : '<button type="button" class="hero-campaign-btn" data-pub-tab="misi-hijau">Buka Misi Hijau EV →</button>';
-    }
   }
 
   let h = '';
@@ -2990,6 +3069,7 @@ function renderHome(m, el, banner) {
       if (__n) __n.scrollLeft = __sl;
     }
   }
+  afterHomeRender(m, gm, curTab, bodyHost);
   if (ui.lang === 'en') applyEnglishDomTranslation(el);
   applyTheme(currentTheme);
 }
@@ -3083,6 +3163,11 @@ function homeEvents(el, rawRerender) {
     }
 
     if (t.getAttribute('data-clear-eco-month')) { ui.selEcoMonth = null; rerender(); return; }
+
+    if (t.getAttribute('data-share-page')) {
+      openPageShareModal(t.getAttribute('data-share-page'));
+      return;
+    }
 
     if (t.getAttribute('data-share-eco')) {
       openEcoPosterModal(lastRenderedPublicModel);
@@ -3646,6 +3731,7 @@ if (!window.__tlLangHooked) {
 
 /* ---------- Bootstrap ---------- */
 async function boot() {
+  applyHashToUi();
   if (ui.lang === 'en') await ensureEnglishLoaded();
 
 

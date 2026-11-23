@@ -17,11 +17,16 @@ export async function onRequestGet(context) {
     } catch (e) {
       data = {};
     }
+    // Privasi: jam perjalanan penumpang tidak ikut ke publik.
+    const snap = data.snapshot || null;
+    if (snap && Array.isArray(snap.recentTrips)) {
+      for (const t of snap.recentTrips) if (t && typeof t === 'object') delete t.time;
+    }
     return jsonRes({
       ok: true,
       exists: true,
       id: row.id,
-      snapshot: data.snapshot || null,
+      snapshot: snap,
       publishedAt: data.publishedAt || ''
     });
   } catch (err) {

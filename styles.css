@@ -18,3 +18,15 @@
 @keyframes tlJoinPulse{0%,100%{box-shadow:0 0 0 2px rgba(255,210,0,.35),0 6px 18px rgba(255,168,0,.45)}50%{box-shadow:0 0 0 7px rgba(255,210,0,.18),0 8px 22px rgba(255,168,0,.6)}}
 @media (prefers-reduced-motion:reduce){.hero-join-cta{animation:none}}
 @media (max-width:560px){.hero-campaign-actions{width:100%}.hero-campaign-actions>span,.hero-campaign-actions>.hero-join-cta{flex:1 1 100%}.hero-campaign-actions .hero-campaign-btn{width:100%}}
+
+/* Cerita "Awal Mula" di tab Dibangun Netizen */
+.nz-timeline{list-style:none;margin:0;padding:0 0 0 14px;border-left:3px solid var(--eco-bright,#16a34a)}
+.nz-timeline li{position:relative;padding:0 0 16px 14px}
+.nz-timeline li::before{content:"";position:absolute;left:-23px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--eco-bright,#16a34a);box-shadow:0 0 0 4px rgba(22,163,74,.2)}
+.nz-timeline p{margin:3px 0 0;font-size:.88rem;line-height:1.5}
+.nz-date{display:block;width:max-content;margin-bottom:4px;padding:2px 9px;border-radius:99px;font-size:.72rem;font-weight:800;background:rgba(22,163,74,.14);color:var(--eco-bright,#16a34a)}
+.nz-timeline .nz-ask{margin-top:6px;padding:7px 10px;border-radius:10px;background:rgba(255,210,0,.18);font-size:.84rem;font-weight:600}
+.nz-vote{padding:12px;border-radius:12px;border:2px dashed rgba(255,168,0,.7);background:rgba(255,210,0,.1)}
+.nz-opts{display:flex;gap:6px;flex-wrap:wrap}
+.nz-opts span{padding:7px 11px;border-radius:99px;background:var(--surface,#fff);border:1px solid var(--line);font-size:.84rem}
+.nz-opts b{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:4px;border-radius:50%;background:#ffd200;color:#0b1f29;font-size:.75rem}

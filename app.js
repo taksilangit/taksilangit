@@ -1,4 +1,4 @@
-import { checkName, checkPhone, checkSimNumber, checkSimType } from './validasi.js?v=65';
+import { checkName, checkPhone, checkSimNumber, checkSimType } from './validasi.js?v=66';
 import {
   MITRA_SUBTABS,
   AIRPORT_WAVES,
@@ -8,7 +8,7 @@ import {
   SAFETY_CATEGORIES,
   SAFETY_ARTICLES,
   SAFETY_QUIZ
-} from './content-data.js?v=65';
+} from './content-data.js?v=66';
 import {
   getSavedLang,
   saveLang,
@@ -20,7 +20,7 @@ import {
   initPwaInstallHook,
   triggerPwaInstall,
   openCampaignInterestModal
-} from './extras-v27.js?v=65';
+} from './extras-v27.js?v=66';
 let EN_ARTICLE_MAP = {};
 let EN_QUIZ = [];
 let __tlEnLoaded = false;
@@ -34,7 +34,7 @@ function applyEnglishDomTranslation(root) {
 async function ensureEnglishLoaded() {
   if (__tlEnLoaded) return true;
   if (!__tlEnLoading) {
-    __tlEnLoading = import('./i18n-en.js?v=65')
+    __tlEnLoading = import('./i18n-en.js?v=66')
       .then((mod) => {
         EN_ARTICLE_MAP = mod.EN_ARTICLE_MAP || {};
         EN_QUIZ = mod.EN_QUIZ || [];
@@ -1053,7 +1053,7 @@ function ensureReconRoutesLoaded(onReady) {
   if (reconRoutesMod) return reconRoutesMod;
   if (!reconRoutesLoading) {
     reconRoutesLoading = true;
-    import('./routes-recon.js?v=65')
+    import('./routes-recon.js?v=66')
       .then((mod) => {
         reconRoutesMod = mod;
         reconRoutesLoading = false;
@@ -1067,7 +1067,7 @@ function ensureReconRoutesLoaded(onReady) {
 
 async function openEcoPosterModal(m) {
   try {
-    const mod = await import('./poster-gen.js?v=65');
+    const mod = await import('./poster-gen.js?v=66');
     mod.openEcoPosterModal(m, {
       esc,
       getTheme: () => currentTheme,
@@ -1090,7 +1090,7 @@ async function ensureRouteArchiveLoaded(rerenderFn) {
   if (__tlRouteArchive || __tlRouteArchiveLoading) return;
   __tlRouteArchiveLoading = true;
   try {
-    const r = await fetch('./routes-history.json?v=65', { cache: 'no-cache' });
+    const r = await fetch('./routes-history.json?v=66', { cache: 'no-cache' });
     if (r.ok) {
       const data = await r.json();
       __tlRouteArchive = data;
@@ -2730,6 +2730,23 @@ function renderHome(m, el, banner) {
       <p class="fineprint" style="margin:0 0 10px">Tulis usulan kontenmu di kolom komentar TikTok, Instagram, atau YouTube @taksi.langit. Usulan terbaik dipilih, dibangun, lalu dicatat di sini lengkap dengan nama pengusulnya.</p>
       <ol class="fineprint" style="margin:0 0 10px;padding-left:18px"><li>Netizen mengusulkan di kolom komentar.</li><li>Usulan dipilih dan diurutkan.</li><li>Usulan yang dipilih dibangun menjadi konten di situs ini.</li><li>Hasilnya dicatat di bawah ini.</li></ol>
       <p class="fineprint" style="margin:0"><b>Catatan:</b> ini proyek komunitas mitra pengemudi, bukan situs resmi Green SM.</p>
+    </section>
+    <section class="panel panel-anim-outline nz-story">
+      <div class="kicker">🎬 Episode 0</div>
+      <h2 style="margin:4px 0 4px">Awal Mula Taksi Hijau di Indonesia</h2>
+      <p class="fineprint" style="margin:0 0 12px">Kamu masih ingat pertama kali lihat taksi hijau lewat? Ikuti ceritanya, lalu bantu bangun episode berikutnya lewat komentar.</p>
+      <ol class="nz-timeline">
+        <li><span class="nz-date">18 Des 2024</span><b>Jakarta jadi kota pertama</b><p>Green SM (Xanh SM) resmi mulai melayani taksi listrik di Jakarta memakai mobil listrik VinFast Limo Green.</p><p class="nz-ask">💬 Pertama kali lihat taksi hijau di kota mana, dan kamu langsung kepikiran apa?</p></li>
+        <li><span class="nz-date">Sebelum jalan</span><b>Mitra pengemudi dilatih dulu</b><p>Di balik kemudi ada mitra pengemudi yang mengikuti pelatihan sebelum melayani penumpang.</p><p class="nz-ask">💬 Menurutmu apa yang paling penting dari seorang pengemudi taksi listrik?</p></li>
+        <li><span class="nz-date">Target 2060</span><b>Nol emisi di jalan</b><p>Tanpa knalpot, selaras dengan target Net Zero Indonesia 2060 yang disebut pimpinan Green SM saat peluncuran.</p></li>
+        <li><span class="nz-date">Sep 2025</span><b>Berlanjut ke Makassar</b><p>Setelah Jakarta, layanan taksi listrik hadir di Makassar pada September 2025.</p><p class="nz-ask">💬 Kota mana yang paling kamu tunggu dapat taksi hijau berikutnya?</p></li>
+      </ol>
+      <div class="nz-vote">
+        <b>Giliranmu: episode 1 mau bahas apa?</b>
+        <p class="fineprint" style="margin:4px 0 6px">Tulis angkanya di komentar TikTok, Instagram, atau YouTube @taksi.langit, atau tulis usulanmu sendiri.</p>
+        <div class="nz-opts"><span><b>1</b> Pengalaman penumpang</span><span><b>2</b> Cerita pengemudi</span><span><b>3</b> Tips aman di jalan</span></div>
+      </div>
+      <p class="fineprint" style="margin:10px 0 0">Sumber: <a href="https://www.vingroup.net/en/news/detail/3287/xanh-sm-launches-electric-taxi-service-in-indonesia" target="_blank" rel="noopener">Vingroup</a> · <a href="https://www.cnnindonesia.com/otomotif/20250916121113-608-1274202/green-sm-resmikan-layanan-taksi-listrik-di-makassar-jadi-yang-pertama" target="_blank" rel="noopener">CNN Indonesia</a>. Proyek komunitas mitra pengemudi, bukan akun resmi Green SM.</p>
     </section>
     <section class="panel">
       <div class="kicker">Catatan pembangunan</div>

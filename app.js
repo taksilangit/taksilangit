@@ -1,4 +1,4 @@
-import { checkName, checkPhone, checkSimNumber, checkSimType } from './validasi.js?v=74';
+import { checkName, checkPhone, checkSimNumber, checkSimType } from './validasi.js?v=75';
 import {
   MITRA_SUBTABS,
   AIRPORT_WAVES,
@@ -9,7 +9,7 @@ import {
   SAFETY_CATEGORIES,
   SAFETY_ARTICLES,
   SAFETY_QUIZ
-} from './content-data.js?v=74';
+} from './content-data.js?v=75';
 import {
   getSavedLang,
   saveLang,
@@ -21,7 +21,7 @@ import {
   initPwaInstallHook,
   triggerPwaInstall,
   openCampaignInterestModal
-} from './extras-v27.js?v=74';
+} from './extras-v27.js?v=75';
 let EN_ARTICLE_MAP = {};
 let EN_QUIZ = [];
 let __tlEnLoaded = false;
@@ -35,7 +35,7 @@ function applyEnglishDomTranslation(root) {
 async function ensureEnglishLoaded() {
   if (__tlEnLoaded) return true;
   if (!__tlEnLoading) {
-    __tlEnLoading = import('./i18n-en.js?v=74')
+    __tlEnLoading = import('./i18n-en.js?v=75')
       .then((mod) => {
         EN_ARTICLE_MAP = mod.EN_ARTICLE_MAP || {};
         EN_QUIZ = mod.EN_QUIZ || [];
@@ -258,18 +258,18 @@ function aqCalcResult(day, time, target) {
   } else if (x < 2.5) {
     cls = 'warn';
     verdict = 'Tengah malam: kalau masih ada penerbangan malam, tamu bisa datang dalam 1–2 jam. Kalau antrean sudah beku, baru bergerak sekitar 06.00–07.00.';
-    sleep = 'Menginap dari jam ini tidak mempercepat tamu pagi. Yang tiba pukul 03.00–04.30 mendapat tamu pertama di jam yang sama (sekitar 06.00–07.00).' + (row ? ' Peluang sebelum ' + tgtTxt + ': ' + row[pk] + '%.' : '');
+    sleep = 'Tidur di pengendapan dari jam ini tidak mempercepat tamu pagi. Masuk baris Perdana pukul 04.00–05.30 dapat tamu pertama di jam yang sama (sekitar 06.15), tanpa menunggu lama.' + (row ? ' Peluang sebelum ' + tgtTxt + ': ' + row[pk] + '%.' : '');
   } else if (x < 5) {
-    verdict = 'Ini jendela terbaik untuk tamu pertama pagi: perkiraan tamu ' + aqClock(arr + p50) + '.';
-    sleep = 'Tidak perlu menginap. Cukup tiba tepat pukul 03.00–04.30.' + (row ? ' Peluang dapat tamu sebelum ' + tgtTxt + ': ' + row[pk] + '%.' : '');
+    verdict = 'Jendela terbaik tamu pertama pagi, asal masuk baris Perdana: perkiraan tamu ' + aqClock(arr + p50) + '.';
+    sleep = 'Tidak perlu tidur sejak malam. Masuk baris Perdana (bukan antrean biasa); tamu pertama sekitar 06.15, sama seperti yang masuk lebih awal.' + (row ? ' Peluang dapat tamu sebelum ' + tgtTxt + ': ' + row[pk] + '%.' : '');
   } else if (x < 6) {
     cls = 'warn';
     verdict = 'Sudah mulai terlambat untuk gelombang pertama pagi: perkiraan tamu ' + aqClock(arr + p50) + '.';
-    sleep = 'Kalau ingin tamu sebelum 07.00, majukan tiba ke 03.00–04.30 (tidak perlu menginap). Dari jam ini peluang sebelum 07.00 hanya sekitar 46%.';
+    sleep = 'Masih bisa asal masuk Perdana sebelum 06.00 (tamu sekitar 06.15, peluang sebelum 07.00 sekitar 78%). Kalau masuk antrean biasa, tamu baru sekitar 09.00.';
   } else if (x < 9) {
     cls = 'warn';
     verdict = 'Gelombang pagi pertama sudah lewat; antrean pagi paling panjang. Perkiraan tamu ' + aqClock(arr + p50) + '.';
-    sleep = 'Menginap tidak membantu untuk jam ini. Bila fleksibel, mundur ke sore (pukul 18.00–21.00) jauh lebih cepat.';
+    sleep = 'Perdana sudah lewat (tamu 07.40 ke atas). Tidur tidak membantu; bila fleksibel, mundur ke sore (pukul 18.00–21.00) jauh lebih cepat.';
   } else {
     verdict = 'Antrean siang sampai sore: perkiraan tamu ' + aqClock(arr + p50) + '.';
     sleep = 'Tidak perlu menginap. Waktu tunggu paling pendek ada pukul 18.00–21.00.';
@@ -321,13 +321,19 @@ function renderAntreanHtml() {
     ${aqCalcHtml()}
     <p class="fineprint">Memakai data terbaru dan pola hari. Ini perkiraan, bukan janji. Jam tiba dihitung sejak unit mulai tercatat di barisan.</p>
   </section>`;
-  s += `<section class="panel aq-card"><h2>Perlu Menginap di Pengendapan?</h2>
-    <p class="fineprint" style="margin:3px 0 0">Peluang dapat tamu sebelum jam tertentu, menurut jam tiba di pengendapan.</p>
-    <div class="aq-table-wrap"><table class="aq-table aq-anim"><thead><tr><th>Tiba</th><th>Tamu (median)</th><th>&lt; 06.00</th><th>&lt; 07.00</th><th>&lt; 08.00</th></tr></thead><tbody>${
-      D.pagi.map((r) => `<tr><td>${r.h}</td><td><b>${r.med}</b></td>${['p06', 'p07', 'p08'].map((k) => `<td><span class="aq-pbar"><i style="width:${r[k]}%"></i></span>${r[k]}%</td>`).join('')}</tr>`).join('')
+  s += `<section class="panel aq-card"><h2>Perlu Tidur di Pengendapan?</h2>
+    <p class="fineprint" style="margin:3px 0 0">Baris <b>Perdana</b> (Perdana 1–4) berisi unit yang memutuskan istirahat atau tidur dan mengambil tamu pertama pagi. Aktif sekitar 19.00–08.00.</p>
+    <h3 class="aq-h3">Jam masuk Perdana → jam tamu pertama (median)</h3>
+    <div class="aq-table-wrap"><table class="aq-table aq-anim"><thead><tr><th>Masuk</th><th>Tamu pertama</th><th>Tunggu</th></tr></thead><tbody>${
+      D.perdana.masuk.map((r) => `<tr><td>${r.j}</td><td><b>${r.tamu}</b></td><td>${String(r.tunggu).replace('.', ',')} jam</td></tr>`).join('')
     }</tbody></table></div>
-    <div class="wave-tip">💡 <b>Tidak perlu menginap.</b> Antara sekitar 02.00 dan 06.00 hampir tidak ada tamu keluar. Yang tiba pukul 01.00 maupun 04.00 sama-sama dapat tamu pertama sekitar 06.00–07.00. Waktu terbaik tiba <b>03.00–04.30</b> (peluang sebelum 07.00 sekitar 82–89%). Tiba lewat 05.00 peluangnya turun ke 46%, dan setelah 06.00 gelombang pertama sudah lewat.</div>
-    <p class="fineprint">Data pukul 03.00 dan 04.00 berasal dari sampel kecil (±110–170 perjalanan), jadi angkanya kasar.</p>
+    <div class="wave-tip">💡 Masuk Perdana pukul 02.30 atau 05.30, tamu pertama sama: sekitar <b>06.15</b>. Tidur lebih awal tidak membuat berangkat lebih awal. Setelah 06.00 Perdana sudah lewat (tamu 07.40 ke atas).</div>
+    <p class="fineprint">Yang tiba pukul 03.00–05.59 tetapi <b>tidak masuk Perdana</b> baru dapat tamu sekitar ${D.perdana.biasa.tamu}, menunggu rata-rata ${String(D.perdana.biasa.tunggu).replace('.', ',')} jam. Hanya ${D.perdana.biasa.p07}% yang dapat sebelum 07.00.</p>
+    <h3 class="aq-h3">Berapa ritase semalam? (18.00–10.00)</h3>
+    ${D.perdana.strategi.map((r) => `<div class="aq-trow"><div class="aq-trow-h"><b>${r.k}</b><span>${esc(r.lbl)}</span></div>
+      <div class="aq-trow-f"><span><b>${String(r.trip).replace('.', ',')}</b> ritase</span><span>${String(r.jam).replace('.', ',')} jam di pengendapan</span><span>${String(r.jpt).replace('.', ',')} jam/ritase</span></div></div>`).join('')}
+    <div class="wave-tip">💡 <b>Cara paling efektif: B.</b> Narik di malam hari, pulang atau istirahat di luar, lalu masuk Perdana pukul <b>04.00–05.30</b>. Hasilnya sekitar 2,1 ritase dengan 2,7 jam di pengendapan. Tidur di pengendapan sejak malam (A) hanya sekitar 1,2 ritase dengan 5,8 jam di pengendapan, dan tamu pertamanya tetap sekitar 06.15.</div>
+    <p class="fineprint">Ini data pengamatan, bukan percobaan: pengemudi yang narik malam bisa saja memang lebih aktif. Ritase dihitung dari tamu yang tercatat di terminal (sampel 56.444 perjalanan, ±2.700 lewat Perdana). Tengah malam–03.00 hampir tidak ada penerbangan, jadi unit yang menunggu di sana tidak bergerak.</p>
   </section>`;
   s += `<section class="panel aq-card"><h2>Seberapa Lama Biasanya?</h2>
     <p class="fineprint" style="margin:3px 0 0">Dari 100 perjalanan antre (Juni–November), berapa yang selesai dalam rentang waktu tertentu.</p>
@@ -382,7 +388,7 @@ function renderAntreanHtml() {
   return s;
 }
 
-const APP_VERSION = 'v74';
+const APP_VERSION = 'v75';
 
 (function aqObserver() {
   if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
@@ -1303,7 +1309,7 @@ function ensureReconRoutesLoaded(onReady) {
   if (reconRoutesMod) return reconRoutesMod;
   if (!reconRoutesLoading) {
     reconRoutesLoading = true;
-    import('./routes-recon.js?v=74')
+    import('./routes-recon.js?v=75')
       .then((mod) => {
         reconRoutesMod = mod;
         reconRoutesLoading = false;
@@ -1317,7 +1323,7 @@ function ensureReconRoutesLoaded(onReady) {
 
 async function openEcoPosterModal(m) {
   try {
-    const mod = await import('./poster-gen.js?v=74');
+    const mod = await import('./poster-gen.js?v=75');
     mod.openEcoPosterModal(m, {
       esc,
       getTheme: () => currentTheme,
@@ -1340,7 +1346,7 @@ async function ensureRouteArchiveLoaded(rerenderFn) {
   if (__tlRouteArchive || __tlRouteArchiveLoading) return;
   __tlRouteArchiveLoading = true;
   try {
-    const r = await fetch('./routes-history.json?v=74', { cache: 'no-cache' });
+    const r = await fetch('./routes-history.json?v=75', { cache: 'no-cache' });
     if (r.ok) {
       const data = await r.json();
       __tlRouteArchive = data;

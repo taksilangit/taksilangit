@@ -1,16 +1,16 @@
-const CACHE_NAME = 'taksilangit-v74';
+const CACHE_NAME = 'taksilangit-v75';
 const CORE_ASSETS = [
   '/',
   '/index.html',
-  '/styles.css?v=74',
-  '/app.js?v=74',
-  '/content-data.js?v=74',
-  '/extras-v27.js?v=74',
-  '/poster-gen.js?v=74',
+  '/styles.css?v=75',
+  '/app.js?v=75',
+  '/content-data.js?v=75',
+  '/extras-v27.js?v=75',
+  '/poster-gen.js?v=75',
   '/manifest.json',
   '/icon.svg',
   '/og-banner.svg',
-  '/validasi.js?v=74'
+  '/validasi.js?v=75'
 ];
 
 self.addEventListener('install', (event) => {

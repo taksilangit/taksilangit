@@ -21,22 +21,5 @@
 
 
 /* Pangkalan Netizen */
-.nz-rules{display:grid;gap:6px}
-.nz-rules div{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:rgba(22,163,74,.1);border:1px solid rgba(22,163,74,.25)}
-.nz-rules b{font-weight:800;color:var(--eco-bright,#16a34a);letter-spacing:.02em}
-.nz-cand{padding:8px 0;border-top:1px solid var(--line)}
-.nz-cand-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.nz-bar{height:8px;margin-top:5px;border-radius:99px;background:var(--line);overflow:hidden}
-.nz-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#16a34a,#ffd200)}
 
 /* Cerita Pengendapan Taksi */
-.nz-ctrl{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-.nz-btn{min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:.84rem;font-weight:700;cursor:pointer}
-.nz-btn[aria-pressed="true"]{background:#0b1f29;color:#fff;border-color:#0b1f29}
-.nz-pause{margin-left:auto}
-.nz-canvas{display:block;width:100%;aspect-ratio:340/470;border-radius:14px;border:1px solid var(--line);background:#dfeee6}
-.nz-status{margin:8px 0 6px;padding:8px 10px;border-radius:10px;background:rgba(22,163,74,.12);font-size:.86rem;font-weight:700}
-.nz-stats{display:flex;gap:6px;flex-wrap:wrap}
-.nz-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:99px;border:1px solid var(--line);font-size:.76rem;background:var(--surface)}
-.nz-chip i{width:12px;height:7px;border-radius:2px;display:inline-block;border:1px solid rgba(0,0,0,.2)}
-.nz-biru i{background:#2563eb}.nz-silver i{background:#b8c0c8}.nz-green i{background:#16a34a}.nz-putih i{background:#fff}

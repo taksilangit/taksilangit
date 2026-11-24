@@ -1,4 +1,4 @@
-import { checkName, checkPhone, checkSimNumber, checkSimType } from './validasi.js?v=76';
+import { checkName, checkPhone, checkSimNumber, checkSimType } from './validasi.js?v=77';
 import {
   MITRA_SUBTABS,
   AIRPORT_WAVES,
@@ -9,7 +9,7 @@ import {
   SAFETY_CATEGORIES,
   SAFETY_ARTICLES,
   SAFETY_QUIZ
-} from './content-data.js?v=76';
+} from './content-data.js?v=77';
 import {
   getSavedLang,
   saveLang,
@@ -21,7 +21,7 @@ import {
   initPwaInstallHook,
   triggerPwaInstall,
   openCampaignInterestModal
-} from './extras-v27.js?v=76';
+} from './extras-v27.js?v=77';
 let EN_ARTICLE_MAP = {};
 let EN_QUIZ = [];
 let __tlEnLoaded = false;
@@ -35,7 +35,7 @@ function applyEnglishDomTranslation(root) {
 async function ensureEnglishLoaded() {
   if (__tlEnLoaded) return true;
   if (!__tlEnLoading) {
-    __tlEnLoading = import('./i18n-en.js?v=76')
+    __tlEnLoading = import('./i18n-en.js?v=77')
       .then((mod) => {
         EN_ARTICLE_MAP = mod.EN_ARTICLE_MAP || {};
         EN_QUIZ = mod.EN_QUIZ || [];
@@ -388,7 +388,7 @@ function renderAntreanHtml() {
   return s;
 }
 
-const APP_VERSION = 'v76';
+const APP_VERSION = 'v77';
 
 (function aqObserver() {
   if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
@@ -1309,7 +1309,7 @@ function ensureReconRoutesLoaded(onReady) {
   if (reconRoutesMod) return reconRoutesMod;
   if (!reconRoutesLoading) {
     reconRoutesLoading = true;
-    import('./routes-recon.js?v=76')
+    import('./routes-recon.js?v=77')
       .then((mod) => {
         reconRoutesMod = mod;
         reconRoutesLoading = false;
@@ -1323,7 +1323,7 @@ function ensureReconRoutesLoaded(onReady) {
 
 async function openEcoPosterModal(m) {
   try {
-    const mod = await import('./poster-gen.js?v=76');
+    const mod = await import('./poster-gen.js?v=77');
     mod.openEcoPosterModal(m, {
       esc,
       getTheme: () => currentTheme,
@@ -1346,7 +1346,7 @@ async function ensureRouteArchiveLoaded(rerenderFn) {
   if (__tlRouteArchive || __tlRouteArchiveLoading) return;
   __tlRouteArchiveLoading = true;
   try {
-    const r = await fetch('./routes-history.json?v=76', { cache: 'no-cache' });
+    const r = await fetch('./routes-history.json?v=77', { cache: 'no-cache' });
     if (r.ok) {
       const data = await r.json();
       __tlRouteArchive = data;
@@ -1647,7 +1647,7 @@ async function openPageShareModal(id) {
   const m = lastRenderedPublicModel;
   if (!m) return;
   try {
-    const mod = await import('./share-page.js?v=76');
+    const mod = await import('./share-page.js?v=77');
     const info = mod.getPageInfo(id, collectShareFacts(m, computeGamificationModel(m)));
     mod.openPageShare(info, { theme: currentTheme });
   } catch (err) {

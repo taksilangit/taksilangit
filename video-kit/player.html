@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Video Kit Taksi Langit</title>
+<meta name="description" content="Pemutar dan perekam video animasi 9:16 Taksi Langit. Semua video memakai token, aset, adegan, dan data situs yang sama.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1f29">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<style>
+:root{--bg:#f4fafb;--fg:#0b2a36;--mut:#4a6b78;--card:#fff;--line:#cfe4ea;--acc:#0e8f98;--cta:#FFCE00}
+@media(prefers-color-scheme:dark){:root{--bg:#07151d;--fg:#eaf7fb;--mut:#9cc0cc;--card:#0e2530;--line:#1f4352;--acc:#2DCCD3}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{max-width:1100px;margin:0 auto;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+header a{font-weight:800;color:var(--fg);text-decoration:none;font-size:1.1rem}
+header span{color:var(--mut);font-size:.9rem}
+main{max-width:1100px;margin:0 auto;padding:0 16px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:24px;align-items:start}
+h1{font-size:1.5rem;line-height:1.25;margin:4px 0 6px}
+.lead{color:var(--mut);margin:0 0 16px}
+.stage{position:sticky;top:12px;display:flex;flex-direction:column;align-items:center;gap:12px}
+canvas{width:100%;max-width:380px;aspect-ratio:9/16;height:auto;border-radius:18px;background:#0b1f29;box-shadow:0 10px 30px rgba(0,0,0,.25);display:block}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%;max-width:380px}
+button{font:inherit;font-weight:700;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:10px 14px;min-height:44px;cursor:pointer;flex:1 1 auto}
+button.primary{background:var(--cta);border-color:var(--cta);color:#1b1500}
+button:disabled{opacity:.55;cursor:progress}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=range]{width:100%;max-width:380px;accent-color:var(--acc)}
+.status{font-size:.85rem;color:var(--mut);min-height:1.3em;text-align:center}
+fieldset{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px 14px;margin:0 0 14px}
+legend{font-weight:800;padding:0 6px}
+label{display:block;font-size:.85rem;color:var(--mut);margin:8px 0 3px}
+input[type=text]{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:40px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:.88rem}dt{color:var(--mut)}dd{margin:0;font-weight:700}
+.note{font-size:.82rem;color:var(--mut)}
+.err{color:#c62828;font-weight:700}
+@media(max-width:820px){main{grid-template-columns:1fr}.stage{position:static;order:-1}}
+</style>
+</head>
+<body>
+<header><a href="/">Taksi Langit</a><span id="meta">Video Kit</span></header>
+<main>
+<section>
+  <h1 id="judul">Memuat naskah…</h1>
+  <p class="lead">Teks bisa diubah di sini. Angka tidak bisa diubah: angka selalu diambil dari data situs (<code>video-kit/data.js</code>) supaya semua video konsisten dan jujur.</p>
+  <div id="form"></div>
+  <fieldset><legend>Data situs (hanya baca)</legend><dl id="data"></dl><p class="note" id="dataNote"></p></fieldset>
+</section>
+<section class="stage" aria-label="Pratinjau video">
+  <canvas id="cv" width="1080" height="1920" role="img" aria-label="Pratinjau video animasi"></canvas>
+  <input id="scrub" type="range" min="0" max="1" step="0.01" value="0" aria-label="Posisi waktu">
+  <div class="bar">
+    <button id="play" type="button">Jeda</button>
+    <button id="restart" type="button">Ulang</button>
+    <button id="rec" type="button" class="primary">Rekam video</button>
+  </div>
+  <div class="bar">
+    <button id="dl" type="button">Unduh naskah JSON</button>
+    <button id="reset" type="button">Kembalikan naskah asli</button>
+  </div>
+  <div class="status" id="status" aria-live="polite"></div>
+</section>
+</main>
+<script src="tokens.js"></script>
+<script src="core.js"></script>
+<script src="data.js"></script>
+<script src="assets.js"></script>
+<script src="scenes.js"></script>
+<script>
+(async () => {
+'use strict';
+const TLV = window.TLV, K = TLV.core, T = TLV.tokens;
+const params = new URLSearchParams(location.search);
+const id = (params.get('v') || 'sehari-driver').replace(/[^a-z0-9-]/gi, '');
+TLV.debug = params.has('debug');
+const cv = document.getElementById('cv'); K.bind(cv.getContext('2d'));
+const status = document.getElementById('status');
+
+let original;
+try { const r = await fetch(`videos/${id}.json`, { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); original = await r.json(); }
+catch (e) { document.getElementById('judul').innerHTML = `<span class="err">Naskah "${id}" tidak bisa dimuat.</span>`; return; }
+const KEY = 'tlv-naskah-' + id;
+let naskah = JSON.parse(JSON.stringify(original));
+try { const s = localStorage.getItem(KEY); if (s && !params.has('static')) naskah = JSON.parse(s); } catch (e) {}
+
+let tl = [], DUR = 0;
+function build() {
+  TLV.unit = naskah.unit || {};
+  const warn = []; let start = 0; tl = [];
+  naskah.adegan.forEach((a, i) => {
+    const sc = TLV.scenes[a.jenis];
+    if (!sc) { warn.push(`Adegan ${i + 1}: jenis "${a.jenis}" tidak ada di pustaka`); return; }
+    if (a.durasi < sc.min) warn.push(`Adegan ${i + 1} (${a.jenis}): durasi ${a.durasi}s < minimum ${sc.min}s`);
+    tl.push({ sc, a, start, end: start + a.durasi }); start += a.durasi - T.motion.overlap;
+  });
+  DUR = tl.length ? tl[tl.length - 1].end : 0;
+  window.TL_DURATION = DUR; window.TLV_WARN = warn;
+  document.getElementById('scrub').max = DUR;
+  if (warn.length) status.innerHTML = '<span class="err">' + warn.join('<br>') + '</span>';
+}
+function vars(a) {
+  const D = TLV.data, v = { ...naskah.driver, ...naskah.unit, ...a };
+  for (const k in D) v[k] = typeof D[k] === 'number' ? K.fmt(D[k], TLV.METRICS[k] ? TLV.METRICS[k].dec : 0) : D[k];
+  return v;
+}
+function resolve(a) { const v = vars(a), p = {}; for (const k in a) p[k] = typeof a[k] === 'string' ? K.fill(a[k], v) : a[k]; return p; }
+
+function render(t) {
+  const ctx = K.ctx; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; K.captionLog.length = 0;
+  tl.forEach((s, i) => {
+    if (t < s.start || t > s.end) return;
+    const fade = i === 0 ? 1 : K.eio(K.prog(t, s.start, s.start + T.motion.crossfade)); if (fade <= 0) return;
+    ctx.save(); ctx.globalAlpha = fade; s.sc.draw(t - s.start, t, resolve(s.a), TLV.data); ctx.restore();
+  });
+  TLV.assets.filmLook(t);
+  ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(0, K.H - 8, K.W, 8);
+  ctx.fillStyle = T.color.yellow; ctx.fillRect(0, K.H - 8, K.W * (t / DUR), 8);
+}
+window.renderFrame = t => { render(K.clamp(t, 0, DUR)); return K.captionLog.slice(); };
+window.TLV_NASKAH = () => naskah;
+
+/* ---- form dari naskah ---- */
+const form = document.getElementById('form');
+function input(lbl, obj, key) {
+  const l = document.createElement('label'), i = document.createElement('input'); l.textContent = lbl; i.type = 'text'; i.value = obj[key] ?? '';
+  const uid = 'f' + Math.random().toString(36).slice(2); i.id = uid; l.htmlFor = uid;
+  i.addEventListener('input', () => { obj[key] = i.value; build(); save(); }); return [l, i];
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(naskah)); } catch (e) {} }
+function buildForm() {
+  form.innerHTML = '';
+  const fs = (title, rows) => { const f = document.createElement('fieldset'), lg = document.createElement('legend'); lg.textContent = title; f.append(lg); rows.forEach(r => f.append(...r)); form.append(f); };
+  fs('Driver & unit', [input('Nama', naskah.driver, 'nama'), input('Keterangan', naskah.driver, 'peran'), input('Tulisan di pintu', naskah.unit, 'tulisanPintu'), input('Kode unit', naskah.unit, 'kode')]);
+  naskah.adegan.forEach((a, i) => { const sc = TLV.scenes[a.jenis]; if (sc) fs(`${i + 1}. ${a.jenis} · ${a.durasi}s`, sc.fields.filter(k => k in a).map(k => input(k, a, k))); });
+  document.getElementById('judul').textContent = naskah.judul;
+  document.getElementById('meta').textContent = `Video Kit · ${id} · 9:16 · ${DUR.toFixed(1)} detik`;
+}
+const dl = document.getElementById('data');
+for (const k in TLV.data) { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = TLV.data[k]; dt.title = TLV.dataSumber[k]; dl.append(dt, dd); }
+document.getElementById('dataNote').textContent = 'Data situs diterbitkan ' + TLV.dataDiterbitkan + '. Perbarui dengan: node tools/sync-video-data.cjs';
+build(); buildForm();
+
+/* ---- putar & rekam ---- */
+const scrub = document.getElementById('scrub'), playBtn = document.getElementById('play'), recBtn = document.getElementById('rec');
+let playing = !params.has('static'), t0 = performance.now(), cur = 0, recording = false;
+function loop(now) {
+  if (playing) { cur = (now - t0) / 1000; if (cur >= DUR) { if (recording) cur = DUR; else { cur = 0; t0 = now; } } }
+  render(cur); scrub.value = cur; requestAnimationFrame(loop);
+}
+if (!params.has('static')) requestAnimationFrame(loop);
+playBtn.onclick = () => { playing = !playing; if (playing) t0 = performance.now() - cur * 1000; playBtn.textContent = playing ? 'Jeda' : 'Putar'; };
+document.getElementById('restart').onclick = () => { cur = 0; t0 = performance.now(); if (!playing) playBtn.click(); };
+scrub.oninput = () => { cur = +scrub.value; t0 = performance.now() - cur * 1000; if (playing) playBtn.click(); };
+document.getElementById('reset').onclick = () => { naskah = JSON.parse(JSON.stringify(original)); try { localStorage.removeItem(KEY); } catch (e) {} build(); buildForm(); status.textContent = 'Naskah dikembalikan ke versi di repo.'; };
+document.getElementById('dl').onclick = () => {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(naskah, null, 2) + '\n'], { type: 'application/json' }));
+  a.download = id + '.json'; a.click(); status.textContent = `Simpan file ini ke video-kit/videos/${id}.json lalu commit.`;
+};
+recBtn.onclick = () => {
+  if (!cv.captureStream || !window.MediaRecorder) { status.textContent = 'Browser ini belum mendukung rekam video. Coba Chrome di Android/PC.'; return; }
+  const mime = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+  const rec = new MediaRecorder(cv.captureStream(T.canvas.fps), mime ? { mimeType: mime, videoBitsPerSecond: 10e6 } : { videoBitsPerSecond: 10e6 });
+  const chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  rec.onstop = () => {
+    recording = false; recBtn.disabled = false; const ext = mime.includes('mp4') ? 'mp4' : 'webm';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(chunks, { type: mime || 'video/webm' })); a.download = `taksi-langit-${id}.${ext}`; a.click();
+    status.textContent = 'Selesai. Video tersimpan (' + ext.toUpperCase() + ').' + (ext === 'webm' ? ' Jika aplikasi menolak WebM, ubah ke MP4 dulu.' : ''); cur = 0; t0 = performance.now();
+  };
+  recording = true; recBtn.disabled = true; status.textContent = `Merekam ${DUR.toFixed(1)} detik… biarkan tab ini tetap terbuka.`;
+  cur = 0; t0 = performance.now(); if (!playing) playBtn.click(); rec.start(250); setTimeout(() => rec.stop(), DUR * 1000 + 300);
+};
+window.TLV_READY = true;
+})();
+</script>
+</body>
+</html>

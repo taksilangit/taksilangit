@@ -9,13 +9,13 @@
   <style>
     :root {
       --bg: #f4f8fa; --surface: #ffffff; --fg: #0b1f29; --muted: #556b74;
-      --line: #dbe7ec; --accent: #18c5f0; --accent-ink: #087f9c; --gold: #e5a800;
+      --line: #dbe7ec; --accent: #2dccd3; --accent-ink: #087f9c; --gold: #e5a800;
       --ok: #0d9468; --bad: #d93025; --radius: 14px;
     }
     @media (prefers-color-scheme: dark) {
       :root {
         --bg: #07151c; --surface: #0e222d; --fg: #eef7fa; --muted: #8ea9b5;
-        --line: #1d3846; --accent: #18c5f0; --accent-ink: #3ad7ff; --gold: #ffd200;
+        --line: #1d3846; --accent: #2dccd3; --accent-ink: #3ad7ff; --gold: #ffce00;
       }
     }
     * { box-sizing: border-box; }
@@ -23,13 +23,13 @@
     .wrap { max-width: 920px; margin: 0 auto; padding: 16px 14px 48px; }
     header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .logo { width: 40px; height: 40px; border-radius: 10px; background: #0b1f29; display: grid; place-items: center; font-weight: 800; color: #18c5f0; font-size: 16px; border: 1px solid rgba(24,197,240,.35); }
-    .logo span { color: #ffd200; }
+    .logo { width: 40px; height: 40px; border-radius: 10px; background: #0b1f29; display: grid; place-items: center; font-weight: 800; color: #2dccd3; font-size: 16px; border: 1px solid rgba(45,204,211,.35); }
+    .logo span { color: #ffce00; }
     h1 { margin: 0; font-size: 1.15rem; }
     .sub { margin: 0; font-size: .8rem; color: var(--muted); }
     .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
     .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-    .stat { padding: 12px; border-radius: 12px; background: rgba(24,197,240,.08); border: 1px solid var(--line); }
+    .stat { padding: 12px; border-radius: 12px; background: rgba(45,204,211,.08); border: 1px solid var(--line); }
     .stat span { display: block; font-size: .75rem; color: var(--muted); }
     .stat b { font-size: 1.2rem; display: block; margin-top: 2px; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }

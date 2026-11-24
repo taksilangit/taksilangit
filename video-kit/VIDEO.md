@@ -133,6 +133,14 @@ node tools/render-video.cjs <video>            # video + VO + .srt, diperiksa
 - **Akun ElevenLabs masih paket gratis:** tidak berlisensi untuk konten yang dimonetisasi, dan **wajib mencantumkan ElevenLabs** (misalnya "Suara: ElevenLabs" di keterangan unggahan).
 - **Rencana:** setelah naik ke paket Starter, ganti `voiceId` di `suara.json` menjadi `X8n8hOy3e8VLQnHTUcc5` (**Bram**, suara Indonesia asli dari Voice Library, sudah ditambahkan ke akun), lalu jalankan ulang `voiceover.cjs --fit` dan `render-video.cjs`.
 
+## Efek suara & sound logo
+
+- Semua efek suara **dibuat sendiri** dengan sintesis ffmpeg (`node tools/make-sfx.cjs` → `video-kit/sfx/`). Tidak ada lisensi pihak lain, dan hasilnya selalu sama.
+- Isi pustaka: `pesawat`, `ambien`, `notif`, `ev_lewat`, `jalan`, `kerumunan`, `klik`, `gedebuk`, `whoosh`, `pop`, `isi_daya`, `sound_logo`. Puncak setiap file dinormalkan ke −3 dBFS.
+- **Peta per adegan** ada di `sfx.json`: `[nama, detik sejak adegan mulai, dB, "adegan"?]`. Nilai `"adegan"` berarti diputar sampai adegan selesai lalu memudar. Adegan baru wajib punya entri di sini.
+- `_transisi` (whoosh) berbunyi di setiap pergantian adegan. `_penutup` adalah **sound logo Taksi Langit**: tiga nada naik C–E–G di adegan terakhir **setiap** video. Jangan diganti per video.
+- Efek suara dan musik otomatis mengecil saat VO bicara (sidechain). Hindari hening total lebih dari 0,5 detik; isi dengan suasana tipis.
+
 ## Musik
 
 `suara.json` → `musik`: path file musik berlisensi (opsional). Jika diisi, musik diputar berulang di −20 dB dan otomatis mengecil saat VO berbicara. Jika kosong (bawaan), tambahkan lagu dari pustaka musik TikTok/Instagram saat mengunggah. Jangan memasukkan lagu trending ke dalam file.

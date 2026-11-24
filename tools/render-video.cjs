@@ -70,42 +70,70 @@ const server = http.createServer((req, res) => {
     const silent = path.join(tmp, 'bisu.mp4');
     execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-framerate', String(info.fps), '-i', path.join(tmp, 'f%05d.jpg'), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', CRF, '-preset', 'slow', '-movflags', '+faststart', silent]);
     let final = mp4;
+    /* ---------- audio: VO + efek suara (+ musik opsional) ---------- */
+    const A = info.audio, suara = JSON.parse(fs.readFileSync(path.join(ROOT, 'video-kit/suara.json'), 'utf8'));
+    const naskahA = JSON.parse(fs.readFileSync(path.join(ROOT, `video-kit/videos/${id}.json`), 'utf8'));
     const vo = BISU ? { ok: false, why: 'dimatikan (--bisu)' } : require('./voiceover.cjs').checkManifest(id);
-    if (vo.ok) {
-      const m = vo.manifest, A = info.audio, clips = m.items.filter(Boolean);
-      if (m.dummy) { final = path.join(OUT, `${id}-UJI-suara-robot.mp4`); warns.push('VO mode uji (suara robot). Jangan diunggah.'); }
-      for (const it of clips) { const [st, d] = info.starts[it.adegan]; if (A.voDelay + it.dur + A.voTail > d) (m.dummy ? warns : errors).push(`VO adegan ${it.adegan + 1} (${it.dur.toFixed(2)}s) tidak muat di ${d}s. Jalankan: node tools/voiceover.cjs ${id} --fit`); }
-      const suara = JSON.parse(fs.readFileSync(path.join(ROOT, 'video-kit/suara.json'), 'utf8'));
-      const ins = ['-i', silent], f = [];
-      clips.forEach((it, k) => { ins.push('-i', path.join(ROOT, it.file)); f.push(`[${k + 1}:a]aresample=48000,aformat=channel_layouts=stereo,${A.voChain},adelay=${Math.round((info.starts[it.adegan][0] + A.voDelay) * 1000)}:all=1[v${k}]`); });
-      f.push(`${clips.map((_, k) => `[v${k}]`).join('')}amix=inputs=${clips.length}:normalize=0:dropout_transition=0[vo]`);
-      let mix = '[vo]';
-      if (suara.musik) {
-        ins.push('-stream_loop', '-1', '-i', path.join(ROOT, suara.musik)); const mi = clips.length + 1, d = A.duck;
-        f.push(`[${mi}:a]aresample=48000,aformat=channel_layouts=stereo,volume=${A.musicDb}dB[mu]`, '[vo]asplit[vo1][vo2]', `[mu][vo2]sidechaincompress=threshold=${d.threshold}:ratio=${d.ratio}:attack=${d.attack}:release=${d.release}[mud]`, '[vo1][mud]amix=inputs=2:normalize=0[mx]');
-        mix = '[mx]';
+    const clips = vo.ok ? vo.manifest.items.filter(Boolean) : [];
+    /* jadwal efek suara dari sfx.json */
+    const SFXMAP = JSON.parse(fs.readFileSync(path.join(ROOT, 'video-kit/sfx.json'), 'utf8')), sfx = [];
+    if (!BISU) naskahA.adegan.forEach((a, i) => {
+      const [st, d] = info.starts[i], last = i === naskahA.adegan.length - 1;
+      const evs = [...(SFXMAP[a.jenis] || [])];
+      if (i > 0 && SFXMAP._transisi) evs.push(SFXMAP._transisi);
+      if (last && SFXMAP._penutup) evs.push(SFXMAP._penutup);
+      for (const [name, at, db, mode] of evs) {
+        const f = path.join(ROOT, 'video-kit/sfx', name + '.mp3');
+        if (!fs.existsSync(f)) { errors.push(`efek suara "${name}" tidak ada. Jalankan: node tools/make-sfx.cjs`); continue; }
+        sfx.push({ f, t: Math.max(0, st + at), db, len: mode === 'adegan' ? Math.max(0.3, d - at) : null });
       }
+    });
+    if (clips.length || sfx.length) {
+      const m = vo.ok ? vo.manifest : {};
+      if (m.dummy) { final = path.join(OUT, `${id}-UJI-suara-robot.mp4`); warns.push('VO mode uji (suara robot). Jangan diunggah.'); }
+      for (const it of clips) { const d = info.starts[it.adegan][1]; if (A.voDelay + it.dur + A.voTail > d) (m.dummy ? warns : errors).push(`VO adegan ${it.adegan + 1} (${it.dur.toFixed(2)}s) tidak muat di ${d}s. Jalankan: node tools/voiceover.cjs ${id} --fit`); }
+      const ins = ['-i', silent], f = []; let n = 1;
+      const fmt = 'aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo';
+      clips.forEach((it, k) => { ins.push('-i', path.join(ROOT, it.file)); f.push(`[${n++}:a]${fmt},${A.voChain},adelay=${Math.round((info.starts[it.adegan][0] + A.voDelay) * 1000)}:all=1[v${k}]`); });
+      sfx.forEach((e, k) => {
+        if (e.len) ins.push('-stream_loop', '-1');
+        ins.push('-i', e.f);
+        const trim = e.len ? `,atrim=0:${e.len.toFixed(3)},afade=t=out:st=${Math.max(0, e.len - 0.4).toFixed(3)}:d=0.4` : '';
+        f.push(`[${n++}:a]${fmt}${trim},volume=${e.db}dB,adelay=${Math.round(e.t * 1000)}:all=1[s${k}]`);
+      });
+      const bus = (pfx, cnt, out) => cnt === 1 ? f.push(`[${pfx}0]anull[${out}]`) : f.push(`${Array.from({ length: cnt }, (_, k) => `[${pfx}${k}]`).join('')}amix=inputs=${cnt}:normalize=0:dropout_transition=0[${out}]`);
+      if (clips.length) bus('v', clips.length, 'vo');
+      if (sfx.length) bus('s', sfx.length, 'fx');
+      if (suara.musik) { ins.push('-stream_loop', '-1', '-i', path.join(ROOT, suara.musik)); f.push(`[${n++}:a]${fmt},volume=${A.musicDb}dB[mu]`); }
+      /* latar (efek + musik) mengecil otomatis saat VO bicara */
+      const beds = [sfx.length && '[fx]', suara.musik && '[mu]'].filter(Boolean);
+      let mix;
+      if (beds.length) { if (beds.length > 1) f.push(`${beds.join('')}amix=inputs=2:normalize=0[bed]`); else f.push(`${beds[0]}anull[bed]`); }
+      if (clips.length && beds.length) {
+        const d = A.duck; f.push('[vo]asplit[vo1][vo2]', `[bed][vo2]sidechaincompress=threshold=${d.threshold}:ratio=${d.ratio}:attack=${d.attack}:release=${d.release}[bd]`, '[vo1][bd]amix=inputs=2:normalize=0[mx]'); mix = '[mx]';
+      } else mix = clips.length ? '[vo]' : '[bed]';
       f.push(`${mix}apad=whole_dur=${info.dur},atrim=0:${info.dur},loudnorm=I=${A.loudness}:TP=${A.truePeak}:LRA=11,aresample=48000[out]`);
       execFileSync('ffmpeg', ['-loglevel', 'error', '-y', ...ins, '-filter_complex', f.join(';'), '-map', '0:v', '-map', '[out]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', final]);
-      const ts = x => { const ms = Math.round(x * 1000), h = Math.floor(ms / 3600000), mi = Math.floor(ms / 60000) % 60, se = Math.floor(ms / 1000) % 60; return `${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}:${String(se).padStart(2, '0')},${String(ms % 1000).padStart(3, '0')}`; };
-      const naskah = JSON.parse(fs.readFileSync(path.join(ROOT, `video-kit/videos/${id}.json`), 'utf8'));
-      const { tulisan } = require('./voiceover.cjs');
-      const srt = clips.map((it, k) => { const s0 = info.starts[it.adegan][0] + A.voDelay; return `${k + 1}\n${ts(s0)} --> ${ts(s0 + it.dur)}\n${tulisan(naskah, naskah.adegan[it.adegan])}\n`; }).join('\n');
-      fs.writeFileSync(final.replace(/\.mp4$/, '.srt'), srt);
+      if (clips.length) {
+        const ts = x => { const ms = Math.round(x * 1000), h = Math.floor(ms / 3600000), mi = Math.floor(ms / 60000) % 60, se = Math.floor(ms / 1000) % 60; return `${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}:${String(se).padStart(2, '0')},${String(ms % 1000).padStart(3, '0')}`; };
+        const { tulisan } = require('./voiceover.cjs');
+        fs.writeFileSync(final.replace(/\.mp4$/, '.srt'), clips.map((it, k) => { const s0 = info.starts[it.adegan][0] + A.voDelay; return `${k + 1}\n${ts(s0)} --> ${ts(s0 + it.dur)}\n${tulisan(naskahA, naskahA.adegan[it.adegan])}\n`; }).join('\n'));
+      }
       const meas = require('child_process').spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', final, '-af', 'ebur128=peak=true', '-f', 'null', '-']).stderr.toString();
-      const I = (meas.match(/I:\s+(-?[\d.]+) LUFS/g) || []).pop(), P = (meas.match(/Peak:\s+(-?[\d.]+) dBFS/g) || []).pop();
-      console.log(`✓ audio: ${clips.length} klip VO${suara.musik ? ' + musik' : ''} · terukur ${I || '?'} · true peak ${P || '?'} · subtitle ${path.relative(ROOT, final.replace(/\.mp4$/, '.srt'))}`);
+      const I = ((meas.match(/I:\s+(-?[\d.]+) LUFS/g) || []).pop() || '').replace(/\s+/g, ' '), P = ((meas.match(/Peak:\s+(-?[\d.]+) dBFS/g) || []).pop() || '').replace(/\s+/g, ' ');
+      console.log(`✓ audio: ${clips.length} klip VO · ${sfx.length} efek suara${suara.musik ? ' · musik' : ''} · terukur ${I} · true ${P}`);
+      if (!clips.length && !BISU) warns.push(`Tanpa voice over: VO ${vo.why}. Jalankan: node tools/voiceover.cjs ${id}`);
     } else {
       fs.copyFileSync(silent, mp4);
-      if (!BISU) warns.push(`Video tanpa suara: VO ${vo.why}. Jalankan: node tools/voiceover.cjs ${id}`);
+      if (!BISU) warns.push(`Video tanpa suara: VO ${vo.why}.`);
     }
+    console.log(`✓ ${path.relative(ROOT, final)} (${(fs.statSync(final).size / 1e6).toFixed(1)} MB, ${info.dur.toFixed(1)} s)`);
     const shots = path.join(tmp, 'shots'); fs.mkdirSync(shots);
     for (const [k, [s, d]] of info.starts.entries()) {
       const t = s + d * .7; await page.evaluate(t => window.renderFrame(t), t);
       const u = await page.evaluate(() => document.getElementById('cv').toDataURL('image/jpeg', .9)); fs.writeFileSync(path.join(shots, `s${k}.jpg`), Buffer.from(u.split(',')[1], 'base64'));
     }
     execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', path.join(shots, 's%d.jpg'), '-vf', `scale=360:-1,tile=${info.starts.length}x1:padding=8:color=white`, '-frames:v', '1', sheet]);
-    console.log(`✓ ${path.relative(ROOT, final)} (${(fs.statSync(final).size / 1e6).toFixed(1)} MB, ${info.dur.toFixed(1)} s)`);
     console.log(`✓ ${path.relative(ROOT, sheet)}`);
   }
   fs.rmSync(tmp, { recursive: true, force: true });

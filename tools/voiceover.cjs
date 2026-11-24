@@ -3,6 +3,7 @@
    Pakai:  node tools/voiceover.cjs sehari-driver            buat/ambil VO, cek durasi
            node tools/voiceover.cjs sehari-driver --fit      sekaligus panjangkan durasi adegan di naskah bila VO lebih panjang
            node tools/voiceover.cjs sehari-driver --dummy    uji jalur audio tanpa ElevenLabs (suara robot, BUKAN untuk diunggah)
+           node tools/voiceover.cjs sehari-driver --ekspor   + simpan trek VO saja (tanpa video/efek) ke video-kit/contoh/<id>-vo.mp3
    Butuh:  voiceId di video-kit/suara.json; API key ElevenLabs tersimpan di pengaturan lingkungan
            (proxy yang menyisipkannya; skrip ini tidak pernah membaca nilai kunci).
    Hasil:  video-kit/.audio/<hash>.mp3 (cache, tidak di-commit) + video-kit/.audio/<id>.json (manifest untuk render). */
@@ -82,6 +83,16 @@ function main() {
   }
   if (changed) { fs.writeFileSync(naskahPath(id), JSON.stringify(naskah, null, 2) + '\n'); console.log('✓ durasi adegan diperbarui di video-kit/videos/' + id + '.json'); }
   fs.writeFileSync(path.join(CACHE, id + '.json'), JSON.stringify({ id, dummy: DUMMY, voiceId: DUMMY ? null : suara.voiceId, model: suara.model, items }, null, 2));
+  if (process.argv.includes('--ekspor')) {
+    /* trek VO saja: waktu sama persis dengan video (adegan bertumpuk T.motion.overlap), olah studio, -14 LUFS */
+    let st = 0; const starts = naskah.adegan.map(a => { const s0 = st; st += a.durasi - T.motion.overlap; return s0; });
+    const total = st + T.motion.overlap, clips = items.filter(Boolean), ins = [], f = [];
+    clips.forEach((it, k) => { ins.push('-i', path.join(ROOT, it.file)); f.push(`[${k}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,${T.audio.voChain},adelay=${Math.round((starts[it.adegan] + T.audio.voDelay) * 1000)}:all=1[v${k}]`); });
+    f.push(`${clips.map((_, k) => `[v${k}]`).join('')}amix=inputs=${clips.length}:normalize=0,apad=whole_dur=${total},atrim=0:${total},loudnorm=I=${T.audio.loudness}:TP=${T.audio.truePeak}:LRA=11,aresample=48000[o]`);
+    const out = path.join(KIT, 'contoh', `${id}-vo${DUMMY ? '-UJI' : ''}.mp3`);
+    execFileSync('ffmpeg', ['-loglevel', 'error', '-y', ...ins, '-filter_complex', f.join(';'), '-map', '[o]', '-c:a', 'libmp3lame', '-b:a', '192k', out]);
+    console.log(`✓ trek VO: ${path.relative(ROOT, out)} (${total.toFixed(1)} s)`);
+  }
   console.log(`✓ VO siap: ${items.filter(Boolean).length} klip${chars ? `, ${chars} karakter dikirim` : ' (dari cache)'}${DUMMY ? ' · MODE UJI suara robot' : ''}`);
 }
 if (require.main === module) main();

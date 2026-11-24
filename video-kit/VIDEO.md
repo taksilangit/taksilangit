@@ -106,10 +106,11 @@ Maksimal sekitar 5 kata per baris. Teks yang terlalu panjang otomatis dikecilkan
 
 Satu suara untuk semua video: **tiruan suara pemilik akun** (ElevenLabs Instant Voice Clone, minimal paket Starter agar boleh dipakai komersial).
 
-- **Suara & setelan** ada di `suara.json`: `voiceId`, model `eleven_multilingual_v2`, stability 0,5, similarity 0,8, style 0,15. Jangan diubah per video.
+- **Suara & setelan** ada di `suara.json`: `voiceId`, model `eleven_multilingual_v2`, stability 0,4, similarity 0,8, style 0,35 (hangat dan santai). Jangan diubah per video. `eleven_v3` lebih ekspresif tapi salah ucap istilah bandara saat diuji.
+- **Contoh VO saja:** `node tools/voiceover.cjs <video> --ekspor` → `video-kit/contoh/<video>-vo.mp3` (waktunya sama persis dengan video).
 - **API key** tersimpan di pengaturan lingkungan (Network secrets untuk `api.elevenlabs.io`, header `xi-api-key`, tanpa awalan). Tidak pernah ditulis di repo atau di chat.
 - **Naskah VO** ditulis di field `vo` tiap adegan. Aturan menulis untuk didengar:
-  - sudut pandang "saya" (driver), bahasa lisan, kalimat pendek;
+  - **bahasa Indonesia akrab**: sudut pandang "aku" (driver), seperti ngobrol dengan teman (udah, nggak, bantuin, ngecas, "ya", "sih", "nah"), tetap sopan; kalimat pendek;
   - sekitar 2,5 kata per detik; satu gagasan per adegan;
   - angka **selalu** lewat placeholder (`{queueMin}`, `{trips}`) dan otomatis diucapkan sebagai kata ("delapan puluh sembilan");
   - VO menegaskan teks di layar, tidak membacakannya kata per kata.

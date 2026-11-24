@@ -5,11 +5,12 @@
   "model": "eleven_multilingual_v2",
   "bahasa": "id",
   "setelan": {
-    "stability": 0.65,
+    "stability": 0.4,
     "similarity_boost": 0.8,
-    "style": 0.05,
+    "style": 0.35,
     "use_speaker_boost": true,
-    "speed": 1.06
+    "speed": 1.0
   },
-  "musik": null
+  "musik": null,
+  "gaya": "Bahasa Indonesia akrab: santai, 'aku', seperti ngobrol dengan teman. Model eleven_multilingual_v2 (eleven_v3 lebih ekspresif tapi salah ucap 'pengendapan' saat diuji 24 Nov 2026)."
 }

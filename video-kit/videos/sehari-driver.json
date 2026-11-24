@@ -13,31 +13,31 @@
   "adegan": [
     {
       "jenis": "mendarat",
-      "durasi": 3.6,
+      "durasi": 3.9,
       "label": "05.10 WIB · BANDARA SOEKARNO-HATTA",
       "judul": "Sehari jadi driver",
       "judul2": "taksi listrik bandara",
-      "vo": "Subuh di Soekarno-Hatta. Pesawat pertama mulai mendarat."
+      "vo": "Subuh-subuh udah di Soetta. Pesawat pertama baru aja mendarat."
     },
     {
       "jenis": "pengendapan",
-      "durasi": 4.3,
+      "durasi": 5.3,
       "label": "PENGENDAPAN TAKSI",
       "judul": "Antre dulu, sabar dulu.",
       "sub": "Median tunggu {queueMin} menit",
       "catatan": "dari {queueN} data perjalanan antre",
       "jamMulai": "03.40",
-      "vo": "Saya antre dulu di pengendapan. Rata-rata {queueMin} menit."
+      "vo": "Antre dulu di pengendapan, ya. Rata-rata sih {queueMin} menitan."
     },
     {
       "jenis": "keTerminal",
-      "durasi": 3.6,
+      "durasi": 3.8,
       "label": "GILIRAN TIBA",
       "terminal": "Terminal 3",
       "judul": "Meluncur ke {terminal}",
       "notif": "Giliran Anda",
       "notifSub": "Silakan menuju {terminal} · Kedatangan",
-      "vo": "Giliran tiba. Langsung meluncur ke {terminal}."
+      "vo": "Nah, giliran aku! Langsung meluncur ke {terminal}."
     },
     {
       "jenis": "kedatangan",
@@ -45,7 +45,7 @@
       "label": "KEDATANGAN · TERMINAL 3",
       "judul": "Sambut tamu,",
       "judul2": "bantu bagasi.",
-      "vo": "Sambut tamu, bantu bagasinya."
+      "vo": "Sambut tamu, bantuin angkat bagasinya."
     },
     {
       "jenis": "tol",
@@ -55,11 +55,11 @@
       "judul2": "0 g emisi knalpot.",
       "rambu": "JAKARTA ↑",
       "rambu2": "Tol Bandara",
-      "vo": "Masuk tol. Kabin senyap, tanpa asap knalpot."
+      "vo": "Masuk tol. Adem, senyap, nggak ada asap knalpot."
     },
     {
       "jenis": "rekamJejak",
-      "durasi": 6,
+      "durasi": 6.8,
       "label": "REKAM JEJAK NYATA",
       "judul": "Bukan janji, ini catatan.",
       "angka": [
@@ -69,15 +69,15 @@
         "co2Ton"
       ],
       "penutup": "{nama} · {peran}",
-      "vo": "{trips} perjalanan. {safeDays} hari tanpa pelanggaran."
+      "vo": "Udah {trips} trip, {safeDays} hari tanpa pelanggaran."
     },
     {
       "jenis": "spklu",
-      "durasi": 3.6,
+      "durasi": 4.7,
       "kalimat": "Isi daya, lalu kembali antre.",
       "ajakan": "Turun pesawat? Naik taksi listrik.",
       "situs": "taksilangit.my.id",
-      "vo": "Malamnya isi daya, besok antre lagi. Ini Taksi Langit."
+      "vo": "Malamnya ngecas dulu, besok antre lagi. Salam dari Taksi Langit!"
     }
   ]
 }

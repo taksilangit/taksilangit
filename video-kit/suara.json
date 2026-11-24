@@ -13,5 +13,12 @@
   },
   "musik": null,
   "gaya": "Bahasa Indonesia akrab: santai, 'aku', seperti ngobrol dengan teman. Model eleven_multilingual_v2 (eleven_v3 lebih ekspresif tapi salah ucap 'pengendapan' saat diuji 24 Nov 2026).",
-  "seed": 4207
+  "seed": 4207,
+  "penyedia": "elevenlabs",
+  "google": {
+    "_catatan": "Aktifkan dengan penyedia: \"google\". Pilih suara pria id-ID Chirp 3 HD setelah audisi (daftar: GET /v1/voices?languageCode=id-ID).",
+    "languageCode": "id-ID",
+    "voiceName": "",
+    "speakingRate": 1.0
+  }
 }

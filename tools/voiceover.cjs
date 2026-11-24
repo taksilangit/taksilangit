@@ -60,7 +60,7 @@ function rapikan(raw) {
   return out;
 }
 const probe = f => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString().trim());
-const clipHash = (suara, dummy, text) => crypto.createHash('sha1').update(JSON.stringify([dummy ? 'dummy' : suara.voiceId, suara.model, suara.setelan, text])).digest('hex').slice(0, 16);
+const clipHash = (suara, dummy, text) => crypto.createHash('sha1').update(JSON.stringify([dummy ? 'dummy' : (suara.penyedia === 'google' ? suara.google : suara.voiceId), suara.model, suara.setelan, text])).digest('hex').slice(0, 16);
 
 function tts(suara, dummy, text, out, ctx = {}) {
   if (dummy) {
@@ -68,6 +68,7 @@ function tts(suara, dummy, text, out, ctx = {}) {
     execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'lavfi', '-i', `flite=text='${text.replace(/[':\\,.]/g, ' ')}':voice=slt`, '-af', 'atempo=1.2', wav]);
     execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', wav, '-b:a', '128k', out]); fs.unlinkSync(wav); return;
   }
+  if (suara.penyedia === 'google') return ttsGoogle(suara, text, out);
   const body = JSON.stringify({ text, model_id: suara.model, language_code: suara.bahasa, voice_settings: suara.setelan, seed: suara.seed ?? undefined, previous_text: ctx.prev || undefined, next_text: ctx.next || undefined });
   const tmp = out + '.part';
   const code = execFileSync('curl', ['-s', '-o', tmp, '-w', '%{http_code}', '-X', 'POST',
@@ -75,6 +76,24 @@ function tts(suara, dummy, text, out, ctx = {}) {
     '-H', 'xi-api-key: proxy-injected', '-H', 'Content-Type: application/json', '-H', 'Accept: audio/mpeg', '--data-binary', '@-'], { input: body }).toString();
   if (code !== '200') { const msg = fs.readFileSync(tmp, 'utf8').slice(0, 300); fs.unlinkSync(tmp); throw new Error(`ElevenLabs HTTP ${code}: ${msg}`); }
   fs.renameSync(tmp, out);
+}
+
+/* Google Cloud Text-to-Speech (suara asli id-ID, mis. Chirp 3 HD). Kunci API disisipkan proxy
+   (Network secret untuk texttospeech.googleapis.com, header X-Goog-Api-Key). */
+function ttsGoogle(suara, text, out) {
+  const g = suara.google || {};
+  const audioConfig = { audioEncoding: 'MP3', sampleRateHertz: 48000, ...(g.speakingRate ? { speakingRate: g.speakingRate } : {}) };
+  const call = cfg => {
+    const tmp = out + '.json';
+    const code = execFileSync('curl', ['-s', '-o', tmp, '-w', '%{http_code}', '-X', 'POST', 'https://texttospeech.googleapis.com/v1/text:synthesize',
+      '-H', 'X-Goog-Api-Key: proxy-injected', '-H', 'Content-Type: application/json', '--data-binary', '@-'],
+      { input: JSON.stringify({ input: { text }, voice: { languageCode: g.languageCode || 'id-ID', name: g.voiceName }, audioConfig: cfg }) }).toString();
+    const body = fs.readFileSync(tmp, 'utf8'); fs.unlinkSync(tmp); return { code, body };
+  };
+  let r = call(audioConfig);
+  if (r.code === '400' && audioConfig.speakingRate) { const { speakingRate, ...rest } = audioConfig; r = call(rest); } // sebagian suara tidak mendukung speakingRate
+  if (r.code !== '200') throw new Error(`Google TTS HTTP ${r.code}: ${r.body.slice(0, 300)}`);
+  fs.writeFileSync(out, Buffer.from(JSON.parse(r.body).audioContent, 'base64'));
 }
 
 /* Dipakai render-video: apakah manifest VO masih cocok dengan naskah sekarang? */
@@ -93,7 +112,7 @@ function main() {
   const args = process.argv.slice(2), id = (args.find(a => !a.startsWith('--')) || 'sehari-driver').replace(/[^a-z0-9-]/gi, '');
   const FIT = args.includes('--fit'), DUMMY = args.includes('--dummy'), suara = readSuara();
   const naskah = JSON.parse(fs.readFileSync(naskahPath(id), 'utf8'));
-  if (!DUMMY && !suara.voiceId) { console.error('✗ voiceId kosong di video-kit/suara.json. Buat tiruan suara dulu (VIDEO.md bagian "Voice over").'); process.exit(1); }
+  if (!DUMMY && suara.penyedia !== 'google' && !suara.voiceId) { console.error('✗ voiceId kosong di video-kit/suara.json. Buat tiruan suara dulu (VIDEO.md bagian "Voice over").'); process.exit(1); }
   fs.mkdirSync(CACHE, { recursive: true });
   const items = []; let changed = false, chars = 0;
   const lines = naskah.adegan.map(a => (a.vo ? ucapan(naskah, a) : ''));

@@ -83,7 +83,7 @@ Konten pribadi mitra, bukan akun resmi Green SM. Animasi dan suara dibuat dengan
 Tag: `taksi listrik, bandara soekarno hatta, soetta, green sm, vinfast vf e34, mobil listrik, driver taksi, taksi bandara, antre taksi bandara, ev indonesia`
 Kategori: Autos & Vehicles (2) · Untuk anak: tidak · Visibilitas: publik
 
-Status: upload dua kali ditolak YouTube karena batas laju (rate limit); dijadwalkan dicoba ulang.
+Status: upload lewat Windsor.ai ditolak YouTube 3 kali karena batas laju (rate limit), termasuk percobaan ulang 24 Nov 2026 pukul 13.15 WIB. **Unggah manual lewat YouTube Studio** dengan judul, deskripsi, dan tag di atas.
 
 ## TikTok · Taksi Langit (unggah manual; Windsor tidak mendukung posting ke TikTok)
 

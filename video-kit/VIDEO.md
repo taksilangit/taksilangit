@@ -102,6 +102,31 @@ Maksimal sekitar 5 kata per baris. Teks yang terlalu panjang otomatis dikecilkan
 - Notifikasi ponsel adalah tampilan generik, bukan tiruan aplikasi resmi.
 - Keterangan "bukan akun resmi Green SM" wajib ada di setiap video.
 
-## Audio
+## Voice over
 
-Belum ada di kit. Saat mengunggah, pakai lagu dari pustaka musik bawaan TikTok/Instagram yang sudah berlisensi. Jika nanti sudah memilih satu musik latar dan satu bunyi logo tetap, catat namanya di sini dan pakai di setiap video.
+Satu suara untuk semua video: **tiruan suara pemilik akun** (ElevenLabs Instant Voice Clone, minimal paket Starter agar boleh dipakai komersial).
+
+- **Suara & setelan** ada di `suara.json`: `voiceId`, model `eleven_multilingual_v2`, stability 0,5, similarity 0,8, style 0,15. Jangan diubah per video.
+- **API key** tersimpan di pengaturan lingkungan (Network secrets untuk `api.elevenlabs.io`, header `xi-api-key`, tanpa awalan). Tidak pernah ditulis di repo atau di chat.
+- **Naskah VO** ditulis di field `vo` tiap adegan. Aturan menulis untuk didengar:
+  - sudut pandang "saya" (driver), bahasa lisan, kalimat pendek;
+  - sekitar 2,5 kata per detik; satu gagasan per adegan;
+  - angka **selalu** lewat placeholder (`{queueMin}`, `{trips}`) dan otomatis diucapkan sebagai kata ("delapan puluh sembilan");
+  - VO menegaskan teks di layar, tidak membacakannya kata per kata.
+- **Waktu:** VO masuk 0,3 detik setelah adegan mulai dan harus selesai 0,35 detik sebelum adegan berganti. `--fit` memanjangkan durasi adegan otomatis.
+- **Volume akhir:** −14 LUFS, true peak −1,5 dBTP. File `.srt` (angka tetap angka) dibuat untuk diunggah sebagai subtitle.
+- **Keterbukaan:** suara tiruan AI. Aktifkan label "AI-generated" saat mengunggah di TikTok/Instagram.
+
+### Alur
+
+```
+node tools/sync-video-data.cjs                 # angka terbaru dari situs
+node tools/voiceover.cjs <video> --fit         # buat VO (cache di video-kit/.audio, tidak di-commit)
+node tools/render-video.cjs <video>            # video + VO + .srt, diperiksa
+```
+
+`node tools/voiceover.cjs <video> --dummy` menguji jalur audio dengan suara robot tanpa memakai kredit ElevenLabs. Hasilnya diberi nama `-UJI-suara-robot` dan tidak untuk diunggah.
+
+## Musik
+
+`suara.json` → `musik`: path file musik berlisensi (opsional). Jika diisi, musik diputar berulang di −20 dB dan otomatis mengecil saat VO berbicara. Jika kosong (bawaan), tambahkan lagu dari pustaka musik TikTok/Instagram saat mengunggah. Jangan memasukkan lagu trending ke dalam file.

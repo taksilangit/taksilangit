@@ -56,6 +56,28 @@
   };
   core.topScrim = (h = 820) => { ctx.fillStyle = core.vgrad(0, h, [[0, 'rgba(3,12,18,.82)'], [.6, 'rgba(3,12,18,.45)'], [1, 'rgba(3,12,18,0)']]); ctx.fillRect(0, 0, W, h); };
   core.cam = (lt, len, zoom = T.motion.camZoomMax) => { const z = 1 + Math.min(zoom, T.motion.camZoomMax) * (lt / len); ctx.translate(W / 2, H * .62); ctx.scale(z, z); ctx.translate(-W / 2, -H * .62); };
+  /* Angka -> kata bahasa Indonesia, untuk voice over ("89" -> "delapan puluh sembilan") */
+  const SAT = ['nol', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
+  function bil(n) {
+    if (n < 12) return SAT[n];
+    if (n < 20) return bil(n - 10) + ' belas';
+    if (n < 100) return bil(Math.floor(n / 10)) + ' puluh' + (n % 10 ? ' ' + bil(n % 10) : '');
+    if (n < 200) return 'seratus' + (n - 100 ? ' ' + bil(n - 100) : '');
+    if (n < 1000) return bil(Math.floor(n / 100)) + ' ratus' + (n % 100 ? ' ' + bil(n % 100) : '');
+    if (n < 2000) return 'seribu' + (n - 1000 ? ' ' + bil(n - 1000) : '');
+    if (n < 1e6) return bil(Math.floor(n / 1000)) + ' ribu' + (n % 1000 ? ' ' + bil(n % 1000) : '');
+    if (n < 1e9) return bil(Math.floor(n / 1e6)) + ' juta' + (n % 1e6 ? ' ' + bil(n % 1e6) : '');
+    return String(n);
+  }
+  core.terbilang = (v, dec = 0) => {
+    const s = Number(v).toFixed(dec), [i, d] = s.split('.');
+    return bil(Math.abs(parseInt(i, 10))) + (d ? ' koma ' + d.split('').map(c => SAT[+c]).join(' ') : '');
+  };
+  /* Angka tertulis di teks ("56.444", "16,23", "Terminal 3") -> kata */
+  core.ucapAngka = str => String(str).replace(/\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?/g, m => {
+    const [i, d] = m.replace(/\./g, '').split(','); return core.terbilang(Number(i + (d ? '.' + d : '')), d ? d.length : 0);
+  });
+
   /* Isi {placeholder} dari data situs / naskah */
   core.fill = (str, vars) => String(str ?? '').replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
 })(window.TLV = window.TLV || {});

@@ -37,6 +37,15 @@
     }),
     /* Karakter tetap */
     driver: Object.freeze({ shirt: '#2DCCD3', shirtHi: '#6FE6EC', collar: true, badge: true, pants: '#1C2A33', skin: '#B97C55' }),
+    /* Audio: sama untuk semua video. Suara (voice ID & setelan ElevenLabs) ada di video-kit/suara.json */
+    audio: Object.freeze({
+      voDelay: 0.3,        // detik setelah adegan mulai sebelum VO masuk
+      voTail: 0.35,        // jeda minimal setelah VO selesai sebelum adegan berganti
+      loudness: -14,       // LUFS terintegrasi (standar TikTok/Reels/Shorts)
+      truePeak: -1.5,      // dBTP
+      musicDb: -20,        // musik latar saat tidak ada VO
+      duck: { threshold: 0.03, ratio: 8, attack: 20, release: 350 }
+    }),
     disclaimer: 'Konten pribadi mitra · bukan akun resmi Green SM'
   });
 })(window.TLV = window.TLV || {});

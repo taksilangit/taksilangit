@@ -21,7 +21,7 @@
   };
 
   S.mendarat = {
-    min: 3, fields: ['label', 'judul', 'judul2'],
+    min: 3, fields: ['label', 'judul', 'judul2', 'vo'],
     draw(lt, t, p) {
       const ctx = K.ctx; ctx.save(); cam(lt, p.durasi);
       A.sky(L.mendarat, 1450); A.stars(t, .8); A.sun(820, 1430, 46, '#ffb36b'); A.clouds(t, 520, .18, '#ffd7c2', 18);
@@ -37,7 +37,7 @@
   };
 
   S.pengendapan = {
-    min: 3.4, fields: ['label', 'judul', 'sub', 'catatan', 'jamMulai'],
+    min: 3.4, fields: ['label', 'judul', 'sub', 'catatan', 'jamMulai', 'vo'],
     draw(lt, t, p, D) {
       const ctx = K.ctx; ctx.save(); cam(lt, p.durasi);
       A.sky(L.pengendapan, 1300); A.stars(t, .4); A.clouds(t, 700, .15, '#ffd7c2', 10); A.atcTower(940, 1270, .7, t, true);
@@ -58,7 +58,7 @@
   };
 
   S.keTerminal = {
-    min: 3, fields: ['label', 'terminal', 'judul', 'notif', 'notifSub'],
+    min: 3, fields: ['label', 'terminal', 'judul', 'notif', 'notifSub', 'vo'],
     draw(lt, t, p) {
       const ctx = K.ctx; ctx.save(); cam(lt, p.durasi, .03);
       A.sky(L.keTerminal, 1300); A.sun(200, 760, 50, '#fff1c4'); A.clouds(t, 640, .7, '#ffffff', 25); A.skyline(1300, t, 20, false, 9);
@@ -75,7 +75,7 @@
   };
 
   S.kedatangan = {
-    min: 3.4, fields: ['label', 'judul', 'judul2'],
+    min: 3.4, fields: ['label', 'judul', 'judul2', 'vo'],
     draw(lt, t, p) {
       const ctx = K.ctx; ctx.save(); cam(lt, p.durasi, .04);
       A.sky(L.kedatangan, 900); A.terminalGlass(920, 1480, t, false); A.waveRoof(860, 110, false);
@@ -95,7 +95,7 @@
   };
 
   S.tol = {
-    min: 3, fields: ['label', 'judul', 'judul2', 'rambu', 'rambu2'],
+    min: 3, fields: ['label', 'judul', 'judul2', 'rambu', 'rambu2', 'vo'],
     draw(lt, t, p) {
       const ctx = K.ctx; ctx.save();
       A.sky(L.tol, 1350); A.sun(860, 380, 54, '#fff6cf'); A.clouds(t, 560, .8, '#ffffff', 40); A.skyline(1320, t, 60, false, 21);
@@ -121,7 +121,7 @@
   };
 
   S.rekamJejak = {
-    min: 3, fields: ['label', 'judul', 'penutup'],
+    min: 3, fields: ['label', 'judul', 'penutup', 'vo'],
     draw(lt, t, p, D) {
       const ctx = K.ctx; A.sky(L.rekamJejak, 1500); A.skyline(1500, t, 8, true, 33);
       ctx.fillStyle = 'rgba(3,12,18,.72)'; ctx.fillRect(0, 0, W, K.H);
@@ -143,7 +143,7 @@
   };
 
   S.spklu = {
-    min: 3, fields: ['kalimat', 'ajakan', 'situs'],
+    min: 3, fields: ['kalimat', 'ajakan', 'situs', 'vo'],
     draw(lt, t, p) {
       const ctx = K.ctx; ctx.save(); cam(lt, p.durasi, .03);
       A.sky(L.spklu, 1400); A.stars(t, 1); A.skyline(1400, t, 0, true, 41);

@@ -1,15 +1,83 @@
 {
   "id": "sehari-driver",
   "judul": "Sehari Jadi Driver Taksi Listrik Bandara",
-  "driver": { "nama": "Pak Langit", "peran": "Mitra Driver Green SM · Soetta" },
-  "unit": { "tulisanPintu": "GREEN SM", "hotline": "14068", "kode": "CG 10350" },
+  "driver": {
+    "nama": "Pak Langit",
+    "peran": "Mitra Driver Green SM · Soetta"
+  },
+  "unit": {
+    "tulisanPintu": "GREEN SM",
+    "hotline": "14068",
+    "kode": "CG 10350"
+  },
   "adegan": [
-    { "jenis": "mendarat", "durasi": 3.6, "label": "05.10 WIB · BANDARA SOEKARNO-HATTA", "judul": "Sehari jadi driver", "judul2": "taksi listrik bandara" },
-    { "jenis": "pengendapan", "durasi": 3.8, "label": "PENGENDAPAN TAKSI", "judul": "Antre dulu, sabar dulu.", "sub": "Median tunggu {queueMin} menit", "catatan": "dari {queueN} data perjalanan antre", "jamMulai": "03.40" },
-    { "jenis": "keTerminal", "durasi": 3.6, "label": "GILIRAN TIBA", "terminal": "Terminal 3", "judul": "Meluncur ke {terminal}", "notif": "Giliran Anda", "notifSub": "Silakan menuju {terminal} · Kedatangan" },
-    { "jenis": "kedatangan", "durasi": 3.8, "label": "KEDATANGAN · TERMINAL 3", "judul": "Sambut tamu,", "judul2": "bantu bagasi." },
-    { "jenis": "tol", "durasi": 3.4, "label": "TOL BANDARA → JAKARTA", "judul": "Senyap. Sejuk.", "judul2": "0 g emisi knalpot.", "rambu": "JAKARTA ↑", "rambu2": "Tol Bandara" },
-    { "jenis": "rekamJejak", "durasi": 3.6, "label": "REKAM JEJAK NYATA", "judul": "Bukan janji, ini catatan.", "angka": ["trips", "safeDays", "rating", "co2Ton"], "penutup": "{nama} · {peran}" },
-    { "jenis": "spklu", "durasi": 3.4, "kalimat": "Isi daya, lalu kembali antre.", "ajakan": "Turun pesawat? Naik taksi listrik.", "situs": "taksilangit.my.id" }
+    {
+      "jenis": "mendarat",
+      "durasi": 3.6,
+      "label": "05.10 WIB · BANDARA SOEKARNO-HATTA",
+      "judul": "Sehari jadi driver",
+      "judul2": "taksi listrik bandara",
+      "vo": "Subuh di Soekarno-Hatta. Pesawat pertama mulai mendarat."
+    },
+    {
+      "jenis": "pengendapan",
+      "durasi": 3.8,
+      "label": "PENGENDAPAN TAKSI",
+      "judul": "Antre dulu, sabar dulu.",
+      "sub": "Median tunggu {queueMin} menit",
+      "catatan": "dari {queueN} data perjalanan antre",
+      "jamMulai": "03.40",
+      "vo": "Saya antre dulu di pengendapan. Rata-rata {queueMin} menit."
+    },
+    {
+      "jenis": "keTerminal",
+      "durasi": 3.6,
+      "label": "GILIRAN TIBA",
+      "terminal": "Terminal 3",
+      "judul": "Meluncur ke {terminal}",
+      "notif": "Giliran Anda",
+      "notifSub": "Silakan menuju {terminal} · Kedatangan",
+      "vo": "Giliran tiba. Langsung meluncur ke {terminal}."
+    },
+    {
+      "jenis": "kedatangan",
+      "durasi": 3.8,
+      "label": "KEDATANGAN · TERMINAL 3",
+      "judul": "Sambut tamu,",
+      "judul2": "bantu bagasi.",
+      "vo": "Sambut tamu dengan senyum, bantu angkat bagasinya."
+    },
+    {
+      "jenis": "tol",
+      "durasi": 3.4,
+      "label": "TOL BANDARA → JAKARTA",
+      "judul": "Senyap. Sejuk.",
+      "judul2": "0 g emisi knalpot.",
+      "rambu": "JAKARTA ↑",
+      "rambu2": "Tol Bandara",
+      "vo": "Masuk tol, kabin senyap, tanpa asap knalpot."
+    },
+    {
+      "jenis": "rekamJejak",
+      "durasi": 3.6,
+      "label": "REKAM JEJAK NYATA",
+      "judul": "Bukan janji, ini catatan.",
+      "angka": [
+        "trips",
+        "safeDays",
+        "rating",
+        "co2Ton"
+      ],
+      "penutup": "{nama} · {peran}",
+      "vo": "Sudah {trips} perjalanan, dan {safeDays} hari tanpa pelanggaran."
+    },
+    {
+      "jenis": "spklu",
+      "durasi": 3.4,
+      "kalimat": "Isi daya, lalu kembali antre.",
+      "ajakan": "Turun pesawat? Naik taksi listrik.",
+      "situs": "taksilangit.my.id",
+      "vo": "Malamnya isi daya, besok antre lagi. Ini Taksi Langit."
+    }
   ]
 }

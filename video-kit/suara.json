@@ -1,0 +1,9 @@
+{
+  "_catatan": "Suara tetap untuk SEMUA video. voiceId = tiruan suara pemilik akun (Instant Voice Clone ElevenLabs). Bukan rahasia; API key disimpan di pengaturan lingkungan, bukan di sini.",
+  "voiceId": "",
+  "namaSuara": "",
+  "model": "eleven_multilingual_v2",
+  "bahasa": "id",
+  "setelan": { "stability": 0.5, "similarity_boost": 0.8, "style": 0.15, "use_speaker_boost": true, "speed": 1.0 },
+  "musik": null
+}

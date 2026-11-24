@@ -59,7 +59,7 @@ export async function onRequestPost(context) {
     const simType = clean.simType || '';
     const message = isInterest
       ? cleanText(data.note || data.message, 300)
-      : 'SIM: ' + simType + ' (' + clean.simNumber + ') | Syarat: ' + clean.requirementsChecked.length + ' terpenuhi';
+      : 'SIM: ' + simType + ' (' + clean.simNumber + ') | Depot: ' + (clean.depot || '-') + ' | Syarat: ' + clean.requirementsChecked.length + ' terpenuhi';
 
     const result = await db
       .prepare(
@@ -85,7 +85,7 @@ export async function onRequestPost(context) {
     // Pemberitahuan ke Telegram (opsional; aktif jika TELEGRAM_BOT_TOKEN dan TELEGRAM_CHAT_ID diisi).
     const env = context.env || {};
     if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {
-      const text = (isInterest ? '🌿 Minat kampanye baru' : '🚕 Pendaftar mitra baru') + '\n' + clean.name + (clean.contact ? '\n' + clean.contact : '') + (simType ? '\n' + simType : '');
+      const text = (isInterest ? '🌿 Minat kampanye baru' : '🚕 Pendaftar mitra baru') + '\n' + clean.name + (clean.contact ? '\n' + clean.contact : '') + (simType ? '\n' + simType : '') + (clean.depot ? '\nDepot: ' + clean.depot : '');
       const send = fetch('https://api.telegram.org/bot' + env.TELEGRAM_BOT_TOKEN + '/sendMessage', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

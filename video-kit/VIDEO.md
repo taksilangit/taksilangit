@@ -42,6 +42,8 @@ Alat render **gagal** jika data usang, jenis adegan tidak dikenal, durasi adegan
 
 Warna lain hanya boleh dari `tokens.js`. Jangan menulis kode warna langsung di naskah atau adegan baru.
 
+Situs (`icon.svg`, `og-banner`, `styles.css`, halaman statis, admin) memakai dua warna merek yang sama sejak v78.
+
 ## Format
 
 - 1080×1920 (9:16), 30 fps, 15–30 detik.

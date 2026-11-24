@@ -202,7 +202,7 @@ export function getPageInfo(id, d) {
 
 /* ---------- Poster 1080×1920 ---------- */
 const STYLES = {
-  malam: { name: 'Malam', bg1: '#06141f', bg2: '#0c3a4a', fg: '#f4fbff', mut: '#a6c7d3', card: 'rgba(255,255,255,.09)', line: 'rgba(120,220,235,.35)', acc: '#ffd200', acc2: '#2dccd3' },
+  malam: { name: 'Malam', bg1: '#06141f', bg2: '#0c3a4a', fg: '#f4fbff', mut: '#a6c7d3', card: 'rgba(255,255,255,.09)', line: 'rgba(120,220,235,.35)', acc: '#ffce00', acc2: '#2dccd3' },
   siang: { name: 'Siang', bg1: '#e9f8fb', bg2: '#bfe8ef', fg: '#0b2a36', mut: '#3b6573', card: 'rgba(255,255,255,.72)', line: 'rgba(11,42,54,.18)', acc: '#e59a00', acc2: '#0e8f98' }
 };
 

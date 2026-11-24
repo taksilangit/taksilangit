@@ -11,7 +11,17 @@ export async function onRequestGet(context) {
     const apps = await context.env.DB
       .prepare('SELECT * FROM pendaftaran_mitra ORDER BY id DESC LIMIT 300')
       .all();
-    return jsonRes({ ok: true, applications: apps.results || [] });
+    let visits = null;
+    try {
+      const since = new Date(Date.now() + 7 * 3600 * 1000 - 29 * 86400000).toISOString().slice(0, 10);
+      const [daily, pages, srcs] = await Promise.all([
+        context.env.DB.prepare('SELECT day, SUM(views) AS views, SUM(visitors) AS visitors FROM kunjungan WHERE day >= ? GROUP BY day ORDER BY day DESC').bind(since).all(),
+        context.env.DB.prepare("SELECT path, SUM(views) AS views FROM kunjungan WHERE day >= ? GROUP BY path ORDER BY views DESC LIMIT 12").bind(since).all(),
+        context.env.DB.prepare("SELECT src, SUM(views) AS views FROM kunjungan WHERE day >= ? AND src != '' GROUP BY src ORDER BY views DESC LIMIT 12").bind(since).all()
+      ]);
+      visits = { daily: daily.results || [], pages: pages.results || [], srcs: srcs.results || [] };
+    } catch (e) { /* tabel belum dibuat */ }
+    return jsonRes({ ok: true, applications: apps.results || [], visits });
   } catch (err) {
     return jsonRes({ ok: false, error: 'Gagal memuat data pendaftar.' }, 500);
   }

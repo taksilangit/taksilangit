@@ -1,4 +1,4 @@
-import { checkName, checkPhone, checkSimNumber, checkSimType } from './validasi.js?v=78';
+import { checkName, checkPhone, checkSimNumber, checkSimType, checkDepot } from './validasi.js?v=79';
 import {
   MITRA_SUBTABS,
   AIRPORT_WAVES,
@@ -9,7 +9,7 @@ import {
   SAFETY_CATEGORIES,
   SAFETY_ARTICLES,
   SAFETY_QUIZ
-} from './content-data.js?v=78';
+} from './content-data.js?v=79';
 import {
   getSavedLang,
   saveLang,
@@ -21,7 +21,7 @@ import {
   initPwaInstallHook,
   triggerPwaInstall,
   openCampaignInterestModal
-} from './extras-v27.js?v=78';
+} from './extras-v27.js?v=79';
 let EN_ARTICLE_MAP = {};
 let EN_QUIZ = [];
 let __tlEnLoaded = false;
@@ -35,7 +35,7 @@ function applyEnglishDomTranslation(root) {
 async function ensureEnglishLoaded() {
   if (__tlEnLoaded) return true;
   if (!__tlEnLoading) {
-    __tlEnLoading = import('./i18n-en.js?v=78')
+    __tlEnLoading = import('./i18n-en.js?v=79')
       .then((mod) => {
         EN_ARTICLE_MAP = mod.EN_ARTICLE_MAP || {};
         EN_QUIZ = mod.EN_QUIZ || [];
@@ -388,7 +388,7 @@ function renderAntreanHtml() {
   return s;
 }
 
-const APP_VERSION = 'v78';
+const APP_VERSION = 'v79';
 
 (function aqObserver() {
   if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
@@ -1309,7 +1309,7 @@ function ensureReconRoutesLoaded(onReady) {
   if (reconRoutesMod) return reconRoutesMod;
   if (!reconRoutesLoading) {
     reconRoutesLoading = true;
-    import('./routes-recon.js?v=78')
+    import('./routes-recon.js?v=79')
       .then((mod) => {
         reconRoutesMod = mod;
         reconRoutesLoading = false;
@@ -1323,7 +1323,7 @@ function ensureReconRoutesLoaded(onReady) {
 
 async function openEcoPosterModal(m) {
   try {
-    const mod = await import('./poster-gen.js?v=78');
+    const mod = await import('./poster-gen.js?v=79');
     mod.openEcoPosterModal(m, {
       esc,
       getTheme: () => currentTheme,
@@ -1346,7 +1346,7 @@ async function ensureRouteArchiveLoaded(rerenderFn) {
   if (__tlRouteArchive || __tlRouteArchiveLoading) return;
   __tlRouteArchiveLoading = true;
   try {
-    const r = await fetch('./routes-history.json?v=78', { cache: 'no-cache' });
+    const r = await fetch('./routes-history.json?v=79', { cache: 'no-cache' });
     if (r.ok) {
       const data = await r.json();
       __tlRouteArchive = data;
@@ -1395,6 +1395,14 @@ function renderMitraJoinFormHtml(formId) {
         <input type="text" name="mfSim" required inputmode="numeric" maxlength="20" placeholder="12–14 digit, sesuai kartu SIM" autocomplete="off" />
       </label>
       <label class="mf-field">
+        <span>Pool/Depot yang Anda pilih? *</span>
+        <select name="mfDepot" required>
+          <option value="">— Pilih lokasi depot —</option>
+          ${['Kemayoran', 'Cinere', 'Kapuk', 'Joglo', 'Bekasi', 'Angkasa', 'Surabaya', 'Bali', 'Makassar', 'Banjarbaru', 'Balikpapan', 'Padang', 'Manado', 'Banjarmasin', 'Pekanbaru', 'Palembang'].map((d) => `<option value="${d}">${d}</option>`).join('')}
+          <option value="Belum tahu">Belum tahu, tolong beri info</option>
+        </select>
+      </label>
+      <label class="mf-field">
         <span>Jenis SIM *</span>
         <select name="mfSimType">
           <option value="SIM A">SIM A</option>
@@ -1428,6 +1436,7 @@ async function handleMitraJoinFormSubmit(form, sourceTag) {
   const phone = String((form.querySelector('[name="mfPhone"]') || {}).value || '').trim();
   const simNo = String((form.querySelector('[name="mfSim"]') || {}).value || '').trim();
   const simType = String((form.querySelector('[name="mfSimType"]') || {}).value || 'SIM A').trim();
+  const depot = String((form.querySelector('[name="mfDepot"]') || {}).value || '').trim();
   const reqBoxes = Array.from(form.querySelectorAll('input[name="mfReq"]'));
   const checkedReqs = reqBoxes.filter((b) => b.checked).map((b) => b.value);
 
@@ -1441,7 +1450,8 @@ async function handleMitraJoinFormSubmit(form, sourceTag) {
     ['mfName', checkName(name)],
     ['mfPhone', checkPhone(phone)],
     ['mfSim', checkSimNumber(simNo)],
-    ['mfSimType', checkSimType(simType)]
+    ['mfSimType', checkSimType(simType)],
+    ['mfDepot', checkDepot(depot)]
   ];
   const problems = [];
   fields.forEach(([fname, r]) => {
@@ -1482,6 +1492,7 @@ async function handleMitraJoinFormSubmit(form, sourceTag) {
     interestLevel: 'Pendaftaran Calon Mitra',
     simNumber: simClean,
     simType,
+    depot,
     requirementsChecked: checkedReqs,
     source: sourceTag || 'mitra-join-form',
     lang: ui.lang === 'en' ? 'en' : 'id',
@@ -1647,7 +1658,7 @@ async function openPageShareModal(id) {
   const m = lastRenderedPublicModel;
   if (!m) return;
   try {
-    const mod = await import('./share-page.js?v=78');
+    const mod = await import('./share-page.js?v=79');
     const info = mod.getPageInfo(id, collectShareFacts(m, computeGamificationModel(m)));
     mod.openPageShare(info, { theme: currentTheme });
   } catch (err) {

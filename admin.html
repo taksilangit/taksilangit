@@ -96,6 +96,7 @@
         </div>
       </section>
       <section class="card"><div class="grid4" id="stats"></div></section>
+      <section class="card"><strong style="font-size:.98rem">👁️ Kunjungan 30 hari</strong><div class="grid4" id="vis" style="margin-top:8px"></div><div class="sub" id="visDetail" style="margin-top:8px;line-height:1.6"></div></section>
       <div class="row" style="justify-content:space-between;margin-bottom:10px">
         <select id="filterStatus">
           <option value="pending">Menunggu</option>
@@ -141,7 +142,7 @@
         const waLink = /^628\d{7,12}$/.test(wa) ? `<a class="btn-wa" target="_blank" rel="noopener" href="https://wa.me/${wa}">💬 WhatsApp</a>` : '';
         return `<div class="item">
           <div class="item-top"><div><b>${esc(a.name)}</b> · <span>${esc(a.contact)}</span></div><span class="badge ${cls}">${esc(st)}</span></div>
-          <div class="meta">${a.sim_type || a.sim_number ? `SIM: <b>${esc(a.sim_type)} ${esc(a.sim_number)}</b> · ` : ''}Sumber: ${esc(a.source || '-')} · ${esc(String(a.submitted_at || '').slice(0, 16).replace('T', ' '))}<br/>${esc(a.message || '')}</div>
+          <div class="meta">${(/Depot: ([^|]+)/.exec(a.message || '') || [])[1] ? `Depot: <b>${esc(/Depot: ([^|]+)/.exec(a.message)[1].trim())}</b> · ` : ''}${a.sim_type || a.sim_number ? `SIM: <b>${esc(a.sim_type)} ${esc(a.sim_number)}</b> · ` : ''}Sumber: ${esc(a.source || '-')} · ${esc(String(a.submitted_at || '').slice(0, 16).replace('T', ' '))}<br/>${esc(a.message || '')}</div>
           <div class="row">
             ${waLink}
             ${st !== 'approved' ? `<button type="button" class="btn-ok" data-approve="${a.id}">✓ Setujui</button>` : ''}
@@ -196,9 +197,20 @@
       seenMax = maxId;
     }
 
+    function renderVisits(v) {
+      if (!v) { $('vis').innerHTML = ''; $('visDetail').textContent = 'Data kunjungan belum tersedia.'; return; }
+      const sum = (k) => (v.daily || []).reduce((t, r) => t + Number(r[k] || 0), 0);
+      const t = (v.daily || [])[0] || {};
+      const cell = (l, x) => `<div class="stat"><span>${l}</span><b>${x}</b></div>`;
+      $('vis').innerHTML = cell('Hari ini (tampilan)', Number(t.views || 0)) + cell('Hari ini (pengunjung baru)', Number(t.visitors || 0)) + cell('30 hari (tampilan)', sum('views')) + cell('30 hari (pengunjung)', sum('visitors'));
+      const list = (a, k) => (a || []).map((r) => esc(r[k] || '-') + ' <b>' + r.views + '</b>').join(' · ') || '-';
+      $('visDetail').innerHTML = 'Halaman: ' + list(v.pages, 'path') + '<br>Sumber: ' + list(v.srcs, 'src');
+    }
+
     async function load() {
       const d = await api('GET');
       apps = d.applications || [];
+      renderVisits(d.visits);
       notifyNew();
       await checkHealth();
       render();

@@ -87,6 +87,16 @@ export function checkSimType(raw) {
 }
 
 // Mengembalikan { errors: [...], clean: {...} } untuk pendaftaran calon mitra penuh.
+export const DEPOTS = ['Kemayoran', 'Cinere', 'Kapuk', 'Joglo', 'Bekasi', 'Angkasa', 'Surabaya', 'Bali', 'Makassar', 'Banjarbaru', 'Balikpapan', 'Padang', 'Manado', 'Banjarmasin', 'Pekanbaru', 'Palembang'];
+export const DEPOT_UNKNOWN = 'Belum tahu';
+
+export function checkDepot(v) {
+  const x = cleanText(v, 30);
+  if (!x) return { error: 'Pilih lokasi pool/depot yang Anda inginkan.' };
+  if (x !== DEPOT_UNKNOWN && !DEPOTS.includes(x)) return { error: 'Lokasi pool/depot tidak valid.' };
+  return { value: x };
+}
+
 export function validateMitraJoin(data) {
   const errors = [];
   const clean = {};
@@ -98,6 +108,8 @@ export function validateMitraJoin(data) {
   if (s.error) errors.push(s.error); else clean.simNumber = s.value;
   const t = checkSimType(data.simType);
   if (t.error) errors.push(t.error); else clean.simType = t.value;
+  const d = checkDepot(data.depot);
+  if (d.error) errors.push(d.error); else clean.depot = d.value;
 
   const reqs = Array.isArray(data.requirementsChecked) ? data.requirementsChecked.map((r) => cleanText(r, 120)).filter(Boolean) : [];
   if (reqs.length < 4) errors.push('Seluruh 4 persyaratan calon mitra harus dicentang.');

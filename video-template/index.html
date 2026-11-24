@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Template Video Driver Bandara</title>
+<meta name="description" content="Template video animasi 9:16 untuk Reels/TikTok/Shorts: driver taksi listrik Green SM di Bandara Soekarno-Hatta, dari Taksi Langit. Teks bisa diubah, langsung rekam jadi video.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1f29">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<style>
+:root{--bg:#f4fafb;--fg:#0b2a36;--mut:#4a6b78;--card:#fff;--line:#cfe4ea;--acc:#0e8f98;--cta:#ffc400}
+@media(prefers-color-scheme:dark){:root{--bg:#07151d;--fg:#eaf7fb;--mut:#9cc0cc;--card:#0e2530;--line:#1f4352;--acc:#37d0d8;--cta:#ffc400}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{max-width:1100px;margin:0 auto;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+header a.brand{font-weight:800;color:var(--fg);text-decoration:none;font-size:1.1rem}
+header span{color:var(--mut);font-size:.9rem}
+main{max-width:1100px;margin:0 auto;padding:0 16px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:24px;align-items:start}
+h1{font-size:1.5rem;line-height:1.25;margin:4px 0 6px}
+.lead{color:var(--mut);margin:0 0 16px}
+.stage{position:sticky;top:12px;display:flex;flex-direction:column;align-items:center;gap:12px}
+canvas{width:100%;max-width:380px;aspect-ratio:9/16;height:auto;border-radius:18px;background:#0b1f29;box-shadow:0 10px 30px rgba(0,0,0,.25);display:block}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%;max-width:380px}
+button{font:inherit;font-weight:700;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:10px 14px;min-height:44px;cursor:pointer;flex:1 1 auto}
+button.primary{background:var(--cta);border-color:var(--cta);color:#1b1500}
+button:disabled{opacity:.55;cursor:progress}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=range]{width:100%;max-width:380px;accent-color:var(--acc)}
+.status{font-size:.85rem;color:var(--mut);min-height:1.3em;text-align:center}
+fieldset{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px 14px;margin:0 0 14px}
+legend{font-weight:800;padding:0 6px}
+label{display:block;font-size:.85rem;color:var(--mut);margin:8px 0 3px}
+input[type=text],input[type=number],select{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:40px}
+input[type=color]{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:3px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.note{font-size:.82rem;color:var(--mut)}
+@media(max-width:820px){main{grid-template-columns:1fr}.stage{position:static;order:-1}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/">Taksi Langit</a><span>Template Video · 9:16 · 18 detik</span></header>
+<main>
+<section aria-labelledby="judul">
+  <h1 id="judul">Template Video Animasi Driver Bandara</h1>
+  <p class="lead">Ubah teks di bawah, pratinjau langsung berubah. Tekan <b>Rekam video</b> untuk menyimpan 1080×1920 siap unggah ke Reels, TikTok, atau Shorts. Tambahkan musik saat mengunggah.</p>
+
+  <fieldset><legend>Driver</legend>
+    <label for="f-name">Nama driver</label><input id="f-name" type="text" data-k="name">
+    <label for="f-role">Keterangan</label><input id="f-role" type="text" data-k="role">
+    <label for="f-photo">Foto driver (opsional, wajah di tengah)</label><input id="f-photo" type="file" accept="image/*">
+    <p class="note">Tanpa foto, dipakai ilustrasi driver.</p>
+  </fieldset>
+
+  <fieldset><legend>Adegan</legend>
+    <label for="f-hook">Pembuka (baris 1 | baris 2)</label><input id="f-hook" type="text" data-k="hook">
+    <label for="f-airport">Bandara</label><input id="f-airport" type="text" data-k="airport">
+    <label for="f-car">Mobil</label><input id="f-car" type="text" data-k="car">
+    <label for="f-values">Tiga nilai layanan (pisahkan dengan koma)</label><input id="f-values" type="text" data-k="values">
+  </fieldset>
+
+  <fieldset><legend>Angka</legend>
+    <div class="row">
+      <div><label for="f-s1v">Angka 1</label><input id="f-s1v" type="number" data-k="s1v"></div>
+      <div><label for="f-s1l">Label 1</label><input id="f-s1l" type="text" data-k="s1l"></div>
+      <div><label for="f-s2v">Angka 2</label><input id="f-s2v" type="number" data-k="s2v"></div>
+      <div><label for="f-s2l">Label 2</label><input id="f-s2l" type="text" data-k="s2l"></div>
+      <div><label for="f-s3v">Angka 3</label><input id="f-s3v" type="number" step="0.1" data-k="s3v"></div>
+      <div><label for="f-s3l">Label 3</label><input id="f-s3l" type="text" data-k="s3l"></div>
+    </div>
+  </fieldset>
+
+  <fieldset><legend>Penutup</legend>
+    <label for="f-cta">Ajakan</label><input id="f-cta" type="text" data-k="cta">
+    <label for="f-handle">Akun / situs</label><input id="f-handle" type="text" data-k="handle">
+    <div class="row">
+      <div><label for="f-carcolor">Warna mobil</label><input id="f-carcolor" type="color" data-k="carColor"></div>
+      <div><label for="f-accent">Warna aksen</label><input id="f-accent" type="color" data-k="accent"></div>
+    </div>
+  </fieldset>
+  <p class="note">Taksi Langit adalah konten pribadi seorang mitra Green SM, bukan akun resmi Green SM. Template ini sengaja tidak memakai logo resmi.</p>
+</section>
+
+<section class="stage" aria-label="Pratinjau video">
+  <canvas id="cv" width="1080" height="1920" role="img" aria-label="Pratinjau animasi video driver bandara"></canvas>
+  <input id="scrub" type="range" min="0" max="18" step="0.01" value="0" aria-label="Posisi waktu">
+  <div class="bar">
+    <button id="play" type="button">Jeda</button>
+    <button id="restart" type="button">Ulang</button>
+    <button id="rec" type="button" class="primary">Rekam video</button>
+  </div>
+  <div class="status" id="status" aria-live="polite"></div>
+</section>
+</main>
+
+<script>
+(() => {
+'use strict';
+const W = 1080, H = 1920, DUR = 18;
+const DEFAULTS = {
+  name: 'Pak Langit',
+  role: 'Mitra Driver Green SM',
+  hook: 'Dari landasan | sampai depan rumah',
+  airport: 'Bandara Soekarno-Hatta',
+  car: 'Taksi listrik VinFast VF e34',
+  values: 'Ramah, Aman, Tepat waktu',
+  s1v: 3422, s1l: 'perjalanan selesai',
+  s2v: 524, s2l: 'hari tanpa pelanggaran',
+  s3v: 4.9, s3l: 'rating penumpang',
+  cta: 'Turun pesawat? Naik taksi listrik.',
+  handle: 'taksilangit.my.id',
+  carColor: '#18c5f0',
+  accent: '#ffd200'
+};
+let cfg = { ...DEFAULTS };
+try { Object.assign(cfg, JSON.parse(localStorage.getItem('tl-video-cfg') || '{}')); } catch (e) {}
+const params = new URLSearchParams(location.search);
+for (const k of Object.keys(DEFAULTS)) if (params.has(k)) cfg[k] = typeof DEFAULTS[k] === 'number' ? +params.get(k) : params.get(k);
+let photo = null;
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const FONT = 'Sora, Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+
+/* ---------- helpers ---------- */
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const back = x => { const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const lerp = (a, b, x) => a + (b - a) * x;
+const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(42);
+const STARS = Array.from({ length: 140 }, () => ({ x: rnd() * W, y: rnd() * H * .62, r: rnd() * 2.4 + .4, p: rnd() * 6.28 }));
+function hexA(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function text(str, x, y, size, color, weight = 700, align = 'center', alpha = 1, track = 0) {
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'alphabetic';
+  ctx.font = `${weight} ${size}px ${FONT}`; if (track && 'letterSpacing' in ctx) ctx.letterSpacing = track + 'px';
+  ctx.fillText(str, x, y); ctx.restore();
+}
+function fitSize(str, size, maxW, weight = 800) { ctx.font = `${weight} ${size}px ${FONT}`; const w = ctx.measureText(str).width; return w > maxW ? Math.floor(size * maxW / w) : size; }
+/* teks muncul naik + fade */
+function rise(str, x, y, size, color, t, start, weight = 800, align = 'center', maxW = 940) {
+  const p = eo(prog(t, start, start + .55)); if (p <= 0) return;
+  const s = fitSize(str, size, maxW, weight);
+  text(str, x, y + (1 - p) * 60, s, color, weight, align, p);
+}
+
+/* ---------- elemen ---------- */
+function logo(cx, cy, size, alpha = 1) {
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(cx - size / 2, cy - size / 2); ctx.scale(size / 512, size / 512);
+  rr(0, 0, 512, 512, 112); ctx.fillStyle = '#0b1f29'; ctx.fill();
+  ctx.fillStyle = '#18c5f0'; ctx.fill(new Path2D('M94 146 H274 L256 198 H192 L154 394 H102 L140 198 H80 Z'));
+  ctx.fillStyle = cfg.accent; ctx.fill(new Path2D('M316 68 H372 L359 112 H303 Z')); ctx.fill(new Path2D('M290 136 H342 L304 334 H406 L393 386 H238 Z'));
+  ctx.restore();
+}
+function plane(x, y, s, ang, alpha = 1) {
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, y); ctx.rotate(ang); ctx.scale(s, s);
+  ctx.fillStyle = '#eaf7fb';
+  ctx.beginPath(); ctx.moveTo(-120, -8); ctx.quadraticCurveTo(-130, 0, -120, 8); ctx.lineTo(95, 10); ctx.quadraticCurveTo(130, 6, 135, 0); ctx.quadraticCurveTo(130, -6, 95, -10); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-10, -8); ctx.lineTo(-55, -70); ctx.lineTo(-35, -70); ctx.lineTo(35, -8); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-10, 8); ctx.lineTo(-45, 55); ctx.lineTo(-28, 55); ctx.lineTo(30, 8); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-100, -6); ctx.lineTo(-128, -40); ctx.lineTo(-114, -40); ctx.lineTo(-80, -6); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = cfg.accent; ctx.fillRect(-60, -2, 120, 4);
+  ctx.restore();
+}
+function sky(t) {
+  const dawn = eio(prog(t, 0, 10));
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#04111a'); g.addColorStop(.45, lerpC('#0b1f29', '#103a4a', dawn)); g.addColorStop(.72, lerpC('#123848', '#2b6f7c', dawn)); g.addColorStop(1, '#07151d');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (const s of STARS) { ctx.globalAlpha = (.35 + .65 * (.5 + .5 * Math.sin(t * 2 + s.p))) * (1 - dawn * .6); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.29); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  const glow = ctx.createRadialGradient(W / 2, H * .7, 10, W / 2, H * .7, 700);
+  glow.addColorStop(0, hexA(cfg.accent, .18 + dawn * .12)); glow.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+}
+function lerpC(a, b, x) {
+  const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16);
+  const c = i => Math.round(lerp((A >> i) & 255, (B >> i) & 255, x));
+  return `rgb(${c(16)},${c(8)},${c(0)})`;
+}
+/* terminal bandara: atap pendopo berjajar */
+function terminal(t, baseY, drift) {
+  ctx.save(); ctx.translate(-((t * drift) % 360), 0);
+  for (let i = -1; i < 5; i++) {
+    const x = i * 360;
+    ctx.fillStyle = '#0a2430'; ctx.fillRect(x + 20, baseY - 120, 320, 120);
+    ctx.fillStyle = '#123b4a';
+    ctx.beginPath(); ctx.moveTo(x, baseY - 110); ctx.lineTo(x + 90, baseY - 190); ctx.lineTo(x + 270, baseY - 190); ctx.lineTo(x + 360, baseY - 110); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#184b5c';
+    ctx.beginPath(); ctx.moveTo(x + 110, baseY - 190); ctx.lineTo(x + 150, baseY - 240); ctx.lineTo(x + 210, baseY - 240); ctx.lineTo(x + 250, baseY - 190); ctx.closePath(); ctx.fill();
+    for (let j = 0; j < 6; j++) { ctx.fillStyle = hexA('#ffe9a8', .35 + .25 * Math.sin(t * 3 + i + j)); ctx.fillRect(x + 40 + j * 50, baseY - 90, 30, 50); }
+  }
+  ctx.restore();
+  ctx.fillStyle = '#06131a'; ctx.fillRect(0, baseY, W, H - baseY);
+  /* marka jalan */
+  ctx.fillStyle = hexA('#ffffff', .5);
+  const off = (t * 900) % 160;
+  for (let x = -off; x < W; x += 160) ctx.fillRect(x, baseY + 150, 80, 8);
+  /* lampu landasan */
+  for (let x = -((t * 300) % 90); x < W; x += 90) { ctx.fillStyle = hexA(cfg.accent, .5 + .5 * Math.sin(t * 6 + x)); ctx.beginPath(); ctx.arc(x, baseY + 36, 5, 0, 6.29); ctx.fill(); }
+}
+function car(x, y, s, t) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  /* lampu depan */
+  const beam = ctx.createLinearGradient(230, 0, 560, 0); beam.addColorStop(0, 'rgba(255,240,190,.55)'); beam.addColorStop(1, 'rgba(255,240,190,0)');
+  ctx.fillStyle = beam; ctx.beginPath(); ctx.moveTo(232, -58); ctx.lineTo(560, -110); ctx.lineTo(560, 10); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(0, 6, 250, 18, 0, 0, 6.29); ctx.fill();
+  /* bodi SUV kompak */
+  ctx.fillStyle = cfg.carColor;
+  ctx.beginPath(); ctx.moveTo(-240, -20); ctx.lineTo(-236, -78); ctx.quadraticCurveTo(-230, -96, -205, -100);
+  ctx.lineTo(-150, -104); ctx.lineTo(-95, -160); ctx.quadraticCurveTo(-85, -168, -65, -168); ctx.lineTo(70, -168); ctx.quadraticCurveTo(95, -166, 110, -150);
+  ctx.lineTo(160, -104); ctx.lineTo(215, -94); ctx.quadraticCurveTo(240, -88, 242, -60); ctx.lineTo(240, -20); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(-240, -46, 482, 26);
+  /* kaca */
+  ctx.fillStyle = '#0b2430';
+  ctx.beginPath(); ctx.moveTo(-132, -106); ctx.lineTo(-86, -152); ctx.lineTo(-14, -152); ctx.lineTo(-14, -106); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-2, -106); ctx.lineTo(-2, -152); ctx.lineTo(66, -152); ctx.quadraticCurveTo(84, -150, 96, -138); ctx.lineTo(136, -106); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.moveTo(-80, -150); ctx.lineTo(-60, -150); ctx.lineTo(-100, -110); ctx.lineTo(-118, -110); ctx.closePath(); ctx.fill();
+  /* lampu taksi di atap */
+  rr(-50, -196, 100, 28, 8); ctx.fillStyle = '#f6fbfc'; ctx.fill();
+  ctx.fillStyle = '#0b1f29'; ctx.font = `800 18px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText('TAXI', 0, -175);
+  /* lampu */
+  ctx.fillStyle = '#fff6d0'; rr(214, -84, 26, 12, 5); ctx.fill();
+  ctx.fillStyle = '#ff4d4d'; rr(-242, -84, 14, 14, 4); ctx.fill();
+  /* garis aksen + label EV */
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(-200, -64, 400, 5);
+  ctx.fillStyle = '#ffffff'; ctx.font = `800 26px ${FONT}`; ctx.textAlign = 'left'; ctx.fillText('⚡ EV', -60, -76);
+  /* roda */
+  for (const wx of [-150, 150]) {
+    ctx.fillStyle = '#081820'; ctx.beginPath(); ctx.arc(wx, -18, 50, 0, 6.29); ctx.fill();
+    ctx.fillStyle = '#c9d7dc'; ctx.beginPath(); ctx.arc(wx, -18, 28, 0, 6.29); ctx.fill();
+    ctx.save(); ctx.translate(wx, -18); ctx.rotate(t * 14); ctx.strokeStyle = '#5b7480'; ctx.lineWidth = 6;
+    for (let k = 0; k < 5; k++) { ctx.rotate(1.2566); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 26); ctx.stroke(); }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function driverArt(cx, cy, r) {
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.29); ctx.clip();
+  const g = ctx.createLinearGradient(0, cy - r, 0, cy + r); g.addColorStop(0, '#1f5566'); g.addColorStop(1, '#0d2f3b');
+  ctx.fillStyle = g; ctx.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+  if (photo) {
+    const s = Math.max(2 * r / photo.width, 2 * r / photo.height);
+    ctx.drawImage(photo, cx - photo.width * s / 2, cy - photo.height * s / 2, photo.width * s, photo.height * s);
+  } else {
+    const u = r / 260;
+    /* badan seragam */
+    ctx.fillStyle = cfg.carColor; ctx.beginPath(); ctx.ellipse(cx, cy + 250 * u, 210 * u, 170 * u, 0, 0, 6.29); ctx.fill();
+    ctx.fillStyle = '#f6fbfc'; ctx.beginPath(); ctx.moveTo(cx - 60 * u, cy + 90 * u); ctx.lineTo(cx, cy + 170 * u); ctx.lineTo(cx + 60 * u, cy + 90 * u); ctx.closePath(); ctx.fill();
+    /* leher + kepala */
+    ctx.fillStyle = '#c98e64'; ctx.fillRect(cx - 34 * u, cy + 40 * u, 68 * u, 70 * u);
+    ctx.beginPath(); ctx.ellipse(cx, cy - 20 * u, 92 * u, 108 * u, 0, 0, 6.29); ctx.fill();
+    /* topi */
+    ctx.fillStyle = '#0b1f29'; ctx.beginPath(); ctx.ellipse(cx, cy - 92 * u, 98 * u, 60 * u, 0, Math.PI, 0); ctx.fill();
+    ctx.fillRect(cx - 98 * u, cy - 96 * u, 196 * u, 14 * u);
+    ctx.beginPath(); ctx.ellipse(cx + 40 * u, cy - 84 * u, 90 * u, 16 * u, 0, 0, 6.29); ctx.fill();
+    ctx.fillStyle = cfg.accent; ctx.fillRect(cx - 20 * u, cy - 130 * u, 40 * u, 14 * u);
+    /* wajah */
+    ctx.fillStyle = '#0b1f29'; ctx.beginPath(); ctx.arc(cx - 32 * u, cy - 20 * u, 9 * u, 0, 6.29); ctx.arc(cx + 32 * u, cy - 20 * u, 9 * u, 0, 6.29); ctx.fill();
+    ctx.strokeStyle = '#0b1f29'; ctx.lineWidth = 7 * u; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(cx, cy + 18 * u, 34 * u, .2 * Math.PI, .8 * Math.PI); ctx.stroke();
+  }
+  ctx.restore();
+}
+function chip(label, cx, cy, p, icon) {
+  if (p <= 0) return;
+  const k = back(p);
+  ctx.save(); ctx.globalAlpha = clamp(p * 1.5); ctx.translate(cx, cy); ctx.scale(k, k);
+  rr(-400, -70, 800, 140, 70); ctx.fillStyle = 'rgba(16,43,54,.9)'; ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = hexA(cfg.carColor, .7); ctx.stroke();
+  ctx.fillStyle = cfg.accent; ctx.beginPath(); ctx.arc(-320, 0, 44, 0, 6.29); ctx.fill();
+  text(icon, -320, 16, 46, '#0b1f29', 800);
+  text(label, -250, 18, fitSize(label, 54, 600), '#ffffff', 800, 'left');
+  ctx.restore();
+}
+function fmt(v, dec) { return v.toLocaleString('id-ID', { minimumFractionDigits: dec, maximumFractionDigits: dec }); }
+
+/* ---------- adegan ---------- */
+const SCENES = [[0, 3.4], [3.2, 6.8], [6.6, 10.4], [10.2, 13.8], [13.6, 15.8], [15.6, 18]];
+function alphaOf(t, [a, b], i) {
+  const fin = i === 0 ? 1 : prog(t, a, a + .35), fout = i === SCENES.length - 1 ? 1 : 1 - prog(t, b - .35, b);
+  return Math.min(fin, fout);
+}
+
+function render(t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+  sky(t);
+  const ground = 1460;
+
+  /* 1. Hook: pesawat lepas landas + logo */
+  let a = alphaOf(t, SCENES[0], 0);
+  if (a > 0 && t < SCENES[0][1]) {
+    ctx.save(); ctx.globalAlpha = a;
+    terminal(t, ground, 40);
+    const p = eio(prog(t, 0, 3.2));
+    plane(lerp(-250, 1300, p), lerp(1360, 1130, p), 1.8, -0.15);
+    const [l1, l2] = cfg.hook.split('|').map(s => s.trim());
+    logo(W / 2, 560, 200 * back(prog(t, .2, .9)), prog(t, .2, .6));
+    rise('TAKSI LANGIT', W / 2, 760, 54, cfg.accent, t, .5, 800);
+    rise(l1 || '', W / 2, 880, 92, '#ffffff', t, .8);
+    rise(l2 || '', W / 2, 990, 92, cfg.carColor, t, 1.05);
+    ctx.restore();
+  }
+
+  /* 2. Kenalan dengan driver */
+  a = alphaOf(t, SCENES[1], 1);
+  if (a > 0 && t > SCENES[1][0]) {
+    const lt = t - SCENES[1][0];
+    ctx.save(); ctx.globalAlpha = a;
+    terminal(t, ground, 40);
+    const ring = eo(prog(lt, 0, .8));
+    ctx.save(); ctx.translate(W / 2, 700); ctx.rotate(lt * .6);
+    ctx.strokeStyle = cfg.accent; ctx.lineWidth = 12; ctx.setLineDash([60, 28]);
+    ctx.beginPath(); ctx.arc(0, 0, 300, 0, 6.29 * ring); ctx.stroke(); ctx.restore();
+    const sc = back(prog(lt, .1, .7));
+    if (sc > 0) { ctx.save(); ctx.translate(W / 2, 700); ctx.scale(sc, sc); driverArt(0, 0, 270); ctx.restore(); }
+    rise('KENALAN DULU', W / 2, 1110, 44, cfg.accent, lt, .4, 800);
+    rise(cfg.name, W / 2, 1220, 110, '#ffffff', lt, .6);
+    rise(cfg.role, W / 2, 1300, 52, cfg.carColor, lt, .85, 700);
+    rise('📍 ' + cfg.airport, W / 2, 1380, 44, '#c4e5ec', lt, 1.05, 600);
+    ctx.restore();
+  }
+
+  /* 3. Mobil listrik keluar terminal */
+  a = alphaOf(t, SCENES[2], 2);
+  if (a > 0 && t > SCENES[2][0]) {
+    const lt = t - SCENES[2][0];
+    ctx.save(); ctx.globalAlpha = a;
+    terminal(t, ground, 160);
+    const cx = lerp(-320, W / 2, eo(prog(lt, 0, 1.4))) + Math.max(0, lt - 3) * 700;
+    car(cx, ground + 120, 1.7, t);
+    rise('100% LISTRIK', W / 2, 520, 120, '#ffffff', lt, .3);
+    rise('Nol emisi knalpot · senyap · sejuk', W / 2, 610, 46, cfg.carColor, lt, .55, 700);
+    rise(cfg.car, W / 2, 700, 44, '#c4e5ec', lt, .8, 600);
+    const bp = eo(prog(lt, 1.2, 2.4));
+    if (bp > 0) {
+      ctx.save(); ctx.globalAlpha *= bp;
+      rr(W / 2 - 160, 790, 320, 64, 32); ctx.strokeStyle = cfg.accent; ctx.lineWidth = 4; ctx.stroke();
+      ctx.fillStyle = cfg.accent; rr(W / 2 - 150, 800, 300 * bp, 44, 22); ctx.fill();
+      ctx.restore();
+      text('🔋 ' + Math.round(bp * 100) + '%', W / 2, 935, 50, '#ffffff', 800, 'center', bp);
+    }
+    ctx.restore();
+  }
+
+  /* 4. Angka */
+  a = alphaOf(t, SCENES[3], 3);
+  if (a > 0 && t > SCENES[3][0]) {
+    const lt = t - SCENES[3][0];
+    ctx.save(); ctx.globalAlpha = a;
+    terminal(t, ground, 40);
+    rise('REKAM JEJAK', W / 2, 330, 48, cfg.accent, lt, .1, 800);
+    rise('Bukan janji, ini catatan.', W / 2, 420, 64, '#ffffff', lt, .25);
+    const stats = [[cfg.s1v, cfg.s1l, 0], [cfg.s2v, cfg.s2l, 0], [cfg.s3v, cfg.s3l, 1]];
+    stats.forEach(([v, l, dec], i) => {
+      const st = .5 + i * .35, p = eo(prog(lt, st, st + .6)); if (p <= 0) return;
+      const y = 520 + i * 290;
+      ctx.save(); ctx.globalAlpha *= p; ctx.translate((1 - p) * (i % 2 ? 200 : -200), 0);
+      rr(110, y, 860, 240, 32); ctx.fillStyle = 'rgba(16,43,54,.92)'; ctx.fill();
+      ctx.strokeStyle = '#1f4c5c'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = cfg.accent; rr(110, y, 14, 240, 7); ctx.fill();
+      const n = (+v || 0) * eo(prog(lt, st, st + 1.6));
+      text(fmt(n, dec) + (dec ? ' ★' : ''), 170, y + 135, 112, '#ffffff', 800, 'left');
+      text(l, 170, y + 200, fitSize(l, 44, 760, 600), cfg.carColor, 600, 'left');
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+
+  /* 5. Nilai layanan */
+  a = alphaOf(t, SCENES[4], 4);
+  if (a > 0 && t > SCENES[4][0]) {
+    const lt = t - SCENES[4][0];
+    ctx.save(); ctx.globalAlpha = a;
+    terminal(t, ground, 40);
+    rise('Yang saya jaga', W / 2, 520, 80, '#ffffff', lt, .05);
+    const icons = ['☺', '🛡', '⏱'];
+    cfg.values.split(',').map(s => s.trim()).filter(Boolean).slice(0, 3).forEach((v, i) => chip(v, W / 2, 720 + i * 200, prog(lt, .3 + i * .25, .9 + i * .25), icons[i]));
+    ctx.restore();
+  }
+
+  /* 6. Penutup */
+  a = alphaOf(t, SCENES[5], 5);
+  if (a > 0 && t > SCENES[5][0]) {
+    const lt = t - SCENES[5][0];
+    ctx.save(); ctx.globalAlpha = a;
+    terminal(t, ground, 40);
+    plane(lerp(1300, -300, prog(lt, 0, 2.4)), 330, 1.2, .05, .6);
+    logo(W / 2, 600, 240 * back(prog(lt, 0, .6)), prog(lt, 0, .3));
+    rise('TAKSI LANGIT', W / 2, 820, 76, '#ffffff', lt, .3, 800);
+    const words = cfg.cta;
+    rise(words, W / 2, 940, 64, cfg.carColor, lt, .55, 800);
+    const bp = back(prog(lt, .9, 1.5));
+    if (bp > 0) {
+      ctx.save(); ctx.translate(W / 2, 1110); ctx.scale(bp, bp);
+      const pulse = 1 + .03 * Math.sin(lt * 6);
+      ctx.scale(pulse, pulse);
+      const s = fitSize(cfg.handle, 54, 640);
+      ctx.font = `800 ${s}px ${FONT}`; const w = Math.max(420, ctx.measureText(cfg.handle).width + 120);
+      rr(-w / 2, -64, w, 128, 64); ctx.fillStyle = cfg.accent; ctx.fill();
+      text(cfg.handle, 0, 18, s, '#1b1500', 800);
+      ctx.restore();
+    }
+    rise('Bukan akun resmi Green SM', W / 2, 1300, 30, 'rgba(196,229,236,.7)', lt, 1.2, 500);
+    ctx.restore();
+  }
+
+  /* progress bar tipis */
+  ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(0, H - 10, W, 10);
+  ctx.fillStyle = cfg.accent; ctx.fillRect(0, H - 10, W * (t / DUR), 10);
+}
+window.renderFrame = t => render(clamp(t, 0, DUR));
+window.TL_DURATION = DUR;
+
+/* ---------- UI ---------- */
+const scrub = document.getElementById('scrub'), playBtn = document.getElementById('play'), recBtn = document.getElementById('rec'), status = document.getElementById('status');
+let playing = !params.has('static'), t0 = performance.now(), cur = 0, recording = false;
+function loop(now) {
+  if (playing) { cur = ((now - t0) / 1000); if (cur >= DUR) { if (recording) { cur = DUR; } else { cur = 0; t0 = now; } } }
+  render(cur); scrub.value = cur;
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+playBtn.onclick = () => { playing = !playing; if (playing) t0 = performance.now() - cur * 1000; playBtn.textContent = playing ? 'Jeda' : 'Putar'; };
+document.getElementById('restart').onclick = () => { cur = 0; t0 = performance.now(); if (!playing) playBtn.click(); };
+scrub.oninput = () => { cur = +scrub.value; t0 = performance.now() - cur * 1000; if (playing) playBtn.click(); };
+
+document.querySelectorAll('[data-k]').forEach(el => {
+  const k = el.dataset.k; el.value = cfg[k];
+  el.addEventListener('input', () => {
+    cfg[k] = el.type === 'number' ? +el.value : el.value;
+    try { localStorage.setItem('tl-video-cfg', JSON.stringify(cfg)); } catch (e) {}
+  });
+});
+document.getElementById('f-photo').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image(); img.onload = () => { photo = img; }; img.src = URL.createObjectURL(f);
+});
+
+recBtn.onclick = () => {
+  if (!cv.captureStream || !window.MediaRecorder) { status.textContent = 'Browser ini belum mendukung rekam video. Coba Chrome di Android/PC.'; return; }
+  const types = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+  const mime = types.find(m => MediaRecorder.isTypeSupported(m)) || '';
+  const rec = new MediaRecorder(cv.captureStream(30), { mimeType: mime, videoBitsPerSecond: 8e6 });
+  const chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  rec.onstop = () => {
+    recording = false; recBtn.disabled = false;
+    const ext = mime.includes('mp4') ? 'mp4' : 'webm';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(chunks, { type: mime || 'video/webm' }));
+    a.download = 'taksi-langit-driver-bandara.' + ext; a.click();
+    status.textContent = 'Selesai. Video tersimpan (' + ext.toUpperCase() + ').' + (ext === 'webm' ? ' Jika aplikasi menolak WebM, ubah ke MP4 dulu.' : '');
+    cur = 0; t0 = performance.now();
+  };
+  recording = true; recBtn.disabled = true; status.textContent = 'Merekam 18 detik… biarkan tab ini tetap terbuka.';
+  cur = 0; t0 = performance.now(); if (!playing) playBtn.click();
+  rec.start(250);
+  setTimeout(() => rec.stop(), DUR * 1000 + 300);
+};
+})();
+</script>
+</body>
+</html>

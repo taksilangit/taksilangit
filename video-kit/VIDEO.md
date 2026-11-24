@@ -76,17 +76,29 @@ Maksimal sekitar 5 kata per baris. Teks yang terlalu panjang otomatis dikecilkan
 - Kamera membesar perlahan, maksimal 5% per adegan.
 - Efek film (butiran + vinyet) selalu aktif.
 
-## Lokasi & cahaya (tetap)
+## Kota Taksi Langit (lokasi tetap)
 
-| Adegan | Lokasi | Cahaya |
-|---|---|---|
-| `mendarat` | Landasan Soetta, menara ATC | subuh |
-| `pengendapan` | Pengendapan taksi, papan jam antrean | subuh |
-| `keTerminal` | Jalan ke terminal, Kalayang, atap gelombang | pagi |
-| `kedatangan` | Kurb Kedatangan Terminal 3 | pagi |
-| `tol` | Tol bandara ke Jakarta | siang |
-| `rekamJejak` | Latar kota | senja |
-| `spklu` | SPKLU | malam |
+Semua cerita terjadi di **satu dunia**. Setiap tempat punya kode, satu gambar baku, dan cahaya tetap di `kota.js`. Peta & lembar referensi: `kota.html` → `kota/peta-kota.png`, `kota/lembar-referensi-lokasi.jpg` (render ulang: `node tools/snap-kota.cjs`).
+
+| Kode | Lokasi | Cahaya | Dipakai adegan |
+|---|---|---|---|
+| LOK-01 | Landasan & Menara ATC Soekarno-Hatta | subuh | `mendarat` |
+| LOK-02 | Pengendapan Taksi Bandara | subuh | `pengendapan` |
+| LOK-03 | Jalan Akses Terminal 3 (Kalayang, atap T3) | pagi | `keTerminal` |
+| LOK-04 | Kurb Kedatangan Terminal 3 | pagi | `kedatangan` |
+| LOK-05 | Tol Bandara menuju Jakarta | siang | `tol` |
+| LOK-06 | Cakrawala Jakarta saat senja | senja | `rekamJejak` |
+| LOK-07 | SPKLU | malam | `spklu` |
+| LOK-08 | Terminal 1 & 2 (atap joglo) | pagi | rencana |
+| LOK-09 | Pusat Kota Jakarta (Monas) | siang | rencana |
+
+Aturan:
+- **Adegan tidak boleh menggambar latar sendiri.** Panggil `TLV.kota.gambar(kode, t, { x })`, lalu tambahkan tokoh, kendaraan, dan teks. Properti `lokasi` di setiap adegan wajib diisi.
+- **Kamera hanya menggeser panggung** (`x`). Lapisan dekat bergerak penuh, lapisan jauh lebih lambat (paralaks). Kecepatan baku: jalan akses 600 px/detik, tol 900 px/detik.
+- **Posisi benda tetap** ada di `titik` tiap lokasi (papan antrean, rambu, gantry, pengisi daya, tempat parkir, tempat driver berdiri). Pakai titik itu, jangan angka baru.
+- **Hanya ada satu Jakarta**: `kota.jakarta()` dengan Monas (putih marmer, api emas) sebagai penanda kota. Jangan membuat cakrawala acak lain.
+- **Menara ATC** selalu bentuk yang sama: besar di LOK-01, kecil di kanan jauh LOK-02.
+- **Lokasi baru**: tambahkan ke `kota.lokasi` dengan kode berikutnya, titiknya di peta (`kota.peta.tempat`), lalu render ulang peta & lembar referensi. Lokasi berstatus rencana tidak boleh dipakai sebelum digambar.
 
 ## Karakter & unit
 

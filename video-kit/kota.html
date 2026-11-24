@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kota Taksi Langit</title>
+<meta name="description" content="Peta dan lembar referensi lokasi Kota Taksi Langit: setiap tempat di video selalu digambar sama.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1f29">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<style>
+:root{--bg:#f4fafb;--fg:#0b2a36;--mut:#4a6b78;--card:#fff;--line:#cfe4ea}
+@media(prefers-color-scheme:dark){:root{--bg:#07151d;--fg:#eaf7fb;--mut:#9cc0cc;--card:#0e2530;--line:#1f4352}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:8px 0 4px}h2{font-size:1.15rem;margin:24px 0 8px}
+.lead{color:var(--mut);margin:0 0 16px}
+canvas{max-width:100%;height:auto;display:block;border-radius:14px;border:1px solid var(--line);background:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.card canvas{border:0;border-radius:10px}
+.kode{font-weight:800}.mut{color:var(--mut);font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+  <h1>Kota Taksi Langit</h1>
+  <p class="lead">Satu dunia untuk semua video. Setiap lokasi punya kode, gambar, dan cahaya yang tetap. Gambar di halaman ini dirender dari kode yang sama dengan video (<code>video-kit/kota.js</code>).</p>
+  <h2>Peta</h2>
+  <canvas id="peta" width="1600" height="1100" aria-label="Peta Kota Taksi Langit"></canvas>
+  <h2>Lembar referensi lokasi</h2>
+  <canvas id="lembar" width="2400" height="2460" aria-label="Lembar referensi semua lokasi"></canvas>
+  <h2>Daftar lokasi</h2>
+  <div class="grid" id="daftar"></div>
+</main>
+<script src="tokens.js"></script>
+<script src="core.js"></script>
+<script src="assets.js"></script>
+<script src="kota.js"></script>
+<script>
+(() => {
+  const TLV = window.TLV, K = TLV.core, KOTA = TLV.kota, C = TLV.tokens.color;
+  TLV.unit = { tulisanPintu: 'GREEN SM', hotline: '14068', kode: 'CG 10350' };
+  const T0 = 2.0; // waktu beku untuk gambar referensi (bintang, awan, lampu kedip)
+
+  /* peta */
+  const peta = document.getElementById('peta'); K.bind(peta.getContext('2d')); KOTA.gambarPeta();
+  const pc = K.ctx; pc.save(); pc.fillStyle = 'rgba(255,255,255,.92)'; K.rr(30, 800, 1000, 270, 18); pc.fill(); pc.restore();
+  K.text('KOTA TAKSI LANGIT · PETA DUNIA CERITA', 54, 842, 26, C.navy, 800, 'left');
+  [...Object.entries(KOTA.lokasi), ...Object.entries(KOTA.rencana)].forEach(([kode, L], i) => {
+    const aktif = !!KOTA.lokasi[kode], col = i < 5 ? 0 : 1, row = i < 5 ? i : i - 5;
+    K.text(`${kode.slice(4)}  ${L.nama}${aktif ? '' : ' (rencana)'}`, 54 + col * 480, 884 + row * 36, 18, aktif ? C.navy : '#7a868d', 700, 'left');
+  });
+
+  /* lembar referensi: 4 kolom, setiap lokasi digambar penuh 1080x1920 lalu diperkecil */
+  const lembar = document.getElementById('lembar'), lc = lembar.getContext('2d');
+  lc.fillStyle = '#ffffff'; lc.fillRect(0, 0, lembar.width, lembar.height);
+  const off = document.createElement('canvas'); off.width = 1080; off.height = 1920; K.bind(off.getContext('2d'));
+  const kodeList = Object.keys(KOTA.lokasi), cw = 540, ch = 960, pad = 40, capH = 170;
+  kodeList.forEach((kode, i) => {
+    K.ctx.setTransform(1, 0, 0, 1, 0, 0); K.ctx.globalAlpha = 1; KOTA.gambar(kode, T0, {});
+    const col = i % 4, row = Math.floor(i / 4), x = pad + col * (cw + pad), y = pad + row * (ch + capH + pad);
+    lc.drawImage(off, x, y, cw, ch);
+    lc.fillStyle = C.navy; lc.font = `800 34px ${TLV.tokens.font}`; lc.fillText(kode, x, y + ch + 46);
+    lc.font = `700 24px ${TLV.tokens.font}`; lc.fillStyle = '#0b2a36';
+    const L = KOTA.lokasi[kode]; lc.fillText(L.nama.length > 38 ? L.nama.slice(0, 37) + '…' : L.nama, x, y + ch + 84);
+    lc.font = `600 22px ${TLV.tokens.font}`; lc.fillStyle = '#4a6b78'; lc.fillText('Cahaya: ' + L.cahaya, x, y + ch + 118);
+  });
+  { const x = pad + 3 * (cw + pad), y = pad + (ch + capH + pad) + 120;   // kolom kosong baris kedua
+    lc.fillStyle = C.navy; lc.font = `800 52px ${TLV.tokens.font}`; lc.fillText('KOTA', x, y); lc.fillText('TAKSI LANGIT', x, y + 62);
+    lc.font = `700 32px ${TLV.tokens.font}`; lc.fillText('Lembar Referensi Lokasi', x, y + 120);
+    lc.font = `600 26px ${TLV.tokens.font}`; lc.fillStyle = '#4a6b78';
+    ['Setiap lokasi selalu digambar', 'sama di semua video.', 'Hanya kamera dan tokoh', 'yang berubah.', '', 'Sumber: video-kit/kota.js'].forEach((l, i) => lc.fillText(l, x, y + 180 + i * 38));
+    lc.fillStyle = C.yellow; lc.fillRect(x, y - 90, 120, 12); }
+
+  /* daftar */
+  const daftar = document.getElementById('daftar');
+  for (const [kode, L] of [...Object.entries(KOTA.lokasi), ...Object.entries(KOTA.rencana)]) {
+    const d = document.createElement('div'); d.className = 'card';
+    d.innerHTML = `<div class="kode">${kode}</div><div>${L.nama}</div><div class="mut">Cahaya: ${L.cahaya}${KOTA.lokasi[kode] ? '' : ' · rencana'}</div><p class="mut">${L.ket}</p>`;
+    daftar.append(d);
+  }
+  window.KOTA_READY = true;
+})();
+</script>
+</body>
+</html>

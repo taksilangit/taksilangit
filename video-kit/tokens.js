@@ -26,8 +26,6 @@
     safe: Object.freeze({ top: 140, bottom: 320, left: 60, right: 120 }),
     captionMaxW: 840,
     motion: Object.freeze({ enter: 0.5, rise: 50, crossfade: 0.35, overlap: 0.2, camZoomMax: 0.05 }),
-    /* Cahaya tetap per lokasi, supaya suasana tiap tempat selalu sama */
-    light: Object.freeze({ mendarat: 'subuh', pengendapan: 'subuh', keTerminal: 'pagi', kedatangan: 'pagi', tol: 'siang', rekamJejak: 'senja', spklu: 'malam' }),
     sky: Object.freeze({
       subuh: [[0, '#0d1633'], [.45, '#33335e'], [.75, '#9a5d6e'], [1, '#f2a36f']],
       pagi: [[0, '#3f9fd6'], [.6, '#a9dcf2'], [1, '#fdebc8']],

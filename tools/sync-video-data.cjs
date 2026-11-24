@@ -16,7 +16,13 @@ function collect() {
   const cd = read('content-data.js'), ant = cd.slice(cd.indexOf('ANTREAN_DATA'));
   const app = read('app.js'), rating = app.match(/rating (\d),(\d) ★/);
   if (!rating) throw new Error('Rating "x,x ★" tidak ditemukan di app.js');
+  /* tujuan antar dari bandara: bobot = jumlah hari ada perjalanan bandara -> area (areas.all.*.airportDays) */
+  const AREAS = new Function('return ' + app.match(/const AREAS = (\[[\s\S]*?\n\]);/)[1])();
+  const areaAll = (m.areas && m.areas.all) || {};
+  const tujuan = AREAS.filter(a => !a.id.startsWith('soetta')).map(a => ({ id: a.id, nama: a.n, singkat: a.s, bobot: Number((areaAll[a.id] || {}).airportDays || 0) })).filter(a => a.bobot > 0).sort((x, y) => y.bobot - x.bobot);
+  const zona = AREAS.map(a => ({ id: a.id, singkat: a.s, poligon: a.p, x: a.x, y: a.y }));
   return {
+    zona, tujuan,
     data: {
       trips: Number(cs.totalTrips12m),
       fiveStar: Number(cs.totalFiveStarTrips),
@@ -54,6 +60,9 @@ function render(o) {
   TLV.data = Object.freeze(${JSON.stringify(o.data, null, 2).replace(/\n/g, '\n  ')});
   TLV.dataSumber = ${JSON.stringify(o.sumber, null, 2).replace(/\n/g, '\n  ')};
   TLV.dataDiterbitkan = ${JSON.stringify(o.diterbitkan)};
+  /* Tujuan antar dari bandara (bobot = hari ada perjalanan bandara -> area) dan zona peta situs (viewBox 640x425) */
+  TLV.tujuan = Object.freeze(${JSON.stringify(o.tujuan)});
+  TLV.zona = Object.freeze(${JSON.stringify(o.zona)});
 })(window.TLV = window.TLV || {});
 `;
 }

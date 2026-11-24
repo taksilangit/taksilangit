@@ -89,8 +89,12 @@ Semua cerita terjadi di **satu dunia**. Setiap tempat punya kode, satu gambar ba
 | LOK-05 | Tol Bandara menuju Jakarta | siang | `tol` |
 | LOK-06 | Cakrawala Jakarta saat senja | senja | `rekamJejak` |
 | LOK-07 | SPKLU | malam | `spklu` |
-| LOK-08 | Kurb Kedatangan Terminal 1 & 2 (paviliun joglo) | pagi | belum dipakai adegan |
+| LOK-08 | Kurb Kedatangan Terminal 1 & 2 (paviliun joglo) | pagi | `kedatangan` (lokasi: LOK-08) |
 | LOK-09 | Pusat Kota Jakarta (Monas dari dekat, Medan Merdeka) | siang | belum dipakai adegan |
+| LOK-10 | Fasilitas Pengendapan: kantin, musala, kamar mandi, cuci mobil (panorama 2160 px) | siang | `istirahat` |
+| LOK-11 | Rumah Driver | malam | `pulang` |
+| LOK-12 | Perkantoran Sudirman–SCBD (lobi drop-off) | siang | `antarKota` |
+| PETA | Peta Hidup (tampak atas, semua lokasi) | berganti sesuai jam | `petaHidup` |
 
 Aturan:
 - **Adegan tidak boleh menggambar latar sendiri.** Panggil `TLV.kota.gambar(kode, t, { x })`, lalu tambahkan tokoh, kendaraan, dan teks. Properti `lokasi` di setiap adegan wajib diisi.
@@ -101,6 +105,20 @@ Aturan:
 - **Terminal 1 & 2 berbeda dari Terminal 3**: T1/T2 = paviliun beratap joglo genteng terakota dan tiang kayu (LOK-08); T3 = atap gelombang dan dinding kaca (LOK-03, LOK-04). Jangan tertukar.
 - **Monas** muncul kecil di cakrawala (LOK-03, 05, 06, 07) dan besar di LOK-09. Di LOK-09 cakrawala digambar tanpa Monas agar tidak dobel.
 - **Lokasi baru**: tambahkan ke `kota.lokasi` dengan kode berikutnya, titiknya di peta (`kota.peta.tempat`), lalu render ulang peta & lembar referensi (`node tools/snap-kota.cjs`). Lokasi yang masih di `kota.rencana` tidak boleh dipakai sebelum digambar.
+
+## Peta Hidup (banyak driver)
+
+`petahidup.js` mensimulasikan **36 driver** sepanjang 24 jam di peta yang **sama dengan peta zona situs** (koordinat 640×425). Peta Kota (`kota/peta-kota.png`) juga digambar dari sini, jadi hanya ada satu peta.
+
+- **Siklus driver:** rumah → pengendapan (antre) → dipanggil ke T1/T2/T3 → jemput → antar → kembali antre; atau mampir SPKLU bila baterai < 35%; atau pulang ke rumah setelah shift (shift pagi pulang malam, shift malam pulang pagi).
+- **Selama antre:** kantin (jam makan), musala (waktu salat Jakarta), kamar mandi, cuci mobil. Fasilitasnya ada di peta dan di LOK-10, dengan urutan yang sama.
+- **Data nyata:**
+  - tujuan antar diberi bobot dari `TLV.tujuan` (hari dengan perjalanan bandara → area, dari situs);
+  - laju panggilan disetel agar **median antre ≈ 89 menit** (simulasi: 92 menit, p25 65, p75 137).
+- **Hasil selalu sama** karena acaknya ber-seed. Yang direkam adalah hari ke-2 simulasi, saat keadaan sudah stabil.
+- **Driver:** setiap driver punya ciri tetap (kulit, rambut, kacamata, tinggi) dan kode unit fiktif. **Driver 0 = tokoh utama** (Pak Langit, CG 10350). Gambar driver tampak samping dengan `TLV.ph.kru(nomor, …)` supaya orang yang sama selalu terlihat sama.
+- **Kamera Peta Hidup** di naskah: `jam: ["05.00","10.00"]`, `kamera: { dari: {cx,cy,skala}, ke: {…} }`. Skala 2,1 = seluruh kota; 14–30 = pengendapan dari dekat.
+- **Penghitung** (Antre, Istirahat, Ke terminal, Antar, Kembali, Isi daya, Pulang) dihitung langsung dari simulasi, bukan diketik.
 
 ## Karakter & unit
 

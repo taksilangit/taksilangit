@@ -64,13 +64,13 @@
   };
 
   S.kedatangan = {
-    min: 3.4, lokasi: 'LOK-04', fields: ['label', 'judul', 'judul2', 'vo'],
+    min: 3.4, lokasi: 'LOK-04', lokasiBoleh: ['LOK-04', 'LOK-08'], fields: ['label', 'judul', 'judul2', 'vo'],
     draw(lt, t, p) {
       const ctx = K.ctx; ctx.save(); cam(lt, p.durasi, .04);
-      KOTA.gambar('LOK-04', t, {});
+      KOTA.gambar(p.lokasi || 'LOK-04', t, {});
       const hatch = eio(prog(lt, 1.3, 2.1)) * (1 - eio(prog(lt, p.durasi - .7, p.durasi - .1))), pw = eo(prog(lt, 0, 1.6)), loaded = prog(lt, 2.3, 2.9);
       A.person(lerp(-60, 200, pw), 1540, 240, { shirt: '#e9e2d6', shirtHi: '#ffffff', pants: '#2f3a52', hijab: '#7a4a5e', walking: pw < 1, walk: t * 9, carry: loaded < .05 ? '#3d4f8a' : null, skin: '#d1a07a' });
-      A.driver(330, 1552, 250, { flip: true, wave: lt < 1.3, walk: t * 4 });
+      TLV.ph.kru(p.driver || 0, 330, 1552, 250, { flip: true, wave: lt < 1.3, walk: t * 4 });
       A.vfe34(700, 1790, 1.18, { hatch, t, beacon: true });
       if (loaded > 0 && loaded < 1) { ctx.fillStyle = '#3d4f8a'; K.rr(lerp(250, 400, loaded), lerp(1468, 1600, eio(loaded)), 60, 90, 8); ctx.fill(); }
       ctx.restore();
@@ -122,8 +122,114 @@
     }
   };
 
+  /* ---------- KOTA HIDUP ---------- */
+  const PH = () => TLV.ph;
+  const menitDari = j => { const [h, m] = String(j).split('.').map(Number); return ((h * 60 + m) - 240 + 1440) % 1440; }; // "05.30" -> menit sejak 04.00
+  const lerpV = (a, b, k) => ({ cx: lerp(a.cx, b.cx, k), cy: lerp(a.cy, b.cy, k), skala: a.skala * Math.pow(b.skala / a.skala, k), layarY: lerp(a.layarY ?? 1060, b.layarY ?? 1060, k) });
+  const LABEL_HUD = [['Antre', '🅿️'], ['Istirahat', '☕'], ['Ke terminal', '✈️'], ['Antar penumpang', '🧳'], ['Kembali antre', '↩️'], ['Isi daya', '⚡'], ['Pulang / di rumah', '🏠']];
+
+  S.petaHidup = {
+    min: 3, lokasi: 'PETA', fields: ['label', 'judul', 'judul2', 'vo'],
+    draw(lt, t, p, D) {
+      const ctx = K.ctx, k = K.eio(prog(lt, 0, p.durasi)), m0 = menitDari(p.jam?.[0] || '05.00'), m1 = menitDari(p.jam?.[1] || '23.00') || 1440;
+      const menit = lerp(m0, m1 < m0 ? m1 + 1440 : m1, prog(lt, 0, p.durasi)) % (PH().MENIT - 1);
+      const v = lerpV(p.kamera?.dari || { cx: 300, cy: 215, skala: 2.1 }, p.kamera?.ke || p.kamera?.dari || { cx: 300, cy: 215, skala: 2.1 }, k);
+      PH().gambar(menit, v);
+      topScrim(760);
+      label(p.label, lt, .1); rise(p.judul, 400, 76, C.white, lt, .3); rise(p.judul2, 480, 46, C.cyanHi, lt, .5, 700);
+      /* jam */
+      const jp = eo(prog(lt, .2, .7)); if (jp > 0) { ctx.save(); ctx.globalAlpha *= jp; K.rr(K.CX - 150, 540, 300, 96, 20); ctx.fillStyle = 'rgba(3,12,18,.78)'; ctx.fill(); K.text(PH().jam(menit), K.CX, 612, 68, C.yellow, 800); ctx.restore(); }
+      /* penghitung */
+      if (p.penghitung !== false) {
+        const c = PH().hitung(menit), hp = eo(prog(lt, .4, 1)); if (hp > 0) {
+          ctx.save(); ctx.globalAlpha *= hp; ctx.fillStyle = 'rgba(3,12,18,.8)'; K.rr(T.safe.left, 1410, W - T.safe.left - T.safe.right, 180, 22); ctx.fill();
+          LABEL_HUD.forEach(([kunci, ik], i) => { const col = i % 4, row = Math.floor(i / 4), x = T.safe.left + 24 + col * 225, y = 1462 + row * 80;
+            K.text(`${ik} ${c[kunci] || 0}`, x, y, 34, C.white, 800, 'left'); K.text(kunci, x, y + 30, 19, C.textSoft, 600, 'left'); });
+          ctx.restore();
+        }
+      }
+      /* tujuan nyata (opsional) */
+      if (p.tampilTujuan) {
+        const tot = TLV.tujuan.reduce((a, x) => a + x.bobot, 0), top = TLV.tujuan.slice(0, 3), tp = eo(prog(lt, .8, 1.4));
+        if (tp > 0) { ctx.save(); ctx.globalAlpha *= tp; ctx.fillStyle = 'rgba(3,12,18,.8)'; K.rr(T.safe.left, 660, W - T.safe.left - T.safe.right, 230, 22); ctx.fill();
+          K.text('Tujuan terbanyak dari bandara (data nyata)', T.safe.left + 24, 704, 24, C.textSoft, 700, 'left');
+          top.forEach((x, i) => { const pc = x.bobot / tot, y = 748 + i * 50; K.text(x.singkat, T.safe.left + 24, y + 10, 28, C.white, 800, 'left');
+            ctx.fillStyle = C.yellow; K.rr(T.safe.left + 300, y - 14, 380 * pc / (top[0].bobot / tot) * tp, 26, 13); ctx.fill(); K.text(Math.round(pc * 100) + '%', T.safe.left + 700, y + 10, 26, C.white, 800, 'left'); });
+          ctx.restore(); }
+      }
+    }
+  };
+
+  S.istirahat = {
+    min: 4, lokasi: 'LOK-10', fields: ['label', 'judul', 'judul2', 'vo'],
+    draw(lt, t, p) {
+      const ctx = K.ctx, camX = K.eio(prog(lt, .3, p.durasi - .3)) * 1080, TT = KOTA.lokasi['LOK-10'].titik, kru = PH().kru;
+      ctx.save(); KOTA.gambar('LOK-10', t, { x: camX });
+      const X = x => x - camX;
+      /* kantin: tiga driver makan */
+      TT.kursiKantin.forEach(([x, y], i) => kru(1 + i, X(x), y, 230, { duduk: true, makan: i !== 1, walk: t * (1 + i * .3) }));
+      /* musala: dua di dalam (tampak di jendela), satu berjalan masuk berpeci */
+      kru(4, X(TT.pintuMusala[0]) + 120 - K.eo(prog(lt, 0, 2.5)) * 110, TT.pintuMusala[1], 240, { peci: true, walking: lt < 2.5, walk: t * 8, flip: true });
+      /* kamar mandi: membawa handuk */
+      kru(5, X(TT.pintuMandi[0]) - 160 + K.eo(prog(lt, .5, 3.5)) * 150, TT.pintuMandi[1], 240, { handuk: '#f2c94c', walking: lt > .5 && lt < 3.5, walk: t * 8 });
+      /* cuci mobil: taksi + driver dengan ember, semprotan air */
+      A.vfe34(X(TT.cuciMobil[0]), TT.cuciMobil[1], 1.05, { t });
+      kru(6, X(TT.pencuci[0]), TT.pencuci[1], 240, { ember: '#2d7fd1', walk: t * 3 });
+      ctx.save(); ctx.globalAlpha *= .7; ctx.fillStyle = '#bfe6ff';
+      for (let i = 0; i < 18; i++) { const a = (t * 3 + i * .37) % 1, x = X(1700) + a * 160, y = 1610 + Math.sin(i) * 40 - a * 60 + a * a * 120; ctx.beginPath(); ctx.arc(x, y, 5, 0, 6.29); ctx.fill(); }
+      ctx.restore();
+      ctx.restore();
+      topScrim(760); label(p.label, lt, .1); rise(p.judul, 400, TY.title, C.white, lt, .3); rise(p.judul2, 500, TY.title, C.cyanHi, lt, .5);
+    }
+  };
+
+  S.antarKota = {
+    min: 3.4, lokasi: 'LOK-12', fields: ['label', 'judul', 'judul2', 'vo'],
+    draw(lt, t, p) {
+      const ctx = K.ctx, TT = KOTA.lokasi['LOK-12'].titik, kru = PH().kru; ctx.save(); cam(lt, p.durasi, .04);
+      KOTA.gambar('LOK-12', t, {});
+      const tiba = K.eo(prog(lt, 0, 1.4)), turun = prog(lt, 1.6, 3.2);
+      if (turun > 0) A.person(lerp(TT.penumpangTurun[0], TT.penumpangTurun[0] - 260, turun), TT.penumpangTurun[1], 238, { shirt: '#2f3a52', shirtHi: '#45526e', pants: '#1c1c1c', walking: turun < 1, walk: t * 8, carry: '#5a3d2b', flip: true, skin: '#c58a62' });
+      A.vfe34(lerp(-320, TT.lobi[0], tiba), TT.lobi[1], 1.18, { rot: (1 - tiba) * t * 14, driver: true, t, brake: tiba > .9 && tiba < 1 });
+      ctx.restore();
+      topScrim(760); label(p.label, lt, .1); rise(p.judul, 400, TY.title, C.white, lt, .3); rise(p.judul2, 500, TY.title, C.cyanHi, lt, .5);
+    }
+  };
+
+  S.pulang = {
+    min: 3.4, lokasi: 'LOK-11', fields: ['label', 'judul', 'judul2', 'vo'],
+    draw(lt, t, p) {
+      const ctx = K.ctx, TT = KOTA.lokasi['LOK-11'].titik, kru = PH().kru; ctx.save(); cam(lt, p.durasi, .03);
+      KOTA.gambar('LOK-11', t, {});
+      const tiba = K.eo(prog(lt, 0, 1.5)), jalan = prog(lt, 1.8, 3.6);
+      A.vfe34(lerp(-340, TT.carport[0], tiba), TT.carport[1], 1.1, { rot: (1 - tiba) * t * 12, lights: tiba < 1, t, driver: jalan <= 0 });
+      if (jalan > 0) {
+        ctx.strokeStyle = '#151a1d'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(TT.colokan[0], TT.colokan[1] + 20); ctx.quadraticCurveTo(TT.colokan[0] - 40, 1700, TT.carport[0] + 220, 1690); ctx.stroke();
+        kru(p.driver || 0, lerp(TT.carport[0] + 260, TT.pintu[0], jalan), TT.pintu[1], 240, { walking: jalan < 1, walk: t * 8 });
+      }
+      ctx.restore();
+      topScrim(760); label(p.label, lt, .1); rise(p.judul, 400, TY.title, C.white, lt, .3); rise(p.judul2, 500, TY.title, C.cyanHi, lt, .5);
+    }
+  };
+
+  S.penutup = {
+    min: 3, lokasi: 'LOK-06', lokasiBoleh: ['LOK-06', 'LOK-07', 'LOK-09', 'LOK-11'], fields: ['kalimat', 'ajakan', 'situs', 'vo'],
+    draw(lt, t, p) {
+      const ctx = K.ctx; ctx.save(); cam(lt, p.durasi, .03); KOTA.gambar(p.lokasi || 'LOK-06', t, { x: lt * 20 }); ctx.restore();
+      ctx.fillStyle = 'rgba(3,12,18,.55)'; ctx.fillRect(0, 0, W, K.H); topScrim(900);
+      const s = back(prog(lt, .1, .7)); if (s > 0) A.logo(K.CX, 250, 180 * s);
+      rise(p.kalimat, 430, 44, C.textSoft, lt, .3, 600); rise('TAKSI LANGIT', 520, 80, C.white, lt, .5); rise(p.ajakan, 600, TY.sub, C.cyanHi, lt, .7);
+      const bp = back(prog(lt, 1.0, 1.5)); if (bp > 0 && p.situs) {
+        ctx.save(); ctx.translate(K.CX, 720); ctx.scale(bp, bp);
+        const fs = K.fit(p.situs, 50, 620); ctx.font = `800 ${fs}px ${T.font}`; const w = Math.max(420, ctx.measureText(p.situs).width + 110);
+        K.rr(-w / 2, -56, w, 112, 56); ctx.fillStyle = C.yellow; ctx.fill(); K.text(p.situs, 0, 17, fs, C.yellowInk, 800); ctx.restore();
+      }
+      rise(T.disclaimer, 820, TY.small, 'rgba(207,230,236,.75)', lt, 1.3, 500);
+    }
+  };
+
   S.spklu = {
-    min: 3, lokasi: 'LOK-07', fields: ['kalimat', 'ajakan', 'situs', 'vo'],
+    min: 3, lokasi: 'LOK-07', fields: ['label', 'kalimat', 'judul2', 'ajakan', 'situs', 'vo'],
     draw(lt, t, p) {
       const ctx = K.ctx; ctx.save(); cam(lt, p.durasi, .03);
       const TT = KOTA.lokasi['LOK-07'].titik; KOTA.gambar('LOK-07', t, {});
@@ -134,6 +240,10 @@
       A.driver(...TT.driverBerdiri, 250);
       ctx.restore();
       topScrim(900);
+      if (!p.situs) { /* dipakai di tengah cerita: tanpa logo/ajakan */
+        label(p.label || 'SPKLU', lt, .1); rise(p.kalimat, 400, 70, C.white, lt, .3); rise(p.judul2, 490, TY.sub, C.cyanHi, lt, .5);
+        return;
+      }
       const s = back(prog(lt, .1, .7)); if (s > 0) A.logo(K.CX, 250, 180 * s);
       rise(p.kalimat, 430, 44, C.textSoft, lt, .3, 600); rise('TAKSI LANGIT', 520, 80, C.white, lt, .5); rise(p.ajakan, 600, TY.sub, C.cyanHi, lt, .7);
       const bp = back(prog(lt, 1.0, 1.5)); if (bp > 0 && p.situs) {

@@ -1,0 +1,163 @@
+{
+  "id": "kota-hidup",
+  "judul": "Kota Taksi Langit: Sehari Bersama Puluhan Driver",
+  "driver": {
+    "nama": "Pak Langit",
+    "peran": "Mitra Driver Green SM · Soetta"
+  },
+  "unit": {
+    "tulisanPintu": "GREEN SM",
+    "hotline": "14068",
+    "kode": "CG 10350"
+  },
+  "adegan": [
+    {
+      "jenis": "petaHidup",
+      "durasi": 6,
+      "label": "KOTA TAKSI LANGIT · SEHARI PENUH",
+      "judul": "Aku nggak sendirian.",
+      "judul2": "Puluhan driver, satu kota.",
+      "jam": [
+        "05.00",
+        "10.00"
+      ],
+      "kamera": {
+        "dari": {
+          "cx": 300,
+          "cy": 215,
+          "skala": 2.1
+        },
+        "ke": {
+          "cx": 240,
+          "cy": 180,
+          "skala": 2.6
+        }
+      },
+      "vo": "Aku nggak sendirian. Tiap hari, puluhan driver taksi listrik muter di kota ini."
+    },
+    {
+      "jenis": "petaHidup",
+      "durasi": 5,
+      "label": "PENGENDAPAN TAKSI",
+      "judul": "Sambil nunggu giliran…",
+      "jam": [
+        "11.40",
+        "12.25"
+      ],
+      "kamera": {
+        "dari": {
+          "cx": 152,
+          "cy": 124,
+          "skala": 14
+        },
+        "ke": {
+          "cx": 150,
+          "cy": 125,
+          "skala": 30
+        }
+      },
+      "vo": "Di pengendapan, sambil nunggu giliran..."
+    },
+    {
+      "jenis": "istirahat",
+      "durasi": 6.5,
+      "label": "FASILITAS PENGENDAPAN",
+      "judul": "Makan, ibadah,",
+      "judul2": "mandi, cuci mobil.",
+      "vo": "Ada yang makan, ada yang ibadah, ada yang mandi, ada yang nyuci mobil."
+    },
+    {
+      "jenis": "kedatangan",
+      "durasi": 3.8,
+      "lokasi": "LOK-08",
+      "driver": 3,
+      "label": "KEDATANGAN · TERMINAL 2",
+      "judul": "Giliran dipanggil,",
+      "judul2": "jemput tamu.",
+      "vo": "Giliran dipanggil, langsung jemput tamu di terminal."
+    },
+    {
+      "jenis": "petaHidup",
+      "durasi": 5.5,
+      "label": "ANTAR KE SELURUH KOTA",
+      "judul": "Antar ke mana-mana.",
+      "tampilTujuan": true,
+      "penghitung": false,
+      "jam": [
+        "13.00",
+        "15.30"
+      ],
+      "kamera": {
+        "dari": {
+          "cx": 260,
+          "cy": 190,
+          "skala": 2.4
+        },
+        "ke": {
+          "cx": 300,
+          "cy": 215,
+          "skala": 2.1
+        }
+      },
+      "vo": "Terus antar ke mana-mana. Paling sering ke {tujuan1}, {tujuan2}, sama {tujuan3}."
+    },
+    {
+      "jenis": "antarKota",
+      "durasi": 4.4,
+      "label": "SUDIRMAN · SCBD",
+      "judul": "Penumpang turun,",
+      "judul2": "balik ke bandara.",
+      "vo": "Turunin penumpang, terus balik ke bandara, antre lagi dari awal."
+    },
+    {
+      "jenis": "spklu",
+      "durasi": 4.8,
+      "kalimat": "Baterai tipis?",
+      "ajakan": "",
+      "situs": "",
+      "vo": "Baterai tipis? Mampir SPKLU dulu sebelum balik ngantre.",
+      "label": "SPKLU",
+      "judul2": "Mampir isi daya dulu."
+    },
+    {
+      "jenis": "pulang",
+      "durasi": 4,
+      "label": "MALAM",
+      "judul": "Ada yang pulang dulu,",
+      "judul2": "ketemu keluarga.",
+      "vo": "Kalau udah malam, ada yang pulang dulu, ketemu keluarga."
+    },
+    {
+      "jenis": "petaHidup",
+      "durasi": 5,
+      "label": "SHIFT MALAM",
+      "judul": "Bandara tetap hidup.",
+      "jam": [
+        "21.00",
+        "03.30"
+      ],
+      "kamera": {
+        "dari": {
+          "cx": 300,
+          "cy": 215,
+          "skala": 2.1
+        },
+        "ke": {
+          "cx": 200,
+          "cy": 140,
+          "skala": 3.2
+        }
+      },
+      "vo": "Yang shift malam, gantian jaga bandara sampai pagi."
+    },
+    {
+      "jenis": "penutup",
+      "durasi": 4,
+      "lokasi": "LOK-06",
+      "kalimat": "Begitu terus, tiap hari.",
+      "ajakan": "Turun pesawat? Naik taksi listrik.",
+      "situs": "taksilangit.my.id",
+      "vo": "Begitu terus, tiap hari. Salam dari Taksi Langit!"
+    }
+  ]
+}

@@ -164,7 +164,11 @@
     const ctx = K.ctx, u = h / 100, walk = o.walk || 0, sw = Math.sin(walk) * 10 * u * (o.walking ? 1 : 0);
     ctx.save(); ctx.translate(x, base); if (o.flip) ctx.scale(-1, 1);
     ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(0, 0, 22 * u, 3 * u, 0, 0, 6.29); ctx.fill();
-    for (const side of [-1, 1]) {
+    if (o.duduk) { /* duduk di bangku: paha mendatar, betis turun; seluruh badan turun 22u */
+      ctx.translate(0, 22 * u); ctx.fillStyle = o.pants || '#1e2a33';
+      rr(-6 * u, -50 * u, 26 * u, 10 * u, 4 * u); ctx.fill(); rr(12 * u, -46 * u, 9 * u, 24 * u, 4 * u); ctx.fill();
+      ctx.fillStyle = '#0c0f11'; rr(12 * u, -24 * u, 14 * u, 5 * u, 2 * u); ctx.fill();
+    } else for (const side of [-1, 1]) {
       ctx.fillStyle = o.pants || '#1e2a33'; ctx.save(); ctx.translate(side * 5 * u, -46 * u); ctx.rotate(side * -sw / (60 * u));
       rr(-5 * u, 0, 10 * u, 44 * u, 4 * u); ctx.fill(); ctx.fillStyle = '#0c0f11'; rr(-5 * u, 41 * u, 14 * u, 5 * u, 2 * u); ctx.fill(); ctx.restore();
     }
@@ -173,17 +177,21 @@
     if (o.badge) { ctx.fillStyle = '#ffffff'; rr(5 * u, -76 * u, 7 * u, 4 * u, 1 * u); ctx.fill(); }
     const arm = (side, ang) => { ctx.save(); ctx.translate(side * 16 * u, -80 * u); ctx.rotate(ang); ctx.fillStyle = o.shirt; rr(-4.5 * u, 0, 9 * u, 16 * u, 4 * u); ctx.fill(); ctx.fillStyle = o.skin || '#c58a62'; rr(-4 * u, 15 * u, 8 * u, 18 * u, 4 * u); ctx.fill(); ctx.restore(); };
     arm(-1, (o.wave ? -2.4 + Math.sin(walk * 2) * .3 : sw / (80 * u)) + .08);
-    arm(1, o.carry ? -.15 : -sw / (80 * u) - .08);
+    arm(1, o.makan ? -2.3 + Math.sin(walk * 3) * .25 : (o.carry || o.ember ? -.15 : -sw / (80 * u) - .08));
+    if (o.handuk) { ctx.fillStyle = o.handuk; ctx.beginPath(); ctx.moveTo(-17 * u, -86 * u); ctx.lineTo(-6 * u, -86 * u); ctx.lineTo(-12 * u, -52 * u); ctx.lineTo(-20 * u, -54 * u); ctx.closePath(); ctx.fill(); }
     if (o.hijab) {
       ctx.fillStyle = o.hijab; ctx.beginPath(); ctx.ellipse(0, -98 * u, 11.5 * u, 13 * u, 0, 0, 6.29); ctx.fill();
       ctx.beginPath(); ctx.moveTo(-12 * u, -94 * u); ctx.quadraticCurveTo(-16 * u, -80 * u, 0, -78 * u); ctx.quadraticCurveTo(16 * u, -80 * u, 12 * u, -94 * u); ctx.fill();
       ctx.fillStyle = o.skin || '#c58a62'; ctx.beginPath(); ctx.ellipse(0, -96.5 * u, 7 * u, 8.5 * u, 0, 0, 6.29); ctx.fill();
     } else {
       ctx.fillStyle = o.skin || '#c58a62'; ctx.fillRect(-4 * u, -90 * u, 8 * u, 7 * u); ctx.beginPath(); ctx.ellipse(0, -98 * u, 9 * u, 10.5 * u, 0, 0, 6.29); ctx.fill();
-      ctx.fillStyle = o.hair || '#15110e'; ctx.beginPath(); ctx.ellipse(0, -101 * u, 9.6 * u, 9 * u, 0, Math.PI * 1.02, Math.PI * 1.98); ctx.fill();
+      if (o.rambut !== 'botak') { ctx.fillStyle = o.hair || '#15110e'; ctx.beginPath(); ctx.ellipse(0, -101 * u - (o.rambut === 'ikal' ? 1.5 * u : 0), (o.rambut === 'ikal' ? 11 : 9.6) * u, (o.rambut === 'ikal' ? 10.5 : 9) * u, 0, Math.PI * 1.02, Math.PI * 1.98); ctx.fill(); }
+      if (o.peci) { ctx.fillStyle = '#121212'; rr(-9.5 * u, -113 * u, 19 * u, 9 * u, 1.5 * u); ctx.fill(); }
     }
     ctx.fillStyle = '#1a1a1a'; ctx.beginPath(); ctx.arc(-3.2 * u, -98 * u, 1 * u, 0, 6.29); ctx.arc(3.2 * u, -98 * u, 1 * u, 0, 6.29); ctx.fill();
+    if (o.kacamata) { ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = .9 * u; ctx.strokeRect(-5.6 * u, -100 * u, 4.6 * u, 3.6 * u); ctx.strokeRect(1 * u, -100 * u, 4.6 * u, 3.6 * u); ctx.beginPath(); ctx.moveTo(-1 * u, -98.5 * u); ctx.lineTo(1 * u, -98.5 * u); ctx.stroke(); }
     ctx.strokeStyle = '#6e3524'; ctx.lineWidth = 1 * u; ctx.beginPath(); ctx.arc(0, -94 * u, 3 * u, .15 * Math.PI, .85 * Math.PI); ctx.stroke();
+    if (o.ember) { ctx.fillStyle = o.ember; ctx.beginPath(); ctx.moveTo(18 * u, -40 * u); ctx.lineTo(32 * u, -40 * u); ctx.lineTo(30 * u, -26 * u); ctx.lineTo(20 * u, -26 * u); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#333'; ctx.lineWidth = u; ctx.beginPath(); ctx.arc(25 * u, -40 * u, 6 * u, Math.PI, 0); ctx.stroke(); }
     if (o.carry) {
       ctx.strokeStyle = '#2a2f33'; ctx.lineWidth = 2 * u; ctx.beginPath(); ctx.moveTo(18 * u, -48 * u); ctx.lineTo(26 * u, -34 * u); ctx.stroke();
       ctx.fillStyle = o.carry; rr(20 * u, -34 * u, 18 * u, 30 * u, 3 * u); ctx.fill();

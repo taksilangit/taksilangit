@@ -36,7 +36,9 @@ canvas{max-width:100%;height:auto;display:block;border-radius:14px;border:1px so
 </main>
 <script src="tokens.js"></script>
 <script src="core.js"></script>
+<script src="data.js"></script>
 <script src="assets.js"></script>
+<script src="petahidup.js"></script>
 <script src="kota.js"></script>
 <script>
 (() => {
@@ -46,18 +48,19 @@ canvas{max-width:100%;height:auto;display:block;border-radius:14px;border:1px so
 
   /* peta */
   const peta = document.getElementById('peta'); K.bind(peta.getContext('2d')); KOTA.gambarPeta();
-  const pc = K.ctx; pc.save(); pc.fillStyle = 'rgba(255,255,255,.92)'; K.rr(30, 800, 1000, 270, 18); pc.fill(); pc.restore();
-  K.text('KOTA TAKSI LANGIT · PETA DUNIA CERITA', 54, 842, 26, C.navy, 800, 'left');
-  [...Object.entries(KOTA.lokasi), ...Object.entries(KOTA.rencana)].forEach(([kode, L], i) => {
-    const aktif = !!KOTA.lokasi[kode], col = i < 5 ? 0 : 1, row = i < 5 ? i : i - 5;
-    K.text(`${kode.slice(4)}  ${L.nama}${aktif ? '' : ' (rencana)'}`, 54 + col * 480, 884 + row * 36, 18, aktif ? C.navy : '#7a868d', 700, 'left');
+  const pc = K.ctx; pc.save(); pc.fillStyle = 'rgba(255,255,255,.92)'; K.rr(24, 16, 1552, 186, 18); pc.fill(); pc.restore();
+  K.text('KOTA TAKSI LANGIT · PETA DUNIA CERITA', 48, 54, 26, C.navy, 800, 'left');
+  [...Object.entries(KOTA.lokasi), ...Object.entries(KOTA.rencana)].sort().forEach(([kode, L], i) => {
+    const col = Math.floor(i / 4), row = i % 4, nama = L.nama.length > 40 ? L.nama.slice(0, 39) + '…' : L.nama;
+    K.text(`${kode.slice(4)}  ${nama}`, 48 + col * 510, 92 + row * 30, 17, KOTA.lokasi[kode] ? C.navy : '#7a868d', 700, 'left');
   });
 
   /* lembar referensi: 4 kolom, setiap lokasi digambar penuh 1080x1920 lalu diperkecil */
   const lembar = document.getElementById('lembar'), lc = lembar.getContext('2d');
   lc.fillStyle = '#ffffff'; lc.fillRect(0, 0, lembar.width, lembar.height);
   const off = document.createElement('canvas'); off.width = 1080; off.height = 1920; K.bind(off.getContext('2d'));
-  const kodeList = Object.keys(KOTA.lokasi), cw = 540, ch = 960, pad = 40, capH = 170;
+  const kodeList = Object.keys(KOTA.lokasi).sort(), cw = 540, ch = 960, pad = 40, capH = 170;
+  lembar.height = pad + Math.ceil((kodeList.length + 1) / 4) * (ch + capH + pad); lc.fillStyle = '#ffffff'; lc.fillRect(0, 0, lembar.width, lembar.height);
   kodeList.forEach((kode, i) => {
     K.ctx.setTransform(1, 0, 0, 1, 0, 0); K.ctx.globalAlpha = 1; KOTA.gambar(kode, T0, {});
     const col = i % 4, row = Math.floor(i / 4), x = pad + col * (cw + pad), y = pad + row * (ch + capH + pad);

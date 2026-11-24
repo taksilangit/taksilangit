@@ -194,6 +194,91 @@
       A.road(1556, 1920, cx, 1, false);
     }
   };
+  /* ---------- LOK-10 Fasilitas Pengendapan: panorama 2160 px, urutan sama dengan peta: kantin, musala, kamar mandi, cuci ---------- */
+  function papanNama(x, y, w, judul, sub) { const ctx = K.ctx; rr(x, y, w, sub ? 74 : 54, 8); ctx.fillStyle = '#10181c'; ctx.fill(); text(judul, x + w / 2, y + 38, 30, C.yellow, 800); if (sub) text(sub, x + w / 2, y + 64, 20, '#ffffff', 700); }
+  kota.lokasi['LOK-10'] = {
+    nama: 'Fasilitas Pengendapan (kantin, musala, kamar mandi, cuci mobil)', cahaya: 'siang',
+    ket: 'Deretan fasilitas di tepi pengendapan, kiri ke kanan sama seperti di peta: kantin beratap seng dengan meja panjang, musala berkubah hijau dengan rak sandal, kamar mandi bertegel, area cuci mobil berselang air. Barisan taksi antre samar di belakang. Panorama 2160 px; kamera bergeser 0 s.d. 1080.',
+    titik: { kursiKantin: [[150, 1500], [250, 1500], [350, 1500]], pintuMusala: [800, 1520], dalamMusala: [[690, 1430], [760, 1430], [830, 1430]], pintuMandi: [1290, 1530], cuciMobil: [1900, 1790], pencuci: [1660, 1780] },
+    gambar(t, cam) {
+      const ctx = K.ctx, cx = cam.x || 0, X = x => x - cx;
+      A.sky('siang', 1250); A.sun(880, 300, 48, '#fff6cf'); A.clouds(t, 480, .7, '#ffffff', 14); A.atcTower(980 - cx * .3, 1150, .6, t, false);
+      ctx.save(); ctx.globalAlpha *= .45; for (let i = -1; i < 7; i++) A.vfe34(i * 330 + 60 - cx * .6, 1150, .45); ctx.restore();
+      ctx.fillStyle = '#b9bfc2'; ctx.fillRect(0, 1150, W, 770);                                                      // lantai beton
+      ctx.fillStyle = 'rgba(0,0,0,.06)'; for (let x = -((cx) % 160); x < W; x += 160) ctx.fillRect(x, 1150, 3, 770);
+      /* kantin */
+      ctx.fillStyle = '#dfe3e5'; ctx.fillRect(X(20), 1180, 470, 380); ctx.fillStyle = '#9aa5ab'; ctx.beginPath(); ctx.moveTo(X(0), 1190); ctx.lineTo(X(510), 1190); ctx.lineTo(X(480), 1130); ctx.lineTo(X(30), 1130); ctx.closePath(); ctx.fill();
+      for (let x = 30; x < 480; x += 22) { ctx.fillStyle = 'rgba(0,0,0,.08)'; ctx.fillRect(X(x), 1130, 2, 60); }
+      papanNama(X(150), 1210, 220, 'KANTIN', 'Warung Makan');
+      ctx.fillStyle = '#ffffff'; rr(X(40), 1300, 160, 90, 6); ctx.fill(); ctx.fillStyle = '#e8a33c'; for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.arc(X(65 + (k % 3) * 50), 1330 + Math.floor(k / 3) * 34, 12, 0, 6.29); ctx.fill(); } // etalase lauk
+      ctx.fillStyle = '#8a5a3a'; ctx.fillRect(X(110), 1440, 300, 14); ctx.fillRect(X(120), 1454, 10, 60); ctx.fillRect(X(390), 1454, 10, 60);   // meja panjang
+      ctx.fillStyle = '#6b4329'; ctx.fillRect(X(100), 1500, 320, 10);                                                    // bangku
+      for (const px of [150, 250, 350]) { ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(X(px + 30), 1438, 18, 5, 0, 0, 6.29); ctx.fill(); ctx.fillStyle = '#7a5130'; ctx.fillRect(X(px + 60), 1424, 8, 14); }
+      /* musala */
+      ctx.fillStyle = '#f1efe6'; ctx.fillRect(X(620), 1250, 360, 310); ctx.fillStyle = '#2f7d55'; ctx.beginPath(); ctx.moveTo(X(600), 1260); ctx.lineTo(X(1000), 1260); ctx.lineTo(X(940), 1200); ctx.lineTo(X(660), 1200); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(X(800), 1200, 56, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#e0b23a'; ctx.fillRect(X(797), 1120, 6, 26); ctx.beginPath(); ctx.arc(X(800), 1116, 7, 0, 6.29); ctx.fill();
+      ctx.fillStyle = '#cfe7f0'; for (const wx of [650, 880]) { rr(X(wx), 1300, 70, 90, 30); ctx.fill(); }
+      ctx.fillStyle = '#6b4329'; rr(X(760), 1400, 80, 160, 6); ctx.fill(); papanNama(X(700), 1292, 200, 'MUSALA');
+      ctx.fillStyle = '#7a6a5a'; ctx.fillRect(X(860), 1520, 90, 8); for (let k = 0; k < 5; k++) { ctx.fillStyle = ['#2b2b2b', '#6b3a22', '#1d3b5e', '#2b2b2b', '#4a4a4a'][k]; rr(X(865 + k * 17), 1510, 14, 8, 3); ctx.fill(); } // rak sandal
+      /* kamar mandi */
+      ctx.fillStyle = '#dfe9ee'; ctx.fillRect(X(1110), 1250, 380, 310); ctx.fillStyle = '#8fa3ad'; ctx.fillRect(X(1100), 1236, 400, 20);
+      ctx.strokeStyle = 'rgba(80,110,125,.25)'; ctx.lineWidth = 2; for (let y = 1270; y < 1560; y += 30) { ctx.beginPath(); ctx.moveTo(X(1110), y); ctx.lineTo(X(1490), y); ctx.stroke(); }
+      for (const dx of [1160, 1260, 1360]) { ctx.fillStyle = '#4f7d93'; rr(X(dx), 1380, 70, 180, 4); ctx.fill(); ctx.fillStyle = '#cfd8dc'; ctx.fillRect(X(dx + 56), 1468, 6, 10); }
+      papanNama(X(1170), 1278, 260, 'KAMAR MANDI', 'Toilet · Mandi');
+      /* area cuci mobil */
+      ctx.fillStyle = '#9aa1a4'; ctx.fillRect(X(1560), 1560, 580, 360); ctx.fillStyle = 'rgba(120,170,200,.35)'; for (const [px, w] of [[1620, 140], [1800, 200], [1990, 120]]) { ctx.beginPath(); ctx.ellipse(X(px), 1830, w / 2, 14, 0, 0, 6.29); ctx.fill(); }
+      ctx.fillStyle = '#6c7a80'; ctx.fillRect(X(1580), 1240, 14, 320); ctx.fillRect(X(2120), 1240, 14, 320); ctx.fillStyle = '#e8eef0'; ctx.fillRect(X(1570), 1230, 580, 22);
+      papanNama(X(1720), 1270, 260, 'CUCI MOBIL', 'Area Bilas');
+      ctx.strokeStyle = '#2f8f5a'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(X(1594), 1420); ctx.bezierCurveTo(X(1610), 1700, X(1640), 1760, X(1680), 1700); ctx.stroke(); // selang
+    }
+  };
+
+  /* ---------- LOK-11 Rumah Driver (malam) ---------- */
+  kota.lokasi['LOK-11'] = {
+    nama: 'Rumah Driver (malam)', cahaya: 'malam',
+    ket: 'Rumah sederhana di perkampungan pinggir kota: atap genteng, lampu teras menyala, pagar besi, carport dengan colokan pengisian di dinding, rumah tetangga, lampu jalan, bulan.',
+    titik: { carport: [380, 1790], pintu: [760, 1560], teras: [700, 1560], colokan: [560, 1420] },
+    gambar(t, cam) {
+      const ctx = K.ctx, cx = cam.x || 0;
+      A.sky('malam', 1300); A.stars(t, 1); ctx.fillStyle = '#fff2b2'; ctx.beginPath(); ctx.arc(840, 380, 46, 0, 6.29); ctx.fill(); ctx.fillStyle = '#0a1d30'; ctx.beginPath(); ctx.arc(862, 366, 42, 0, 6.29); ctx.fill();
+      for (const [hx, hw, warna] of [[-180, 300, '#26333d'], [980, 320, '#2b3742']]) { const x = hx - cx * .5; ctx.fillStyle = warna; ctx.fillRect(x, 1180, hw, 380); ctx.fillStyle = '#3a2a24'; ctx.beginPath(); ctx.moveTo(x - 20, 1190); ctx.lineTo(x + hw / 2, 1060); ctx.lineTo(x + hw + 20, 1190); ctx.fill(); ctx.fillStyle = 'rgba(255,210,130,.6)'; ctx.fillRect(x + 50, 1300, 60, 70); }
+      const x0 = 160 - cx;
+      ctx.fillStyle = '#e6dccb'; ctx.fillRect(x0, 1220, 760, 340);                                                         // dinding
+      ctx.fillStyle = vgrad(1040, 1230, [[0, '#a5512b'], [1, '#7e3b1f']]); ctx.beginPath(); ctx.moveTo(x0 - 40, 1230); ctx.lineTo(x0 + 380, 1040); ctx.lineTo(x0 + 800, 1230); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(255,214,140,.85)'; rr(x0 + 470, 1300, 90, 110, 6); ctx.fill(); rr(x0 + 650, 1300, 70, 110, 6); ctx.fill();          // jendela menyala
+      ctx.fillStyle = '#6b4329'; rr(x0 + 570, 1380, 70, 180, 4); ctx.fill();                                                 // pintu
+      const g = ctx.createRadialGradient(x0 + 600, 1300, 4, x0 + 600, 1300, 260); g.addColorStop(0, 'rgba(255,220,150,.55)'); g.addColorStop(1, 'rgba(255,220,150,0)'); ctx.fillStyle = g; ctx.fillRect(x0 + 340, 1040, 520, 520);
+      ctx.fillStyle = '#fff6d0'; ctx.beginPath(); ctx.arc(x0 + 600, 1300, 8, 0, 6.29); ctx.fill();                          // lampu teras
+      ctx.fillStyle = '#5a6268'; ctx.fillRect(x0, 1250, 380, 14); ctx.fillRect(x0 + 10, 1264, 10, 296); ctx.fillRect(x0 + 360, 1264, 10, 296); // carport
+      ctx.fillStyle = '#e8eef0'; rr(x0 + 390, 1400, 30, 46, 4); ctx.fill(); ctx.fillStyle = C.green; ctx.fillRect(x0 + 400, 1412, 10, 6);            // colokan dinding
+      ctx.fillStyle = '#2a3238'; ctx.fillRect(0, 1560, W, 360); ctx.fillStyle = '#3b444a'; ctx.fillRect(0, 1560, W, 18);
+      ctx.strokeStyle = '#1b2226'; ctx.lineWidth = 6; for (let x = x0 + 380; x < x0 + 780; x += 26) { ctx.beginPath(); ctx.moveTo(x, 1480); ctx.lineTo(x, 1560); ctx.stroke(); } ctx.beginPath(); ctx.moveTo(x0 + 380, 1484); ctx.lineTo(x0 + 780, 1484); ctx.stroke(); // pagar
+      A.streetLight(990 - cx, 1580, 520, true, '#56636a');
+    }
+  };
+
+  /* ---------- LOK-12 Perkantoran Sudirman-SCBD (siang) ---------- */
+  kota.lokasi['LOK-12'] = {
+    nama: 'Perkantoran Sudirman–SCBD (titik turun penumpang)', cahaya: 'siang',
+    ket: 'Lobi drop-off gedung perkantoran tinggi berkaca: kanopi lobi, trotoar lebar dengan pohon, halte, gedung-gedung tinggi di kiri-kanan, cakrawala Jakarta yang sama di belakang.',
+    titik: { lobi: [640, 1790], penumpangTurun: [430, 1552], driverBerdiri: [300, 1552] },
+    gambar(t, cam) {
+      const ctx = K.ctx, cx = cam.x || 0;
+      A.sky('siang', 1300); A.clouds(t, 420, .7, '#ffffff', 26);
+      kota.jakarta(1250, 900 + cx * .05, false, .9, .8);
+      for (const [gx, gw, gh, warna] of [[-120, 340, 1150, '#6f8fa3'], [760, 380, 1250, '#5f7f95']]) {
+        const x = gx - cx * .4; ctx.fillStyle = warna; ctx.fillRect(x, 1480 - gh, gw, gh);
+        ctx.fillStyle = 'rgba(220,240,250,.35)'; for (let yy = 1480 - gh + 20; yy < 1460; yy += 36) ctx.fillRect(x + 12, yy, gw - 24, 18);
+        ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.beginPath(); ctx.moveTo(x + gw * .2, 1480 - gh); ctx.lineTo(x + gw * .45, 1480 - gh); ctx.lineTo(x + gw * .1, 1480); ctx.lineTo(x - gw * .15, 1480); ctx.fill();
+      }
+      ctx.fillStyle = '#d7dde0'; ctx.fillRect(260 - cx * .4, 1180, 520, 300); ctx.fillStyle = 'rgba(160,200,220,.6)'; ctx.fillRect(290 - cx * .4, 1220, 460, 260); // lobi kaca
+      ctx.fillStyle = '#e8eef0'; ctx.fillRect(220 - cx * .4, 1160, 600, 26); ctx.fillStyle = '#9aa7ad'; ctx.fillRect(240 - cx * .4, 1186, 12, 300); ctx.fillRect(790 - cx * .4, 1186, 12, 300);
+      papanNama(380 - cx * .4, 1080, 280, 'LOBI', 'Drop-off Taksi');
+      for (const px of [60, 900]) { const x = px - cx * .8; ctx.fillStyle = '#5b4030'; ctx.fillRect(x - 6, 1380, 12, 100); ctx.fillStyle = '#3d6b3f'; ctx.beginPath(); ctx.arc(x, 1340, 70, 0, 6.29); ctx.fill(); }
+      ctx.fillStyle = '#cfd3d4'; ctx.fillRect(0, 1480, W, 70); ctx.fillStyle = '#a9b0b3'; ctx.fillRect(0, 1546, W, 10); A.road(1556, 1920, cx, 1, false);
+    }
+  };
+
   /* Lokasi yang sudah ada di peta tapi belum digambar sebagai panggung */
   kota.rencana = {};
 
@@ -203,50 +288,25 @@
     L.gambar(t, cam);
   };
 
-  /* ---------- Peta kota (tampak atas, ilustratif; bukan peta skala) ---------- */
+  /* ---------- Peta kota: SATU peta untuk semua, geografi zona situs (koordinat 640x425), digambar oleh petahidup.js ---------- */
   kota.peta = {
     ukuran: [1600, 1100],
+    /* posisi penanda lokasi dalam koordinat zona */
     tempat: {
-      'LOK-01': [300, 380], 'LOK-02': [570, 560], 'LOK-03': [560, 440], 'LOK-04': [700, 365],
-      'LOK-05': [900, 520], 'LOK-06': [1340, 440], 'LOK-07': [1255, 655], 'LOK-08': [505, 392], 'LOK-09': [1380, 560]
+      'LOK-01': [112, 84], 'LOK-02': [150, 116], 'LOK-03': [176, 117], 'LOK-04': [188, 103], 'LOK-05': [228, 116],
+      'LOK-06': [352, 176], 'LOK-07': [214, 140], 'LOK-08': [118, 99], 'LOK-09': [306, 172],
+      'LOK-10': [150, 136], 'LOK-11': [112, 176], 'LOK-12': [282, 236]
     }
   };
   kota.gambarPeta = () => {
-    const ctx = K.ctx, [PW, PH] = kota.peta.ukuran;
-    ctx.fillStyle = '#e9f1ea'; ctx.fillRect(0, 0, PW, PH);                                          // daratan
-    ctx.fillStyle = '#9fd3e6'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(PW, 0); ctx.lineTo(PW, 210);   // Laut Jawa
-    for (let x = PW; x >= 0; x -= 40) ctx.lineTo(x, 200 + 26 * Math.sin(x / 120)); ctx.closePath(); ctx.fill();
-    text('LAUT JAWA', 800, 110, 34, '#2f7f99', 800);
-    /* kawasan bandara */
-    rr(150, 270, 560, 360, 40); ctx.fillStyle = '#d7e7da'; ctx.fill(); ctx.strokeStyle = '#9bbf9f'; ctx.lineWidth = 4; ctx.stroke();
-    text('BANDARA SOEKARNO-HATTA', 430, 662, 26, '#2c5a3a', 800);
-    ctx.fillStyle = '#5a6670'; rr(190, 300, 480, 26, 8); ctx.fill(); rr(190, 590, 480, 26, 8); ctx.fill();   // dua landasan pacu
-    ctx.fillStyle = '#ffffff'; for (let x = 210; x < 650; x += 40) { ctx.fillRect(x, 311, 22, 4); ctx.fillRect(x, 601, 22, 4); }
-    ctx.fillStyle = '#c96f3b'; rr(390, 345, 70, 40, 8); ctx.fill(); rr(390, 400, 70, 40, 8); ctx.fill();    // T1, T2 (joglo)
-    text('T1', 425, 373, 20, '#fff', 800); text('T2', 425, 428, 20, '#fff', 800);
-    ctx.fillStyle = '#9aa8b0'; rr(560, 335, 110, 60, 20); ctx.fill(); text('T3', 615, 372, 22, '#fff', 800);   // T3 (atap gelombang)
-    ctx.strokeStyle = '#0d5f9e'; ctx.lineWidth = 6; ctx.setLineDash([12, 8]); ctx.beginPath(); ctx.moveTo(425, 455); ctx.lineTo(425, 470); ctx.lineTo(615, 470); ctx.lineTo(615, 395); ctx.stroke(); ctx.setLineDash([]);
-    text('Kalayang', 520, 495, 18, '#0d5f9e', 700);
-    ctx.fillStyle = C.cyan; for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) ctx.fillRect(420 + c * 18, 525 + r * 14, 12, 8);  // pengendapan
-    ctx.fillStyle = '#5a6670'; ctx.fillRect(296, 330, 8, 50); ctx.beginPath(); ctx.arc(300, 328, 12, 0, 6.29); ctx.fill();              // menara ATC
-    /* tol bandara */
-    ctx.strokeStyle = '#f2b705'; ctx.lineWidth = 22; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(680, 520); ctx.bezierCurveTo(820, 560, 960, 470, 1150, 500); ctx.stroke();
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.setLineDash([16, 12]); ctx.stroke(); ctx.setLineDash([]);
-    text('Tol Bandara', 915, 470, 22, '#8a6a00', 800);
-    /* Jakarta */
-    rr(1150, 330, 330, 380, 50); ctx.fillStyle = '#e2e6ee'; ctx.fill(); ctx.strokeStyle = '#b9c1d0'; ctx.lineWidth = 4; ctx.stroke();
-    const r = mkRnd(7); for (let i = 0; i < 26; i++) { ctx.fillStyle = ['#7f9fb0', '#8fa9b8', '#6f8fa0'][i % 3]; ctx.fillRect(1180 + r() * 260, 360 + r() * 300, 18 + r() * 22, 18 + r() * 22); }
-    ctx.fillStyle = '#e0b23a'; ctx.beginPath(); ctx.arc(1380, 560, 14, 0, 6.29); ctx.fill(); text('Monas', 1380, 600, 18, '#7a5a00', 800);
-    text('JAKARTA', 1315, 745, 26, '#3d4a66', 800);
-    ctx.fillStyle = '#ffffff'; rr(1150, 630, 70, 46, 10); ctx.fill(); ctx.strokeStyle = C.cyan; ctx.lineWidth = 3; ctx.stroke(); text('⚡', 1185, 664, 26, C.cyan, 800);
-    text('TANGERANG', 430, 760, 22, '#6b7b70', 700);
-    /* penanda lokasi */
+    const ctx = K.ctx, [PW, PH] = kota.peta.ukuran, v = { cx: 300, cy: 200, skala: 2.45, layarX: PW / 2 - 20, layarY: PH / 2 - 40, siang: true, tanpaAgen: true };
+    TLV.ph.gambar(0, v);
+    const X = x => v.layarX + (x - v.cx) * v.skala, Y = y => v.layarY + (y - v.cy) * v.skala;
     for (const [kode, [x, y]] of Object.entries(kota.peta.tempat)) {
       const aktif = !!kota.lokasi[kode];
-      ctx.beginPath(); ctx.arc(x, y, 24, 0, 6.29); ctx.fillStyle = aktif ? C.navy : '#9aa4ab'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = aktif ? C.yellow : '#ffffff'; ctx.stroke();
-      text(kode.slice(4), x, y + 8, 22, '#ffffff', 800);
+      ctx.beginPath(); ctx.arc(X(x), Y(y), 19, 0, 6.29); ctx.fillStyle = aktif ? C.navy : '#9aa4ab'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = aktif ? C.yellow : '#ffffff'; ctx.stroke();
+      text(kode.slice(4), X(x), Y(y) + 7, 18, '#ffffff', 800);
     }
-    /* kompas */
-    ctx.save(); ctx.translate(1520, 900); ctx.fillStyle = C.navy; ctx.beginPath(); ctx.moveTo(0, -46); ctx.lineTo(16, 10); ctx.lineTo(0, 0); ctx.lineTo(-16, 10); ctx.closePath(); ctx.fill(); text('U', 0, -56, 22, C.navy, 800); ctx.restore();
+    ctx.save(); ctx.translate(1520, 1010); ctx.fillStyle = C.navy; ctx.beginPath(); ctx.moveTo(0, -46); ctx.lineTo(16, 10); ctx.lineTo(0, 0); ctx.lineTo(-16, 10); ctx.closePath(); ctx.fill(); text('U', 0, -56, 22, C.navy, 800); ctx.restore();
   };
 })(window.TLV = window.TLV || {});

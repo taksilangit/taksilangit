@@ -43,6 +43,7 @@ function filters(str, ucap) {
 function ucapan(naskah, a) {
   const v = { ...naskah.driver, ...naskah.unit, ...a };
   for (const k in D) v[k] = typeof D[k] === 'number' ? K.terbilang(D[k], DEC[k] || 0) : K.ucapAngka(D[k]);
+  (TLV.tujuan || []).slice(0, 3).forEach((t, i) => { v['tujuan' + (i + 1)] = t.singkat.replace(/&/g, 'dan'); });
   const out = K.ucapAngka(K.fill(filters(a.vo, true), v)).replace(/\s+/g, ' ').trim();
   return out.replace(/(^|(?<!\.)[.!?]\s+)([a-z])/g, (m, p, c) => p + c.toUpperCase());
 }
@@ -50,6 +51,7 @@ function ucapan(naskah, a) {
 function tulisan(naskah, a) {
   const v = { ...naskah.driver, ...naskah.unit, ...a };
   for (const k in D) v[k] = typeof D[k] === 'number' ? K.fmt(D[k], DEC[k] || 0) : D[k];
+  (TLV.tujuan || []).slice(0, 3).forEach((t, i) => { v['tujuan' + (i + 1)] = t.singkat; });
   return K.fill(filters(a.vo, false), v);
 }
 /* Editing dialog (tanpa memanggil API lagi): pangkas hening awal/akhir, jeda di dalam kalimat maks 0,4 s.

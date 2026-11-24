@@ -109,5 +109,71 @@
       -18,
       "adegan"
     ]
+  ],
+  "petaHidup": [
+    [
+      "jalan",
+      0,
+      -24,
+      "adegan"
+    ]
+  ],
+  "istirahat": [
+    [
+      "kerumunan",
+      -0.4,
+      -20,
+      "adegan"
+    ],
+    [
+      "ambien",
+      0,
+      -18,
+      "adegan"
+    ]
+  ],
+  "antarKota": [
+    [
+      "kerumunan",
+      -0.4,
+      -20,
+      "adegan"
+    ],
+    [
+      "ev_lewat",
+      0,
+      -12
+    ],
+    [
+      "klik",
+      1.7,
+      -14
+    ]
+  ],
+  "pulang": [
+    [
+      "ambien",
+      -0.4,
+      -18,
+      "adegan"
+    ],
+    [
+      "ev_lewat",
+      0,
+      -14
+    ],
+    [
+      "klik",
+      2.0,
+      -14
+    ]
+  ],
+  "penutup": [
+    [
+      "ambien",
+      -0.3,
+      -20,
+      "adegan"
+    ]
   ]
 }

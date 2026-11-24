@@ -1,0 +1,29 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+
+/app.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/content-data.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/extras-v27.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/validasi.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/poster-gen.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/share-page.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/i18n-en.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/routes-recon.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/styles.css
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/og-banner.jpg
+  Cache-Control: public, max-age=604800
+/og-banner.png
+  Cache-Control: public, max-age=604800
+/icon.svg
+  Cache-Control: public, max-age=604800

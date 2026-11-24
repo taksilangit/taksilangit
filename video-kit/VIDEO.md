@@ -155,4 +155,12 @@ node tools/render-video.cjs <video>            # video + VO + .srt, diperiksa
 
 ## Musik
 
+**Arahan musik latar (dipilih saat mengunggah, dari pustaka TikTok/Instagram/YouTube):**
+- **Instrumental saja**, tanpa vokal (vokal bertabrakan dengan VO).
+- Suasana hangat, optimis, santai. Tempo sekitar 90–105 BPM, cocok dengan ritme VO sehari-hari.
+- Kata kunci pencarian: *lo-fi chill*, *acoustic morning*, *uplifting acoustic*, *city pop instrumental*, *chill travel*.
+- Volume musik 10–15% di aplikasi (VO dan efek suara sudah −14 LUFS di dalam video).
+- Hindari musik dengan hentakan keras di 3 detik pertama dan di bagian akhir, supaya pembuka VO dan sound logo tetap jelas.
+
+
 `suara.json` → `musik`: path file musik berlisensi (opsional). Jika diisi, musik diputar berulang di −20 dB dan otomatis mengecil saat VO berbicara. Jika kosong (bawaan), tambahkan lagu dari pustaka musik TikTok/Instagram saat mengunggah. Jangan memasukkan lagu trending ke dalam file.

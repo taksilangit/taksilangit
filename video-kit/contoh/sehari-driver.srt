@@ -1,27 +1,27 @@
 1
-00:00:00,300 --> 00:00:03,043
-Subuh di Soekarno-Hatta. Pesawat pertama mulai mendarat.
+00:00:00,300 --> 00:00:03,800
+Jam lima subuh, aku udah di Soetta. Pesawat pertama baru aja landing.
 
 2
-00:00:03,700 --> 00:00:07,305
-Saya antre dulu di pengendapan. Rata-rata 89 menit.
+00:00:04,300 --> 00:00:08,480
+Terus ngantre dulu di pengendapan. Biasanya sih... sejam setengah.
 
 3
-00:00:07,800 --> 00:00:10,673
-Giliran tiba. Langsung meluncur ke Terminal 3.
+00:00:09,000 --> 00:00:11,769
+Nah, akhirnya dipanggil! Langsung gas ke Terminal 3.
 
 4
-00:00:11,200 --> 00:00:12,820
-Sambut tamu, bantu bagasinya.
+00:00:12,400 --> 00:00:14,829
+Jemput tamu, bantuin angkat kopernya.
 
 5
-00:00:14,800 --> 00:00:17,386
-Masuk tol. Kabin senyap, tanpa asap knalpot.
+00:00:16,000 --> 00:00:20,415
+Lewat tol... Namanya juga mobil listrik: adem, senyap, nggak ada asap.
 
 6
-00:00:18,000 --> 00:00:23,198
-3.422 perjalanan. 524 hari tanpa pelanggaran.
+00:00:20,900 --> 00:00:26,124
+Sejauh ini udah 3.400 lebih trip... dan lebih dari 500 hari tanpa pelanggaran.
 
 7
-00:00:23,800 --> 00:00:26,673
-Malamnya isi daya, besok antre lagi. Ini Taksi Langit.
+00:00:26,600 --> 00:00:30,544
+Malamnya ngecas dulu, besok ngantre lagi. Salam dari Taksi Langit!

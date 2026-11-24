@@ -85,7 +85,7 @@ const server = http.createServer((req, res) => {
       for (const [name, at, db, mode] of evs) {
         const f = path.join(ROOT, 'video-kit/sfx', name + '.mp3');
         if (!fs.existsSync(f)) { errors.push(`efek suara "${name}" tidak ada. Jalankan: node tools/make-sfx.cjs`); continue; }
-        sfx.push({ f, t: Math.max(0, st + at), db, len: mode === 'adegan' ? Math.max(0.3, d - at) : null });
+        const t0 = Math.max(0, st + at); sfx.push({ f, t: t0, db, len: mode === 'adegan' ? Math.max(0.3, st + d - t0) : null });
       }
     });
     if (clips.length || sfx.length) {

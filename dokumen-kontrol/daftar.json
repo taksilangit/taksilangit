@@ -1,11 +1,11 @@
 {
   "_catatan": "Daftar Induk Dokumen Taksi Langit. Setiap file final punya kode tetap dan judul yang mudah dibaca; versi naik (v01, v02, ...) saat isinya berubah. Sumber 'git:<commit>:<path>' dikunci ke commit agar isi file selalu sama. Paket dibuat oleh tools/paket-dokumen.cjs.",
   "paket": {
-    "kode": "TL-PKG-002",
+    "kode": "TL-PKG-003",
     "nama": "ArsipVideoTaksiLangit",
     "judul": "Arsip Video Taksi Langit",
     "tanggal": "20261124",
-    "versiDaftar": "v02"
+    "versiDaftar": "v03"
   },
   "status": {
     "TERBIT": "Sudah dipublikasikan ke publik",
@@ -251,10 +251,21 @@
       "judul": "Pedoman Video Taksi Langit",
       "versi": "v02",
       "tanggal": "20261124",
-      "status": "ACUAN",
+      "status": "DIGANTI",
       "folder": "05_Pedoman",
       "sumber": "git:424c7dc:video-kit/VIDEO.md",
       "ket": "v01 + bagian Kota Taksi Langit (kode lokasi, aturan latar, kamera, titik, satu Jakarta)."
+    },
+    {
+      "kode": "TL-PDM-001",
+      "nama": "PedomanVideoTaksiLangit",
+      "judul": "Pedoman Video Taksi Langit",
+      "versi": "v03",
+      "tanggal": "20261124",
+      "status": "ACUAN",
+      "folder": "05_Pedoman",
+      "sumber": "git:bb8b7bc:video-kit/VIDEO.md",
+      "ket": "v02 + LOK-08 Terminal 1 & 2 dan LOK-09 Pusat Kota; aturan T1/T2 vs T3 dan Monas."
     },
     {
       "kode": "TL-IMG-001",
@@ -295,10 +306,21 @@
       "judul": "Peta Kota Taksi Langit",
       "versi": "v01",
       "tanggal": "20261124",
-      "status": "ACUAN",
+      "status": "DIGANTI",
       "folder": "06_Gambar",
       "sumber": "git:424c7dc:video-kit/kota/peta-kota.png",
       "ket": "Peta dunia cerita: bandara (LOK-01..04, 08), tol (LOK-05), Jakarta (LOK-06, 07, 09)."
+    },
+    {
+      "kode": "TL-IMG-002",
+      "nama": "PetaKotaTaksiLangit",
+      "judul": "Peta Kota Taksi Langit",
+      "versi": "v02",
+      "tanggal": "20261124",
+      "status": "ACUAN",
+      "folder": "06_Gambar",
+      "sumber": "git:bb8b7bc:video-kit/kota/peta-kota.png",
+      "ket": "Peta dunia cerita, 9 lokasi aktif: bandara (LOK-01..04, 08), tol (LOK-05), Jakarta (LOK-06, 07, 09)."
     },
     {
       "kode": "TL-IMG-003",
@@ -306,10 +328,21 @@
       "judul": "Lembar Referensi Lokasi Kota Taksi Langit",
       "versi": "v01",
       "tanggal": "20261124",
-      "status": "ACUAN",
+      "status": "DIGANTI",
       "folder": "06_Gambar",
       "sumber": "git:424c7dc:video-kit/kota/lembar-referensi-lokasi.jpg",
       "ket": "Gambar baku LOK-01..07 dengan cahaya tetapnya. Acuan agar tempat yang sama selalu identik."
+    },
+    {
+      "kode": "TL-IMG-003",
+      "nama": "LembarReferensiLokasi",
+      "judul": "Lembar Referensi Lokasi Kota Taksi Langit",
+      "versi": "v02",
+      "tanggal": "20261124",
+      "status": "ACUAN",
+      "folder": "06_Gambar",
+      "sumber": "git:bb8b7bc:video-kit/kota/lembar-referensi-lokasi.jpg",
+      "ket": "Gambar baku LOK-01..09 dengan cahaya tetapnya, termasuk Terminal 1 & 2 (joglo) dan Pusat Kota (Monas)."
     },
     {
       "kode": "TL-BRD-001",

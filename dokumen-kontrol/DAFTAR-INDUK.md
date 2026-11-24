@@ -1,6 +1,6 @@
 # Daftar Induk Dokumen Taksi Langit
 
-**Kode:** TL-REG-001 · **Versi:** v02 · **Tanggal:** 2026-11-24 · **Paket:** TL-PKG-002 - Arsip Video Taksi Langit - 2026-11-24.zip
+**Kode:** TL-REG-001 · **Versi:** v03 · **Tanggal:** 2026-11-24 · **Paket:** TL-PKG-003 - Arsip Video Taksi Langit - 2026-11-24.zip
 
 ## Aturan penamaan
 
@@ -39,14 +39,17 @@ Contoh: `TL-VID-001 - Video Sehari Jadi Driver Taksi Bandara (VO Sehari-hari) - 
 | 19 | TL-TXT-001 | Caption Media Sosial Sehari Jadi Driver Taksi Bandara | v01 | TERBIT | Naskah/caption | TL-TXT-001 - Caption Media Sosial Sehari Jadi Driver Taksi Bandara - v01 - 2026-11-24.md | 04_Naskah-Caption | 5 KB | Caption Instagram, Facebook, YouTube, TikTok + status posting. Salinan Google Docs ada di folder Drive 'Taksi Langit · Video'. |
 | 20 | TL-TXT-002 | Naskah Voice Over untuk Gemini | v01 | ACUAN | Naskah/caption | TL-TXT-002 - Naskah Voice Over untuk Gemini - v01 - 2026-11-24.md | 04_Naskah-Caption | 3 KB | Naskah + arahan gaya untuk membuat VO suara Indonesia asli di Google AI Studio. |
 | 21 | TL-PDM-001 | Pedoman Video Taksi Langit | v01 | DIGANTI | Pedoman | TL-PDM-001 - Pedoman Video Taksi Langit - v01 - 2026-11-24.md | 05_Pedoman | 11 KB | Pedoman video: merek, format, zona aman, voice over, efek suara, musik, larangan. |
-| 22 | TL-PDM-001 | Pedoman Video Taksi Langit | v02 | ACUAN | Pedoman | TL-PDM-001 - Pedoman Video Taksi Langit - v02 - 2026-11-24.md | 05_Pedoman | 12 KB | v01 + bagian Kota Taksi Langit (kode lokasi, aturan latar, kamera, titik, satu Jakarta). |
-| 23 | TL-IMG-001 | Cuplikan Adegan Sehari Jadi Driver (Versi Instagram) | v01 | TERBIT | Gambar | TL-IMG-001 - Cuplikan Adegan Sehari Jadi Driver (Versi Instagram) - v01 - 2026-11-24.jpg | 06_Gambar | 118 KB | Lembar cuplikan 7 adegan TL-VID-001 v01. |
-| 24 | TL-IMG-001 | Cuplikan Adegan Sehari Jadi Driver (VO Sehari-hari) | v02 | DIGANTI | Gambar | TL-IMG-001 - Cuplikan Adegan Sehari Jadi Driver (VO Sehari-hari) - v02 - 2026-11-24.jpg | 06_Gambar | 118 KB | Lembar cuplikan 7 adegan TL-VID-001 v02. |
-| 25 | TL-IMG-001 | Cuplikan Adegan Sehari Jadi Driver (Kota Taksi Langit) | v03 | FINAL | Gambar | TL-IMG-001 - Cuplikan Adegan Sehari Jadi Driver (Kota Taksi Langit) - v03 - 2026-11-24.jpg | 06_Gambar | 114 KB | Lembar cuplikan 7 adegan TL-VID-001 v03. |
-| 26 | TL-IMG-002 | Peta Kota Taksi Langit | v01 | ACUAN | Gambar | TL-IMG-002 - Peta Kota Taksi Langit - v01 - 2026-11-24.png | 06_Gambar | 188 KB | Peta dunia cerita: bandara (LOK-01..04, 08), tol (LOK-05), Jakarta (LOK-06, 07, 09). |
-| 27 | TL-IMG-003 | Lembar Referensi Lokasi Kota Taksi Langit | v01 | ACUAN | Gambar | TL-IMG-003 - Lembar Referensi Lokasi Kota Taksi Langit - v01 - 2026-11-24.jpg | 06_Gambar | 386 KB | Gambar baku LOK-01..07 dengan cahaya tetapnya. Acuan agar tempat yang sama selalu identik. |
-| 28 | TL-BRD-001 | Logo Taksi Langit | v01 | TERBIT | Aset merek | TL-BRD-001 - Logo Taksi Langit - v01 - 2026-11-24.svg | 07_Aset-Merek | 1 KB | Logo/ikon Taksi Langit, warna merek #2DCCD3 dan #FFCE00 (situs v78). |
-| 29 | TL-BRD-002 | Banner Pratinjau Tautan Taksi Langit | v01 | TERBIT | Aset merek | TL-BRD-002 - Banner Pratinjau Tautan Taksi Langit - v01 - 2026-11-24.png | 07_Aset-Merek | 495 KB | Banner pratinjau tautan 1200x630 (situs v78). |
+| 22 | TL-PDM-001 | Pedoman Video Taksi Langit | v02 | DIGANTI | Pedoman | TL-PDM-001 - Pedoman Video Taksi Langit - v02 - 2026-11-24.md | 05_Pedoman | 12 KB | v01 + bagian Kota Taksi Langit (kode lokasi, aturan latar, kamera, titik, satu Jakarta). |
+| 23 | TL-PDM-001 | Pedoman Video Taksi Langit | v03 | ACUAN | Pedoman | TL-PDM-001 - Pedoman Video Taksi Langit - v03 - 2026-11-24.md | 05_Pedoman | 12 KB | v02 + LOK-08 Terminal 1 & 2 dan LOK-09 Pusat Kota; aturan T1/T2 vs T3 dan Monas. |
+| 24 | TL-IMG-001 | Cuplikan Adegan Sehari Jadi Driver (Versi Instagram) | v01 | TERBIT | Gambar | TL-IMG-001 - Cuplikan Adegan Sehari Jadi Driver (Versi Instagram) - v01 - 2026-11-24.jpg | 06_Gambar | 118 KB | Lembar cuplikan 7 adegan TL-VID-001 v01. |
+| 25 | TL-IMG-001 | Cuplikan Adegan Sehari Jadi Driver (VO Sehari-hari) | v02 | DIGANTI | Gambar | TL-IMG-001 - Cuplikan Adegan Sehari Jadi Driver (VO Sehari-hari) - v02 - 2026-11-24.jpg | 06_Gambar | 118 KB | Lembar cuplikan 7 adegan TL-VID-001 v02. |
+| 26 | TL-IMG-001 | Cuplikan Adegan Sehari Jadi Driver (Kota Taksi Langit) | v03 | FINAL | Gambar | TL-IMG-001 - Cuplikan Adegan Sehari Jadi Driver (Kota Taksi Langit) - v03 - 2026-11-24.jpg | 06_Gambar | 114 KB | Lembar cuplikan 7 adegan TL-VID-001 v03. |
+| 27 | TL-IMG-002 | Peta Kota Taksi Langit | v01 | DIGANTI | Gambar | TL-IMG-002 - Peta Kota Taksi Langit - v01 - 2026-11-24.png | 06_Gambar | 188 KB | Peta dunia cerita: bandara (LOK-01..04, 08), tol (LOK-05), Jakarta (LOK-06, 07, 09). |
+| 28 | TL-IMG-002 | Peta Kota Taksi Langit | v02 | ACUAN | Gambar | TL-IMG-002 - Peta Kota Taksi Langit - v02 - 2026-11-24.png | 06_Gambar | 183 KB | Peta dunia cerita, 9 lokasi aktif: bandara (LOK-01..04, 08), tol (LOK-05), Jakarta (LOK-06, 07, 09). |
+| 29 | TL-IMG-003 | Lembar Referensi Lokasi Kota Taksi Langit | v01 | DIGANTI | Gambar | TL-IMG-003 - Lembar Referensi Lokasi Kota Taksi Langit - v01 - 2026-11-24.jpg | 06_Gambar | 386 KB | Gambar baku LOK-01..07 dengan cahaya tetapnya. Acuan agar tempat yang sama selalu identik. |
+| 30 | TL-IMG-003 | Lembar Referensi Lokasi Kota Taksi Langit | v02 | ACUAN | Gambar | TL-IMG-003 - Lembar Referensi Lokasi Kota Taksi Langit - v02 - 2026-11-24.jpg | 06_Gambar | 515 KB | Gambar baku LOK-01..09 dengan cahaya tetapnya, termasuk Terminal 1 & 2 (joglo) dan Pusat Kota (Monas). |
+| 31 | TL-BRD-001 | Logo Taksi Langit | v01 | TERBIT | Aset merek | TL-BRD-001 - Logo Taksi Langit - v01 - 2026-11-24.svg | 07_Aset-Merek | 1 KB | Logo/ikon Taksi Langit, warna merek #2DCCD3 dan #FFCE00 (situs v78). |
+| 32 | TL-BRD-002 | Banner Pratinjau Tautan Taksi Langit | v01 | TERBIT | Aset merek | TL-BRD-002 - Banner Pratinjau Tautan Taksi Langit - v01 - 2026-11-24.png | 07_Aset-Merek | 495 KB | Banner pratinjau tautan 1200x630 (situs v78). |
 
 ## Sidik file (SHA-256)
 
@@ -76,18 +79,21 @@ Untuk memastikan file tidak berubah/rusak setelah diunduh atau dipindahkan.
 | TL-TXT-002 - Naskah Voice Over untuk Gemini - v01 - 2026-11-24.md | `226a8a7ef2b000f9e25e2133274d291acdfcdb01a92b2f99592cbc6b55cc4d1b` |
 | TL-PDM-001 - Pedoman Video Taksi Langit - v01 - 2026-11-24.md | `2211be83691561750c17c96dff905053118f3d41dcbe6ade806a58beda7a1135` |
 | TL-PDM-001 - Pedoman Video Taksi Langit - v02 - 2026-11-24.md | `11273fcc9f76808b3bffedb61bbf5c495bbe165a0923bb6574aa1ecb9e019a19` |
+| TL-PDM-001 - Pedoman Video Taksi Langit - v03 - 2026-11-24.md | `52334d1d2cd63cc90b7d0062b8abcb762d1b9567cfec66adaf1612811ab9b6ff` |
 | TL-IMG-001 - Cuplikan Adegan Sehari Jadi Driver (Versi Instagram) - v01 - 2026-11-24.jpg | `ec087f06f8a621790e2ebf058f4e15dbeaee4f13c706d0dbf6225b41514af75a` |
 | TL-IMG-001 - Cuplikan Adegan Sehari Jadi Driver (VO Sehari-hari) - v02 - 2026-11-24.jpg | `12460a9d38b3068e15f6a2031a71abd1a09d25b86d0e7f09069de1d31857c60f` |
 | TL-IMG-001 - Cuplikan Adegan Sehari Jadi Driver (Kota Taksi Langit) - v03 - 2026-11-24.jpg | `dca2c59c2c6461fde694e9a1c7779c392cfad3067904ed261d71c9a6925783aa` |
 | TL-IMG-002 - Peta Kota Taksi Langit - v01 - 2026-11-24.png | `9c0956ebb04a8709e72f03c2a69652d6d2fddaa2c2b00414f2a3349c7b44f407` |
+| TL-IMG-002 - Peta Kota Taksi Langit - v02 - 2026-11-24.png | `aece22b9cc8a65c7ad20381326ce64d95d3b13258ca3e7d365e396bab9ef115c` |
 | TL-IMG-003 - Lembar Referensi Lokasi Kota Taksi Langit - v01 - 2026-11-24.jpg | `4ce6cfe1860f050d662a26e64a55aaed8a4f20e34c616f226fc4b70c37304275` |
+| TL-IMG-003 - Lembar Referensi Lokasi Kota Taksi Langit - v02 - 2026-11-24.jpg | `4ccdd49e390a76396625419acf8815bd050e584f9ec39c6919ac2eb24e13debf` |
 | TL-BRD-001 - Logo Taksi Langit - v01 - 2026-11-24.svg | `59f295272b4696d0ce60268d687bce2dbff248c96085118bced109d9c69a0a0f` |
 | TL-BRD-002 - Banner Pratinjau Tautan Taksi Langit - v01 - 2026-11-24.png | `58b7e24aa173eb4b886bc444e051c2dd1a5af79eebe2f27f77ddf1c21ed376a8` |
 
 ## Mengunggah ke Google Drive
 
-1. Ekstrak `TL-PKG-002 - Arsip Video Taksi Langit - 2026-11-24.zip`.
-2. Di Google Drive, buka folder **Taksi Langit · Video** (atau buat folder baru), lalu **+ → Upload folder** dan pilih folder `TL-PKG-002 - Arsip Video Taksi Langit - 2026-11-24`.
+1. Ekstrak `TL-PKG-003 - Arsip Video Taksi Langit - 2026-11-24.zip`.
+2. Di Google Drive, buka folder **Taksi Langit · Video** (atau buat folder baru), lalu **+ → Upload folder** dan pilih folder `TL-PKG-003 - Arsip Video Taksi Langit - 2026-11-24`.
 3. Struktur subfolder (00_…07_) ikut terunggah apa adanya. Jangan ganti nama file; kodenya dipakai untuk menelusuri versi.
 
 _Dibuat otomatis oleh `tools/paket-dokumen.cjs` dari `dokumen-kontrol/daftar.json`. Sumber setiap file dikunci ke commit git._

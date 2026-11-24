@@ -5,6 +5,7 @@ Angka dari `video-kit/data.js` (data situs diterbitkan 23 November 2026).
 
 Aturan untuk semua platform:
 - Baris pertama = kait (hook).
+- **Tagar program Green Creator wajib** (set terbaru, sama dengan video YouTube 20 Nov): `#GreenSM #GreenCreator #HijauPastiCuan #BehindTheWheelMoments #u6vwkqx`.
 - Selalu cantumkan "Konten pribadi mitra, bukan akun resmi Green SM".
 - Selalu cantumkan "suara: ElevenLabs" (wajib selama akun ElevenLabs paket gratis) dan nyalakan label konten AI di aplikasi.
 - Jangan dimonetisasi selama ElevenLabs masih paket gratis.
@@ -29,6 +30,13 @@ Konten pribadi mitra, bukan akun resmi Green SM. Animasi dan suara dibuat dengan
 #TaksiListrik #BandaraSoekarnoHatta #Soetta #GreenSM #VinFast #MobilListrik #DriverTaksi #TaksiBandara #Jakarta #EVIndonesia
 ```
 
+Komentar pertama (sudah diposting, 24 Nov 2026):
+```
+#GreenSM #GreenCreator #HijauPastiCuan #BehindTheWheelMoments #u6vwkqx
+```
+
+Status: **tayang** 24 Nov 2026 (media id 18121528361029552).
+
 ## Facebook (Reel) · Taksi Langit - Driver Taksi Listrik Bandara Soetta
 
 ```
@@ -42,14 +50,16 @@ Data lengkap dan tips antre bandara: https://taksilangit.my.id
 
 Konten pribadi mitra, bukan akun resmi Green SM. Animasi dan suara dibuat dengan AI (suara: ElevenLabs).
 
-#TaksiListrik #Soetta #MobilListrik
+#GreenSM #GreenCreator #HijauPastiCuan #BehindTheWheelMoments #u6vwkqx #TaksiListrik #Soetta
 ```
+
+Status: pengambilan video oleh Facebook ditolak ("403 Restricted by robots.txt", kemungkinan pengaturan bot di Cloudflare). Dibagikan manual dari Instagram: Reel → ⋯ → Bagikan ke Facebook.
 
 ## YouTube (Shorts)
 
 Judul:
 ```
-Sehari Jadi Driver Taksi Listrik di Bandara Soekarno-Hatta #shorts
+Sehari Jadi Driver Bandara #GreenSM #GreenCreator #HijauPastiCuan #BehindTheWheelMoments #u6vwkqx
 ```
 
 Deskripsi:
@@ -67,11 +77,13 @@ Data lengkap, jam ramai terminal, dan panduan calon mitra: https://taksilangit.m
 
 Konten pribadi mitra, bukan akun resmi Green SM. Animasi dan suara dibuat dengan AI (suara: ElevenLabs).
 
-#TaksiListrik #BandaraSoekarnoHatta #MobilListrik
+#GreenSM #GreenCreator #HijauPastiCuan #BehindTheWheelMoments #u6vwkqx #TaksiListrik #BandaraSoekarnoHatta
 ```
 
 Tag: `taksi listrik, bandara soekarno hatta, soetta, green sm, vinfast vf e34, mobil listrik, driver taksi, taksi bandara, antre taksi bandara, ev indonesia`
 Kategori: Autos & Vehicles (2) · Untuk anak: tidak · Visibilitas: publik
+
+Status: upload dua kali ditolak YouTube karena batas laju (rate limit); dijadwalkan dicoba ulang.
 
 ## TikTok · Taksi Langit (unggah manual; Windsor tidak mendukung posting ke TikTok)
 
@@ -80,7 +92,7 @@ Sehari jadi driver taksi listrik di Soetta ✈️⚡ Antre 89 menit, jemput di T
 
 Bukan akun resmi Green SM · suara: ElevenLabs
 
-#taksilistrik #soetta #bandarasoekarnohatta #greensm #mobillistrik #drivertaksi #evindonesia
+#GreenSM #GreenCreator #HijauPastiCuan #BehindTheWheelMoments #u6vwkqx #taksilistrik #soetta #mobillistrik
 ```
 
 Saat mengunggah: nyalakan **"Konten yang dibuat AI"** (Pengaturan lainnya), unggah `sehari-driver.srt` jika diminta, dan pilih musik latar dari pustaka TikTok dengan volume rendah (sekitar 10–15%) supaya voice over tetap jelas.

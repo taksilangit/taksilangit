@@ -27,7 +27,7 @@ for (const k in fresh) if (!dataSrc.includes(`"${k}": ${JSON.stringify(fresh[k])
 const naskah = JSON.parse(fs.readFileSync(path.join(ROOT, `video-kit/videos/${id}.json`), 'utf8'));
 const walk = (o, p = '') => Object.entries(o).forEach(([k, v]) => {
   if (v && typeof v === 'object') return walk(v, p + k + '.');
-  if (typeof v !== 'string' || /\.(jam|kamera)\./.test(p + '.') || ['kode', 'hotline', 'jamMulai', 'situs', 'jam', 'lokasi'].includes(k)) return;
+  if (typeof v !== 'string' || /^ilustrasi\./.test(p) || /\.(jam|kamera|gambar)\./.test(p + '.') || ['kode', 'hotline', 'jamMulai', 'situs', 'jam', 'lokasi', 'gambar'].includes(k)) return;
   const s = v.replace(/\{\w+(\|\w+)?\}/g, '').replace(/\b\d{1,2}[.:]\d{2}\s*WIB\b/g, '');
   const nums = s.match(/\d[\d.,]*\d|\d{2,}/g);
   if (nums) warns.push(`naskah ${p}${k}: "${v}" berisi angka ${nums.join(', ')} yang diketik manual. Jika itu data, pakai {placeholder}.`);

@@ -101,6 +101,27 @@ function ttsGoogle(suara, text, out) {
   fs.writeFileSync(out, Buffer.from(JSON.parse(r.body).audioContent, 'base64'));
 }
 
+/* Waktu tiap kata (untuk teks per kata): transkripsi ulang klip yang sudah dirapikan dengan ElevenLabs Scribe,
+   lalu dipetakan ke kata-kata naskah (yang ditampilkan). Cache: <klip>.kata.json. */
+function waktuKata(clean, tampil) {
+  const cache = clean.replace(/\.mp3$/, '.kata.json');
+  let stt;
+  if (fs.existsSync(cache)) stt = JSON.parse(fs.readFileSync(cache, 'utf8'));
+  else {
+    const out = execFileSync('curl', ['-s', '-X', 'POST', 'https://api.elevenlabs.io/v1/speech-to-text', '-H', 'xi-api-key: proxy-injected',
+      '-F', 'model_id=scribe_v1', '-F', 'language_code=id', '-F', 'file=@' + clean]).toString();
+    const j = JSON.parse(out); if (!j.words) throw new Error('Scribe gagal: ' + out.slice(0, 200));
+    stt = j.words.filter(w => w.type === 'word').map(w => ({ w: w.text, s: w.start, e: w.end }));
+    fs.writeFileSync(cache, JSON.stringify(stt));
+  }
+  const kata = tampil.split(/\s+/).filter(Boolean);
+  if (!stt.length) return null;
+  if (stt.length === kata.length) return kata.map((w, i) => ({ w, s: stt[i].s, e: stt[i].e }));
+  /* jumlah kata beda (mis. angka): bagi rentang bicara menurut panjang huruf */
+  const a = stt[0].s, b = stt[stt.length - 1].e, tot = kata.reduce((x, w) => x + w.length + 1, 0); let c = 0;
+  return kata.map(w => { const s0 = a + (b - a) * c / tot; c += w.length + 1; return { w, s: s0, e: a + (b - a) * c / tot }; });
+}
+
 /* Dipakai render-video: apakah manifest VO masih cocok dengan naskah sekarang? */
 function checkManifest(id) {
   const mf = path.join(CACHE, id + '.json'); if (!fs.existsSync(mf)) return { ok: false, why: 'belum ada' };
@@ -155,7 +176,8 @@ function main() {
       if (FIT) { console.log(`  ↔ ${i + 1}. ${a.jenis}: durasi ${a.durasi}s → ${need}s (VO ${dur.toFixed(2)}s)`); a.durasi = need; changed = true; }
       else console.log(`  ⚠ ${i + 1}. ${a.jenis}: VO ${dur.toFixed(2)}s tidak muat di ${a.durasi}s (butuh ${need}s). Pendekkan kalimat atau pakai --fit.`);
     }
-    items.push({ adegan: i, jenis: a.jenis, text, file: path.relative(ROOT, clean), dur });
+    const tampil = tulisan(naskah, a), kata = !DUMMY && (a.jenis === 'ilustrasi' || a.teksBerjalan) ? waktuKata(clean, tampil) : null;
+    items.push({ adegan: i, jenis: a.jenis, text, tulisan: tampil, kata, file: path.relative(ROOT, clean), dur });
   }
   if (changed) { fs.writeFileSync(naskahPath(id), JSON.stringify(naskah, null, 2) + '\n'); console.log('✓ durasi adegan diperbarui di video-kit/videos/' + id + '.json'); }
   fs.writeFileSync(path.join(CACHE, id + '.json'), JSON.stringify({ id, dummy: DUMMY, sumber: imported ? 'impor' : (suara.penyedia || 'elevenlabs'), voiceId: DUMMY || imported ? null : suara.voiceId, model: suara.model, items }, null, 2));

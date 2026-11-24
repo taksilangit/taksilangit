@@ -120,6 +120,22 @@ Aturan:
 - **Kamera Peta Hidup** di naskah: `jam: ["05.00","10.00"]`, `kamera: { dari: {cx,cy,skala}, ke: {…} }`. Skala 2,1 = seluruh kota; 14–30 = pengendapan dari dekat.
 - **Penghitung** (Antre, Istirahat, Ke terminal, Antar, Kembali, Isi daya, Pulang) dihitung langsung dari simulasi, bukan diketik.
 
+## Gaya ilustrasi (gambar AI + lapisan gerak)
+
+Untuk cerita bergaya kartun/webtoon, gambar dibuat oleh pembuat gambar AI (Gemini) dan **semua teks ditambahkan oleh Video Kit**.
+
+- **Naskah** punya bagian `ilustrasi`: `gaya`, `karakter`, `lokasi` (mengacu ke lokasi Kota Taksi Langit), dan `gambar` (nomor → lokasi + isi adegan). `node tools/ilustrasi.cjs <video>` membuat `posting/<video>-prompt-gemini.md` (lembar karakter dulu, lalu satu prompt per gambar) dan melaporkan gambar mana yang sudah ada.
+- **Gambar** disimpan di `video-kit/aset/<video>/<nomor>.png|jpg|webp`. Gambar yang belum ada tampil sebagai kotak keterangan, sehingga pratinjau bisa dirender kapan saja.
+- **Adegan `ilustrasi`:**
+  - `gambar` satu nomor, atau `[kiri, kanan]` untuk layar terbelah;
+  - `kb` untuk Ken Burns;
+  - `label` (stiker nama, otomatis dijepit ke zona aman);
+  - `centang` (`frasa: [n…]` = frasa situs nomor n, atau `teks: […]`);
+  - `kartu` (atas / = / pita merah besar, latar diburamkan);
+  - `sorot` (kata-kata yang dibuat kuning).
+- **Teks per kata** diambil dari VO: `voiceover.cjs` mentranskripsi ulang tiap klip (Scribe) untuk waktu per kata (cache `.kata.json`), sehingga kata muncul tepat saat diucapkan, maksimal 3 kata per baris.
+- **Tokoh tetap:** Pak Langit (tokoh utama) dan **Mas Bimo** (driver rival fiktif, seragam sama). Turis dan tokoh lain fiktif. Tidak ada logo merek di gambar.
+
 ## Karakter & unit
 
 - **Mobil:** VinFast VF e34 tampak samping, cyan `#2DCCD3`, lis bawah hitam, lampu atap **TAKSI** cyan dengan lampu putar oranye. Tulisan pintu, hotline, dan kode unit dari `unit` di naskah (bawaan: GREEN SM · 14068 · CG 10350).

@@ -122,6 +122,103 @@
     }
   };
 
+  /* ---------- ILUSTRASI (gambar dari pembuat gambar AI + lapisan gerak & teks) ---------- */
+  const WARNA_LABEL = { abu: '#5b6770', cyan: '#128F98', kuning: '#FFCE00', merah: '#E63946' };
+  function bungkus(str, maxW, size, weight) { const ctx = K.ctx; ctx.font = `${weight} ${size}px ${T.font}`; const out = []; let line = ''; for (const w of String(str).split(' ')) { const tr = line ? line + ' ' + w : w; if (ctx.measureText(tr).width > maxW && line) { out.push(line); line = w; } else line = tr; } if (line) out.push(line); return out; }
+  /* gambar cover-fit dalam kotak (x,y,w,h) dengan Ken Burns (s = zoom, ox/oy = geser px) */
+  function gambarCover(gid, x, y, w, h, s, ox, oy) {
+    const ctx = K.ctx, img = TLV.img && TLV.img[gid];
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    if (img) { const sc = Math.max(w / img.width, h / img.height) * s, iw = img.width * sc, ih = img.height * sc; ctx.drawImage(img, x + (w - iw) / 2 + ox, y + (h - ih) / 2 + oy, iw, ih); }
+    else { /* pengganti: tampilkan apa yang harus digambar */
+      ctx.fillStyle = K.vgrad(y, y + h, [[0, '#f6e7cf'], [1, '#e2c39c']]); ctx.fillRect(x, y, w, h);
+      const il = TLV.naskah && TLV.naskah.ilustrasi, g = il && il.gambar && il.gambar[gid];
+      K.text('ILUSTRASI ' + gid, x + w / 2, y + h * .42, Math.min(86, w * .12), '#7a4e2a', 900);
+      if (g) bungkus(`${g.lokasi}: ${g.isi}`, w - 120, w > 600 ? 34 : 24, 600).slice(0, 9).forEach((l, i) => K.text(l, x + w / 2, y + h * .42 + 70 + i * (w > 600 ? 44 : 32), w > 600 ? 34 : 24, '#5a3a1f', 600));
+      K.text('(ganti dengan gambar dari Gemini)', x + w / 2, y + h * .42 + 520, w > 600 ? 28 : 22, '#9a6a3e', 700);
+    }
+    ctx.restore();
+  }
+  /* label nama ala stiker */
+  function labelNama(l, k) {
+    if (k <= 0) return; const ctx = K.ctx, s = back(k), size = 46;
+    ctx.font = `900 ${size}px ${T.font}`; const w = ctx.measureText(l.teks).width + 64;
+    const lx = K.clamp(l.x, T.safe.left + w / 2 + 6, W - T.safe.right - w / 2 - 6); l = { ...l, x: lx }; // selalu di dalam zona aman
+    ctx.save(); ctx.translate(l.x, l.y); ctx.scale(s, s); ctx.rotate(l.miring ?? -0.03); ctx.font = `900 ${size}px ${T.font}`;
+    ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 6;
+    K.rr(-w / 2, -44, w, 88, 22); ctx.fillStyle = WARNA_LABEL[l.warna] || l.warna || WARNA_LABEL.abu; ctx.fill(); ctx.shadowColor = 'transparent';
+    ctx.lineWidth = 6; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+    ctx.fillStyle = WARNA_LABEL[l.warna] || WARNA_LABEL.abu; ctx.beginPath(); ctx.moveTo(-14, 42); ctx.lineTo(0, 62); ctx.lineTo(14, 42); ctx.fill();
+    K.text(l.teks, 0, 16, size, l.warna === 'kuning' ? C.yellowInk : '#ffffff', 900); ctx.restore();
+    K.log(l.teks, l.x, l.y + 16, size, 'center', 900);
+  }
+  /* pil centang */
+  function pil(str, x, y, k, tanda) {
+    if (k <= 0) return; const ctx = K.ctx, s = back(k), size = K.fit(str + '  ' + tanda, 34, 760, 800);
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.font = `800 ${size}px ${T.font}`;
+    const tw = ctx.measureText(str).width, tdw = tanda ? ctx.measureText('  ' + tanda).width : 0, w = tw + tdw + 64;
+    ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 5; K.rr(-w / 2, -40, w, 80, 40); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.shadowColor = 'transparent';
+    ctx.lineWidth = 5; ctx.strokeStyle = '#1a1a1a'; ctx.stroke();
+    K.text(str, -w / 2 + 32, 12, size, '#1a1a1a', 800, 'left'); if (tanda) K.text(tanda, -w / 2 + 32 + tw + tdw * .5, 12, size, '#1f9d55', 900, 'left');
+    ctx.restore(); K.log(str + '  ' + tanda, x, y + 12, size, 'center', 800);
+  }
+  /* teks per kata (karaoke): kata muncul saat diucapkan, frasa sorotan kuning */
+  function teksBerjalan(p, lt) {
+    const ctx = K.ctx, VD = T.audio.voDelay, vo = p._vo;
+    let kata = vo && vo.kata;
+    if (!kata) { const ws = String(p.vo || '').split(/\s+/).filter(Boolean), a = 0, b = Math.max(1, (vo ? vo.dur : p.durasi - VD - T.audio.voTail)); kata = ws.map((w, i) => ({ w, s: a + (b - a) * i / ws.length, e: a + (b - a) * (i + 1) / ws.length })); }
+    if (!kata.length) return;
+    const norm = w => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''), sorot = new Set();
+    for (const f of p.sorot || []) { const ft = f.split(/\s+/).map(norm); for (let i = 0; i + ft.length <= kata.length; i++) if (ft.every((x, j) => norm(kata[i + j].w) === x)) for (let j = 0; j < ft.length; j++) sorot.add(i + j); }
+    const grup = []; let g = [];
+    kata.forEach((k, i) => { g.push(i); if (g.length === 3 || /[.,?!…]$/.test(k.w)) { grup.push(g); g = []; } }); if (g.length) grup.push(g);
+    const ct = lt - VD; let aktif = null;
+    for (const gr of grup) if (kata[gr[0]].s <= ct + .05) aktif = gr;
+    if (!aktif || ct > kata[kata.length - 1].e + .7) return;
+    const tampil = aktif.filter(i => kata[i].s <= ct + .05), teks = aktif.map(i => kata[i].w.replace(/[,]$/, '')).join(' ').toUpperCase();
+    let size = K.fit(teks, 92, 880, 900); ctx.save(); ctx.font = `900 ${size}px ${T.font}`;
+    const lebar = aktif.map(i => ctx.measureText(kata[i].w.replace(/[,]$/, '').toUpperCase()).width), spasi = ctx.measureText(' ').width + 22, total = lebar.reduce((a, b) => a + b, 0) + spasi * (aktif.length - 1);
+    let x = K.CX - total / 2; const y = 1330;
+    aktif.forEach((i, j) => {
+      const w = kata[i].w.replace(/[,]$/, '').toUpperCase();
+      if (tampil.includes(i)) { const pop = 1 + .12 * (1 - K.clamp((ct - kata[i].s) / .15));
+        ctx.save(); ctx.translate(x + lebar[j] / 2, y); ctx.scale(pop, pop); ctx.lineJoin = 'round'; ctx.lineWidth = 14; ctx.strokeStyle = '#0b1f29'; ctx.textAlign = 'center';
+        ctx.strokeText(w, 0, 0); ctx.fillStyle = sorot.has(i) ? C.yellow : '#ffffff'; ctx.fillText(w, 0, 0); ctx.restore(); }
+      x += lebar[j] + spasi;
+    });
+    ctx.restore(); K.log(teks, K.CX, y, size, 'center', 900);
+  }
+
+  S.ilustrasi = {
+    min: 2.4, lokasi: 'ILUSTRASI', fields: ['vo'],
+    draw(lt, t, p) {
+      const ctx = K.ctx, k = prog(lt, 0, p.durasi), kb = p.kb || { dari: [1.02, 0, 0], ke: [1.1, 0, -30] };
+      const s = lerp(kb.dari[0], kb.ke[0], k), ox = lerp(kb.dari[1], kb.ke[1], k), oy = lerp(kb.dari[2], kb.ke[2], k);
+      const g = [].concat(p.gambar || []);
+      ctx.save(); if (p.kartu) ctx.filter = 'blur(16px) brightness(.55)';
+      if (g.length === 2) { gambarCover(g[0], 0, 0, W / 2, K.H, s, -ox, oy); gambarCover(g[1], W / 2, 0, W / 2, K.H, s, ox, oy); ctx.fillStyle = '#ffffff'; ctx.fillRect(W / 2 - 5, 0, 10, K.H); }
+      else gambarCover(g[0], 0, 0, W, K.H, s, ox, oy);
+      ctx.restore();
+      /* bayangan atas & bawah agar teks terbaca */
+      ctx.fillStyle = K.vgrad(0, 520, [[0, 'rgba(0,0,0,.35)'], [1, 'rgba(0,0,0,0)']]); ctx.fillRect(0, 0, W, 520);
+      ctx.fillStyle = K.vgrad(1150, 1600, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.35)']]); ctx.fillRect(0, 1150, W, 450);
+      (p.label || []).forEach((l, i) => labelNama(l, prog(lt, .15 + i * .15, .6 + i * .15)));
+      if (p.centang) {
+        const c = p.centang, items = c.frasa ? c.frasa.map(n => (TLV.frasa || [])[n - 1] || ('frasa ' + n)) : (c.teks || []);
+        items.forEach((str, i) => pil(str, K.CX, (c.y || 330) + i * 104, prog(lt, (c.mulai ?? .4) + i * (c.jeda ?? .7), (c.mulai ?? .4) + i * (c.jeda ?? .7) + .35), c.tanda ?? '✓'));
+      }
+      if (p.kartu) {
+        const kp = prog(lt, .15, .6), kb2 = back(prog(lt, .45, .9));
+        rise(p.kartu.atas, 760, 92, '#ffffff', lt, .15, 900);
+        if (kp > 0) K.text('=', K.CX, 860, 80, '#ffffff', 900, 'center', kp);
+        if (kb2 > 0) { ctx.save(); ctx.translate(K.CX, 1000); ctx.rotate(-.04); ctx.scale(kb2, kb2); const str = p.kartu.besar + (p.kartu.ikon ? ' ' + p.kartu.ikon : ''), fs = K.fit(str, 118, 760, 900);
+          ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 0; ctx.shadowOffsetX = 10; ctx.shadowOffsetY = 12; ctx.fillStyle = WARNA_LABEL.merah; ctx.fillRect(-440, -95, 880, 190); ctx.shadowColor = 'transparent';
+          K.text(str, 0, fs * .36, fs, '#ffffff', 900); ctx.restore(); K.log(str, K.CX, 1000 + fs * .36, fs, 'center', 900); }
+      }
+      teksBerjalan(p, lt);
+    }
+  };
+
   /* ---------- KOTA HIDUP ---------- */
   const PH = () => TLV.ph;
   const menitDari = j => { const [h, m] = String(j).split('.').map(Number); return ((h * 60 + m) - 240 + 1440) % 1440; }; // "05.30" -> menit sejak 04.00

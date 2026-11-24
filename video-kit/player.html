@@ -86,6 +86,22 @@ const KEY = 'tlv-naskah-' + id;
 let naskah = JSON.parse(JSON.stringify(original));
 try { const s = localStorage.getItem(KEY); if (s && !params.has('static')) naskah = JSON.parse(s); } catch (e) {}
 
+/* gambar ilustrasi (aset/<video>/<id>.png|jpg|webp) dan waktu kata VO (.audio/<id>.json bila ada) */
+TLV.naskah = naskah; TLV.img = {};
+async function muatGambar() {
+  const il = naskah.ilustrasi; if (!il) return;
+  const ids = new Set(); naskah.adegan.forEach(a => [].concat(a.gambar || []).forEach(g => ids.add(g)));
+  await Promise.all([...ids].map(async gid => {
+    for (const ext of ['png', 'jpg', 'jpeg', 'webp']) {
+      const img = new Image(); img.src = `${il.folder}/${gid}.${ext}`;
+      const ok = await new Promise(r => { img.onload = () => r(true); img.onerror = () => r(false); });
+      if (ok) { TLV.img[gid] = img; return; }
+    }
+  }));
+}
+let VO = [];
+try { const r = await fetch(`.audio/${id}.json`, { cache: 'no-store' }); if (r.ok) VO = (await r.json()).items || []; } catch (e) {}
+await muatGambar();
 let tl = [], DUR = 0;
 function build() {
   TLV.unit = naskah.unit || {};
@@ -94,7 +110,7 @@ function build() {
     const sc = TLV.scenes[a.jenis];
     if (!sc) { warn.push(`Adegan ${i + 1}: jenis "${a.jenis}" tidak ada di pustaka`); return; }
     if (a.durasi < sc.min) warn.push(`Adegan ${i + 1} (${a.jenis}): durasi ${a.durasi}s < minimum ${sc.min}s`);
-    tl.push({ sc, a, start, end: start + a.durasi }); start += a.durasi - T.motion.overlap;
+    tl.push({ sc, a, idx: i, start, end: start + a.durasi }); start += a.durasi - T.motion.overlap;
   });
   DUR = tl.length ? tl[tl.length - 1].end : 0;
   window.TL_DURATION = DUR; window.TLV_WARN = warn;
@@ -107,14 +123,14 @@ function vars(a) {
   (TLV.tujuan || []).slice(0, 3).forEach((t, i) => { v['tujuan' + (i + 1)] = t.singkat; });
   return v;
 }
-function resolve(a) { const v = vars(a), p = {}; for (const k in a) p[k] = typeof a[k] === 'string' ? K.fill(a[k], v) : a[k]; return p; }
+function resolve(a) { const v = vars(a), isi = x => typeof x === 'string' ? K.fill(x, v) : Array.isArray(x) ? x.map(isi) : (x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, y]) => [k, isi(y)])) : x); return isi(a); } // placeholder juga di dalam objek bertingkat
 
 function render(t) {
   const ctx = K.ctx; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; K.captionLog.length = 0;
   tl.forEach((s, i) => {
     if (t < s.start || t > s.end) return;
     const fade = i === 0 ? 1 : K.eio(K.prog(t, s.start, s.start + T.motion.crossfade)); if (fade <= 0) return;
-    ctx.save(); ctx.globalAlpha = fade; s.sc.draw(t - s.start, t, resolve(s.a), TLV.data); ctx.restore();
+    ctx.save(); ctx.globalAlpha = fade; s.sc.draw(t - s.start, t, { ...resolve(s.a), _vo: VO[s.idx] || null }, TLV.data); ctx.restore();
   });
   TLV.assets.filmLook(t);
   ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(0, K.H - 8, K.W, 8);

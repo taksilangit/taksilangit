@@ -32,6 +32,7 @@
     const w = ctx.measureText(str).width, x0 = align === 'center' ? x - w / 2 : (align === 'right' ? x - w : x);
     core.captionLog.push({ str, x0: Math.round(x0), x1: Math.round(x0 + w), y0: Math.round(y - size), y1: Math.round(y + size * .25) });
   }
+  core.log = (str, x, y, size, align = 'center', weight = 800) => logCaption(str, x, y, size, align, weight);
   core.checkSafe = box => { const s = T.safe; return box.x0 >= s.left && box.x1 <= W - s.right && box.y0 >= s.top && box.y1 <= H - s.bottom; };
   /* Area tengah zona aman (bukan tengah kanvas), karena sisi kanan lebih lebar zonanya */
   core.CX = Math.round((T.safe.left + W - T.safe.right) / 2);

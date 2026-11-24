@@ -21,8 +21,10 @@ function collect() {
   const areaAll = (m.areas && m.areas.all) || {};
   const tujuan = AREAS.filter(a => !a.id.startsWith('soetta')).map(a => ({ id: a.id, nama: a.n, singkat: a.s, bobot: Number((areaAll[a.id] || {}).airportDays || 0) })).filter(a => a.bobot > 0).sort((x, y) => y.bobot - x.bobot);
   const zona = AREAS.map(a => ({ id: a.id, singkat: a.s, poligon: a.p, x: a.x, y: a.y }));
+  const blokFrasa = cd.slice(cd.indexOf('AIRPORT_PHRASES'), cd.indexOf('];', cd.indexOf('AIRPORT_PHRASES')));
+  const frasa = [...blokFrasa.matchAll(/\ben:\s*'((?:[^'\\]|\\.)*)'/g)].map(m => m[1].replace(/\\'/g, "'"));
   return {
-    zona, tujuan,
+    zona, tujuan, frasa,
     data: {
       trips: Number(cs.totalTrips12m),
       fiveStar: Number(cs.totalFiveStarTrips),
@@ -34,7 +36,8 @@ function collect() {
       months: Number(cs.monthsCount),
       queueMin: Number(ant.match(/terbaru:\s*\{[^}]*?tot:\s*(\d+)/)[1]),
       queueN: Number(ant.match(/sampel:\s*(\d+)/)[1]).toLocaleString('id-ID'),
-      queuePeriode: ant.match(/periode:\s*'([^']+)'/)[1]
+      queuePeriode: ant.match(/periode:\s*'([^']+)'/)[1],
+      frasaInggris: (cd.slice(cd.indexOf('AIRPORT_PHRASES'), cd.indexOf('];', cd.indexOf('AIRPORT_PHRASES'))).match(/\ben:\s*'/g) || []).length
     },
     sumber: {
       trips: 'index.html seedData · driverCareerStats.totalTrips12m',
@@ -47,7 +50,8 @@ function collect() {
       months: 'index.html seedData · driverCareerStats.monthsCount',
       queueMin: 'content-data.js · ANTREAN_DATA.terbaru.tot (median)',
       queueN: 'content-data.js · ANTREAN_DATA.sampel',
-      queuePeriode: 'content-data.js · ANTREAN_DATA.periode'
+      queuePeriode: 'content-data.js · ANTREAN_DATA.periode',
+      frasaInggris: 'content-data.js · jumlah AIRPORT_PHRASES (halaman Inggris Bandara)'
     },
     diterbitkan: seed.at
   };
@@ -63,6 +67,8 @@ function render(o) {
   /* Tujuan antar dari bandara (bobot = hari ada perjalanan bandara -> area) dan zona peta situs (viewBox 640x425) */
   TLV.tujuan = Object.freeze(${JSON.stringify(o.tujuan)});
   TLV.zona = Object.freeze(${JSON.stringify(o.zona)});
+  /* Frasa bahasa Inggris halaman Inggris Bandara (urutan sama dengan situs; dirujuk naskah dengan nomor 1..n) */
+  TLV.frasa = Object.freeze(${JSON.stringify(o.frasa)});
 })(window.TLV = window.TLV || {});
 `;
 }

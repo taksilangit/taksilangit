@@ -1,0 +1,227 @@
+{
+  "id": "tamu-bule",
+  "judul": "Tamu Bule Pertama",
+  "driver": {
+    "nama": "Pak Langit",
+    "peran": "Mitra Driver Green SM · Soetta"
+  },
+  "unit": {
+    "tulisanPintu": "GREEN SM",
+    "hotline": "14068",
+    "kode": "CG 10350"
+  },
+  "ilustrasi": {
+    "folder": "aset/tamu-bule",
+    "gaya": "Ilustrasi kartun 2D gaya webtoon/komik Indonesia modern: garis tepi gelap tegas, pewarnaan cel-shading lembut, warna hangat, ekspresi wajah besar dan jelas, latar detail tapi tidak ramai, pencahayaan sinematik lembut. Format vertikal 9:16 (1080x1920). JANGAN ada teks, tulisan, huruf, angka, logo, atau watermark di dalam gambar. Sisakan ruang agak kosong di sepertiga atas gambar untuk teks yang ditambahkan nanti.",
+    "karakter": {
+      "Pak Langit": "Pria Indonesia usia sekitar 40 tahun, kulit sawo matang, rambut hitam pendek rapi, wajah ramah dan tenang, tubuh sedang. Memakai kaus polo berwarna cyan/turquoise (#2DCCD3) dengan kerah putih, celana panjang gelap, sepatu hitam, papan nama kecil putih di dada kanan. Tokoh utama yang tenang dan percaya diri.",
+      "Mas Bimo": "Pria Indonesia usia sekitar 25 tahun, tubuh agak gempal, pipi bulat, rambut hitam tebal agak berantakan. Memakai seragam yang SAMA dengan Pak Langit: kaus polo cyan/turquoise (#2DCCD3) kerah putih, celana gelap. Ekspresif dan mudah panik, tetapi baik hati dan lucu.",
+      "Tamu": "Turis wanita mancanegara usia sekitar 30 tahun, rambut pirang diikat, kacamata hitam di atas kepala, kaus putih dan jaket tipis krem, ransel kecil, koper biru. Ramah dan sopan.",
+      "Taksi": "Taksi listrik SUV kompak berwarna cyan/turquoise seluruhnya, lis bawah hitam, lampu atap kecil berwarna cyan. Tanpa tulisan dan tanpa logo merek."
+    },
+    "lokasi": {
+      "Kurb Terminal 3": "Area penjemputan kedatangan Terminal 3 Bandara Soekarno-Hatta: atap besar bergelombang berwarna perak, dinding kaca tinggi dengan penumpang samar di dalam, tiang putih, trotoar abu terang, pagi hari yang cerah (sama dengan LOK-04 Kota Taksi Langit).",
+      "Kabin": "Bagian dalam taksi listrik: dasbor modern sederhana, kursi hitam, jendela memperlihatkan jalan tol dan gedung-gedung Jakarta saat senja.",
+      "Tol": "Jalan tol bandara menuju Jakarta, siang hari, langit biru, gedung-gedung Jakarta di kejauhan (sama dengan LOK-05).",
+      "Kantin Pengendapan": "Kantin sederhana di pengendapan taksi bandara: atap seng, meja kayu panjang dan bangku, etalase lauk, siang hari, deretan taksi cyan samar di belakang (sama dengan LOK-10).",
+      "Lobi Sudirman": "Lobi drop-off gedung perkantoran/hotel tinggi berkaca di kawasan Sudirman, kanopi lobi, trotoar lebar dengan pohon, siang hari (sama dengan LOK-12)."
+    },
+    "gambar": {
+      "01a": {
+        "lokasi": "Kurb Terminal 3",
+        "isi": "Mas Bimo berdiri di samping taksinya, menatap ke arah kanan bawah dengan senyum gugup, satu tangan menggaruk kepala. Setengah badan ke atas, menghadap kamera agak miring. Tokoh berada tepat di TENGAH gambar dengan ruang kosong di kiri-kanan, karena gambar akan dipotong menjadi setengah lebar (layar terbelah)."
+      },
+      "01b": {
+        "lokasi": "Kurb Terminal 3",
+        "isi": "Pak Langit berdiri di samping taksinya, menatap ke arah kiri bawah dengan senyum tenang dan percaya diri, tangan di saku. Setengah badan ke atas, menghadap kamera agak miring. Tokoh berada tepat di TENGAH gambar dengan ruang kosong di kiri-kanan, karena gambar akan dipotong menjadi setengah lebar (layar terbelah)."
+      },
+      "02": {
+        "lokasi": "Kurb Terminal 3",
+        "isi": "Close-up Mas Bimo panik dan berkeringat, mata melotot, senyum kaku, sementara Tamu (terlihat dari samping di depannya) berbicara cepat sambil menunjukkan peta di ponselnya."
+      },
+      "03": {
+        "lokasi": "Kurb Terminal 3",
+        "isi": "Mas Bimo memakai isyarat tangan berlebihan dan menyodorkan ponsel berisi aplikasi penerjemah (layar tanpa tulisan, hanya bentuk), Tamu memiringkan kepala kebingungan."
+      },
+      "04": {
+        "lokasi": "Tol",
+        "isi": "Di dalam taksi di jalan tol, Mas Bimo menepuk jidat di kursi pengemudi, Tamu di kursi belakang menunjuk ke arah sebaliknya dengan wajah cemas. Lucu, bukan menakutkan."
+      },
+      "05": {
+        "lokasi": "Kurb Terminal 3",
+        "isi": "Pak Langit tersenyum ramah membantu memasukkan koper biru Tamu ke bagasi taksi, Tamu tersenyum lega. Seluruh badan terlihat."
+      },
+      "06": {
+        "lokasi": "Kabin",
+        "isi": "Pak Langit menyetir dengan tenang dan tersenyum, Tamu duduk santai di kursi belakang menikmati pemandangan, suasana nyaman dan sejuk."
+      },
+      "07": {
+        "lokasi": "Lobi Sudirman",
+        "isi": "Tamu sudah turun di depan lobi, tersenyum lebar mengacungkan jempol kepada Pak Langit yang membalas senyum dari samping taksi."
+      },
+      "08": {
+        "lokasi": "Kantin Pengendapan",
+        "isi": "Mas Bimo dengan wajah memohon lucu (tangan menyatu) meminta diajari, Pak Langit tertawa sambil menunjukkan catatan di ponselnya. Keduanya duduk di bangku kantin dengan gelas teh."
+      }
+    }
+  },
+  "adegan": [
+    {
+      "jenis": "ilustrasi",
+      "durasi": 3.6,
+      "gambar": [
+        "01a",
+        "01b"
+      ],
+      "label": [
+        {
+          "teks": "MAS BIMO",
+          "warna": "abu",
+          "x": 270,
+          "y": 300
+        },
+        {
+          "teks": "PAK LANGIT",
+          "warna": "cyan",
+          "x": 790,
+          "y": 300
+        }
+      ],
+      "sorot": [
+        "bule"
+      ],
+      "vo": "Dua driver. Sama-sama dapat tamu bule pertama."
+    },
+    {
+      "jenis": "ilustrasi",
+      "durasi": 4.1,
+      "gambar": "02",
+      "label": [
+        {
+          "teks": "😰 MAS BIMO",
+          "warna": "abu",
+          "x": 300,
+          "y": 300
+        }
+      ],
+      "sorot": [
+        "panik"
+      ],
+      "vo": "Mas Bimo langsung panik. Yes... yes... no?"
+    },
+    {
+      "jenis": "ilustrasi",
+      "durasi": 3.4,
+      "gambar": "03",
+      "centang": {
+        "teks": [
+          "🤲 Isyarat tangan",
+          "📱 Aplikasi penerjemah",
+          "❓ Tetap bingung"
+        ],
+        "mulai": 0.4,
+        "jeda": 0.8,
+        "tanda": ""
+      },
+      "vo": "Isyarat tangan, aplikasi penerjemah, tetap bingung."
+    },
+    {
+      "jenis": "ilustrasi",
+      "durasi": 3,
+      "gambar": "04",
+      "sorot": [
+        "salah jalan"
+      ],
+      "vo": "Ujung-ujungnya, salah jalan."
+    },
+    {
+      "jenis": "ilustrasi",
+      "durasi": 3.9,
+      "gambar": "05",
+      "label": [
+        {
+          "teks": "😎 PAK LANGIT",
+          "warna": "cyan",
+          "x": 300,
+          "y": 300
+        }
+      ],
+      "sorot": [
+        "santai"
+      ],
+      "vo": "Pak Langit? Santai. Dia udah hafal beberapa kalimat."
+    },
+    {
+      "jenis": "ilustrasi",
+      "durasi": 5.1,
+      "gambar": "06",
+      "centang": {
+        "frasa": [
+          2,
+          3,
+          9,
+          12
+        ],
+        "mulai": 0.3,
+        "jeda": 0.9
+      },
+      "vo": "Konfirmasi tujuan, minta pakai sabuk pengaman, tanya AC, dan janji nyetir halus."
+    },
+    {
+      "jenis": "ilustrasi",
+      "durasi": 3.6,
+      "gambar": "06",
+      "kartu": {
+        "atas": "{frasaInggris} KALIMAT",
+        "besar": "TAMU TENANG",
+        "ikon": "😌"
+      },
+      "sorot": [
+        "tenang"
+      ],
+      "vo": "Cuma {frasaInggris} kalimat, tamunya tenang sepanjang jalan."
+    },
+    {
+      "jenis": "ilustrasi",
+      "durasi": 3.2,
+      "gambar": "07",
+      "sorot": [
+        "bintang lima"
+      ],
+      "vo": "Turun, kasih jempol, bintang lima."
+    },
+    {
+      "jenis": "ilustrasi",
+      "durasi": 4.6,
+      "gambar": "08",
+      "label": [
+        {
+          "teks": "🙏 MAS BIMO",
+          "warna": "abu",
+          "x": 290,
+          "y": 300
+        },
+        {
+          "teks": "😄 PAK LANGIT",
+          "warna": "cyan",
+          "x": 790,
+          "y": 300
+        }
+      ],
+      "sorot": [
+        "Mas Bimo",
+        "Pak Langit"
+      ],
+      "vo": "Kamu tim Mas Bimo, atau tim Pak Langit?"
+    },
+    {
+      "jenis": "penutup",
+      "durasi": 3.6,
+      "lokasi": "LOK-06",
+      "kalimat": "{frasaInggris} kalimat siap pakai",
+      "ajakan": "Belajar gratis di situs",
+      "situs": "taksilangit.my.id",
+      "vo": "Kalimat lengkapnya ada di Taksi Langit."
+    }
+  ]
+}

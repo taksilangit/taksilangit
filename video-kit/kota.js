@@ -26,7 +26,7 @@
     ctx.fillStyle = night ? '#ffcf4a' : '#e0b23a'; ctx.beginPath(); ctx.moveTo(-10, -392); ctx.quadraticCurveTo(-12, -420, 0, -440); ctx.quadraticCurveTo(12, -420, 10, -392); ctx.closePath(); ctx.fill(); // lidah api emas
     ctx.restore();
   }
-  kota.jakarta = (base, scrollX, night, s = 1, alpha = 1) => {
+  kota.jakarta = (base, scrollX, night, s = 1, alpha = 1, denganMonas = true) => {
     const ctx = K.ctx, P = PERIODE * s, off = ((scrollX % P) + P) % P;
     ctx.save(); ctx.globalAlpha *= alpha;
     for (let rep = -1; rep < Math.ceil(W / P) + 1; rep++) {
@@ -38,7 +38,7 @@
         if (b.atap === 'miring') { ctx.beginPath(); ctx.moveTo(x, base - h); ctx.lineTo(x + w, base - h - 30 * s); ctx.lineTo(x + w, base - h); ctx.fill(); }
         if (night) { ctx.fillStyle = 'rgba(255,214,140,.7)'; for (let yy = base - h + 16 * s; yy < base - 10 * s; yy += 26 * s) for (let xx = x + 8 * s; xx < x + w - 8 * s; xx += 18 * s) if ((Math.round(xx / s) * 7 + Math.round(yy / s) * 3) % 5 < 2) ctx.fillRect(xx, yy, 8 * s, 10 * s); }
       }
-      monas(ox + MONAS_X * s, base, s * 0.9, night);
+      if (denganMonas) monas(ox + MONAS_X * s, base, s * 0.9, night);
     }
     ctx.restore();
   };
@@ -136,11 +136,66 @@
       }
     }
   };
-  /* Lokasi yang sudah ada di peta tapi belum digambar sebagai panggung */
-  kota.rencana = {
-    'LOK-08': { nama: 'Terminal 1 & 2 (atap joglo)', cahaya: 'pagi', ket: 'Belum digambar. Atap joglo genteng merah-cokelat, tiang kayu.' },
-    'LOK-09': { nama: 'Pusat Kota Jakarta (Monas)', cahaya: 'siang', ket: 'Belum digambar. Tujuan antar penumpang; Monas dari dekat.' }
+  /* Paviliun beratap joglo khas Terminal 1 & 2 Soekarno-Hatta. (x,base) = tengah bawah paviliun. */
+  function joglo(x, base, s) {
+    const ctx = K.ctx; ctx.save(); ctx.translate(x, base); ctx.scale(s, s);
+    ctx.fillStyle = '#efe3cf'; ctx.fillRect(-150, -150, 300, 150);                                   // dinding krem
+    ctx.fillStyle = 'rgba(60,40,25,.18)'; for (let i = -2; i <= 2; i++) ctx.fillRect(i * 56 - 18, -120, 36, 90); // jendela kayu
+    ctx.fillStyle = '#6b3a22'; for (const cx of [-150, -90, -30, 30, 90, 150]) ctx.fillRect(cx - 6, -175, 12, 175); // tiang kayu
+    ctx.fillStyle = vgrad(-260, -170, [[0, '#b3582d'], [1, '#8a3f1f']]);                             // atap bawah (penanggap)
+    ctx.beginPath(); ctx.moveTo(-200, -170); ctx.lineTo(-120, -250); ctx.lineTo(120, -250); ctx.lineTo(200, -170); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = vgrad(-370, -250, [[0, '#c0632f'], [1, '#9a4622']]);                             // atap atas (brunjung) curam
+    ctx.beginPath(); ctx.moveTo(-120, -250); ctx.lineTo(-50, -360); ctx.lineTo(50, -360); ctx.lineTo(120, -250); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#5a2c16'; ctx.fillRect(-56, -366, 112, 8); ctx.fillRect(-204, -172, 408, 6);       // bubungan & lisplang
+    ctx.strokeStyle = 'rgba(80,35,15,.35)'; ctx.lineWidth = 2;                                         // garis genteng
+    for (let i = 1; i < 6; i++) { ctx.beginPath(); ctx.moveTo(-200 + i * 13, -170 - i * 13); ctx.lineTo(200 - i * 13, -170 - i * 13); ctx.stroke(); }
+    ctx.restore();
+  }
+  function pohon(x, base, r, warna = '#3d6b3f') {
+    const ctx = K.ctx; ctx.fillStyle = '#5b4030'; ctx.fillRect(x - 6, base - r * 1.4, 12, r * 1.4);
+    ctx.fillStyle = warna; ctx.beginPath(); ctx.arc(x, base - r * 1.6, r, 0, 6.29); ctx.arc(x - r * .6, base - r * 1.25, r * .7, 0, 6.29); ctx.arc(x + r * .6, base - r * 1.25, r * .7, 0, 6.29); ctx.fill();
+  }
+
+  kota.lokasi['LOK-08'] = {
+    nama: 'Kurb Kedatangan Terminal 1 & 2', cahaya: 'pagi',
+    ket: 'Deretan paviliun beratap joglo genteng terakota dengan tiang kayu, taman tropis di antaranya, rel Kalayang di kejauhan, kurb kedatangan dengan papan KEDATANGAN · TERMINAL 2.',
+    titik: { papanKedatangan: [420, 1006], trotoarY: 1540, parkirTaksi: [700, 1790], driverBerdiri: [330, 1552] },
+    gambar(t, cam) {
+      const ctx = K.ctx, cx = cam.x || 0;
+      A.sky('pagi', 900); A.sun(860, 520, 44, '#fff1c4'); A.clouds(t, 420, .6, '#ffffff', 18);
+      ctx.fillStyle = '#c9d2d6'; ctx.fillRect(0, 760, W, 14); for (let x = 60 - ((cx * .2) % 300); x < W; x += 300) ctx.fillRect(x, 774, 16, 160); // rel Kalayang jauh
+      ctx.fillStyle = '#7e9b6f'; ctx.fillRect(0, 930, W, 560);                                          // taman
+      for (const px of [-260, 120, 500, 880, 1260, 1640]) { const x = px - cx * .5; if (x > -300 && x < W + 300) joglo(x, 1215, 1.2); }
+      for (const px of [-70, 310, 690, 1070, 1450]) { const x = px - cx * .5; if (x > -100 && x < W + 100) { A.palm(x, 1330, 240, '#2f5d3a', t); pohon(x + 60, 1340, 34, '#4f7f45'); } }
+      ctx.fillStyle = '#e9dcc6'; ctx.fillRect(0, 1340, W, 140);                                          // selasar (lorong beratap)
+      ctx.fillStyle = '#6b3a22'; for (let x = 60 - ((cx) % 160); x < W; x += 160) ctx.fillRect(x, 1250, 14, 230);
+      ctx.fillStyle = vgrad(1230, 1262, [[0, '#a5512b'], [1, '#7e3b1f']]); ctx.fillRect(0, 1230, W, 32);
+      ctx.fillStyle = '#5f6b70'; ctx.fillRect(536, 970, 8, 40); ctx.fillRect(736, 970, 8, 40);
+      rr(420, 1006, 440, 112, 10); ctx.fillStyle = '#10181c'; ctx.fill();
+      text('KEDATANGAN', 640, 1056, 40, C.yellow, 800); text('TERMINAL 2 · TAKSI 🚕', 640, 1098, 28, '#ffffff', 700);
+      ctx.fillStyle = '#d6dadc'; ctx.fillRect(0, 1480, W, 70); ctx.fillStyle = '#a9b0b3'; ctx.fillRect(0, 1546, W, 10); A.road(1556, 1920, cx, 1, false);
+    }
   };
+
+  kota.lokasi['LOK-09'] = {
+    nama: 'Pusat Kota Jakarta (Monas)', cahaya: 'siang',
+    ket: 'Monas dari dekat di tengah taman Medan Merdeka: pepohonan rindang, pagar taman, cakrawala Jakarta yang sama di belakang, jalan raya lebar di depan.',
+    titik: { monas: [540, 1330], tepiJalan: [700, 1780], driverBerdiri: [200, 1552] },
+    gambar(t, cam) {
+      const ctx = K.ctx, cx = cam.x || 0;
+      A.sky('siang', 1330); A.sun(170, 360, 50, '#fff6cf'); A.clouds(t, 520, .8, '#ffffff', 22);
+      kota.jakarta(1330, 400 + cx * .08, false, .8, .9, false);                                           // cakrawala yang sama; Monas-nya adalah yang besar di depan
+      ctx.fillStyle = '#6f9a5a'; ctx.fillRect(0, 1320, W, 160);                                            // taman Medan Merdeka
+      ctx.fillStyle = '#d9d2bf'; ctx.fillRect(330 - cx * .4, 1330, 420, 26);                               // pelataran
+      monas(540 - cx * .4, 1340, 1.75, false);
+      for (const px of [-40, 120, 280, 820, 980, 1140, 1300]) { const x = px - cx * .6; if (x > -80 && x < W + 80) pohon(x, 1470, 46); }
+      ctx.fillStyle = '#4d5a52'; ctx.fillRect(0, 1466, W, 6); for (let x = -((cx * .9) % 24); x < W; x += 24) ctx.fillRect(x, 1440, 4, 32); // pagar taman
+      ctx.fillStyle = '#cfd3d4'; ctx.fillRect(0, 1480, W, 70); ctx.fillStyle = '#a9b0b3'; ctx.fillRect(0, 1546, W, 10);
+      A.road(1556, 1920, cx, 1, false);
+    }
+  };
+  /* Lokasi yang sudah ada di peta tapi belum digambar sebagai panggung */
+  kota.rencana = {};
 
   kota.gambar = (kode, t, cam = {}) => {
     const L = kota.lokasi[kode]; if (!L) throw new Error('Lokasi tidak dikenal: ' + kode);

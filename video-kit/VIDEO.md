@@ -89,8 +89,8 @@ Semua cerita terjadi di **satu dunia**. Setiap tempat punya kode, satu gambar ba
 | LOK-05 | Tol Bandara menuju Jakarta | siang | `tol` |
 | LOK-06 | Cakrawala Jakarta saat senja | senja | `rekamJejak` |
 | LOK-07 | SPKLU | malam | `spklu` |
-| LOK-08 | Terminal 1 & 2 (atap joglo) | pagi | rencana |
-| LOK-09 | Pusat Kota Jakarta (Monas) | siang | rencana |
+| LOK-08 | Kurb Kedatangan Terminal 1 & 2 (paviliun joglo) | pagi | belum dipakai adegan |
+| LOK-09 | Pusat Kota Jakarta (Monas dari dekat, Medan Merdeka) | siang | belum dipakai adegan |
 
 Aturan:
 - **Adegan tidak boleh menggambar latar sendiri.** Panggil `TLV.kota.gambar(kode, t, { x })`, lalu tambahkan tokoh, kendaraan, dan teks. Properti `lokasi` di setiap adegan wajib diisi.
@@ -98,7 +98,9 @@ Aturan:
 - **Posisi benda tetap** ada di `titik` tiap lokasi (papan antrean, rambu, gantry, pengisi daya, tempat parkir, tempat driver berdiri). Pakai titik itu, jangan angka baru.
 - **Hanya ada satu Jakarta**: `kota.jakarta()` dengan Monas (putih marmer, api emas) sebagai penanda kota. Jangan membuat cakrawala acak lain.
 - **Menara ATC** selalu bentuk yang sama: besar di LOK-01, kecil di kanan jauh LOK-02.
-- **Lokasi baru**: tambahkan ke `kota.lokasi` dengan kode berikutnya, titiknya di peta (`kota.peta.tempat`), lalu render ulang peta & lembar referensi. Lokasi berstatus rencana tidak boleh dipakai sebelum digambar.
+- **Terminal 1 & 2 berbeda dari Terminal 3**: T1/T2 = paviliun beratap joglo genteng terakota dan tiang kayu (LOK-08); T3 = atap gelombang dan dinding kaca (LOK-03, LOK-04). Jangan tertukar.
+- **Monas** muncul kecil di cakrawala (LOK-03, 05, 06, 07) dan besar di LOK-09. Di LOK-09 cakrawala digambar tanpa Monas agar tidak dobel.
+- **Lokasi baru**: tambahkan ke `kota.lokasi` dengan kode berikutnya, titiknya di peta (`kota.peta.tempat`), lalu render ulang peta & lembar referensi (`node tools/snap-kota.cjs`). Lokasi yang masih di `kota.rencana` tidak boleh dipakai sebelum digambar.
 
 ## Karakter & unit
 

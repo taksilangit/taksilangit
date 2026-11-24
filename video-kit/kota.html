@@ -30,7 +30,7 @@ canvas{max-width:100%;height:auto;display:block;border-radius:14px;border:1px so
   <h2>Peta</h2>
   <canvas id="peta" width="1600" height="1100" aria-label="Peta Kota Taksi Langit"></canvas>
   <h2>Lembar referensi lokasi</h2>
-  <canvas id="lembar" width="2400" height="2460" aria-label="Lembar referensi semua lokasi"></canvas>
+  <canvas id="lembar" width="2400" height="3560" aria-label="Lembar referensi semua lokasi"></canvas>
   <h2>Daftar lokasi</h2>
   <div class="grid" id="daftar"></div>
 </main>
@@ -67,7 +67,7 @@ canvas{max-width:100%;height:auto;display:block;border-radius:14px;border:1px so
     const L = KOTA.lokasi[kode]; lc.fillText(L.nama.length > 38 ? L.nama.slice(0, 37) + '…' : L.nama, x, y + ch + 84);
     lc.font = `600 22px ${TLV.tokens.font}`; lc.fillStyle = '#4a6b78'; lc.fillText('Cahaya: ' + L.cahaya, x, y + ch + 118);
   });
-  { const x = pad + 3 * (cw + pad), y = pad + (ch + capH + pad) + 120;   // kolom kosong baris kedua
+  { const n = kodeList.length, x = pad + (n % 4) * (cw + pad), y = pad + Math.floor(n / 4) * (ch + capH + pad) + 120;   // petak kosong pertama
     lc.fillStyle = C.navy; lc.font = `800 52px ${TLV.tokens.font}`; lc.fillText('KOTA', x, y); lc.fillText('TAKSI LANGIT', x, y + 62);
     lc.font = `700 32px ${TLV.tokens.font}`; lc.fillText('Lembar Referensi Lokasi', x, y + 120);
     lc.font = `600 26px ${TLV.tokens.font}`; lc.fillStyle = '#4a6b78';

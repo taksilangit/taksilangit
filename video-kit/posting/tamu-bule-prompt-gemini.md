@@ -29,7 +29,7 @@ Format horizontal 16:9. Tanpa teks atau nama di gambar.
 
 ## Langkah 2: Gambar per adegan
 
-### 01a  ·  ⬜ belum ada
+### 01a  ·  ✅ sudah ada (01a.jpg)
 
 Dipakai di adegan 1 · Lokasi: Kurb Terminal 3
 
@@ -41,7 +41,7 @@ Tokoh: Mas Bimo (Pria Indonesia usia sekitar 25 tahun, tubuh agak gempal, pipi b
 Adegan: Mas Bimo berdiri di samping taksinya, menatap ke arah kanan bawah dengan senyum gugup, satu tangan menggaruk kepala. Setengah badan ke atas, menghadap kamera agak miring. Tokoh berada tepat di TENGAH gambar dengan ruang kosong di kiri-kanan, karena gambar akan dipotong menjadi setengah lebar (layar terbelah).
 ```
 
-### 01b  ·  ⬜ belum ada
+### 01b  ·  ✅ sudah ada (01b.jpg)
 
 Dipakai di adegan 1 · Lokasi: Kurb Terminal 3
 
@@ -53,7 +53,7 @@ Tokoh: Pak Langit (Pria Indonesia usia sekitar 40 tahun, kulit sawo matang, ramb
 Adegan: Pak Langit berdiri di samping taksinya, menatap ke arah kiri bawah dengan senyum tenang dan percaya diri, tangan di saku. Setengah badan ke atas, menghadap kamera agak miring. Tokoh berada tepat di TENGAH gambar dengan ruang kosong di kiri-kanan, karena gambar akan dipotong menjadi setengah lebar (layar terbelah).
 ```
 
-### 02  ·  ⬜ belum ada
+### 02  ·  ✅ sudah ada (02.jpg)
 
 Dipakai di adegan 2 · Lokasi: Kurb Terminal 3
 
@@ -65,7 +65,7 @@ Tokoh: Mas Bimo (Pria Indonesia usia sekitar 25 tahun, tubuh agak gempal, pipi b
 Adegan: Close-up Mas Bimo panik dan berkeringat, mata melotot, senyum kaku, sementara Tamu (terlihat dari samping di depannya) berbicara cepat sambil menunjukkan peta di ponselnya.
 ```
 
-### 03  ·  ⬜ belum ada
+### 03  ·  ✅ sudah ada (03.jpg)
 
 Dipakai di adegan 3 · Lokasi: Kurb Terminal 3
 
@@ -77,7 +77,7 @@ Tokoh: Mas Bimo (Pria Indonesia usia sekitar 25 tahun, tubuh agak gempal, pipi b
 Adegan: Mas Bimo memakai isyarat tangan berlebihan dan menyodorkan ponsel berisi aplikasi penerjemah (layar tanpa tulisan, hanya bentuk), Tamu memiringkan kepala kebingungan.
 ```
 
-### 04  ·  ⬜ belum ada
+### 04  ·  ✅ sudah ada (04.jpg)
 
 Dipakai di adegan 4 · Lokasi: Tol
 
@@ -89,7 +89,7 @@ Tokoh: Mas Bimo (Pria Indonesia usia sekitar 25 tahun, tubuh agak gempal, pipi b
 Adegan: Di dalam taksi di jalan tol, Mas Bimo menepuk jidat di kursi pengemudi, Tamu di kursi belakang menunjuk ke arah sebaliknya dengan wajah cemas. Lucu, bukan menakutkan.
 ```
 
-### 05  ·  ⬜ belum ada
+### 05  ·  ✅ sudah ada (05.jpg)
 
 Dipakai di adegan 5 · Lokasi: Kurb Terminal 3
 
@@ -101,7 +101,7 @@ Tokoh: Pak Langit (Pria Indonesia usia sekitar 40 tahun, kulit sawo matang, ramb
 Adegan: Pak Langit tersenyum ramah membantu memasukkan koper biru Tamu ke bagasi taksi, Tamu tersenyum lega. Seluruh badan terlihat.
 ```
 
-### 06  ·  ⬜ belum ada
+### 06  ·  ✅ sudah ada (06.jpg)
 
 Dipakai di adegan 6, 7 · Lokasi: Kabin
 
@@ -109,11 +109,11 @@ Dipakai di adegan 6, 7 · Lokasi: Kabin
 Gunakan karakter dari gambar acuan (lembar karakter) dengan wajah, tubuh, dan pakaian yang PERSIS sama.
 Ilustrasi kartun 2D gaya webtoon/komik Indonesia modern: garis tepi gelap tegas, pewarnaan cel-shading lembut, warna hangat, ekspresi wajah besar dan jelas, latar detail tapi tidak ramai, pencahayaan sinematik lembut. Format vertikal 9:16 (1080x1920). JANGAN ada teks, tulisan, huruf, angka, logo, atau watermark di dalam gambar. Sisakan ruang agak kosong di sepertiga atas gambar untuk teks yang ditambahkan nanti.
 Lokasi: Bagian dalam taksi listrik: dasbor modern sederhana, kursi hitam, jendela memperlihatkan jalan tol dan gedung-gedung Jakarta saat senja.
-Tokoh: Pak Langit (Pria Indonesia usia sekitar 40 tahun, kulit sawo matang, rambut hitam pendek rapi, wajah ramah dan tenang, tubuh sedang); Tamu (Turis wanita mancanegara usia sekitar 30 tahun, rambut pirang diikat, kacamata hitam di atas kepala, kaus putih dan jaket tipis krem, ransel kecil, koper biru).
-Adegan: Pak Langit menyetir dengan tenang dan tersenyum, Tamu duduk santai di kursi belakang menikmati pemandangan, suasana nyaman dan sejuk.
+Tokoh: Pak Langit (Pria Indonesia usia sekitar 40 tahun, kulit sawo matang, rambut hitam pendek rapi, wajah ramah dan tenang, tubuh sedang); Mas Bimo (Pria Indonesia usia sekitar 25 tahun, tubuh agak gempal, pipi bulat, rambut hitam tebal agak berantakan); Tamu (Turis wanita mancanegara usia sekitar 30 tahun, rambut pirang diikat, kacamata hitam di atas kepala, kaus putih dan jaket tipis krem, ransel kecil, koper biru).
+Adegan: Pak Langit menyetir dengan tenang dan tersenyum, Tamu duduk santai di kursi belakang menikmati pemandangan, suasana nyaman dan sejuk. PENTING: pengemudinya adalah PAK LANGIT (rambut hitam pendek RAPI disisir, wajah tenang usia 40-an, tubuh sedang), BUKAN Mas Bimo yang gempal berambut berantakan. Lampirkan gambar 01b sebagai acuan wajah Pak Langit.
 ```
 
-### 07  ·  ⬜ belum ada
+### 07  ·  ✅ sudah ada (07.jpg)
 
 Dipakai di adegan 8 · Lokasi: Lobi Sudirman
 
@@ -121,11 +121,11 @@ Dipakai di adegan 8 · Lokasi: Lobi Sudirman
 Gunakan karakter dari gambar acuan (lembar karakter) dengan wajah, tubuh, dan pakaian yang PERSIS sama.
 Ilustrasi kartun 2D gaya webtoon/komik Indonesia modern: garis tepi gelap tegas, pewarnaan cel-shading lembut, warna hangat, ekspresi wajah besar dan jelas, latar detail tapi tidak ramai, pencahayaan sinematik lembut. Format vertikal 9:16 (1080x1920). JANGAN ada teks, tulisan, huruf, angka, logo, atau watermark di dalam gambar. Sisakan ruang agak kosong di sepertiga atas gambar untuk teks yang ditambahkan nanti.
 Lokasi: Lobi drop-off gedung perkantoran/hotel tinggi berkaca di kawasan Sudirman, kanopi lobi, trotoar lebar dengan pohon, siang hari.
-Tokoh: Pak Langit (Pria Indonesia usia sekitar 40 tahun, kulit sawo matang, rambut hitam pendek rapi, wajah ramah dan tenang, tubuh sedang); Tamu (Turis wanita mancanegara usia sekitar 30 tahun, rambut pirang diikat, kacamata hitam di atas kepala, kaus putih dan jaket tipis krem, ransel kecil, koper biru); Taksi (Taksi listrik SUV kompak berwarna cyan/turquoise seluruhnya, lis bawah hitam, lampu atap kecil berwarna cyan).
-Adegan: Tamu sudah turun di depan lobi, tersenyum lebar mengacungkan jempol kepada Pak Langit yang membalas senyum dari samping taksi.
+Tokoh: Pak Langit (Pria Indonesia usia sekitar 40 tahun, kulit sawo matang, rambut hitam pendek rapi, wajah ramah dan tenang, tubuh sedang); Mas Bimo (Pria Indonesia usia sekitar 25 tahun, tubuh agak gempal, pipi bulat, rambut hitam tebal agak berantakan); Tamu (Turis wanita mancanegara usia sekitar 30 tahun, rambut pirang diikat, kacamata hitam di atas kepala, kaus putih dan jaket tipis krem, ransel kecil, koper biru); Taksi (Taksi listrik SUV kompak berwarna cyan/turquoise seluruhnya, lis bawah hitam, lampu atap kecil berwarna cyan).
+Adegan: Tamu sudah turun di depan lobi, tersenyum lebar mengacungkan jempol kepada Pak Langit yang membalas senyum dari samping taksi. PENTING: pengemudinya adalah PAK LANGIT (rambut hitam pendek RAPI disisir, wajah tenang usia 40-an, tubuh sedang), BUKAN Mas Bimo yang gempal berambut berantakan. Lampirkan gambar 01b sebagai acuan wajah Pak Langit.
 ```
 
-### 08  ·  ⬜ belum ada
+### 08  ·  ✅ sudah ada (08.jpg)
 
 Dipakai di adegan 9 · Lokasi: Kantin Pengendapan
 

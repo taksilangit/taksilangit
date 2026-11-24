@@ -178,7 +178,7 @@
     const tampil = aktif.filter(i => kata[i].s <= ct + .05), teks = aktif.map(i => kata[i].w.replace(/[,]$/, '')).join(' ').toUpperCase();
     let size = K.fit(teks, 92, 880, 900); ctx.save(); ctx.font = `900 ${size}px ${T.font}`;
     const lebar = aktif.map(i => ctx.measureText(kata[i].w.replace(/[,]$/, '').toUpperCase()).width), spasi = ctx.measureText(' ').width + 22, total = lebar.reduce((a, b) => a + b, 0) + spasi * (aktif.length - 1);
-    let x = K.CX - total / 2; const y = 1330;
+    let x = K.CX - total / 2; const y = p.teksY || 1470;
     aktif.forEach((i, j) => {
       const w = kata[i].w.replace(/[,]$/, '').toUpperCase();
       if (tampil.includes(i)) { const pop = 1 + .12 * (1 - K.clamp((ct - kata[i].s) / .15));

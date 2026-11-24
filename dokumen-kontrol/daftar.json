@@ -1,0 +1,35 @@
+{
+  "_catatan": "Daftar Induk Dokumen Taksi Langit. Setiap file final punya kode tetap; versi naik (v01, v02, ...) saat isinya berubah. Sumber 'git:<commit>:<path>' dikunci ke commit agar isi file selalu sama. Paket dibuat oleh tools/paket-dokumen.cjs.",
+  "paket": { "kode": "TL-PKG-001", "nama": "ArsipVideoTaksiLangit", "tanggal": "20261124" },
+  "status": {
+    "TERBIT": "Sudah dipublikasikan ke publik",
+    "FINAL": "Disetujui/siap pakai, belum dipublikasikan",
+    "ACUAN": "Dokumen acuan internal (pedoman, naskah kerja, aset merek)"
+  },
+  "dokumen": [
+    { "kode": "TL-VID-001", "nama": "SehariDriverBandara", "versi": "v01", "tanggal": "20261124", "status": "TERBIT", "folder": "01_Video", "sumber": "git:ea6958e:video-kit/contoh/sehari-driver.mp4", "ket": "Video animasi 9:16, 27 dtk, VO formal (ElevenLabs Chris) + efek suara + sound logo. Tayang di Instagram @taksi.langit 24 Nov 2026 (media id 18121528361029552)." },
+    { "kode": "TL-VID-001", "nama": "SehariDriverBandara", "versi": "v02", "tanggal": "20261124", "status": "FINAL", "folder": "01_Video", "sumber": "git:17984c6:video-kit/contoh/sehari-driver.mp4", "ket": "Video animasi 9:16, 31 dtk, VO bahasa sehari-hari + efek suara (pre-lap) + sound logo. Untuk YouTube/TikTok; belum dipublikasikan." },
+    { "kode": "TL-AUD-001", "nama": "SehariDriverBandara-VO", "versi": "v02", "tanggal": "20261124", "status": "FINAL", "folder": "02_Audio", "sumber": "git:17984c6:video-kit/contoh/sehari-driver-vo.mp3", "ket": "Voice over saja (tanpa efek/musik) untuk TL-VID-001 v02, -14 LUFS, waktunya sama dengan video." },
+    { "kode": "TL-AUD-002", "nama": "SoundLogoTaksiLangit", "versi": "v01", "tanggal": "20261124", "status": "ACUAN", "folder": "02_Audio", "sumber": "git:17984c6:video-kit/sfx/sound_logo.mp3", "ket": "Sound logo resmi Taksi Langit (tiga nada naik C-E-G). Wajib di penutup setiap video." },
+    { "kode": "TL-SFX-001", "nama": "EfekSuara-Pesawat", "versi": "v01", "tanggal": "20261124", "status": "ACUAN", "folder": "02_Audio/Efek-Suara", "sumber": "git:17984c6:video-kit/sfx/pesawat.mp3", "ket": "Pesawat mendarat. Sintesis sendiri, bebas lisensi." },
+    { "kode": "TL-SFX-002", "nama": "EfekSuara-AmbienSubuh", "versi": "v01", "tanggal": "20261124", "status": "ACUAN", "folder": "02_Audio/Efek-Suara", "sumber": "git:17984c6:video-kit/sfx/ambien.mp3", "ket": "Suasana subuh pengendapan." },
+    { "kode": "TL-SFX-003", "nama": "EfekSuara-Notifikasi", "versi": "v01", "tanggal": "20261124", "status": "ACUAN", "folder": "02_Audio/Efek-Suara", "sumber": "git:17984c6:video-kit/sfx/notif.mp3", "ket": "Notifikasi ponsel dua nada." },
+    { "kode": "TL-SFX-004", "nama": "EfekSuara-MobilListrikLewat", "versi": "v01", "tanggal": "20261124", "status": "ACUAN", "folder": "02_Audio/Efek-Suara", "sumber": "git:17984c6:video-kit/sfx/ev_lewat.mp3", "ket": "Desing motor listrik + ban." },
+    { "kode": "TL-SFX-005", "nama": "EfekSuara-JalanTol", "versi": "v01", "tanggal": "20261124", "status": "ACUAN", "folder": "02_Audio/Efek-Suara", "sumber": "git:17984c6:video-kit/sfx/jalan.mp3", "ket": "Deru jalan tol." },
+    { "kode": "TL-SFX-006", "nama": "EfekSuara-Keramaian", "versi": "v01", "tanggal": "20261124", "status": "ACUAN", "folder": "02_Audio/Efek-Suara", "sumber": "git:17984c6:video-kit/sfx/kerumunan.mp3", "ket": "Gumam keramaian kurb kedatangan." },
+    { "kode": "TL-SFX-007", "nama": "EfekSuara-Klik", "versi": "v01", "tanggal": "20261124", "status": "ACUAN", "folder": "02_Audio/Efek-Suara", "sumber": "git:17984c6:video-kit/sfx/klik.mp3", "ket": "Klik pintu bagasi/colokan." },
+    { "kode": "TL-SFX-008", "nama": "EfekSuara-KoperMasuk", "versi": "v01", "tanggal": "20261124", "status": "ACUAN", "folder": "02_Audio/Efek-Suara", "sumber": "git:17984c6:video-kit/sfx/gedebuk.mp3", "ket": "Koper masuk bagasi." },
+    { "kode": "TL-SFX-009", "nama": "EfekSuara-Whoosh", "versi": "v01", "tanggal": "20261124", "status": "ACUAN", "folder": "02_Audio/Efek-Suara", "sumber": "git:17984c6:video-kit/sfx/whoosh.mp3", "ket": "Transisi antar adegan." },
+    { "kode": "TL-SFX-010", "nama": "EfekSuara-Pop", "versi": "v01", "tanggal": "20261124", "status": "ACUAN", "folder": "02_Audio/Efek-Suara", "sumber": "git:17984c6:video-kit/sfx/pop.mp3", "ket": "Kartu angka muncul." },
+    { "kode": "TL-SFX-011", "nama": "EfekSuara-IsiDaya", "versi": "v01", "tanggal": "20261124", "status": "ACUAN", "folder": "02_Audio/Efek-Suara", "sumber": "git:17984c6:video-kit/sfx/isi_daya.mp3", "ket": "Dengung pengisian daya SPKLU." },
+    { "kode": "TL-SUB-001", "nama": "SehariDriverBandara", "versi": "v01", "tanggal": "20261124", "status": "TERBIT", "folder": "03_Subtitle", "sumber": "git:ea6958e:video-kit/contoh/sehari-driver.srt", "ket": "Subtitle untuk TL-VID-001 v01." },
+    { "kode": "TL-SUB-001", "nama": "SehariDriverBandara", "versi": "v02", "tanggal": "20261124", "status": "FINAL", "folder": "03_Subtitle", "sumber": "git:17984c6:video-kit/contoh/sehari-driver.srt", "ket": "Subtitle untuk TL-VID-001 v02." },
+    { "kode": "TL-TXT-001", "nama": "Caption-SehariDriverBandara", "versi": "v01", "tanggal": "20261124", "status": "TERBIT", "folder": "04_Naskah-Caption", "sumber": "git:17984c6:video-kit/posting/sehari-driver.md", "ket": "Caption Instagram, Facebook, YouTube, TikTok + status posting. Salinan Google Docs ada di folder Drive 'Taksi Langit · Video'." },
+    { "kode": "TL-TXT-002", "nama": "NaskahVO-Gemini-SehariDriverBandara", "versi": "v01", "tanggal": "20261124", "status": "ACUAN", "folder": "04_Naskah-Caption", "sumber": "git:17984c6:video-kit/posting/sehari-driver-vo-gemini.md", "ket": "Naskah + arahan gaya untuk membuat VO suara Indonesia asli di Google AI Studio." },
+    { "kode": "TL-PDM-001", "nama": "PedomanVideoTaksiLangit", "versi": "v01", "tanggal": "20261124", "status": "ACUAN", "folder": "05_Pedoman", "sumber": "git:17984c6:video-kit/VIDEO.md", "ket": "Pedoman video: merek, format, zona aman, voice over, efek suara, musik, larangan." },
+    { "kode": "TL-IMG-001", "nama": "Cuplikan-SehariDriverBandara", "versi": "v01", "tanggal": "20261124", "status": "TERBIT", "folder": "06_Gambar", "sumber": "git:ea6958e:video-kit/contoh/sehari-driver-cuplikan.jpg", "ket": "Lembar cuplikan 7 adegan TL-VID-001 v01." },
+    { "kode": "TL-IMG-001", "nama": "Cuplikan-SehariDriverBandara", "versi": "v02", "tanggal": "20261124", "status": "FINAL", "folder": "06_Gambar", "sumber": "git:17984c6:video-kit/contoh/sehari-driver-cuplikan.jpg", "ket": "Lembar cuplikan 7 adegan TL-VID-001 v02." },
+    { "kode": "TL-BRD-001", "nama": "Logo-TaksiLangit", "versi": "v01", "tanggal": "20261124", "status": "TERBIT", "folder": "07_Aset-Merek", "sumber": "git:ea6958e:icon.svg", "ket": "Logo/ikon Taksi Langit, warna merek #2DCCD3 dan #FFCE00 (situs v78)." },
+    { "kode": "TL-BRD-002", "nama": "BannerOG-TaksiLangit", "versi": "v01", "tanggal": "20261124", "status": "TERBIT", "folder": "07_Aset-Merek", "sumber": "git:ea6958e:og-banner.png", "ket": "Banner pratinjau tautan 1200x630 (situs v78)." }
+  ]
+}

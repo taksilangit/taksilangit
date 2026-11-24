@@ -1,6 +1,6 @@
 # Daftar Induk Dokumen Taksi Langit
 
-**Kode:** TL-REG-001 · **Versi:** v01 · **Tanggal:** 2026-11-24 · **Paket:** TL-PKG-001 - Arsip Video Taksi Langit - 2026-11-24.zip
+**Kode:** TL-REG-001 · **Versi:** v02 · **Tanggal:** 2026-11-24 · **Paket:** TL-PKG-002 - Arsip Video Taksi Langit - 2026-11-24.zip
 
 ## Aturan penamaan
 
@@ -12,36 +12,41 @@ Contoh: `TL-VID-001 - Video Sehari Jadi Driver Taksi Bandara (VO Sehari-hari) - 
 - **vNN** naik setiap isi berubah (v01, v02, …). Versi lama tidak dihapus, statusnya saja yang berubah.
 - **Judul** = nama dokumen yang mudah dibaca (boleh berspasi, tanpa karakter \ / : * ? " < > |).
 - **YYYY-MM-DD** = tanggal versi itu disahkan.
-- **Status:** **TERBIT**: Sudah dipublikasikan ke publik; **FINAL**: Disetujui/siap pakai, belum dipublikasikan; **ACUAN**: Dokumen acuan internal (pedoman, naskah kerja, aset merek).
+- **Status:** **TERBIT**: Sudah dipublikasikan ke publik; **FINAL**: Disetujui/siap pakai, belum dipublikasikan; **ACUAN**: Dokumen acuan internal (pedoman, naskah kerja, aset merek); **DIGANTI**: Sudah digantikan versi yang lebih baru; disimpan sebagai arsip.
 
 ## Daftar dokumen
 
 | No | Kode | Judul | Versi | Status | Jenis | Nama file | Folder | Ukuran | Keterangan |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | TL-VID-001 | Video Sehari Jadi Driver Taksi Bandara (Versi Instagram) | v01 | TERBIT | Video | TL-VID-001 - Video Sehari Jadi Driver Taksi Bandara (Versi Instagram) - v01 - 2026-11-24.mp4 | 01_Video | 5.5 MB | Video animasi 9:16, 27 dtk, VO formal (ElevenLabs Chris) + efek suara + sound logo. Tayang di Instagram @taksi.langit 24 Nov 2026 (media id 18121528361029552). |
-| 2 | TL-VID-001 | Video Sehari Jadi Driver Taksi Bandara (VO Sehari-hari) | v02 | FINAL | Video | TL-VID-001 - Video Sehari Jadi Driver Taksi Bandara (VO Sehari-hari) - v02 - 2026-11-24.mp4 | 01_Video | 6.2 MB | Video animasi 9:16, 31 dtk, VO bahasa sehari-hari + efek suara (pre-lap) + sound logo. Untuk YouTube/TikTok; belum dipublikasikan. |
-| 3 | TL-AUD-001 | Voice Over Sehari Jadi Driver Taksi Bandara | v02 | FINAL | Audio | TL-AUD-001 - Voice Over Sehari Jadi Driver Taksi Bandara - v02 - 2026-11-24.mp3 | 02_Audio | 743 KB | Voice over saja (tanpa efek/musik) untuk TL-VID-001 v02, -14 LUFS, waktunya sama dengan video. |
-| 4 | TL-AUD-002 | Sound Logo Taksi Langit | v01 | ACUAN | Audio | TL-AUD-002 - Sound Logo Taksi Langit - v01 - 2026-11-24.mp3 | 02_Audio | 31 KB | Sound logo resmi Taksi Langit (tiga nada naik C-E-G). Wajib di penutup setiap video. |
-| 5 | TL-SFX-001 | Efek Suara Pesawat Mendarat | v01 | ACUAN | Efek suara | TL-SFX-001 - Efek Suara Pesawat Mendarat - v01 - 2026-11-24.mp3 | 02_Audio/Efek-Suara | 65 KB | Pesawat mendarat. Sintesis sendiri, bebas lisensi. |
-| 6 | TL-SFX-002 | Efek Suara Suasana Subuh Pengendapan | v01 | ACUAN | Efek suara | TL-SFX-002 - Efek Suara Suasana Subuh Pengendapan - v01 - 2026-11-24.mp3 | 02_Audio/Efek-Suara | 113 KB | Suasana subuh pengendapan. |
-| 7 | TL-SFX-003 | Efek Suara Notifikasi Ponsel | v01 | ACUAN | Efek suara | TL-SFX-003 - Efek Suara Notifikasi Ponsel - v01 - 2026-11-24.mp3 | 02_Audio/Efek-Suara | 14 KB | Notifikasi ponsel dua nada. |
-| 8 | TL-SFX-004 | Efek Suara Mobil Listrik Lewat | v01 | ACUAN | Efek suara | TL-SFX-004 - Efek Suara Mobil Listrik Lewat - v01 - 2026-11-24.mp3 | 02_Audio/Efek-Suara | 39 KB | Desing motor listrik + ban. |
-| 9 | TL-SFX-005 | Efek Suara Jalan Tol | v01 | ACUAN | Efek suara | TL-SFX-005 - Efek Suara Jalan Tol - v01 - 2026-11-24.mp3 | 02_Audio/Efek-Suara | 113 KB | Deru jalan tol. |
-| 10 | TL-SFX-006 | Efek Suara Keramaian Kedatangan | v01 | ACUAN | Efek suara | TL-SFX-006 - Efek Suara Keramaian Kedatangan - v01 - 2026-11-24.mp3 | 02_Audio/Efek-Suara | 113 KB | Gumam keramaian kurb kedatangan. |
-| 11 | TL-SFX-007 | Efek Suara Klik | v01 | ACUAN | Efek suara | TL-SFX-007 - Efek Suara Klik - v01 - 2026-11-24.mp3 | 02_Audio/Efek-Suara | 2 KB | Klik pintu bagasi/colokan. |
-| 12 | TL-SFX-008 | Efek Suara Koper Masuk Bagasi | v01 | ACUAN | Efek suara | TL-SFX-008 - Efek Suara Koper Masuk Bagasi - v01 - 2026-11-24.mp3 | 02_Audio/Efek-Suara | 8 KB | Koper masuk bagasi. |
-| 13 | TL-SFX-009 | Efek Suara Transisi Whoosh | v01 | ACUAN | Efek suara | TL-SFX-009 - Efek Suara Transisi Whoosh - v01 - 2026-11-24.mp3 | 02_Audio/Efek-Suara | 12 KB | Transisi antar adegan. |
-| 14 | TL-SFX-010 | Efek Suara Pop Kartu Angka | v01 | ACUAN | Efek suara | TL-SFX-010 - Efek Suara Pop Kartu Angka - v01 - 2026-11-24.mp3 | 02_Audio/Efek-Suara | 5 KB | Kartu angka muncul. |
-| 15 | TL-SFX-011 | Efek Suara Pengisian Daya SPKLU | v01 | ACUAN | Efek suara | TL-SFX-011 - Efek Suara Pengisian Daya SPKLU - v01 - 2026-11-24.mp3 | 02_Audio/Efek-Suara | 65 KB | Dengung pengisian daya SPKLU. |
-| 16 | TL-SUB-001 | Subtitle Sehari Jadi Driver Taksi Bandara (Versi Instagram) | v01 | TERBIT | Subtitle | TL-SUB-001 - Subtitle Sehari Jadi Driver Taksi Bandara (Versi Instagram) - v01 - 2026-11-24.srt | 03_Subtitle | 1 KB | Subtitle untuk TL-VID-001 v01. |
-| 17 | TL-SUB-001 | Subtitle Sehari Jadi Driver Taksi Bandara (VO Sehari-hari) | v02 | FINAL | Subtitle | TL-SUB-001 - Subtitle Sehari Jadi Driver Taksi Bandara (VO Sehari-hari) - v02 - 2026-11-24.srt | 03_Subtitle | 1 KB | Subtitle untuk TL-VID-001 v02. |
-| 18 | TL-TXT-001 | Caption Media Sosial Sehari Jadi Driver Taksi Bandara | v01 | TERBIT | Naskah/caption | TL-TXT-001 - Caption Media Sosial Sehari Jadi Driver Taksi Bandara - v01 - 2026-11-24.md | 04_Naskah-Caption | 5 KB | Caption Instagram, Facebook, YouTube, TikTok + status posting. Salinan Google Docs ada di folder Drive 'Taksi Langit · Video'. |
-| 19 | TL-TXT-002 | Naskah Voice Over untuk Gemini | v01 | ACUAN | Naskah/caption | TL-TXT-002 - Naskah Voice Over untuk Gemini - v01 - 2026-11-24.md | 04_Naskah-Caption | 3 KB | Naskah + arahan gaya untuk membuat VO suara Indonesia asli di Google AI Studio. |
-| 20 | TL-PDM-001 | Pedoman Video Taksi Langit | v01 | ACUAN | Pedoman | TL-PDM-001 - Pedoman Video Taksi Langit - v01 - 2026-11-24.md | 05_Pedoman | 11 KB | Pedoman video: merek, format, zona aman, voice over, efek suara, musik, larangan. |
-| 21 | TL-IMG-001 | Cuplikan Adegan Sehari Jadi Driver (Versi Instagram) | v01 | TERBIT | Gambar | TL-IMG-001 - Cuplikan Adegan Sehari Jadi Driver (Versi Instagram) - v01 - 2026-11-24.jpg | 06_Gambar | 118 KB | Lembar cuplikan 7 adegan TL-VID-001 v01. |
-| 22 | TL-IMG-001 | Cuplikan Adegan Sehari Jadi Driver (VO Sehari-hari) | v02 | FINAL | Gambar | TL-IMG-001 - Cuplikan Adegan Sehari Jadi Driver (VO Sehari-hari) - v02 - 2026-11-24.jpg | 06_Gambar | 118 KB | Lembar cuplikan 7 adegan TL-VID-001 v02. |
-| 23 | TL-BRD-001 | Logo Taksi Langit | v01 | TERBIT | Aset merek | TL-BRD-001 - Logo Taksi Langit - v01 - 2026-11-24.svg | 07_Aset-Merek | 1 KB | Logo/ikon Taksi Langit, warna merek #2DCCD3 dan #FFCE00 (situs v78). |
-| 24 | TL-BRD-002 | Banner Pratinjau Tautan Taksi Langit | v01 | TERBIT | Aset merek | TL-BRD-002 - Banner Pratinjau Tautan Taksi Langit - v01 - 2026-11-24.png | 07_Aset-Merek | 495 KB | Banner pratinjau tautan 1200x630 (situs v78). |
+| 2 | TL-VID-001 | Video Sehari Jadi Driver Taksi Bandara (VO Sehari-hari) | v02 | DIGANTI | Video | TL-VID-001 - Video Sehari Jadi Driver Taksi Bandara (VO Sehari-hari) - v02 - 2026-11-24.mp4 | 01_Video | 6.2 MB | Video animasi 9:16, 31 dtk, VO bahasa sehari-hari + efek suara (pre-lap) + sound logo. Untuk YouTube/TikTok; belum dipublikasikan. |
+| 3 | TL-VID-001 | Video Sehari Jadi Driver Taksi Bandara (Kota Taksi Langit) | v03 | FINAL | Video | TL-VID-001 - Video Sehari Jadi Driver Taksi Bandara (Kota Taksi Langit) - v03 - 2026-11-24.mp4 | 01_Video | 5.9 MB | Sama dengan v02 (VO sehari-hari, efek suara, sound logo), latar memakai lokasi baku Kota Taksi Langit: satu cakrawala Jakarta dengan Monas, kecepatan jalan & rambu disatukan. Untuk YouTube/TikTok; belum dipublikasikan. |
+| 4 | TL-AUD-001 | Voice Over Sehari Jadi Driver Taksi Bandara | v02 | FINAL | Audio | TL-AUD-001 - Voice Over Sehari Jadi Driver Taksi Bandara - v02 - 2026-11-24.mp3 | 02_Audio | 743 KB | Voice over saja (tanpa efek/musik) untuk TL-VID-001 v02, -14 LUFS, waktunya sama dengan video. |
+| 5 | TL-AUD-002 | Sound Logo Taksi Langit | v01 | ACUAN | Audio | TL-AUD-002 - Sound Logo Taksi Langit - v01 - 2026-11-24.mp3 | 02_Audio | 31 KB | Sound logo resmi Taksi Langit (tiga nada naik C-E-G). Wajib di penutup setiap video. |
+| 6 | TL-SFX-001 | Efek Suara Pesawat Mendarat | v01 | ACUAN | Efek suara | TL-SFX-001 - Efek Suara Pesawat Mendarat - v01 - 2026-11-24.mp3 | 02_Audio/Efek-Suara | 65 KB | Pesawat mendarat. Sintesis sendiri, bebas lisensi. |
+| 7 | TL-SFX-002 | Efek Suara Suasana Subuh Pengendapan | v01 | ACUAN | Efek suara | TL-SFX-002 - Efek Suara Suasana Subuh Pengendapan - v01 - 2026-11-24.mp3 | 02_Audio/Efek-Suara | 113 KB | Suasana subuh pengendapan. |
+| 8 | TL-SFX-003 | Efek Suara Notifikasi Ponsel | v01 | ACUAN | Efek suara | TL-SFX-003 - Efek Suara Notifikasi Ponsel - v01 - 2026-11-24.mp3 | 02_Audio/Efek-Suara | 14 KB | Notifikasi ponsel dua nada. |
+| 9 | TL-SFX-004 | Efek Suara Mobil Listrik Lewat | v01 | ACUAN | Efek suara | TL-SFX-004 - Efek Suara Mobil Listrik Lewat - v01 - 2026-11-24.mp3 | 02_Audio/Efek-Suara | 39 KB | Desing motor listrik + ban. |
+| 10 | TL-SFX-005 | Efek Suara Jalan Tol | v01 | ACUAN | Efek suara | TL-SFX-005 - Efek Suara Jalan Tol - v01 - 2026-11-24.mp3 | 02_Audio/Efek-Suara | 113 KB | Deru jalan tol. |
+| 11 | TL-SFX-006 | Efek Suara Keramaian Kedatangan | v01 | ACUAN | Efek suara | TL-SFX-006 - Efek Suara Keramaian Kedatangan - v01 - 2026-11-24.mp3 | 02_Audio/Efek-Suara | 113 KB | Gumam keramaian kurb kedatangan. |
+| 12 | TL-SFX-007 | Efek Suara Klik | v01 | ACUAN | Efek suara | TL-SFX-007 - Efek Suara Klik - v01 - 2026-11-24.mp3 | 02_Audio/Efek-Suara | 2 KB | Klik pintu bagasi/colokan. |
+| 13 | TL-SFX-008 | Efek Suara Koper Masuk Bagasi | v01 | ACUAN | Efek suara | TL-SFX-008 - Efek Suara Koper Masuk Bagasi - v01 - 2026-11-24.mp3 | 02_Audio/Efek-Suara | 8 KB | Koper masuk bagasi. |
+| 14 | TL-SFX-009 | Efek Suara Transisi Whoosh | v01 | ACUAN | Efek suara | TL-SFX-009 - Efek Suara Transisi Whoosh - v01 - 2026-11-24.mp3 | 02_Audio/Efek-Suara | 12 KB | Transisi antar adegan. |
+| 15 | TL-SFX-010 | Efek Suara Pop Kartu Angka | v01 | ACUAN | Efek suara | TL-SFX-010 - Efek Suara Pop Kartu Angka - v01 - 2026-11-24.mp3 | 02_Audio/Efek-Suara | 5 KB | Kartu angka muncul. |
+| 16 | TL-SFX-011 | Efek Suara Pengisian Daya SPKLU | v01 | ACUAN | Efek suara | TL-SFX-011 - Efek Suara Pengisian Daya SPKLU - v01 - 2026-11-24.mp3 | 02_Audio/Efek-Suara | 65 KB | Dengung pengisian daya SPKLU. |
+| 17 | TL-SUB-001 | Subtitle Sehari Jadi Driver Taksi Bandara (Versi Instagram) | v01 | TERBIT | Subtitle | TL-SUB-001 - Subtitle Sehari Jadi Driver Taksi Bandara (Versi Instagram) - v01 - 2026-11-24.srt | 03_Subtitle | 1 KB | Subtitle untuk TL-VID-001 v01. |
+| 18 | TL-SUB-001 | Subtitle Sehari Jadi Driver Taksi Bandara (VO Sehari-hari) | v02 | FINAL | Subtitle | TL-SUB-001 - Subtitle Sehari Jadi Driver Taksi Bandara (VO Sehari-hari) - v02 - 2026-11-24.srt | 03_Subtitle | 1 KB | Subtitle untuk TL-VID-001 v02 dan v03 (VO sama). |
+| 19 | TL-TXT-001 | Caption Media Sosial Sehari Jadi Driver Taksi Bandara | v01 | TERBIT | Naskah/caption | TL-TXT-001 - Caption Media Sosial Sehari Jadi Driver Taksi Bandara - v01 - 2026-11-24.md | 04_Naskah-Caption | 5 KB | Caption Instagram, Facebook, YouTube, TikTok + status posting. Salinan Google Docs ada di folder Drive 'Taksi Langit · Video'. |
+| 20 | TL-TXT-002 | Naskah Voice Over untuk Gemini | v01 | ACUAN | Naskah/caption | TL-TXT-002 - Naskah Voice Over untuk Gemini - v01 - 2026-11-24.md | 04_Naskah-Caption | 3 KB | Naskah + arahan gaya untuk membuat VO suara Indonesia asli di Google AI Studio. |
+| 21 | TL-PDM-001 | Pedoman Video Taksi Langit | v01 | DIGANTI | Pedoman | TL-PDM-001 - Pedoman Video Taksi Langit - v01 - 2026-11-24.md | 05_Pedoman | 11 KB | Pedoman video: merek, format, zona aman, voice over, efek suara, musik, larangan. |
+| 22 | TL-PDM-001 | Pedoman Video Taksi Langit | v02 | ACUAN | Pedoman | TL-PDM-001 - Pedoman Video Taksi Langit - v02 - 2026-11-24.md | 05_Pedoman | 12 KB | v01 + bagian Kota Taksi Langit (kode lokasi, aturan latar, kamera, titik, satu Jakarta). |
+| 23 | TL-IMG-001 | Cuplikan Adegan Sehari Jadi Driver (Versi Instagram) | v01 | TERBIT | Gambar | TL-IMG-001 - Cuplikan Adegan Sehari Jadi Driver (Versi Instagram) - v01 - 2026-11-24.jpg | 06_Gambar | 118 KB | Lembar cuplikan 7 adegan TL-VID-001 v01. |
+| 24 | TL-IMG-001 | Cuplikan Adegan Sehari Jadi Driver (VO Sehari-hari) | v02 | DIGANTI | Gambar | TL-IMG-001 - Cuplikan Adegan Sehari Jadi Driver (VO Sehari-hari) - v02 - 2026-11-24.jpg | 06_Gambar | 118 KB | Lembar cuplikan 7 adegan TL-VID-001 v02. |
+| 25 | TL-IMG-001 | Cuplikan Adegan Sehari Jadi Driver (Kota Taksi Langit) | v03 | FINAL | Gambar | TL-IMG-001 - Cuplikan Adegan Sehari Jadi Driver (Kota Taksi Langit) - v03 - 2026-11-24.jpg | 06_Gambar | 114 KB | Lembar cuplikan 7 adegan TL-VID-001 v03. |
+| 26 | TL-IMG-002 | Peta Kota Taksi Langit | v01 | ACUAN | Gambar | TL-IMG-002 - Peta Kota Taksi Langit - v01 - 2026-11-24.png | 06_Gambar | 188 KB | Peta dunia cerita: bandara (LOK-01..04, 08), tol (LOK-05), Jakarta (LOK-06, 07, 09). |
+| 27 | TL-IMG-003 | Lembar Referensi Lokasi Kota Taksi Langit | v01 | ACUAN | Gambar | TL-IMG-003 - Lembar Referensi Lokasi Kota Taksi Langit - v01 - 2026-11-24.jpg | 06_Gambar | 386 KB | Gambar baku LOK-01..07 dengan cahaya tetapnya. Acuan agar tempat yang sama selalu identik. |
+| 28 | TL-BRD-001 | Logo Taksi Langit | v01 | TERBIT | Aset merek | TL-BRD-001 - Logo Taksi Langit - v01 - 2026-11-24.svg | 07_Aset-Merek | 1 KB | Logo/ikon Taksi Langit, warna merek #2DCCD3 dan #FFCE00 (situs v78). |
+| 29 | TL-BRD-002 | Banner Pratinjau Tautan Taksi Langit | v01 | TERBIT | Aset merek | TL-BRD-002 - Banner Pratinjau Tautan Taksi Langit - v01 - 2026-11-24.png | 07_Aset-Merek | 495 KB | Banner pratinjau tautan 1200x630 (situs v78). |
 
 ## Sidik file (SHA-256)
 
@@ -51,6 +56,7 @@ Untuk memastikan file tidak berubah/rusak setelah diunduh atau dipindahkan.
 |---|---|
 | TL-VID-001 - Video Sehari Jadi Driver Taksi Bandara (Versi Instagram) - v01 - 2026-11-24.mp4 | `6d16d56499c41e39ecebd1430825285ce12acfc30fb46c09045a1729ff516894` |
 | TL-VID-001 - Video Sehari Jadi Driver Taksi Bandara (VO Sehari-hari) - v02 - 2026-11-24.mp4 | `8d6a16f609cc81eef6aae40fdf31537b477dc3ddeaf803423fbd33dcc2d897b6` |
+| TL-VID-001 - Video Sehari Jadi Driver Taksi Bandara (Kota Taksi Langit) - v03 - 2026-11-24.mp4 | `ac970c3f458fbe88167a81d082e698c99fb4d387f5bc18236c4d68a80398b8e6` |
 | TL-AUD-001 - Voice Over Sehari Jadi Driver Taksi Bandara - v02 - 2026-11-24.mp3 | `d2828a20c977ca1e7411fe9775bb4b2cb56cd576be2567a443a049004ed75f31` |
 | TL-AUD-002 - Sound Logo Taksi Langit - v01 - 2026-11-24.mp3 | `2f410f87745f69e6fa0115792e4c51cbba7478647d3013e0388d2a2ac753d341` |
 | TL-SFX-001 - Efek Suara Pesawat Mendarat - v01 - 2026-11-24.mp3 | `44750f063316026379a35950a3e3289e3bdbea0f1afede6138f7029205572727` |
@@ -69,15 +75,19 @@ Untuk memastikan file tidak berubah/rusak setelah diunduh atau dipindahkan.
 | TL-TXT-001 - Caption Media Sosial Sehari Jadi Driver Taksi Bandara - v01 - 2026-11-24.md | `4602837e5a1446c0d15af9b2d914e2d8897221999187b275c246e534a12178d1` |
 | TL-TXT-002 - Naskah Voice Over untuk Gemini - v01 - 2026-11-24.md | `226a8a7ef2b000f9e25e2133274d291acdfcdb01a92b2f99592cbc6b55cc4d1b` |
 | TL-PDM-001 - Pedoman Video Taksi Langit - v01 - 2026-11-24.md | `2211be83691561750c17c96dff905053118f3d41dcbe6ade806a58beda7a1135` |
+| TL-PDM-001 - Pedoman Video Taksi Langit - v02 - 2026-11-24.md | `11273fcc9f76808b3bffedb61bbf5c495bbe165a0923bb6574aa1ecb9e019a19` |
 | TL-IMG-001 - Cuplikan Adegan Sehari Jadi Driver (Versi Instagram) - v01 - 2026-11-24.jpg | `ec087f06f8a621790e2ebf058f4e15dbeaee4f13c706d0dbf6225b41514af75a` |
 | TL-IMG-001 - Cuplikan Adegan Sehari Jadi Driver (VO Sehari-hari) - v02 - 2026-11-24.jpg | `12460a9d38b3068e15f6a2031a71abd1a09d25b86d0e7f09069de1d31857c60f` |
+| TL-IMG-001 - Cuplikan Adegan Sehari Jadi Driver (Kota Taksi Langit) - v03 - 2026-11-24.jpg | `dca2c59c2c6461fde694e9a1c7779c392cfad3067904ed261d71c9a6925783aa` |
+| TL-IMG-002 - Peta Kota Taksi Langit - v01 - 2026-11-24.png | `9c0956ebb04a8709e72f03c2a69652d6d2fddaa2c2b00414f2a3349c7b44f407` |
+| TL-IMG-003 - Lembar Referensi Lokasi Kota Taksi Langit - v01 - 2026-11-24.jpg | `4ce6cfe1860f050d662a26e64a55aaed8a4f20e34c616f226fc4b70c37304275` |
 | TL-BRD-001 - Logo Taksi Langit - v01 - 2026-11-24.svg | `59f295272b4696d0ce60268d687bce2dbff248c96085118bced109d9c69a0a0f` |
 | TL-BRD-002 - Banner Pratinjau Tautan Taksi Langit - v01 - 2026-11-24.png | `58b7e24aa173eb4b886bc444e051c2dd1a5af79eebe2f27f77ddf1c21ed376a8` |
 
 ## Mengunggah ke Google Drive
 
-1. Ekstrak `TL-PKG-001 - Arsip Video Taksi Langit - 2026-11-24.zip`.
-2. Di Google Drive, buka folder **Taksi Langit · Video** (atau buat folder baru), lalu **+ → Upload folder** dan pilih folder `TL-PKG-001 - Arsip Video Taksi Langit - 2026-11-24`.
+1. Ekstrak `TL-PKG-002 - Arsip Video Taksi Langit - 2026-11-24.zip`.
+2. Di Google Drive, buka folder **Taksi Langit · Video** (atau buat folder baru), lalu **+ → Upload folder** dan pilih folder `TL-PKG-002 - Arsip Video Taksi Langit - 2026-11-24`.
 3. Struktur subfolder (00_…07_) ikut terunggah apa adanya. Jangan ganti nama file; kodenya dipakai untuk menelusuri versi.
 
 _Dibuat otomatis oleh `tools/paket-dokumen.cjs` dari `dokumen-kontrol/daftar.json`. Sumber setiap file dikunci ke commit git._

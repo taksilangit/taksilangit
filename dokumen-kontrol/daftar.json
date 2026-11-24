@@ -1,15 +1,17 @@
 {
   "_catatan": "Daftar Induk Dokumen Taksi Langit. Setiap file final punya kode tetap dan judul yang mudah dibaca; versi naik (v01, v02, ...) saat isinya berubah. Sumber 'git:<commit>:<path>' dikunci ke commit agar isi file selalu sama. Paket dibuat oleh tools/paket-dokumen.cjs.",
   "paket": {
-    "kode": "TL-PKG-001",
+    "kode": "TL-PKG-002",
     "nama": "ArsipVideoTaksiLangit",
+    "judul": "Arsip Video Taksi Langit",
     "tanggal": "20261124",
-    "judul": "Arsip Video Taksi Langit"
+    "versiDaftar": "v02"
   },
   "status": {
     "TERBIT": "Sudah dipublikasikan ke publik",
     "FINAL": "Disetujui/siap pakai, belum dipublikasikan",
-    "ACUAN": "Dokumen acuan internal (pedoman, naskah kerja, aset merek)"
+    "ACUAN": "Dokumen acuan internal (pedoman, naskah kerja, aset merek)",
+    "DIGANTI": "Sudah digantikan versi yang lebih baru; disimpan sebagai arsip"
   },
   "dokumen": [
     {
@@ -28,11 +30,22 @@
       "nama": "SehariDriverBandara",
       "versi": "v02",
       "tanggal": "20261124",
-      "status": "FINAL",
+      "status": "DIGANTI",
       "folder": "01_Video",
       "sumber": "git:17984c6:video-kit/contoh/sehari-driver.mp4",
       "ket": "Video animasi 9:16, 31 dtk, VO bahasa sehari-hari + efek suara (pre-lap) + sound logo. Untuk YouTube/TikTok; belum dipublikasikan.",
       "judul": "Video Sehari Jadi Driver Taksi Bandara (VO Sehari-hari)"
+    },
+    {
+      "kode": "TL-VID-001",
+      "nama": "SehariDriverBandara",
+      "judul": "Video Sehari Jadi Driver Taksi Bandara (Kota Taksi Langit)",
+      "versi": "v03",
+      "tanggal": "20261124",
+      "status": "FINAL",
+      "folder": "01_Video",
+      "sumber": "git:424c7dc:video-kit/contoh/sehari-driver.mp4",
+      "ket": "Sama dengan v02 (VO sehari-hari, efek suara, sound logo), latar memakai lokasi baku Kota Taksi Langit: satu cakrawala Jakarta dengan Monas, kecepatan jalan & rambu disatukan. Untuk YouTube/TikTok; belum dipublikasikan."
     },
     {
       "kode": "TL-AUD-001",
@@ -196,7 +209,7 @@
       "status": "FINAL",
       "folder": "03_Subtitle",
       "sumber": "git:17984c6:video-kit/contoh/sehari-driver.srt",
-      "ket": "Subtitle untuk TL-VID-001 v02.",
+      "ket": "Subtitle untuk TL-VID-001 v02 dan v03 (VO sama).",
       "judul": "Subtitle Sehari Jadi Driver Taksi Bandara (VO Sehari-hari)"
     },
     {
@@ -226,11 +239,22 @@
       "nama": "PedomanVideoTaksiLangit",
       "versi": "v01",
       "tanggal": "20261124",
-      "status": "ACUAN",
+      "status": "DIGANTI",
       "folder": "05_Pedoman",
       "sumber": "git:17984c6:video-kit/VIDEO.md",
       "ket": "Pedoman video: merek, format, zona aman, voice over, efek suara, musik, larangan.",
       "judul": "Pedoman Video Taksi Langit"
+    },
+    {
+      "kode": "TL-PDM-001",
+      "nama": "PedomanVideoTaksiLangit",
+      "judul": "Pedoman Video Taksi Langit",
+      "versi": "v02",
+      "tanggal": "20261124",
+      "status": "ACUAN",
+      "folder": "05_Pedoman",
+      "sumber": "git:424c7dc:video-kit/VIDEO.md",
+      "ket": "v01 + bagian Kota Taksi Langit (kode lokasi, aturan latar, kamera, titik, satu Jakarta)."
     },
     {
       "kode": "TL-IMG-001",
@@ -248,11 +272,44 @@
       "nama": "Cuplikan-SehariDriverBandara",
       "versi": "v02",
       "tanggal": "20261124",
-      "status": "FINAL",
+      "status": "DIGANTI",
       "folder": "06_Gambar",
       "sumber": "git:17984c6:video-kit/contoh/sehari-driver-cuplikan.jpg",
       "ket": "Lembar cuplikan 7 adegan TL-VID-001 v02.",
       "judul": "Cuplikan Adegan Sehari Jadi Driver (VO Sehari-hari)"
+    },
+    {
+      "kode": "TL-IMG-001",
+      "nama": "Cuplikan-SehariDriverBandara",
+      "judul": "Cuplikan Adegan Sehari Jadi Driver (Kota Taksi Langit)",
+      "versi": "v03",
+      "tanggal": "20261124",
+      "status": "FINAL",
+      "folder": "06_Gambar",
+      "sumber": "git:424c7dc:video-kit/contoh/sehari-driver-cuplikan.jpg",
+      "ket": "Lembar cuplikan 7 adegan TL-VID-001 v03."
+    },
+    {
+      "kode": "TL-IMG-002",
+      "nama": "PetaKotaTaksiLangit",
+      "judul": "Peta Kota Taksi Langit",
+      "versi": "v01",
+      "tanggal": "20261124",
+      "status": "ACUAN",
+      "folder": "06_Gambar",
+      "sumber": "git:424c7dc:video-kit/kota/peta-kota.png",
+      "ket": "Peta dunia cerita: bandara (LOK-01..04, 08), tol (LOK-05), Jakarta (LOK-06, 07, 09)."
+    },
+    {
+      "kode": "TL-IMG-003",
+      "nama": "LembarReferensiLokasi",
+      "judul": "Lembar Referensi Lokasi Kota Taksi Langit",
+      "versi": "v01",
+      "tanggal": "20261124",
+      "status": "ACUAN",
+      "folder": "06_Gambar",
+      "sumber": "git:424c7dc:video-kit/kota/lembar-referensi-lokasi.jpg",
+      "ket": "Gambar baku LOK-01..07 dengan cahaya tetapnya. Acuan agar tempat yang sama selalu identik."
     },
     {
       "kode": "TL-BRD-001",

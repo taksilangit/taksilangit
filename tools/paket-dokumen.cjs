@@ -26,10 +26,10 @@ for (const d of D.dokumen) {
   rows.push({ ...d, file, jenis: JENIS[d.kode.split('-')[1]] || '', ukuran: buf.length, sha256: crypto.createHash('sha256').update(buf).digest('hex') });
 }
 const kb = n => n >= 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB';
-const regFile = `TL-REG-001 - Daftar Induk Dokumen Taksi Langit - v01 - ${tgl(P.tanggal)}`;
+const VD = P.versiDaftar || 'v01', regFile = `TL-REG-001 - Daftar Induk Dokumen Taksi Langit - ${VD} - ${tgl(P.tanggal)}`;
 const md = [
   `# Daftar Induk Dokumen Taksi Langit`, '',
-  `**Kode:** TL-REG-001 · **Versi:** v01 · **Tanggal:** ${tgl(P.tanggal)} · **Paket:** ${pkgName}.zip`, '',
+  `**Kode:** TL-REG-001 · **Versi:** ${VD} · **Tanggal:** ${tgl(P.tanggal)} · **Paket:** ${pkgName}.zip`, '',
   '## Aturan penamaan', '',
   '`<KODE> - <Judul> - <vNN> - <YYYY-MM-DD>.<ext>`', '',
   'Contoh: `TL-VID-001 - Video Sehari Jadi Driver Taksi Bandara (VO Sehari-hari) - v02 - 2026-11-24.mp4`', '',

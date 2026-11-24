@@ -3,6 +3,9 @@
    Pakai:  node tools/voiceover.cjs sehari-driver            buat/ambil VO, cek durasi
            node tools/voiceover.cjs sehari-driver --fit      sekaligus panjangkan durasi adegan di naskah bila VO lebih panjang
            node tools/voiceover.cjs sehari-driver --dummy    uji jalur audio tanpa ElevenLabs (suara robot, BUKAN untuk diunggah)
+           node tools/voiceover.cjs sehari-driver --impor <file|folder> --fit
+                pakai rekaman/hasil TTS dari luar (mis. Google AI Studio/Gemini, atau suara sendiri):
+                satu file dipotong otomatis di jeda-jeda terpanjang, atau folder berisi satu file per baris (urut nama)
            node tools/voiceover.cjs sehari-driver --ekspor   + simpan trek VO saja (tanpa video/efek) ke video-kit/contoh/<id>-vo.mp3
    Butuh:  voiceId di video-kit/suara.json; API key ElevenLabs tersimpan di pengaturan lingkungan
            (proxy yang menyisipkannya; skrip ini tidak pernah membaca nilai kunci).
@@ -108,6 +111,26 @@ function checkManifest(id) {
   return { ok: true, manifest: m };
 }
 
+/* Impor VO dari luar: kembalikan daftar file mentah, satu per baris VO */
+function imporKlip(src, n, id) {
+  const AUD = /\.(wav|mp3|m4a|aac|ogg|opus|flac|webm)$/i;
+  const dir = path.join(CACHE, 'impor-' + id); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+  if (fs.statSync(src).isDirectory()) {
+    const files = fs.readdirSync(src).filter(f => AUD.test(f)).sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
+    if (files.length !== n) throw new Error(`folder berisi ${files.length} file audio, naskah punya ${n} baris VO`);
+    return files.map((f, i) => { const o = path.join(dir, `${i + 1}.mp3`); execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', path.join(src, f), '-ac', '1', '-ar', '48000', '-b:a', '192k', o]); return o; });
+  }
+  /* satu file: cari jeda, potong di (n-1) jeda terpanjang */
+  const total = probe(src);
+  const sd = require('child_process').spawnSync('ffmpeg', ['-hide_banner', '-i', src, '-af', 'silencedetect=n=-40dB:d=0.35', '-f', 'null', '-']).stderr.toString();
+  const st = [...sd.matchAll(/silence_start: ([\d.]+)/g)].map(m => +m[1]), en = [...sd.matchAll(/silence_end: ([\d.]+)/g)].map(m => +m[1]);
+  const gaps = st.map((a, i) => ({ a, b: en[i] ?? total })).filter(g => g.a > 0.2 && g.b < total - 0.2);
+  if (gaps.length < n - 1) throw new Error(`hanya ketemu ${gaps.length} jeda; butuh ${n - 1}. Minta jeda ±1 detik antarbaris, atau kirim ${n} file terpisah.`);
+  const cuts = gaps.sort((x, y) => (y.b - y.a) - (x.b - x.a)).slice(0, n - 1).sort((x, y) => x.a - y.a).map(g => (g.a + g.b) / 2);
+  const edges = [0, ...cuts, total];
+  return edges.slice(0, -1).map((a, i) => { const o = path.join(dir, `${i + 1}.mp3`); execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', src, '-ss', a.toFixed(3), '-to', edges[i + 1].toFixed(3), '-ac', '1', '-ar', '48000', '-b:a', '192k', o]); return o; });
+}
+
 function main() {
   const args = process.argv.slice(2), id = (args.find(a => !a.startsWith('--')) || 'sehari-driver').replace(/[^a-z0-9-]/gi, '');
   const FIT = args.includes('--fit'), DUMMY = args.includes('--dummy'), suara = readSuara();
@@ -116,12 +139,15 @@ function main() {
   fs.mkdirSync(CACHE, { recursive: true });
   const items = []; let changed = false, chars = 0;
   const lines = naskah.adegan.map(a => (a.vo ? ucapan(naskah, a) : ''));
+  const iImp = process.argv.indexOf('--impor'), imported = iImp > 0 ? imporKlip(path.resolve(process.argv[iImp + 1]), lines.filter(Boolean).length, id) : null;
+  let impIdx = 0;
   for (const [i, a] of naskah.adegan.entries()) {
     if (!a.vo) { items.push(null); continue; }
     /* konteks: kalimat sebelum & sesudah, supaya intonasi menyambung seperti satu cerita */
     const text = lines[i], ctx = { prev: lines.slice(0, i).filter(Boolean).slice(-2).join(' '), next: lines.slice(i + 1).find(Boolean) || '' };
-    const file = path.join(CACHE, clipHash(suara, DUMMY, text + '|' + ctx.prev + '|' + ctx.next) + '.mp3');
-    if (!fs.existsSync(file)) { tts(suara, DUMMY, text, file, ctx); chars += text.length; console.log(`  ♪ ${i + 1}. ${a.jenis}: "${text}"`); }
+    let file = path.join(CACHE, clipHash(suara, DUMMY, text + '|' + ctx.prev + '|' + ctx.next) + '.mp3');
+    if (imported) { const src = imported[impIdx++]; file = path.join(CACHE, 'impor-' + crypto.createHash('sha1').update(fs.readFileSync(src)).digest('hex').slice(0, 16) + '.mp3'); if (!fs.existsSync(file)) fs.copyFileSync(src, file); }
+    else if (!fs.existsSync(file)) { tts(suara, DUMMY, text, file, ctx); chars += text.length; console.log(`  ♪ ${i + 1}. ${a.jenis}: "${text}"`); }
     const clean = rapikan(file), dur = probe(clean), need = Math.ceil((T.audio.voDelay + dur + T.audio.voTail) * 10) / 10;
     if (need > a.durasi) {
       if (FIT) { console.log(`  ↔ ${i + 1}. ${a.jenis}: durasi ${a.durasi}s → ${need}s (VO ${dur.toFixed(2)}s)`); a.durasi = need; changed = true; }
@@ -130,7 +156,7 @@ function main() {
     items.push({ adegan: i, jenis: a.jenis, text, file: path.relative(ROOT, clean), dur });
   }
   if (changed) { fs.writeFileSync(naskahPath(id), JSON.stringify(naskah, null, 2) + '\n'); console.log('✓ durasi adegan diperbarui di video-kit/videos/' + id + '.json'); }
-  fs.writeFileSync(path.join(CACHE, id + '.json'), JSON.stringify({ id, dummy: DUMMY, voiceId: DUMMY ? null : suara.voiceId, model: suara.model, items }, null, 2));
+  fs.writeFileSync(path.join(CACHE, id + '.json'), JSON.stringify({ id, dummy: DUMMY, sumber: imported ? 'impor' : (suara.penyedia || 'elevenlabs'), voiceId: DUMMY || imported ? null : suara.voiceId, model: suara.model, items }, null, 2));
   if (process.argv.includes('--ekspor')) {
     /* trek VO saja: waktu sama persis dengan video (adegan bertumpuk T.motion.overlap), olah studio, -14 LUFS */
     let st = 0; const starts = naskah.adegan.map(a => { const s0 = st; st += a.durasi - T.motion.overlap; return s0; });

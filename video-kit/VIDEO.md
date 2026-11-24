@@ -127,6 +127,12 @@ node tools/render-video.cjs <video>            # video + VO + .srt, diperiksa
 
 `node tools/voiceover.cjs <video> --dummy` menguji jalur audio dengan suara robot tanpa memakai kredit ElevenLabs. Hasilnya diberi nama `-UJI-suara-robot` dan tidak untuk diunggah.
 
+### Suara yang dipakai sekarang & lisensi
+
+- **Saat ini:** suara bawaan ElevenLabs **Chris** (model multibahasa, mengucapkan bahasa Indonesia; aksennya bisa terdengar sedikit asing). Dipilih setelah uji transkripsi ulang 5 suara: semua terbaca sempurna, tempo Chris paling pas.
+- **Akun ElevenLabs masih paket gratis:** tidak berlisensi untuk konten yang dimonetisasi, dan **wajib mencantumkan ElevenLabs** (misalnya "Suara: ElevenLabs" di keterangan unggahan).
+- **Rencana:** setelah naik ke paket Starter, ganti `voiceId` di `suara.json` menjadi `X8n8hOy3e8VLQnHTUcc5` (**Bram**, suara Indonesia asli dari Voice Library, sudah ditambahkan ke akun), lalu jalankan ulang `voiceover.cjs --fit` dan `render-video.cjs`.
+
 ## Musik
 
 `suara.json` → `musik`: path file musik berlisensi (opsional). Jika diisi, musik diputar berulang di −20 dB dan otomatis mengecil saat VO berbicara. Jika kosong (bawaan), tambahkan lagu dari pustaka musik TikTok/Instagram saat mengunggah. Jangan memasukkan lagu trending ke dalam file.

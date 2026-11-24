@@ -21,7 +21,7 @@
     },
     {
       "jenis": "pengendapan",
-      "durasi": 3.8,
+      "durasi": 4.3,
       "label": "PENGENDAPAN TAKSI",
       "judul": "Antre dulu, sabar dulu.",
       "sub": "Median tunggu {queueMin} menit",
@@ -45,7 +45,7 @@
       "label": "KEDATANGAN · TERMINAL 3",
       "judul": "Sambut tamu,",
       "judul2": "bantu bagasi.",
-      "vo": "Sambut tamu dengan senyum, bantu angkat bagasinya."
+      "vo": "Sambut tamu, bantu bagasinya."
     },
     {
       "jenis": "tol",
@@ -55,11 +55,11 @@
       "judul2": "0 g emisi knalpot.",
       "rambu": "JAKARTA ↑",
       "rambu2": "Tol Bandara",
-      "vo": "Masuk tol, kabin senyap, tanpa asap knalpot."
+      "vo": "Masuk tol. Kabin senyap, tanpa asap knalpot."
     },
     {
       "jenis": "rekamJejak",
-      "durasi": 3.6,
+      "durasi": 6,
       "label": "REKAM JEJAK NYATA",
       "judul": "Bukan janji, ini catatan.",
       "angka": [
@@ -69,11 +69,11 @@
         "co2Ton"
       ],
       "penutup": "{nama} · {peran}",
-      "vo": "Sudah {trips} perjalanan, dan {safeDays} hari tanpa pelanggaran."
+      "vo": "{trips} perjalanan. {safeDays} hari tanpa pelanggaran."
     },
     {
       "jenis": "spklu",
-      "durasi": 3.4,
+      "durasi": 3.6,
       "kalimat": "Isi daya, lalu kembali antre.",
       "ajakan": "Turun pesawat? Naik taksi listrik.",
       "situs": "taksilangit.my.id",

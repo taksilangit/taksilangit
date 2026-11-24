@@ -23,7 +23,8 @@ const naskahPath = id => path.join(KIT, 'videos', id + '.json');
 function ucapan(naskah, a) {
   const v = { ...naskah.driver, ...naskah.unit, ...a };
   for (const k in D) v[k] = typeof D[k] === 'number' ? K.terbilang(D[k], DEC[k] || 0) : K.ucapAngka(D[k]);
-  return K.ucapAngka(K.fill(a.vo, v)).replace(/\s+/g, ' ').trim();
+  const out = K.ucapAngka(K.fill(a.vo, v)).replace(/\s+/g, ' ').trim();
+  return out.replace(/(^|[.!?]\s+)([a-z])/g, (m, p, c) => p + c.toUpperCase());
 }
 /* teks tertulis (untuk subtitle .srt): angka tetap angka */
 function tulisan(naskah, a) {

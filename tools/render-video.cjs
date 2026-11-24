@@ -77,7 +77,7 @@ const server = http.createServer((req, res) => {
       for (const it of clips) { const [st, d] = info.starts[it.adegan]; if (A.voDelay + it.dur + A.voTail > d) (m.dummy ? warns : errors).push(`VO adegan ${it.adegan + 1} (${it.dur.toFixed(2)}s) tidak muat di ${d}s. Jalankan: node tools/voiceover.cjs ${id} --fit`); }
       const suara = JSON.parse(fs.readFileSync(path.join(ROOT, 'video-kit/suara.json'), 'utf8'));
       const ins = ['-i', silent], f = [];
-      clips.forEach((it, k) => { ins.push('-i', path.join(ROOT, it.file)); f.push(`[${k + 1}:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${Math.round((info.starts[it.adegan][0] + A.voDelay) * 1000)}:all=1[v${k}]`); });
+      clips.forEach((it, k) => { ins.push('-i', path.join(ROOT, it.file)); f.push(`[${k + 1}:a]aresample=48000,aformat=channel_layouts=stereo,${A.voChain},adelay=${Math.round((info.starts[it.adegan][0] + A.voDelay) * 1000)}:all=1[v${k}]`); });
       f.push(`${clips.map((_, k) => `[v${k}]`).join('')}amix=inputs=${clips.length}:normalize=0:dropout_transition=0[vo]`);
       let mix = '[vo]';
       if (suara.musik) {

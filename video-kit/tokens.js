@@ -44,6 +44,9 @@
       loudness: -14,       // LUFS terintegrasi (standar TikTok/Reels/Shorts)
       truePeak: -1.5,      // dBTP
       musicDb: -20,        // musik latar saat tidak ada VO
+      /* Rantai olah VO ala studio: buang dengung <80 Hz, kurangi lumpur 300 Hz, tambah kejernihan 3 kHz,
+         kurangi desis s, kompresi halus. Diterapkan ke setiap klip sebelum dicampur. */
+      voChain: 'highpass=f=80,equalizer=f=300:t=q:w=1.2:g=-2,equalizer=f=3200:t=q:w=1.5:g=2.5,deesser=i=0.4,acompressor=threshold=0.1:ratio=3:attack=8:release=120:makeup=2',
       duck: { threshold: 0.03, ratio: 8, attack: 20, release: 350 }
     }),
     disclaimer: 'Konten pribadi mitra · bukan akun resmi Green SM'

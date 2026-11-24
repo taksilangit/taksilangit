@@ -1,0 +1,105 @@
+# Pedoman Video Taksi Langit
+
+Semua video animasi Taksi Langit dibuat dari kit ini supaya tampilannya selalu sama.
+**Aturan utama: jangan menggambar ulang, jangan mengetik ulang angka.** Pakai token, aset, adegan, dan data yang sudah ada.
+
+## Isi kit
+
+| File | Isi | Siapa yang mengubah |
+|---|---|---|
+| `tokens.js` | Warna, huruf, ukuran teks, zona aman, gerak, cahaya per lokasi, seragam driver | Hanya jika merek berubah |
+| `core.js` | Easing, teks keterangan, label kuning, pemeriksa zona aman | Jarang |
+| `assets.js` | VF e34, driver, penumpang, pesawat, Terminal 3, Kalayang, menara ATC, papan antrean, rambu, SPKLU, logo | Saat menambah atau memperbaiki gambar |
+| `scenes.js` | Pustaka adegan (`mendarat`, `pengendapan`, `keTerminal`, `kedatangan`, `tol`, `rekamJejak`, `spklu`) dan daftar kartu angka | Saat menambah adegan |
+| `data.js` | Angka nyata dari situs. **Dibuat otomatis**, jangan diedit | `tools/sync-video-data.cjs` |
+| `videos/*.json` | Naskah tiap video: urutan adegan + teks | Setiap video baru |
+| `player.html` | Pemutar, editor teks, dan perekam untuk semua video | Jarang |
+
+## Membuat video baru
+
+1. Salin `videos/sehari-driver.json` menjadi `videos/<nama-video>.json` dan ubah `id`.
+2. Susun `adegan` dari pustaka. Isi teksnya. Angka **selalu** lewat placeholder, misalnya `{queueMin}`, `{trips}`, `{co2Ton}`.
+3. Buka `/video-kit/player.html?v=<nama-video>` untuk melihat hasilnya.
+4. Perbarui data dan render:
+   ```
+   node tools/sync-video-data.cjs
+   node tools/render-video.cjs <nama-video>
+   ```
+   Hasil: `video-kit/contoh/<nama-video>.mp4` dan `<nama-video>-cuplikan.jpg`. Lihat cuplikannya sebelum mengunggah.
+5. Commit naskah JSON (dan MP4 jika ingin disimpan).
+
+Alat render **gagal** jika data usang, jenis adegan tidak dikenal, durasi adegan di bawah minimum, atau ada teks keterangan di luar zona aman. Alat itu juga **memperingatkan** jika naskah berisi angka yang diketik manual.
+
+## Merek
+
+| Peran | Nilai |
+|---|---|
+| Cyan utama (bodi mobil, aksen) | `#2DCCD3` |
+| Kuning (label, tombol, logo) | `#FFCE00` |
+| Teks di atas cyan | `#06323A` |
+| Teks di atas kuning | `#1B1500` |
+| Latar logo | `#0B1F29` |
+
+Warna lain hanya boleh dari `tokens.js`. Jangan menulis kode warna langsung di naskah atau adegan baru.
+
+## Format
+
+- 1080×1920 (9:16), 30 fps, 15–30 detik.
+- **Zona aman teks keterangan:** atas 140 px, bawah 320 px, kiri 60 px, kanan 120 px. Area bawah dan kanan tertutup tombol dan caption TikTok/Reels/Shorts. Teks keterangan otomatis dipusatkan di tengah zona aman (x = 510), bukan di tengah kanvas.
+- Tulisan yang menjadi bagian gambar (rambu, papan antrean, bodi mobil) boleh di mana saja.
+
+## Struktur
+
+1. **Pembuka ≤ 3,6 detik**: label kuning + judul dua baris (putih, lalu cyan).
+2. **Cerita**: lokasi nyata, urut sesuai alur kerja.
+3. **Angka nyata**: adegan `rekamJejak`, maksimal 4 kartu.
+4. **Penutup**: adegan `spklu` (logo, TAKSI LANGIT, ajakan, alamat situs, keterangan bukan akun resmi).
+
+## Tipografi
+
+| Elemen | Ukuran | Warna |
+|---|---|---|
+| Label | 34 px, kotak kuning | `#1B1500` |
+| Judul | 80–96 px | putih; baris kedua cyan terang |
+| Subjudul | 52 px | cyan terang |
+| Catatan | 36 px | `#CFE6EC` |
+| Angka kartu | 100 px | putih |
+
+Maksimal sekitar 5 kata per baris. Teks yang terlalu panjang otomatis dikecilkan agar muat dalam 840 px. Jika teks jadi terlalu kecil, pendekkan kalimatnya.
+
+## Gerak
+
+- Teks muncul naik 50 px dalam 0,5 detik (ease-out).
+- Perpindahan adegan: memudar 0,35 detik, adegan bertumpuk 0,2 detik.
+- Kamera membesar perlahan, maksimal 5% per adegan.
+- Efek film (butiran + vinyet) selalu aktif.
+
+## Lokasi & cahaya (tetap)
+
+| Adegan | Lokasi | Cahaya |
+|---|---|---|
+| `mendarat` | Landasan Soetta, menara ATC | subuh |
+| `pengendapan` | Pengendapan taksi, papan jam antrean | subuh |
+| `keTerminal` | Jalan ke terminal, Kalayang, atap gelombang | pagi |
+| `kedatangan` | Kurb Kedatangan Terminal 3 | pagi |
+| `tol` | Tol bandara ke Jakarta | siang |
+| `rekamJejak` | Latar kota | senja |
+| `spklu` | SPKLU | malam |
+
+## Karakter & unit
+
+- **Mobil:** VinFast VF e34 tampak samping, cyan `#2DCCD3`, lis bawah hitam, lampu atap **TAKSI** cyan dengan lampu putar oranye. Tulisan pintu, hotline, dan kode unit dari `unit` di naskah (bawaan: GREEN SM · 14068 · CG 10350).
+- **Driver:** seragam cyan dengan kerah putih, celana gelap, tanda nama putih.
+- **Ukuran:** tinggi orang ≈ 1,07 × tinggi mobil pada skala yang sama.
+- Orang yang berdiri di trotoar digambar **sebelum** mobil, supaya tampak di belakangnya.
+
+## Larangan
+
+- Tidak memakai logo resmi Green SM, VinFast, atau bandara. Nama boleh sebagai teks biasa.
+- Tidak memakai angka karangan. Semua angka dari `data.js`.
+- Notifikasi ponsel adalah tampilan generik, bukan tiruan aplikasi resmi.
+- Keterangan "bukan akun resmi Green SM" wajib ada di setiap video.
+
+## Audio
+
+Belum ada di kit. Saat mengunggah, pakai lagu dari pustaka musik bawaan TikTok/Instagram yang sudah berlisensi. Jika nanti sudah memilih satu musik latar dan satu bunyi logo tetap, catat namanya di sini dan pakai di setiap video.

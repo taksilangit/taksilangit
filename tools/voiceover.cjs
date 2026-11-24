@@ -20,29 +20,55 @@ const DEC = { rating: 1, co2Ton: 2 };
 const readSuara = () => JSON.parse(fs.readFileSync(path.join(KIT, 'suara.json'), 'utf8'));
 const naskahPath = id => path.join(KIT, 'videos', id + '.json');
 
+/* Angka gaya ngobrol (dibulatkan ke bawah, jadi tetap benar). {key|bulat}: 524 -> "lima ratus" (pakai dengan 'lebih dari'); {key|lebih}: 3422 -> "tiga ribu empat ratus lebih"; {key|jam}: 89 menit -> "sejam setengah" */
+function lisan(n, mode, ucap) {
+  n = Number(n);
+  if (mode === 'bulat') { const step = n >= 100 ? 100 : 10, r = Math.floor(n / step) * step; return ucap ? K.terbilang(r) : K.fmt(r); }
+  if (mode === 'lebih') { const step = n >= 100 ? 100 : 10, r = Math.floor(n / step) * step; return (ucap ? K.terbilang(r) : K.fmt(r)) + (r < n ? ' lebih' : ''); }
+  if (mode === 'jam') {
+    if (n < 45) return (ucap ? K.terbilang(n) : n) + ' menit';
+    const h = Math.round(n / 30) / 2, whole = Math.floor(h), half = h - whole >= .5;
+    const jam = whole === 1 ? 'sejam' : (ucap ? K.terbilang(whole) : whole) + ' jam';
+    return half ? jam + ' setengah' : jam;
+  }
+  return null;
+}
+function filters(str, ucap) {
+  return String(str).replace(/\{(\w+)\|(\w+)\}/g, (m, k, f) => (k in D ? (lisan(D[k], f, ucap) ?? m) : m));
+}
 /* teks yang diucapkan: placeholder data -> kata, angka tertulis -> kata */
 function ucapan(naskah, a) {
   const v = { ...naskah.driver, ...naskah.unit, ...a };
   for (const k in D) v[k] = typeof D[k] === 'number' ? K.terbilang(D[k], DEC[k] || 0) : K.ucapAngka(D[k]);
-  const out = K.ucapAngka(K.fill(a.vo, v)).replace(/\s+/g, ' ').trim();
-  return out.replace(/(^|[.!?]\s+)([a-z])/g, (m, p, c) => p + c.toUpperCase());
+  const out = K.ucapAngka(K.fill(filters(a.vo, true), v)).replace(/\s+/g, ' ').trim();
+  return out.replace(/(^|(?<!\.)[.!?]\s+)([a-z])/g, (m, p, c) => p + c.toUpperCase());
 }
 /* teks tertulis (untuk subtitle .srt): angka tetap angka */
 function tulisan(naskah, a) {
   const v = { ...naskah.driver, ...naskah.unit, ...a };
   for (const k in D) v[k] = typeof D[k] === 'number' ? K.fmt(D[k], DEC[k] || 0) : D[k];
-  return K.fill(a.vo, v);
+  return K.fill(filters(a.vo, false), v);
+}
+/* Editing dialog (tanpa memanggil API lagi): pangkas hening awal/akhir, jeda di dalam kalimat maks 0,4 s.
+   Hasil disimpan berdampingan: <hash>.rapi.mp3 */
+const RAPI = 'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04,' +
+  'silenceremove=stop_periods=-1:stop_duration=0.4:stop_threshold=-45dB:stop_silence=0.4,' +
+  'areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.08,areverse';
+function rapikan(raw) {
+  const out = raw.replace(/\.mp3$/, '.rapi.mp3');
+  if (!fs.existsSync(out)) execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', raw, '-af', RAPI, '-c:a', 'libmp3lame', '-b:a', '192k', out]);
+  return out;
 }
 const probe = f => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString().trim());
 const clipHash = (suara, dummy, text) => crypto.createHash('sha1').update(JSON.stringify([dummy ? 'dummy' : suara.voiceId, suara.model, suara.setelan, text])).digest('hex').slice(0, 16);
 
-function tts(suara, dummy, text, out) {
+function tts(suara, dummy, text, out, ctx = {}) {
   if (dummy) {
     const wav = out.replace(/\.mp3$/, '.wav');
     execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'lavfi', '-i', `flite=text='${text.replace(/[':\\,.]/g, ' ')}':voice=slt`, '-af', 'atempo=1.2', wav]);
     execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', wav, '-b:a', '128k', out]); fs.unlinkSync(wav); return;
   }
-  const body = JSON.stringify({ text, model_id: suara.model, language_code: suara.bahasa, voice_settings: suara.setelan });
+  const body = JSON.stringify({ text, model_id: suara.model, language_code: suara.bahasa, voice_settings: suara.setelan, seed: suara.seed ?? undefined, previous_text: ctx.prev || undefined, next_text: ctx.next || undefined });
   const tmp = out + '.part';
   const code = execFileSync('curl', ['-s', '-o', tmp, '-w', '%{http_code}', '-X', 'POST',
     `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(suara.voiceId)}?output_format=mp3_44100_128`,
@@ -70,16 +96,19 @@ function main() {
   if (!DUMMY && !suara.voiceId) { console.error('✗ voiceId kosong di video-kit/suara.json. Buat tiruan suara dulu (VIDEO.md bagian "Voice over").'); process.exit(1); }
   fs.mkdirSync(CACHE, { recursive: true });
   const items = []; let changed = false, chars = 0;
+  const lines = naskah.adegan.map(a => (a.vo ? ucapan(naskah, a) : ''));
   for (const [i, a] of naskah.adegan.entries()) {
     if (!a.vo) { items.push(null); continue; }
-    const text = ucapan(naskah, a), file = path.join(CACHE, clipHash(suara, DUMMY, text) + '.mp3');
-    if (!fs.existsSync(file)) { tts(suara, DUMMY, text, file); chars += text.length; console.log(`  ♪ ${i + 1}. ${a.jenis}: "${text}"`); }
-    const dur = probe(file), need = Math.ceil((T.audio.voDelay + dur + T.audio.voTail) * 10) / 10;
+    /* konteks: kalimat sebelum & sesudah, supaya intonasi menyambung seperti satu cerita */
+    const text = lines[i], ctx = { prev: lines.slice(0, i).filter(Boolean).slice(-2).join(' '), next: lines.slice(i + 1).find(Boolean) || '' };
+    const file = path.join(CACHE, clipHash(suara, DUMMY, text + '|' + ctx.prev + '|' + ctx.next) + '.mp3');
+    if (!fs.existsSync(file)) { tts(suara, DUMMY, text, file, ctx); chars += text.length; console.log(`  ♪ ${i + 1}. ${a.jenis}: "${text}"`); }
+    const clean = rapikan(file), dur = probe(clean), need = Math.ceil((T.audio.voDelay + dur + T.audio.voTail) * 10) / 10;
     if (need > a.durasi) {
       if (FIT) { console.log(`  ↔ ${i + 1}. ${a.jenis}: durasi ${a.durasi}s → ${need}s (VO ${dur.toFixed(2)}s)`); a.durasi = need; changed = true; }
       else console.log(`  ⚠ ${i + 1}. ${a.jenis}: VO ${dur.toFixed(2)}s tidak muat di ${a.durasi}s (butuh ${need}s). Pendekkan kalimat atau pakai --fit.`);
     }
-    items.push({ adegan: i, jenis: a.jenis, text, file: path.relative(ROOT, file), dur });
+    items.push({ adegan: i, jenis: a.jenis, text, file: path.relative(ROOT, clean), dur });
   }
   if (changed) { fs.writeFileSync(naskahPath(id), JSON.stringify(naskah, null, 2) + '\n'); console.log('✓ durasi adegan diperbarui di video-kit/videos/' + id + '.json'); }
   fs.writeFileSync(path.join(CACHE, id + '.json'), JSON.stringify({ id, dummy: DUMMY, voiceId: DUMMY ? null : suara.voiceId, model: suara.model, items }, null, 2));

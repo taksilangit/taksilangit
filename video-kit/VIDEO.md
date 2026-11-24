@@ -112,8 +112,19 @@ Satu suara untuk semua video: **tiruan suara pemilik akun** (ElevenLabs Instant 
 - **Naskah VO** ditulis di field `vo` tiap adegan. Aturan menulis untuk didengar:
   - **bahasa Indonesia akrab**: sudut pandang "aku" (driver), seperti ngobrol dengan teman (udah, nggak, bantuin, ngecas, "ya", "sih", "nah"), tetap sopan; kalimat pendek;
   - sekitar 2,5 kata per detik; satu gagasan per adegan;
-  - angka **selalu** lewat placeholder (`{queueMin}`, `{trips}`) dan otomatis diucapkan sebagai kata ("delapan puluh sembilan");
+  - angka **selalu** lewat placeholder dan otomatis diucapkan sebagai kata. Untuk VO, pakai **angka gaya ngobrol** (dibulatkan ke bawah, jadi tetap benar):
+    - `{trips|lebih}` → "tiga ribu empat ratus lebih" (subtitle: "3.400 lebih")
+    - `{safeDays|bulat}` → "lima ratus", dipakai dengan "lebih dari"
+    - `{queueMin|jam}` → "sejam setengah"
+    - `{trips}` → angka persis, untuk kartu angka di layar
+  - susun seperti cerita yang mengalir: kata sambung sehari-hari (terus, nah, akhirnya, namanya juga), istilah yang memang dipakai orang (landing, ngantre, gas, ngecas);
+  - jeda bisa diatur dengan "..." (setelah dirapikan, maksimal 0,4 detik);
   - VO menegaskan teks di layar, tidak membacakannya kata per kata.
+- **Teknik produksi** (otomatis di `voiceover.cjs`):
+  - setiap klip dikirim bersama kalimat sebelum dan sesudahnya (`previous_text`/`next_text`) agar intonasi menyambung seperti satu cerita;
+  - seed tetap (`suara.json` → `seed`) agar hasil bisa diulang;
+  - *editing* dialog: hening awal/akhir dipangkas, jeda di dalam kalimat maksimal 0,4 detik (`.rapi.mp3`, tanpa memakai kredit lagi);
+  - rantai olah studio (`tokens.audio.voChain`), lalu −14 LUFS.
 - **Waktu:** VO masuk 0,3 detik setelah adegan mulai dan harus selesai 0,35 detik sebelum adegan berganti. `--fit` memanjangkan durasi adegan otomatis.
 - **Volume akhir:** −14 LUFS, true peak −1,5 dBTP. File `.srt` (angka tetap angka) dibuat untuk diunggah sebagai subtitle.
 - **Keterbukaan:** suara tiruan AI. Aktifkan label "AI-generated" saat mengunggah di TikTok/Instagram.

@@ -12,5 +12,6 @@
     "speed": 1.0
   },
   "musik": null,
-  "gaya": "Bahasa Indonesia akrab: santai, 'aku', seperti ngobrol dengan teman. Model eleven_multilingual_v2 (eleven_v3 lebih ekspresif tapi salah ucap 'pengendapan' saat diuji 24 Nov 2026)."
+  "gaya": "Bahasa Indonesia akrab: santai, 'aku', seperti ngobrol dengan teman. Model eleven_multilingual_v2 (eleven_v3 lebih ekspresif tapi salah ucap 'pengendapan' saat diuji 24 Nov 2026).",
+  "seed": 4207
 }

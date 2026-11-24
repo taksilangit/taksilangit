@@ -28,7 +28,7 @@ const naskah = JSON.parse(fs.readFileSync(path.join(ROOT, `video-kit/videos/${id
 const walk = (o, p = '') => Object.entries(o).forEach(([k, v]) => {
   if (v && typeof v === 'object') return walk(v, p + k + '.');
   if (typeof v !== 'string' || ['kode', 'hotline', 'jamMulai', 'situs'].includes(k)) return;
-  const s = v.replace(/\{\w+\}/g, '').replace(/\b\d{1,2}[.:]\d{2}\s*WIB\b/g, '');
+  const s = v.replace(/\{\w+(\|\w+)?\}/g, '').replace(/\b\d{1,2}[.:]\d{2}\s*WIB\b/g, '');
   const nums = s.match(/\d[\d.,]*\d|\d{2,}/g);
   if (nums) warns.push(`naskah ${p}${k}: "${v}" berisi angka ${nums.join(', ')} yang diketik manual. Jika itu data, pakai {placeholder}.`);
 });

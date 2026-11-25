@@ -26,6 +26,6 @@ if (!r.ok) { console.error('GAGAL unggah', JSON.stringify(r)); process.exit(1); 
 // pastikan URL publik bisa dibaca utuh sebelum diberikan ke Instagram
 const chk = execFileSync('curl', ['-sS', '--max-time', '180', '-o', '/dev/null', '-w', '%{http_code} %{size_download} %{content_type}', r.url + '?cek=' + Date.now()]).toString().trim().split(' ');
 if (chk[0] !== '200' || Number(chk[1]) !== meta.bytes || chk[2] !== 'video/mp4') { console.error('GAGAL verifikasi URL', chk.join(' '), meta.bytes); process.exit(1); }
-meta.video_url = r.url;
+meta.video_url = r.url + '?v=' + Date.now(); // URL unik: Instagram selalu mengambil versi terbaru, bukan salinan cache lama
 fs.writeFileSync(path.join(DIR, 'meta.json'), JSON.stringify(meta, null, 2));
-console.log(JSON.stringify({ ok: true, video_url: r.url, bytes: meta.bytes, tema: meta.tema }));
+console.log(JSON.stringify({ ok: true, video_url: meta.video_url, bytes: meta.bytes, tema: meta.tema }));

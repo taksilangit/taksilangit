@@ -124,6 +124,14 @@ const LINKS = [
   ['BK', 'CK', 290], ['DP', 'BG', 815]
 ];
 // Jalan biasa penghubung ujung tol ke pulau: [[a,b],[a,b]]
+// Gerbang tol: hanya di titik ini jembatan jalan biasa tersambung ke tol. Persilangan lain lewat di bawah tol
+// (tidak ada simpang), supaya perjalanan tol memakai ruas panjang dari gerbang ke gerbang.
+const GATES = new Set([
+  '300,240', '520,300', '400,520', '240,400', // Tol Dalam Kota
+  '70,180', '70,460', '150,690', '440,690', '690,620', '690,340', '590,70', // JORR
+  '900,290', '900,815', // JORR 2 (selain kedua ujungnya)
+  '150,520', '600,240', '815,240', '600,520', '815,520', '935,815', '725,620' // radial
+]);
 const RAMPS = [
   [[35, 240], [-INS, 240]], [[35, 520], [-INS, 520]], [[925, 240], [950 + INS, 240]], [[935, 850], [965 + INS, 850]],
   [[660 - INS, 600], [690, 600]], [[725, 790], [760 + INS, 790]], [[-140, 240], [-110 + INS, 240]], [[470, -140], [470, -110 + INS]]
@@ -193,7 +201,8 @@ for (const s of segs) {
     for (const e of [o.p, o.q]) if (onSeg(s, e[0], e[1])) pts.push(e);
     if (alongA(o) !== alongA(s)) {
       const x = alongA(s) ? [o.p[0], s.p[1]] : [s.p[0], o.p[1]];
-      if (onSeg(s, x[0], x[1]) && onSeg(o, x[0], x[1])) pts.push(x);
+      const mixed = (s.t === J) !== (o.t === J);
+      if (onSeg(s, x[0], x[1]) && onSeg(o, x[0], x[1]) && (!mixed || GATES.has(key2(x[0], x[1])))) pts.push(x);
     }
   }
   const i0 = alongA(s) ? 0 : 1;
@@ -240,7 +249,8 @@ export const STOPS = Object.keys(DEF).filter((k) => !['spklu', 'antre', 'bengkel
 export const KM = 45; // satuan dunia per km
 export const DRAIN = 0.8; // % baterai per km
 // Waktu tempuh per satuan dunia (ms): tol lebih cepat dari jalan biasa.
-export const SPEED = { j: 5, td: 2.8, jr: 2.5, j2: 2.2, sd: 2.6, jt: 2.6, jc: 2.4, jg: 2.4, da: 2.6 };
+// Dibuat pelan supaya gerak taksi halus: jalan biasa ±67 satuan/detik, tol ±2x lebih cepat.
+export const SPEED = { j: 15, td: 8.4, jr: 7.5, j2: 6.6, sd: 7.8, jt: 7.8, jc: 7.2, jg: 7.2, da: 7.8 };
 export const segLen = (p, q) => Math.abs(NODES[p][0] - NODES[q][0]) + Math.abs(NODES[p][1] - NODES[q][1]);
 const ADJ = {};
 const ETYPE = {};
@@ -254,12 +264,12 @@ export const edgeType = (p, q) => ETYPE[p + '|' + q] || J;
 // Jarak lurus (Manhattan) antar tempat, untuk memilih order yang dekat tanpa menghitung rute.
 export const manhattan = (k1, k2) => Math.abs(DEF[k1].a - DEF[k2].a) + Math.abs(DEF[k1].b - DEF[k2].b);
 
-// Rute untuk pengemudi: lewat tol hanya bila menghemat waktu minimal 20% dibanding jalan biasa (seperti driver sungguhan).
+// Rute untuk pengemudi: lewat tol hanya bila menghemat waktu minimal 15% dibanding jalan biasa (seperti driver sungguhan).
 export function shortestPath(from, to, tol = false) {
   const r0 = dijkstra(from, to, false);
   if (!tol || !r0) return r0;
   const r1 = dijkstra(from, to, true);
-  return r1 && r1.fee && r1.ms <= r0.ms * 0.8 ? r1 : r0;
+  return r1 && r1.fee && r1.ms <= r0.ms * 0.85 ? r1 : r0;
 }
 // Rute tercepat (tol boleh) atau rute jalan biasa saja (tol = false). Dijkstra dengan antrean biner.
 function dijkstra(from, to, tol) {
@@ -314,9 +324,9 @@ export const DEREK_COST = 10;
 export const SERVIS_COST = 12; // servis di Bengkel Langit mengembalikan kondisi taksi ke 100%
 
 // ---------- jam & cuaca Kota Langit (sama untuk semua pemain, dihitung dari waktu server) ----------
-// 1 detik nyata = 4 menit Kota Langit -> 1 hari Kota Langit = 6 menit nyata (satu order ±40-80 menit Kota Langit).
+// 1 detik nyata = 1 menit Kota Langit -> 1 hari Kota Langit = 24 menit nyata (satu order ±30-90 menit Kota Langit).
 export const GAME_EPOCH = Date.UTC(2026, 10, 1, 0, 0, 0); // hari ke-1, pukul 06.00
-export const GAME_RATE = 4; // menit Kota Langit per detik nyata
+export const GAME_RATE = 1; // menit Kota Langit per detik nyata
 export function gameClock(nowMs) {
   const mins = ((nowMs - GAME_EPOCH) / 1000) * GAME_RATE + 6 * 60;
   const day = Math.floor(mins / 1440) + 1;

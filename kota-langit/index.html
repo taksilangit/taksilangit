@@ -434,7 +434,7 @@ h3 .kw{display:inline;margin-left:6px}
 .drawer-card .lb-tabs{margin-top:12px;display:inline-flex}
 @media (max-width:560px){.drawer .drawer-card{top:auto;height:82%;width:100%;border-radius:18px 18px 0 0;transform:translateY(100%)}.drawer.show .drawer-card{transform:none}}
 .nojs{position:absolute;left:16px;right:16px;bottom:16px;background:var(--card);padding:12px;border-radius:12px}
-.tint{mix-blend-mode:multiply;pointer-events:none}
+.tint{pointer-events:none}
 .hl{fill:#fff3b0;opacity:.5}
 .kn-night .kn-lbl{fill:#cfe6ec}
 
@@ -470,6 +470,18 @@ h3 .kw{display:inline;margin-left:6px}
 .app #knSvg{touch-action:none;cursor:grab}.kn-panning #knSvg{cursor:grabbing}
 @media (max-width:560px){.phase:not(.clock){display:none}}
 @media (prefers-reduced-motion:reduce){.rain{animation:none}}
+/* v89: transisi waktu & cuaca halus, hujan ringan (CSS) */
+.kn-fade{transition:opacity 6s ease,fill 6s ease}
+.kn-sun{transition:opacity 6s ease,transform 20s linear}
+.kn-rain{position:absolute;inset:0;z-index:3;pointer-events:none;display:none;overflow:hidden;opacity:.5}
+.kn-rain::before{content:"";position:absolute;left:-10%;right:-10%;top:-260px;bottom:0;
+  background-image:repeating-linear-gradient(105deg,transparent 0 22px,rgba(220,238,250,.6) 22px 23.5px,transparent 23.5px 47px),repeating-linear-gradient(100deg,transparent 0 37px,rgba(220,238,250,.4) 37px 38px,transparent 38px 70px);
+  background-size:140px 260px,190px 260px;animation:knRainY .5s linear infinite;will-change:transform}
+.app[data-cuaca="hujan"] .kn-rain,.app[data-cuaca="badai"] .kn-rain{display:block}
+.app[data-cuaca="badai"] .kn-rain{opacity:.75}.app[data-cuaca="badai"] .kn-rain::before{animation-duration:.33s}
+@keyframes knRainY{from{transform:translate3d(0,0,0)}to{transform:translate3d(-46px,260px,0)}}
+@media (prefers-reduced-motion:reduce){.kn-rain::before{animation:none}.kn-sun{transition:none}}
+.app{transition:background 6s}
 /* v88: peta besar, sembunyikan nama saat zoom jauh */
 .kn-far .pin-n,.kn-far .gate,.kn-far .tsign{display:none}
 .kn-far .pin-ic circle{r:12}.kn-far .pin-e{font-size:14px}
@@ -532,6 +544,7 @@ return{step:step,done:fin};})();
   <span class="kn-online" id="knOnline" hidden></span>
   <div class="notif" id="orderNotif" role="alert" hidden></div>
   <div class="kn-toast" id="knToast" aria-hidden="true"></div>
+  <div class="kn-rain" aria-hidden="true"></div>
   <div class="kn-flash" id="knFlash"></div>
   <div class="kn-panel sheet" id="knPanel"><p>Memuat…</p></div>
   <div class="kn-sr" id="knLive" aria-live="polite"></div>
@@ -577,8 +590,8 @@ return{step:step,done:fin};})();
     </div>
   </div>
 </section>
-<script type="module" src="/kota-langit/warga.js?v=88"></script>
-<script type="module" src="/kota-langit/coba-narik.js?v=88"></script>
+<script type="module" src="/kota-langit/warga.js?v=89"></script>
+<script type="module" src="/kota-langit/coba-narik.js?v=89"></script>
 <script src="/hit.js?v=80" defer></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 // Langit Residence (rumah semua driver), Bengkel Langit, landmark, ikon tempat, cuaca, dan taksi listrik toska (#2DCCD3).
 import {
   O, P, W2S, VIEW, ISL, NODES, EDGES, ROAD_W, TOLLS, SIGNS, SPEED, makePads, shortestPath, summarize, edgeType, NEIGHBORS
-} from '/kota-langit/peta.js?v=88';
+} from '/kota-langit/peta.js?v=89';
 
 const NS = 'http://www.w3.org/2000/svg';
 const TOLLZ = 13; // ketinggian dek tol layang
@@ -180,7 +180,7 @@ function segments() {
 }
 const segRect = (sg, pad) => (sg.alongA ? [sg.s0 - pad, sg.s1 + pad, sg.c - ROAD_W / 2, sg.c + ROAD_W / 2] : [sg.c - ROAD_W / 2, sg.c + ROAD_W / 2, sg.s0 - pad, sg.s1 + pad]);
 const atS = (sg, s) => (sg.alongA ? [s, sg.c] : [sg.c, s]);
-function pillars(g, sg, zTop, zBot, every = 40) {
+function pillars(g, sg, zTop, zBot, every = 70) {
   const span = sg.s1 - sg.s0, n = Math.max(1, Math.round(span / every));
   for (let i = 0; i < n; i++) {
     const [a, b] = atS(sg, sg.s0 + ((i + 0.5) * span) / n);
@@ -226,37 +226,45 @@ export function createCity(svg, opts = {}) {
   // tint (rona waktu) & cuaca di atas kota dan mobil; lampu, balon nama, ikon, efek tetap terang
   for (const k of ['sky', 'world', 'road', 'tollp', 'toll', 'land', 'route', 'ground', 'shadow', 'car', 'tint', 'weather', 'glow', 'badge', 'balloon', 'fx']) L[k] = el('g', {}, camG);
   // langit
-  const stars = el('g', { class: 'stars' }, L.sky);
-  for (let i = 0; i < 160; i++) el('circle', { cx: (Math.random() * 1.3 - 0.15) * W, cy: Math.random() * H * 0.45 - 40, r: 0.6 + Math.random() * 1.1, fill: '#fff', opacity: 0.35 + Math.random() * 0.6 }, stars);
-  const sun = el('g', {}, L.sky);
+  const stars = el('g', { class: 'stars kn-fade' }, L.sky);
+  for (let i = 0; i < 70; i++) el('circle', { cx: (Math.random() * 1.3 - 0.15) * W, cy: Math.random() * H * 0.45 - 40, r: 0.6 + Math.random() * 1.1, fill: '#fff', 'fill-opacity': 0.35 + Math.random() * 0.6 }, stars);
+  const sun = el('g', { class: 'kn-fade kn-sun' }, L.sky);
   const sunGlow = el('circle', { r: 36, opacity: 0.2 }, sun), sunDisk = el('circle', { r: 20 }, sun);
-  const moon = el('g', {}, L.sky);
+  const moon = el('g', { class: 'kn-fade kn-sun' }, L.sky);
   el('circle', { r: 18, fill: '#eef6f8' }, moon);
   el('circle', { cx: 4, cy: 3, r: 3, fill: '#c9d9de', opacity: 0.6 }, moon);
   el('circle', { cx: -6, cy: -5, r: 2, fill: '#c9d9de', opacity: 0.5 }, moon);
   const clouds = el('g', { class: 'clouds' }, L.sky);
   [[.1, .95, 90, 20], [.9, .93, 80, 18], [.6, .12, 90, 18], [.25, .85, 70, 16], [.95, .55, 60, 14], [.05, .45, 60, 14], [.35, .08, 70, 14], [.75, .78, 80, 16], [.15, .2, 70, 15]].forEach(([x, y, rx, ry]) => el('ellipse', { cx: x * W, cy: y * H, rx, ry, class: 'kn-cloud' }, clouds));
-  const tint = el('rect', { x: -2500, y: -2500, width: W + 5000, height: H + 5000, class: 'tint' }, L.tint);
+  const tint = el('rect', { x: -2500, y: -2500, width: W + 5000, height: H + 5000, class: 'tint kn-fade' }, L.tint);
   // cuaca: lapisan mendung + hujan
-  const overcast = el('rect', { x: -2500, y: -2500, width: W + 5000, height: H + 5000, class: 'overcast' }, L.weather);
+  const overcast = el('rect', { x: -2500, y: -2500, width: W + 5000, height: H + 5000, class: 'overcast kn-fade' }, L.weather);
   const rain = el('g', { class: 'rain' }, L.weather);
-  for (let i = 0; i < 520; i++) { const x = Math.random() * (W + 200) - 100, y = Math.random() * (H + 200) - 150; el('line', { x1: x, y1: y, x2: x - 5, y2: y + 14, class: i % 2 ? 'r2' : 'r1' }, rain); }
+  // hujan digambar sebagai lapisan CSS di atas peta (.kn-rain), jauh lebih ringan daripada ratusan garis SVG
   let PH = null, WX = null;
+  // Pudar halus; elemen yang sudah tak terlihat disembunyikan penuh supaya tidak ikut dirender (hemat untuk ponsel).
+  function fadeTo(e, op) {
+    op = +op || 0;
+    clearTimeout(e._fadeT);
+    if (op > 0) { if (e.style.display === 'none') { e.style.opacity = 0; e.style.display = ''; void e.getBoundingClientRect(); } e.style.opacity = op; }
+    else { e.style.opacity = 0; e._fadeT = setTimeout(() => { if (+e.style.opacity === 0) e.style.display = 'none'; }, reduce ? 0 : 6200); }
+  }
   function setPhase(ph) {
     PH = ph;
-    stars.setAttribute('opacity', WX && WX.k !== 'cerah' ? (ph.stars || 0) * 0.25 : ph.stars || 0);
-    sun.style.display = ph.sun && (!WX || WX.k === 'cerah' || WX.k === 'berawan') ? '' : 'none';
+    // semua perubahan fase memakai transisi CSS (lihat .kn-fade) supaya pergantian waktu halus
+    fadeTo(stars, WX && WX.k !== 'cerah' ? (ph.stars || 0) * 0.25 : ph.stars || 0);
+    fadeTo(sun, ph.sun && (!WX || WX.k === 'cerah' || WX.k === 'berawan') ? 1 : 0);
     const sx = W / 1180, sy = H / 740;
-    if (ph.sun) { sun.setAttribute('transform', `translate(${ph.sun[0] * sx} ${ph.sun[1] * sy})`); sunDisk.setAttribute('r', ph.sunR); sunGlow.setAttribute('r', ph.sunR * 1.8); sunDisk.setAttribute('fill', ph.sunC); sunGlow.setAttribute('fill', ph.sunC); }
-    moon.style.display = ph.moon && (!WX || WX.k !== 'badai') ? '' : 'none';
-    if (ph.moon) moon.setAttribute('transform', `translate(${ph.moon[0] * sx} ${ph.moon[1] * sy})`);
-    tint.setAttribute('fill', ph.tint); tint.setAttribute('opacity', ph.op);
+    if (ph.sun) { sun.style.transform = `translate(${ph.sun[0] * sx}px, ${ph.sun[1] * sy}px)`; sunDisk.setAttribute('r', ph.sunR); sunGlow.setAttribute('r', ph.sunR * 1.8); sunDisk.setAttribute('fill', ph.sunC); sunGlow.setAttribute('fill', ph.sunC); }
+    fadeTo(moon, ph.moon && (!WX || WX.k !== 'badai') ? 1 : 0);
+    if (ph.moon) moon.style.transform = `translate(${ph.moon[0] * sx}px, ${ph.moon[1] * sy}px)`;
+    tint.style.fill = ph.tint; fadeTo(tint, ph.dark ? ph.op : ph.op * 0.7);
     L.glow.style.display = ph.lights || (WX && (WX.k === 'hujan' || WX.k === 'badai')) ? '' : 'none';
   }
   function setWeather(w) {
     WX = w;
     const op = { cerah: 0, berawan: 0.16, hujan: 0.3, badai: 0.42 }[w.k];
-    overcast.setAttribute('opacity', op);
+    fadeTo(overcast, op);
     rain.style.display = w.k === 'hujan' || w.k === 'badai' ? '' : 'none';
     rain.classList.toggle('heavy', w.k === 'badai');
     clouds.classList.toggle('grey', w.k !== 'cerah');
@@ -276,7 +284,7 @@ export function createCity(svg, opts = {}) {
   for (const sg of segs.filter((s) => !s.on)) {
     const mid = (sg.s0 + sg.s1) / 2, d = sg.alongA ? mid + sg.c : sg.c + mid;
     if (sg.t === 'j') items.push([d, () => drawBridge(L.world, sg)]);
-    else items.push([d, () => pillars(L.world, sg, TOLLZ - 5, -90, 45)]);
+    else items.push([d, () => pillars(L.world, sg, TOLLZ - 5, -90, 85)]);
   }
   items.sort((p, q) => p[0] - q[0]).forEach(([, fn]) => fn());
   // lintasan 2: jalan biasa di atas pulau
@@ -287,7 +295,7 @@ export function createCity(svg, opts = {}) {
     el('line', { x1, y1, x2, y2, class: 'road-line' }, L.road);
   }
   // lintasan 3: tol layang (tiang pendek di atas pulau, lalu dek), selalu di atas jalan biasa
-  for (const sg of segs.filter((s) => s.on && s.t !== 'j')) pillars(L.tollp, sg, TOLLZ - 5, 0, 45);
+  for (const sg of segs.filter((s) => s.on && s.t !== 'j')) pillars(L.tollp, sg, TOLLZ - 5, 0, 60);
   for (const sg of segs.filter((s) => s.t !== 'j')) drawTollDeck(L.toll, sg);
   // gerbang tol (simpang dengan jalan biasa)
   const gates = new Set();

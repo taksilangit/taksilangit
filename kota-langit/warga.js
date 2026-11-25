@@ -1,5 +1,5 @@
 // Kota Langit · cek username → daftar jadi warga → boarding pass, dan Leaderboard GMV Taksi Langit.
-// Follower @taksi.langit jadi warga tetap; selain itu warga sementara (3 hari, tidak tampil di leaderboard).
+// Follower @taksi.langit jadi warga tetap; selain itu warga sementara (3 hari). Keduanya tampil di leaderboard.
 import { checkInstagram, WAITLIST_PATHS } from '/validasi.js?v=80';
 
 const $ = (id) => document.getElementById(id);
@@ -57,7 +57,7 @@ function boardingPass(w, fresh, canPlay) {
     </div>
     <div class="bp-cut"></div>
     <div class="bp-foot">
-      ${temp ? `<p class="bp-warn">Warga sementara hilang setelah 3 hari dan namanya tidak tampil di Leaderboard GMV. <b>Follow @taksi.langit</b> supaya kamu dinaikkan jadi warga tetap saat daftar follower diperbarui, dengan GMV tetap utuh.</p>` : ''}
+      ${temp ? `<p class="bp-warn">Warga sementara hilang setelah 3 hari, beserta GMV dan tempatnya di Leaderboard GMV. <b>Follow @taksi.langit</b> supaya kamu dinaikkan jadi warga tetap saat daftar follower diperbarui, dengan GMV tetap utuh.</p>` : ''}
       ${asli
         ? '<p class="bp-ok" style="margin:0">Terverifikasi lewat DM. Selamat datang, warga asli Kota Langit!</p>'
         : `<p style="margin:0">${fresh ? 'Kamu resmi jadi warga! ' : ''}Mau jadi <b>warga asli</b>${temp ? ' (langsung tetap)' : ''}? Kirim kode <span class="bp-code">${esc(w.kode || '')}</span> lewat DM ke @taksi.langit dari akun ini.</p>`}
@@ -78,7 +78,7 @@ function boardingPass(w, fresh, canPlay) {
 function showDaftar(isFollower) {
   dfNote.innerHTML = isFollower
     ? '✅ Kamu follower, jadi kamu <b>warga tetap</b>. Namamu tampil di Leaderboard GMV setelah menyelesaikan perjalanan.'
-    : '⏳ Kamu akan jadi <b>warga sementara</b>: berlaku 3 hari, bisa main, tapi namamu <b>tidak tampil</b> di Leaderboard GMV. Follow @taksi.langit untuk naik jadi warga tetap.';
+    : '⏳ Kamu akan jadi <b>warga sementara</b>: bisa main dan masuk Leaderboard GMV, tapi <b>hilang setelah 3 hari</b> beserta GMV-nya. Follow @taksi.langit untuk naik jadi warga tetap.';
   dfBtn.textContent = isFollower ? 'Daftar jadi warga' : 'Daftar jadi warga sementara';
   dfForm.hidden = false; t0 = Date.now();
 }
@@ -147,9 +147,9 @@ async function loadLb() {
     if (!d.ok) throw new Error(d.error);
     const me = (readSesi() || {}).username;
     lbBody.innerHTML = d.rows.length
-      ? d.rows.map((r, i) => `<tr${r.username === me ? ' class="me"' : ''}><td class="rk">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</td><td class="nm">@${esc(r.username)}${r.asli ? ' <span class="ok" title="Warga asli terverifikasi">✓</span>' : ''}</td><td class="lbn">${num(r.gmv)}</td><td class="lbn">${num(r.trips)}</td><td class="lbn">${r.rating ? r.rating.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' ★' : '-'}</td></tr>`).join('')
+      ? d.rows.map((r, i) => `<tr${r.username === me ? ' class="me"' : ''}><td class="rk">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</td><td class="nm">@${esc(r.username)}${r.asli ? ' <span class="ok" title="Warga asli terverifikasi">✓</span>' : ''}${r.sementara ? ' <span class="tmp" title="Warga sementara: hilang setelah 3 hari">⏳</span>' : ''}</td><td class="lbn">${num(r.gmv)}</td><td class="lbn">${num(r.trips)}</td><td class="lbn">${r.rating ? r.rating.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' ★' : '-'}</td></tr>`).join('')
       : `<tr><td colspan="5" class="empty">Belum ada warga tetap yang menyelesaikan perjalanan${lbPeriod === '7' ? ' minggu ini' : ''}. Jadilah yang pertama!</td></tr>`;
-    lbNote.textContent = 'Diperbarui ' + fmtJam(d.at) + ' WIB (maks. 1 menit sekali). Warga sementara tidak ditampilkan. GMV dalam Koin Awan virtual, bukan uang.';
+    lbNote.textContent = 'Diperbarui ' + fmtJam(d.at) + ' WIB (maks. 1 menit sekali). ⏳ = warga sementara (hilang setelah 3 hari), ✓ = warga asli. GMV dalam Koin Awan virtual, bukan uang.';
   } catch (e) {
     lbBody.innerHTML = '<tr><td colspan="5" class="empty">Leaderboard belum bisa dimuat.</td></tr>';
   }

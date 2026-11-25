@@ -1,10 +1,11 @@
 // Kota Langit · logika bersama warga (dipakai /api/warga, /api/main, /api/admin-warga).
 //
 // Jenis warga:
-// - tetap      : username ada di daftar follower (atau diverifikasi DM). Permanen, tampil di leaderboard GMV.
+// - tetap      : username ada di daftar follower (atau diverifikasi DM). Permanen.
 // - sementara  : siapa pun yang mengisi username tapi belum ada di daftar follower. Hilang setelah 3 hari
-//                (beserta data permainannya) dan tidak tampil di leaderboard. Naik jadi tetap otomatis bila
+//                (beserta data permainannya, termasuk dari leaderboard). Naik jadi tetap otomatis bila
 //                muncul di unggahan follower berikutnya sebelum kedaluwarsa.
+// Keduanya tampil di Leaderboard GMV selama masih aktif (sementara diberi tanda ⏳).
 //
 // Privasi:
 // - Follower yang belum mendaftar hanya disimpan sebagai hash SHA-256 (username + WARGA_PEPPER).
@@ -16,7 +17,7 @@ export const WAITLIST_SOURCE = 'kota-langit-waitlist';
 export const SLOTS_WIB = [6, 12, 18]; // jadwal penerbangan kedatangan (jam WIB)
 export const TEMP_MS = 3 * 86400000; // umur warga sementara
 const WIB_MS = 7 * 3600 * 1000;
-const SCHEMA = '2';
+const SCHEMA = '3';
 
 const DDL = [
   `CREATE TABLE IF NOT EXISTS calon_warga (
@@ -75,7 +76,8 @@ const WARGA_V2 = [
 const IDX_V2 = [
   'CREATE INDEX IF NOT EXISTS warga_lb ON warga(tipe, gmv)',
   'CREATE INDEX IF NOT EXISTS warga_exp ON warga(expires_at)',
-  'CREATE INDEX IF NOT EXISTS warga_tok ON warga(token_hash)'
+  'CREATE INDEX IF NOT EXISTS warga_tok ON warga(token_hash)',
+  'CREATE INDEX IF NOT EXISTS warga_gmv ON warga(gmv)' // v3: leaderboard semua warga aktif
 ];
 
 let ready = false;
@@ -178,7 +180,14 @@ export async function deleteWarga(db, ids) {
 // Menghapus warga sementara yang sudah lewat 3 hari (bertahap, maksimal 200 per panggilan).
 export async function purgeExpired(db, now = Date.now()) {
   const r = await db.prepare("SELECT id FROM warga WHERE tipe = 'sementara' AND expires_at > 0 AND expires_at <= ? LIMIT 200").bind(now).all();
-  return deleteWarga(db, (r.results || []).map((x) => x.id));
+  const n = await deleteWarga(db, (r.results || []).map((x) => x.id));
+  // Riwayat perjalanan hanya dipakai untuk leaderboard 7 hari dan batas per jam (total sepanjang masa
+  // tersimpan di warga.gmv), jadi yang lebih tua dari 8 hari dibuang supaya tabel tidak terus membesar.
+  await db.batch([
+    db.prepare('DELETE FROM kl_trip WHERE id IN (SELECT id FROM kl_trip WHERE done_at < ? LIMIT 5000)').bind(now - 8 * 86400000),
+    db.prepare("DELETE FROM kl_order WHERE id IN (SELECT id FROM kl_order WHERE created_at < ? LIMIT 5000)").bind(now - 86400000)
+  ]);
+  return n;
 }
 export function maybePurge(db, p = 0.05) {
   return Math.random() < p ? purgeExpired(db).catch(() => 0) : Promise.resolve(0);
@@ -205,10 +214,10 @@ export async function upgradeIfFollower(env, db, w) {
 }
 
 export async function rankOf(db, w) {
-  if (!w || w.tipe !== 'tetap') return null;
+  if (!w) return null;
   const r = await db
-    .prepare("SELECT COUNT(*) AS n FROM warga WHERE tipe = 'tetap' AND (gmv > ? OR (gmv = ? AND trips > ?))")
-    .bind(w.gmv, w.gmv, w.trips)
+    .prepare('SELECT COUNT(*) AS n FROM warga WHERE (expires_at = 0 OR expires_at > ?) AND (gmv > ? OR (gmv = ? AND trips > ?))')
+    .bind(Date.now(), w.gmv, w.gmv, w.trips)
     .first();
   return Number(r.n) + 1;
 }

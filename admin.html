@@ -134,6 +134,25 @@
         <p class="sub" style="margin:8px 0 0">Warga sementara (bukan follower) tampil di Leaderboard GMV dengan tanda ⏳ dan terhapus otomatis 3 hari setelah daftar. Verifikasi DM membuat warga jadi tetap. Verifikasi: cocokkan DM yang masuk ke @taksi.langit. <b>Pengirim DM harus akun yang sama</b> dengan username warga, dan isi pesannya kode warga itu.</p>
         <div id="wList" style="margin-top:8px"></div>
       </section>
+      <section class="card" id="dukungCard">
+        <div class="row" style="justify-content:space-between">
+          <strong style="font-size:.98rem">☕ Dukungan (Trakteer & QRIS)</strong>
+          <span class="sub" id="dkInfo"></span>
+        </div>
+        <div class="grid4" id="dkStats" style="margin-top:8px"></div>
+        <details style="margin-top:12px">
+          <summary style="cursor:pointer;font-weight:600">➕ Catat dukungan manual (QRIS / transfer)</summary>
+          <p class="sub" style="margin:8px 0">Untuk dukungan QRIS yang dikonfirmasi lewat DM. Lama tayang awan: 1 hari per Rp5.000, maks. 30 hari; nama sama diperpanjang.</p>
+          <div class="row">
+            <input id="dkNama" maxlength="24" placeholder="Nama di awan" style="flex:1;min-width:160px" />
+            <input id="dkRp" type="number" min="1000" step="1000" placeholder="Nominal (Rp)" style="width:150px" />
+            <label class="sub" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="dkAnon" /> anonim</label>
+            <button type="button" id="dkAdd" class="btn-primary">Simpan</button>
+          </div>
+          <div class="sub" id="dkMsg" style="margin-top:6px"></div>
+        </details>
+        <div id="dkList" style="margin-top:10px"></div>
+      </section>
       <div class="row" style="justify-content:space-between;margin-bottom:10px">
         <select id="filterStatus">
           <option value="pending">Menunggu</option>
@@ -328,8 +347,37 @@
       try { await apiW('POST', { action, id }); await loadWarga(); } catch (err) { alert(err.message); }
     });
 
+    async function apiD(method, body, qs = '') {
+      const res = await fetch('/api/dukung' + qs, { method, headers: { 'Content-Type': 'application/json', 'X-Admin-Pin': adminPin }, body: body ? JSON.stringify(body) : undefined });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.ok === false) throw new Error(data.error || 'Terjadi kesalahan.');
+      return data;
+    }
+    async function loadDukung() {
+      try {
+        const d = await apiD('GET', null, '?admin=1');
+        const L = d.list || [], now = Date.now();
+        const rp = L.filter((x) => !x.hidden).reduce((a, x) => a + Number(x.rp || 0), 0);
+        const cell = (l, x) => `<div class="stat"><span>${l}</span><b>${x}</b></div>`;
+        $('dkStats').innerHTML = cell('Dukungan', L.length) + cell('Total', 'Rp' + rp.toLocaleString('id-ID')) + cell('Nama di awan', new Set(L.filter((x) => !x.hidden && !x.anon && x.tayang_until > now).map((x) => x.nama.toLowerCase())).size) + cell('Webhook Trakteer', d.webhook ? '✅ aktif' : '⚠️ token belum diisi');
+        $('dkInfo').textContent = 'Webhook: https://taksilangit.my.id/api/dukung';
+        $('dkList').innerHTML = L.map((x) => `<div class="item">
+          <div class="item-top"><div><b>${x.anon ? '🙈 ' : ''}${esc(x.nama || '(tanpa nama)')}</b> · Rp${Number(x.rp).toLocaleString('id-ID')} · 🪙 ${esc(x.kt)}</div><span><span class="badge ${x.src === 'trakteer' ? 'b-approved' : 'b-waitlist'}">${esc(x.src)}</span>${x.hidden ? ' <span class="badge b-pending">disembunyikan</span>' : ''}</span></div>
+          <div class="meta">${tgl(new Date(Number(x.at)).toISOString())}${x.qty ? ' · ' + Number(x.qty) + ' ' + esc(x.unit) : ''}${!x.anon && x.tayang_until ? ' · awan ' + (x.tayang_until > now ? 'sampai ' + tgl(new Date(Number(x.tayang_until)).toISOString()) : 'selesai') : x.anon ? ' · tidak tampil di awan' : ''}${x.pesan ? '<br>💬 ' + esc(x.pesan) : ''}</div>
+          <div class="row"><button type="button" class="btn-ghost" data-dk="${x.hidden ? 'tampil' : 'sembunyi'}" data-id="${x.id}">${x.hidden ? 'Tampilkan' : 'Sembunyikan'}</button><button type="button" class="btn-ghost" data-dk="hapus" data-id="${x.id}">Hapus</button></div></div>`).join('') || '<p class="sub">Belum ada dukungan.</p>';
+      } catch (e) { $('dkInfo').textContent = 'Data dukungan belum bisa dimuat: ' + e.message; }
+    }
+    $('dkAdd').addEventListener('click', async () => {
+      try { await apiD('POST', { action: 'tambah', nama: $('dkNama').value, rp: Number($('dkRp').value), anon: $('dkAnon').checked }); $('dkNama').value = ''; $('dkRp').value = ''; $('dkAnon').checked = false; $('dkMsg').textContent = '✅ Tersimpan.'; loadDukung(); }
+      catch (e) { $('dkMsg').textContent = '⚠️ ' + e.message; }
+    });
+    document.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-dk]'); if (!b) return;
+      if (b.dataset.dk === 'hapus' && !confirm('Hapus catatan dukungan ini?')) return;
+      try { await apiD('POST', { action: b.dataset.dk, id: Number(b.dataset.id) }); loadDukung(); } catch (err) { alert(err.message); }
+    });
     async function load() {
-      loadWarga();
+      loadWarga(); loadDukung();
       const d = await api('GET');
       apps = d.applications || [];
       renderVisits(d.visits);

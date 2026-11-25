@@ -3,7 +3,7 @@
 // Langit Residence (rumah semua driver), Bengkel Langit, landmark, ikon tempat, cuaca, dan taksi listrik toska (#2DCCD3).
 import {
   O, P, W2S, VIEW, ISL, NODES, EDGES, ROAD_W, TOLLS, SIGNS, SPEED, makePads, shortestPath, summarize, edgeType, NEIGHBORS
-} from '/kota-langit/peta.js?v=97';
+} from '/kota-langit/peta.js?v=98';
 
 const NS = 'http://www.w3.org/2000/svg';
 const TOLLZ = 13; // ketinggian dek tol layang
@@ -305,7 +305,7 @@ export function createCity(svg, opts = {}) {
   const camG = el('g', {}, svg);
   const L = {};
   // tint (rona waktu) & cuaca di atas kota dan mobil; lampu, balon nama, ikon, efek tetap terang
-  for (const k of ['sky', 'world', 'road', 'tollp', 'toll', 'land', 'route', 'ground', 'shadow', 'car', 'tint', 'weather', 'glow', 'badge', 'balloon', 'fx']) L[k] = el('g', {}, camG);
+  for (const k of ['sky', 'world', 'road', 'tollp', 'toll', 'land', 'route', 'ground', 'shadow', 'car', 'tint', 'weather', 'dukung', 'glow', 'badge', 'balloon', 'fx']) L[k] = el('g', {}, camG);
   // langit
   const stars = el('g', { class: 'stars kn-fade' }, L.sky);
   for (let i = 0; i < (HEMAT ? 25 : 70); i++) el('circle', { cx: (Math.random() * 1.3 - 0.15) * W, cy: Math.random() * H * 0.45 - 40, r: 0.6 + Math.random() * 1.1, fill: '#fff', 'fill-opacity': 0.35 + Math.random() * 0.6 }, stars);
@@ -606,5 +606,28 @@ export function createCity(svg, opts = {}) {
   }
   const routeOf = (fromNode, toNode, tol) => shortestPath(fromNode, toNode, !!tol) || summarize([fromNode]);
 
-  return { markPads, W, H, camG, L, PADS, phaseScale: [W / 1180, H / 740], el, box, tween, Car, drive, routeLine, routeOf, planNodes, posAtT, PANEL, POLE, beacon, reduce, SP, setPhase, setWeather, TOLLZ };
+  // Awan pendukung: nama saja (tanpa nominal), 5 awan sekaligus melayang pelan di atas kota.
+  const AWAN_SLOT = [[0.2, 0.2], [0.55, 0.1], [0.84, 0.26], [0.3, 0.72], [0.7, 0.68]];
+  const awanG = el('g', { class: 'kn-dukung', 'aria-hidden': 'true' }, L.dukung);
+  function setAwanNama(names) {
+    const old = [...awanG.children];
+    old.forEach((g) => { g.style.opacity = 0; setTimeout(() => g.remove(), 900); });
+    (names || []).slice(0, AWAN_SLOT.length).forEach((nama, i) => {
+      const [fx, fy] = AWAN_SLOT[i];
+      const g = el('g', { class: 'kn-awan' + (HEMAT ? '' : ' drift' + (i % 2)), transform: `translate(${Math.round(fx * W)},${Math.round(fy * H)}) scale(1.4)` }, awanG);
+      const inner = el('g', {}, g);
+      const w = Math.max(96, Math.min(260, nama.length * 9 + 48));
+      el('ellipse', { cx: -w * 0.3, cy: 4, rx: w * 0.3, ry: 17, class: 'kn-awan-b' }, inner);
+      el('ellipse', { cx: w * 0.28, cy: 5, rx: w * 0.3, ry: 16, class: 'kn-awan-b' }, inner);
+      el('ellipse', { cx: -w * 0.08, cy: -8, rx: w * 0.26, ry: 20, class: 'kn-awan-b' }, inner);
+      el('ellipse', { cx: w * 0.14, cy: -4, rx: w * 0.24, ry: 18, class: 'kn-awan-b' }, inner);
+      el('rect', { x: -w / 2, y: 2, width: w, height: 20, rx: 10, class: 'kn-awan-b' }, inner);
+      const t = el('text', { x: 0, y: 6, 'text-anchor': 'middle', 'dominant-baseline': 'middle', class: 'kn-awan-t' }, inner);
+      t.textContent = nama;
+      g.style.opacity = 0;
+      requestAnimationFrame(() => requestAnimationFrame(() => { g.style.opacity = ''; }));
+    });
+  }
+
+  return { setAwanNama, markPads, W, H, camG, L, PADS, phaseScale: [W / 1180, H / 740], el, box, tween, Car, drive, routeLine, routeOf, planNodes, posAtT, PANEL, POLE, beacon, reduce, SP, setPhase, setWeather, TOLLZ };
 }

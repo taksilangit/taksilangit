@@ -48,6 +48,7 @@
     .item-top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
     .badge { font-size: .72rem; font-weight: 700; padding: 3px 8px; border-radius: 99px; text-transform: uppercase; }
     .b-pending { background: rgba(229,168,0,.18); color: var(--gold); }
+    .b-waitlist { background: rgba(45,204,211,.16); color: #2dccd3; }
     .b-approved { background: rgba(13,148,104,.16); color: var(--ok); }
     .b-rejected { background: rgba(217,48,37,.15); color: var(--bad); }
     .meta { font-size: .84rem; color: var(--muted); margin: 4px 0 8px; }
@@ -103,6 +104,7 @@
           <option value="all">Semua Status</option>
           <option value="approved">Disetujui</option>
           <option value="rejected">Ditolak</option>
+          <option value="waitlist">Daftar tunggu Kota Langit</option>
         </select>
         <button type="button" id="refreshBtn" class="btn-ghost">↻ Segarkan</button>
       </div>
@@ -131,13 +133,13 @@
 
     function render() {
       const count = (st) => apps.filter((a) => (a.status || 'pending') === st).length;
-      $('stats').innerHTML = [['Menunggu', count('pending')], ['Disetujui', count('approved')], ['Ditolak', count('rejected')], ['Total', apps.length]]
+      $('stats').innerHTML = [['Menunggu', count('pending')], ['Disetujui', count('approved')], ['Ditolak', count('rejected')], ['Kota Langit', count('waitlist')], ['Total', apps.length]]
         .map(([l, n]) => `<div class="stat"><span>${l}</span><b>${n}</b></div>`).join('');
       const f = $('filterStatus').value;
       const list = apps.filter((a) => f === 'all' || (a.status || 'pending') === f);
       $('appsList').innerHTML = list.length ? list.map((a) => {
         const st = a.status || 'pending';
-        const cls = st === 'approved' ? 'b-approved' : (st === 'rejected' ? 'b-rejected' : 'b-pending');
+        const cls = st === 'approved' ? 'b-approved' : (st === 'rejected' ? 'b-rejected' : (st === 'waitlist' ? 'b-waitlist' : 'b-pending'));
         const wa = String(a.contact || '').replace(/^0/, '62').replace(/[^0-9]/g, '');
         const waLink = /^628\d{7,12}$/.test(wa) ? `<a class="btn-wa" target="_blank" rel="noopener" href="https://wa.me/${wa}">💬 WhatsApp</a>` : '';
         return `<div class="item">
@@ -145,7 +147,7 @@
           <div class="meta">${(/Depot: ([^|]+)/.exec(a.message || '') || [])[1] ? `Depot: <b>${esc(/Depot: ([^|]+)/.exec(a.message)[1].trim())}</b> · ` : ''}${a.sim_type || a.sim_number ? `SIM: <b>${esc(a.sim_type)} ${esc(a.sim_number)}</b> · ` : ''}Sumber: ${esc(a.source || '-')} · ${esc(String(a.submitted_at || '').slice(0, 16).replace('T', ' '))}<br/>${esc(a.message || '')}</div>
           <div class="row">
             ${waLink}
-            ${st !== 'approved' ? `<button type="button" class="btn-ok" data-approve="${a.id}">✓ Setujui</button>` : ''}
+            ${st !== 'approved' && st !== 'waitlist' ? `<button type="button" class="btn-ok" data-approve="${a.id}">✓ Setujui</button>` : ''}
             ${st === 'pending' ? `<button type="button" class="btn-bad" data-reject="${a.id}">Tolak</button>` : ''}
             <button type="button" class="btn-ghost" data-del-app="${a.id}">Hapus</button>
           </div>
@@ -184,7 +186,7 @@
     function notifyNew() {
       const maxId = apps.reduce((m, a) => Math.max(m, Number(a.id) || 0), 0);
       if (seenMax !== null && maxId > seenMax) {
-        const fresh = apps.filter((a) => Number(a.id) > seenMax && a.source !== 'campaign-interest-modal');
+        const fresh = apps.filter((a) => Number(a.id) > seenMax && a.source !== 'campaign-interest-modal' && a.source !== 'kota-langit-waitlist');
         if (fresh.length) {
           document.title = '(' + fresh.length + ') Pendaftar baru — Admin Taksi Langit';
           try {

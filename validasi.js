@@ -117,22 +117,49 @@ export function validateMitraJoin(data) {
   return { errors, clean };
 }
 
+// Kontak opsional: nomor HP Indonesia atau email. Kosong diperbolehkan.
+function checkOptionalContact(rawIn) {
+  const raw = cleanText(rawIn, 100);
+  if (!raw) return { value: '' };
+  if (/@/.test(raw)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(raw)) return { error: 'Alamat email tidak valid.' };
+    return { value: raw.toLowerCase() };
+  }
+  return checkPhone(raw);
+}
+
 // Formulir minat kampanye: nama wajib valid; kontak boleh nomor HP atau email.
 export function validateInterest(data) {
   const errors = [];
   const clean = {};
   const n = checkName(data.name);
   if (n.error) errors.push(n.error); else clean.name = n.value;
-  const raw = cleanText(data.contact, 100);
-  clean.contact = '';
-  if (!raw) {
-    // kontak opsional di formulir minat
-  } else if (/@/.test(raw)) {
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(raw)) errors.push('Alamat email tidak valid.');
-    else clean.contact = raw.toLowerCase();
-  } else {
-    const p = checkPhone(raw);
-    if (p.error) errors.push(p.error); else clean.contact = p.value;
-  }
+  const c = checkOptionalContact(data.contact);
+  if (c.error) errors.push(c.error); else clean.contact = c.value;
+  return { errors, clean };
+}
+
+// Username Instagram: huruf kecil, angka, titik, garis bawah; maksimal 30; tanpa titik di awal/akhir atau berurutan.
+export function checkInstagram(raw) {
+  const u = cleanText(raw, 60).replace(/^@+/, '').replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, '').replace(/\/.*$/, '').toLowerCase();
+  if (!u) return { error: 'Isi username Instagram kamu.' };
+  if (!/^[a-z0-9._]{1,30}$/.test(u)) return { error: 'Username Instagram hanya boleh huruf, angka, titik, dan garis bawah (maksimal 30).' };
+  if (/^\.|\.$|\.\./.test(u)) return { error: 'Username Instagram tidak valid (periksa posisi titik).' };
+  return { value: u };
+}
+
+export const WAITLIST_PATHS = ['Penumpang dulu', 'Langsung coba jadi driver'];
+
+// Daftar tunggu Kota Langit: username Instagram wajib, jalur awal wajib, kontak opsional.
+export function validateWaitlist(data) {
+  const errors = [];
+  const clean = {};
+  const ig = checkInstagram(data.instagram);
+  if (ig.error) errors.push(ig.error); else clean.instagram = ig.value;
+  const path = cleanText(data.path, 40);
+  if (!WAITLIST_PATHS.includes(path)) errors.push('Pilih mau mulai sebagai penumpang atau langsung coba jadi driver.');
+  else clean.path = path;
+  const c = checkOptionalContact(data.contact);
+  if (c.error) errors.push(c.error); else clean.contact = c.value;
   return { errors, clean };
 }

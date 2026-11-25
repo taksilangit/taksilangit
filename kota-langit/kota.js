@@ -3,7 +3,7 @@
 // Langit Residence (rumah semua driver), Bengkel Langit, landmark, ikon tempat, cuaca, dan taksi listrik toska (#2DCCD3).
 import {
   O, P, W2S, VIEW, ISL, NODES, EDGES, ROAD_W, TOLLS, SIGNS, SPEED, makePads, shortestPath, summarize, edgeType, NEIGHBORS
-} from '/kota-langit/peta.js?v=93';
+} from '/kota-langit/peta.js?v=94';
 
 const NS = 'http://www.w3.org/2000/svg';
 const TOLLZ = 13; // ketinggian dek tol layang
@@ -169,13 +169,14 @@ function landmarks(g, PADS) {
   return ANCH;
 }
 // ---------- lampu kota: tiang lampu di tepi jalan lingkar pulau dan di median tol, menyala saat malam ----------
+let HEMAT = false; // mode hemat: lebih sedikit elemen untuk ponsel kelas bawah
 function streetLights(poleG, glowG) {
   const posts = []; // [a, b, z0]
   for (const k in ISL) {
     const r = ISL[k].ring, o = 12;
     const sides = [[r.a0 - o, r.b0 - o, r.a1 + o, r.b0 - o], [r.a1 + o, r.b0 - o, r.a1 + o, r.b1 + o], [r.a1 + o, r.b1 + o, r.a0 - o, r.b1 + o], [r.a0 - o, r.b1 + o, r.a0 - o, r.b0 - o]];
     for (const [a0, b0, a1, b1] of sides) {
-      const len = Math.abs(a1 - a0) + Math.abs(b1 - b0), n = Math.max(1, Math.round(len / 55));
+      const len = Math.abs(a1 - a0) + Math.abs(b1 - b0), n = Math.max(1, Math.round(len / (HEMAT ? 110 : 55)));
       for (let i = 0; i < n; i++) posts.push([a0 + ((a1 - a0) * i) / n, b0 + ((b1 - b0) * i) / n, 0]);
     }
   }
@@ -188,7 +189,7 @@ function streetLights(poleG, glowG) {
   for (const [a, b, z] of posts) {
     const [x, y] = W2S(a, b, z), [x2, y2] = W2S(a, b, z + 15);
     d += `M${f1(x)} ${f1(y)}V${f1(y2)}h3`;
-    el('circle', { cx: f1(x2 + 3), cy: f1(y2 + 1), r: 6, class: 'lamp-glow' }, glowG);
+    if (!HEMAT) el('circle', { cx: f1(x2 + 3), cy: f1(y2 + 1), r: 6, class: 'lamp-glow' }, glowG);
     el('circle', { cx: f1(x2 + 3), cy: f1(y2 + 1), r: 1.8, class: 'lamp-bulb' }, glowG);
   }
   el('path', { d, class: 'lamp-pole' }, poleG);
@@ -292,6 +293,7 @@ function drawPlaza(g, n) {
 // ---------- kota ----------
 export function createCity(svg, opts = {}) {
   const reduce = !!opts.reduce, SP = opts.SP || 1;
+  HEMAT = !!opts.hemat;
   const { W, H } = VIEW;
   const tween = (ms, fn, ease = easeInOut) => new Promise((res) => {
     ms = Math.max(16, ms * SP);
@@ -306,7 +308,7 @@ export function createCity(svg, opts = {}) {
   for (const k of ['sky', 'world', 'road', 'tollp', 'toll', 'land', 'route', 'ground', 'shadow', 'car', 'tint', 'weather', 'glow', 'badge', 'balloon', 'fx']) L[k] = el('g', {}, camG);
   // langit
   const stars = el('g', { class: 'stars kn-fade' }, L.sky);
-  for (let i = 0; i < 70; i++) el('circle', { cx: (Math.random() * 1.3 - 0.15) * W, cy: Math.random() * H * 0.45 - 40, r: 0.6 + Math.random() * 1.1, fill: '#fff', 'fill-opacity': 0.35 + Math.random() * 0.6 }, stars);
+  for (let i = 0; i < (HEMAT ? 25 : 70); i++) el('circle', { cx: (Math.random() * 1.3 - 0.15) * W, cy: Math.random() * H * 0.45 - 40, r: 0.6 + Math.random() * 1.1, fill: '#fff', 'fill-opacity': 0.35 + Math.random() * 0.6 }, stars);
   const sun = el('g', { class: 'kn-fade kn-sun' }, L.sky);
   const sunGlow = el('circle', { r: 36, opacity: 0.2 }, sun), sunDisk = el('circle', { r: 20 }, sun);
   const moon = el('g', { class: 'kn-fade kn-sun' }, L.sky);
@@ -363,7 +365,7 @@ export function createCity(svg, opts = {}) {
   for (const sg of segs.filter((s) => !s.on)) {
     const mid = (sg.s0 + sg.s1) / 2, d = sg.alongA ? mid + sg.c : sg.c + mid;
     if (sg.t === 'j') items.push([d, () => drawBridge(L.world, sg)]);
-    else items.push([d, () => pillars(L.world, sg, TOLLZ - 5, -90, 85)]);
+    else items.push([d, () => pillars(L.world, sg, TOLLZ - 5, -90, HEMAT ? 160 : 85)]);
   }
   items.sort((p, q) => p[0] - q[0]).forEach(([, fn]) => fn());
   // lintasan 2: jalan biasa di atas pulau
@@ -420,9 +422,9 @@ export function createCity(svg, opts = {}) {
     const plate = el('rect', { x: x - w / 2, y: y - 7, width: w, height: 13, rx: 6.5, class: 'pin-plate' }, gb);
     const ic = el('text', { x: x - w / 2 + 8, y: y + 3, class: 'pin-e', 'text-anchor': 'middle' }, gb); ic.textContent = p.i;
     const nm = el('text', { x: x - w / 2 + 16, y: y + 2.6, class: 'pin-n', 'text-anchor': 'start' }, gb); nm.textContent = p.n;
-    plates.push([plate, ic, nm, x]);
+    plates.push([plate, ic, nm, x, k, gb]);
     // jendela menyala saat malam
-    if (['tall', 'mall', 'civic', 'church', 'mosque', 'factory', 'garage', 'air', 'station'].includes(an[3])) {
+    if (!HEMAT && ['tall', 'mall', 'civic', 'church', 'mosque', 'factory', 'garage', 'air', 'station'].includes(an[3])) {
       const [fx, fy] = W2S(an[0], an[1] + 9, Math.max(4, an[2] * 0.45));
       for (const dx of [-6, -1, 4]) el('rect', { x: f1(fx + dx), y: f1(fy - 2), width: 3, height: 4, class: 'win' }, L.glow);
     }
@@ -435,6 +437,18 @@ export function createCity(svg, opts = {}) {
     plate.setAttribute('x', f1(x - w / 2)); plate.setAttribute('width', f1(w));
     ic.setAttribute('x', f1(x - w / 2 + 8)); nm.setAttribute('x', f1(x - w / 2 + 16));
   }
+  // papan nama tidak boleh saling tindih: yang penting dulu, sisanya disembunyikan (muncul bila jadi titik jemput/tujuan)
+  const PRI = { air: 8, wheel: 7, pagoda: 7, mount: 7, tent: 6, stadium: 7, tall: 6, station: 6, mall: 5, civic: 5, church: 5, mosque: 5, port: 5, lot: 4, green: 4, water: 4, beach: 4, garage: 6, factory: 2, houses: 2 };
+  const prio = (k) => (['residence', 'monas', 'soetta'].includes(k) ? 10 : k.startsWith('pool') ? 9 : PRI[(ANCH[k] || [])[3]] || 3);
+  const placed = [];
+  plates.map((p, i) => [p, i]).sort((u, v) => prio(v[0][4]) - prio(u[0][4]) || u[1] - v[1]).forEach(([[plate, , , , , gb]]) => {
+    const bx = +plate.getAttribute('x') - 2, by = +plate.getAttribute('y') - 2, bw = +plate.getAttribute('width') + 4, bh = 17;
+    const hit = placed.some((q) => bx < q[0] + q[2] && q[0] < bx + bw && by < q[1] + q[3] && q[1] < by + bh);
+    if (hit) gb.classList.add('pin-minor'); else placed.push([bx, by, bw, bh]);
+  });
+  const pinEls = {}; for (const [, , , , k, gb] of plates) pinEls[k] = gb;
+  // tandai tempat jemput & tujuan (selalu tampil, papan kuning)
+  const markPads = (keys) => { for (const k in pinEls) { const on = keys.includes(k); pinEls[k].classList.toggle('pin-on', on); if (on) pinEls[k].parentNode.appendChild(pinEls[k]); } };
   // SPKLU Langit Residence: kanopi, colokan, mercusuar
   const SPK = PADS.spklu, cvB = SPK.b + (SPK.ib || 0) * 22, cvA = SPK.a + (SPK.ia || 0) * 22;
   add2(() => {
@@ -475,7 +489,7 @@ export function createCity(svg, opts = {}) {
       this.hl = el('ellipse', { class: 'hl', rx: 16, ry: 8 }, L.glow);
       this.g = el('g', { class: 'kn-car' + (npc ? ' npc' : '') }, L.car);
       this.v = {};
-      this.label = el('text', { class: 'kn-tag', 'text-anchor': 'middle', y: -26 }, this.g);
+      this.label = el('text', { class: 'kn-tag', 'text-anchor': 'middle', y: -52 }, this.g); // di atas balon nama
       this.bal = null;
       this.setDir('A+');
     }
@@ -592,5 +606,5 @@ export function createCity(svg, opts = {}) {
   }
   const routeOf = (fromNode, toNode, tol) => shortestPath(fromNode, toNode, !!tol) || summarize([fromNode]);
 
-  return { W, H, camG, L, PADS, phaseScale: [W / 1180, H / 740], el, box, tween, Car, drive, routeLine, routeOf, planNodes, posAtT, PANEL, POLE, beacon, reduce, SP, setPhase, setWeather, TOLLZ };
+  return { markPads, W, H, camG, L, PADS, phaseScale: [W / 1180, H / 740], el, box, tween, Car, drive, routeLine, routeOf, planNodes, posAtT, PANEL, POLE, beacon, reduce, SP, setPhase, setWeather, TOLLZ };
 }

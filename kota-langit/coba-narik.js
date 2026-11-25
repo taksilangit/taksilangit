@@ -5,10 +5,10 @@
 // Jam Kota Langit (1 detik = 1 menit) mengatur siang-malam; cuaca berganti tiap 3 jam Kota Langit. Sama di semua perangkat.
 // Pengunjung melihat taksi warga lain yang sedang aktif secara realtime (/api/kota), lengkap dengan balon nama.
 // Parameter uji: ?cepat=1 (animasi 4x lebih cepat), ?jam=19&menit=30 (paksa jam Kota Langit), ?cuaca=hujan, ?baterai=5, ?antre=1|0.
-import { W2S, STOPS as STOPS0, KM as KM0, DRAIN as DRAIN0, CHARGE, SKIP_COST as SKIP0, SERVIS_COST, START, padKey, gameClock, GAME_RATE, weatherAt, WEATHER, TOLLS, DEPOTS, DEPOT_DEFAULT, lambungOf, ISL } from '/kota-langit/peta.js?v=93';
-import { openShare } from '/kota-langit/bagikan.js?v=93';
-import { KERJA_MAX, STREAK_MAX, ISTIRAHAT, TIPS, TD_RUTE, msToGameMin } from '/kota-langit/aturan.js?v=93';
-import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-langit/kota.js?v=93';
+import { W2S, STOPS as STOPS0, KM as KM0, DRAIN as DRAIN0, CHARGE, SKIP_COST as SKIP0, SERVIS_COST, START, padKey, gameClock, GAME_RATE, weatherAt, WEATHER, TOLLS, DEPOTS, DEPOT_DEFAULT, lambungOf, ISL } from '/kota-langit/peta.js?v=94';
+import { openShare } from '/kota-langit/bagikan.js?v=94';
+import { KERJA_MAX, STREAK_MAX, ISTIRAHAT, TIPS, TD_RUTE, msToGameMin } from '/kota-langit/aturan.js?v=94';
+import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-langit/kota.js?v=94';
 
 (function () {
   'use strict';
@@ -17,7 +17,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
   const KL = window.__kl || { step() {}, done() {} }; // layar pembuka (splash)
 
   const $ = (id) => document.getElementById(id);
-  const svg = $('knSvg'), panel = $('knPanel'), stageEl = $('knStage'), liveEl = $('knLive');
+  const svg = $('knSvg'), panel = $('knPanel'), sheetEl = $('knSheet') || panel, stageEl = $('knStage'), liveEl = $('knLive');
   const toastEl = $('knToast'), flashEl = $('knFlash'), notifEl = $('orderNotif'), phaseEl = $('phase');
   const battFill = $('knBattFill'), battTxt = $('knBattTxt'), coinsEl = $('knCoins'), tripsEl = $('knTrips'), coinsBox = $('knCoinsBox');
   const sndBtn = $('knSnd'), whoEl = $('knWho');
@@ -46,7 +46,11 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const rand = (a, b) => a + Math.random() * (b - a);
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
-  const city = createCity(svg, { phase: PH, weather: WX, reduce, SP });
+  // Mode hemat: otomatis di ponsel ber-RAM/CPU kecil atau hemat data; bisa diubah lewat menu akun.
+  const hematPref = (() => { try { return localStorage.getItem('kl_hemat'); } catch (e) { return null; } })();
+  const hemat = qs.has('hemat') || hematPref === '1' || (hematPref !== '0' && !!((navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (navigator.connection && navigator.connection.saveData)));
+  if (hemat) root.classList.add('kn-hemat');
+  const city = createCity(svg, { phase: PH, weather: WX, reduce, SP, hemat });
   KL.step(70, 'Menghidupkan taksi…');
   const { el, tween, PADS, PANEL, POLE } = city;
   const W = city.W, H = city.H, camG = city.camG;
@@ -151,21 +155,43 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     scale = Math.max(r.width / VBW, r.height / VBH); // preserveAspectRatio slice
     vw = r.width / scale; vh = r.height / scale;
     narrow = r.width < 720;
-    sheetH = narrow ? panel.getBoundingClientRect().height : 0;
+    sheetH = narrow ? sheetEl.getBoundingClientRect().height : 0;
+    root.style.setProperty('--sheet-h', Math.round(sheetEl.getBoundingClientRect().height) + 'px');
   }
   measure();
   window.addEventListener('resize', measure);
-  if (window.ResizeObserver) new ResizeObserver(measure).observe(panel);
+  if (window.ResizeObserver) new ResizeObserver(measure).observe(sheetEl);
+  // ---------- panel bawah (ponsel): kecil saat mengemudi, setengah saat santai, penuh untuk formulir ----------
+  const SIZES = ['peek', 'half', 'full'];
+  let autoSize = 'half', userSize = null;
+  function sizeFor() {
+    if (panel.querySelector('.kn-q, .kn-depots, .kn-steps, .kn-sim, .kn-react, .kn-opt')) return 'full';
+    if (panel.querySelector('.kn-bar2, .kn-live-dot')) return 'peek';
+    return 'half';
+  }
+  function applySize() { sheetEl.dataset.size = userSize || autoSize; }
+  new MutationObserver(() => { const a = sizeFor(); if (a !== autoSize) { autoSize = a; userSize = null; } applySize(); }).observe(panel, { childList: true });
+  const handle = $('knHandle');
+  if (handle) {
+    let y0 = null, moved = false;
+    const step = (d) => { const i = SIZES.indexOf(sheetEl.dataset.size); userSize = SIZES[Math.max(0, Math.min(2, i + d))]; applySize(); };
+    handle.addEventListener('pointerdown', (e) => { y0 = e.clientY; moved = false; try { handle.setPointerCapture(e.pointerId); } catch (er) {} });
+    handle.addEventListener('pointermove', (e) => { if (y0 === null) return; const dy = e.clientY - y0; if (Math.abs(dy) > 36) { step(dy < 0 ? 1 : -1); y0 = e.clientY; moved = true; } });
+    handle.addEventListener('pointerup', () => { if (y0 !== null && !moved) { const i = SIZES.indexOf(sheetEl.dataset.size); userSize = SIZES[(i + 1) % 3]; applySize(); } y0 = null; });
+    handle.addEventListener('pointercancel', () => { y0 = null; });
+  }
   const fitZ = () => Math.min(vw / W, vh / H);
   const overZ = () => (narrow ? Math.max(fitZ(), 0.42) : fitZ() * 1.04);
-  const TRAVEL = () => (qs.has('promo') ? 1.7 : narrow ? 1.15 : 1.45);
+  const TRAVEL = () => (qs.has('promo') ? 1.7 : 1.45); // di ponsel dikali NEAR (lihat updateCamera)
+  const NEAR = () => (narrow && !qs.has('promo') ? 1.2 : 1);
   let lastTf = '';
   function clampAxis(c, half, size, extra = 0) { return half * 2 >= size + extra ? size / 2 + extra / 2 : clamp(c, half, size - half + extra); }
   function updateCamera(dt) {
     let tz = overZ(), tx = W / 2, ty = H / 2;
+    if (narrow && !qs.has('promo')) { const c = W2S(380, 380); tx = c[0]; ty = c[1]; tz = 0.72; } // ponsel: mulai di Jakarta Pusat, cubit untuk melihat seluruh kota
     if (manual) { tx = manual.x; ty = manual.y; tz = manual.z; }
     else if (focus) {
-      tz = boost;
+      tz = boost * NEAR();
       if (focus instanceof Taxi) { tx = focus.x; ty = focus.y - focus.z - 10; } else { tx = focus.x; ty = focus.y; }
       ty += sheetH / 2 / scale / cam.z; // di ponsel panel bawah menutupi sebagian layar
     }
@@ -230,7 +256,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     if (kerjaEl) {
       const m = kerjaHariIni(), sm = st.w ? Number(st.w.streakMin || 0) : 0;
       kerjaEl.hidden = !sesi;
-      kerjaEl.textContent = `⏱️ ${Math.floor(m / 60)}j ${String(Math.round(m % 60)).padStart(2, '0')}m / 8j`;
+      kerjaEl.textContent = narrow ? `⏱️ ${Math.floor(m / 60)}:${String(Math.round(m % 60)).padStart(2, '0')}/8j` : `⏱️ ${Math.floor(m / 60)}j ${String(Math.round(m % 60)).padStart(2, '0')}m / 8j`;
       kerjaEl.classList.toggle('bad', m >= KERJA_MAX - 60 || sm >= STREAK_MAX - 30);
       kerjaEl.title = `Jam kerja hari ini (maks 8 jam). Mengemudi tanpa jeda: ${Math.round(sm)} menit (wajib istirahat 30 menit tiap 4 jam).`;
     }
@@ -306,7 +332,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     applyWarga(d.warga, d.rank);
     const temp = d.warga.tipe === 'sementara';
     const hello = info && info.baru
-      ? `Selamat datang, <b>@${escH(sesi.username)}</b>! Unit apartemenmu di <b>Langit Residence</b> sudah siap, taksimu parkir di gedung parkirnya.` + (temp ? ' Kamu <b>warga sementara</b> (3 hari). Follow @taksi.langit di Instagram supaya jadi warga tetap.' : ' Kamu <b>warga tetap</b>.')
+      ? `Selamat datang, <b>@${escH(sesi.username)}</b>! Taksimu menunggu di <b>Langit Residence</b>.` + (temp ? ' Kamu <b>warga sementara</b> 3 hari; follow @taksi.langit supaya jadi tetap.' : '')
       : `Selamat datang kembali, <b>@${escH(sesi.username)}</b>. Taksimu di ${escH(PADS[padKey(d.warga.pos)].n)}.`;
     idle(hello + (d.warga.sim ? ' Tekan <b>Mulai narik</b> untuk mencari penumpang.' : ''));
     beat(); pollKota();
@@ -464,6 +490,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     order = { pickup: srv.pickup, dest: srv.dest, km: Math.round(km1 + km2), need1: Math.round(km1 * DRAIN), need2: Math.round(km2 * DRAIN), pay: srv.pay, id: srv.id, tol: !!srv.tol, fee: srv.fee || 0, tolls: srv.tolls || [] };
     order.need = order.need1 + order.need2;
     order.pin = makePin(P1);
+    city.markPads([srv.pickup, srv.dest]);
     const sp1 = beside(P1);
     order.person = new Person(sp1[0], sp1[1]);
     focus = P1; boost = 1.08;
@@ -488,6 +515,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     else if (!ok && autoOn()) autoTimer = setTimeout(() => { if (order && order.id === srv.id) { declineOrder(false); goOffline('🤖 Auto terima berhenti: baterai tidak cukup. Isi daya dulu.'); } }, 1500 * SPT);
   }
   function clearOrderVisuals() {
+    city.markPads([]);
     if (!order) return;
     if (order.pin) order.pin.remove();
     if (order.person) order.person.fade();
@@ -583,7 +611,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
       ${goOn ? '<p class="kn-next">🟢 Mencari order berikutnya…</p>' : ''}
       <div class="kn-acts">${goOn ? btn('offline', '⏸️ Berhenti narik') : btn('online', '🟢 Mulai narik', st.batt < 20 || st.kondisi < 10 ? 'btn-ghost' : 'btn-gold')}${btn('charge', '⚡ Isi daya', st.batt < 20 ? 'btn-gold' : 'btn-ghost', st.batt >= 100)}${btn('servis', '🔧 Servis', st.kondisi < 10 ? 'btn-gold' : 'btn-ghost', st.kondisi >= 100)}${conf ? btn('bagikan', '📤 Bagikan pencapaian') : ''}</div>`;
     setTimeout(() => out.fade(), 1500 * SP);
-    order = null; st.busy = false;
+    order = null; st.busy = false; city.markPads([]);
     if (st.online && st.kondisi < 10) { st.online = false; beat(); setStage('Servis', 1, 4, 'Taksi wajib servis'); }
     else if (st.online && st.batt < 20) { st.online = false; beat(); setStage('Isi daya', 1, 6, 'Baterai rendah: SPKLU menyala'); }
     else if (goOn) searchTimer = setTimeout(searchLoop, 3000 * SPT);
@@ -930,7 +958,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
         }
         for (const [id, rc] of others) if (!seen.has(id)) { rc.car.remove(); others.delete(id); }
         const n = d.cars.length;
-        if (onlineEl) { onlineEl.hidden = false; onlineEl.textContent = `👥 ${n} driver aktif`; onlineEl.title = 'Taksi warga yang sedang aktif di Kota Langit sekarang'; }
+        if (onlineEl) { onlineEl.hidden = false; onlineEl.textContent = narrow ? `👥 ${n}` : `👥 ${n} driver aktif`; onlineEl.title = 'Taksi warga yang sedang aktif di Kota Langit sekarang'; }
       }
     } catch (e) {}
     kotaT = setTimeout(pollKota, 4000);
@@ -1196,6 +1224,11 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
       pad: (k) => PADS[k],
       act: (name, v) => { const fn = actions[name]; if (fn) fn(v, { checked: true }); }
     };
+  }
+  const hematBtn = $('hematBtn');
+  if (hematBtn) {
+    hematBtn.textContent = hemat ? '🔋 Mode hemat: nyala' : '🔋 Mode hemat: mati';
+    hematBtn.addEventListener('click', () => { try { localStorage.setItem('kl_hemat', hemat ? '0' : '1'); } catch (e) {} location.reload(); });
   }
   pollKota();
   startSesi().then((ok) => {

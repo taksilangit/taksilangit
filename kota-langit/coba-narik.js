@@ -5,8 +5,8 @@
 // Jam Kota Langit (1 detik = 4 menit) mengatur siang-malam; cuaca berganti tiap 3 jam Kota Langit. Sama di semua perangkat.
 // Pengunjung melihat taksi warga lain yang sedang aktif secara realtime (/api/kota), lengkap dengan balon nama.
 // Parameter uji: ?cepat=1 (animasi 4x lebih cepat), ?jam=19&menit=30 (paksa jam Kota Langit), ?cuaca=hujan, ?baterai=5, ?antre=1|0.
-import { W2S, STOPS as STOPS0, KM as KM0, DRAIN as DRAIN0, CHARGE, SKIP_COST as SKIP0, SERVIS_COST, START, padKey, gameClock, weatherAt, WEATHER, TOLLS } from '/kota-langit/peta.js?v=87';
-import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-langit/kota.js?v=87';
+import { W2S, STOPS as STOPS0, KM as KM0, DRAIN as DRAIN0, CHARGE, SKIP_COST as SKIP0, SERVIS_COST, START, padKey, gameClock, weatherAt, WEATHER, TOLLS } from '/kota-langit/peta.js?v=88';
+import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-langit/kota.js?v=88';
 
 (function () {
   'use strict';
@@ -138,13 +138,15 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
   radar.style.display = 'none';
 
   // ---------- kamera (peta mengisi layar; ikuti taksi bila tidak seluruh peta terlihat) ----------
-  const cam = { x: W / 2, y: H / 2, z: 1 };
-  let boost = 1, focus = null, vw = W, vh = H, scale = 1, sheetH = 0, narrow = false;
+  // Dunia (W x H) lebih besar dari bingkai SVG (viewBox VBW x VBH): kamera menggeser & memperbesar.
+  const VBW = svg.viewBox.baseVal.width || 1180, VBH = svg.viewBox.baseVal.height || 740;
+  const cam = { x: W / 2, y: H / 2, z: 0.6 };
+  let boost = 1, focus = null, vw = VBW, vh = VBH, scale = 1, sheetH = 0, narrow = false;
   let manual = null; // { x, y, z } saat peta digeser/di-zoom pengguna (hanya ketika tidak sedang narik)
   function measure() {
     const r = svg.getBoundingClientRect();
     if (!r.width) return;
-    scale = Math.max(r.width / W, r.height / H); // preserveAspectRatio slice
+    scale = Math.max(r.width / VBW, r.height / VBH); // preserveAspectRatio slice
     vw = r.width / scale; vh = r.height / scale;
     narrow = r.width < 720;
     sheetH = narrow ? panel.getBoundingClientRect().height : 0;
@@ -152,21 +154,26 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
   measure();
   window.addEventListener('resize', measure);
   if (window.ResizeObserver) new ResizeObserver(measure).observe(panel);
+  const fitZ = () => Math.min(vw / W, vh / H);
+  const overZ = () => (narrow ? Math.max(fitZ(), 0.42) : fitZ() * 1.04);
   const TRAVEL = () => (narrow ? 1.15 : 1.45);
+  function clampAxis(c, half, size, extra = 0) { return half * 2 >= size + extra ? size / 2 + extra / 2 : clamp(c, half, size - half + extra); }
   function updateCamera(dt) {
-    let tz = boost;
-    let tx = W / 2, ty = H / 2;
+    let tz = overZ(), tx = W / 2, ty = H / 2;
     if (manual) { tx = manual.x; ty = manual.y; tz = manual.z; }
     else if (focus) {
+      tz = boost;
       if (focus instanceof Taxi) { tx = focus.x; ty = focus.y - focus.z - 10; } else { tx = focus.x; ty = focus.y; }
       ty += sheetH / 2 / scale / cam.z; // di ponsel panel bawah menutupi sebagian layar
     }
     const k = reduce ? 1 : 1 - Math.pow(0.002, dt);
     cam.z += (tz - cam.z) * k; cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k;
-    const hw = Math.min(W / 2, vw / 2 / cam.z), hh = Math.min(H / 2, vh / 2 / cam.z);
-    if (manual) { manual.x = clamp(manual.x, hw, W - hw); manual.y = clamp(manual.y, hh, H - hh + sheetH / scale / cam.z); }
-    const cx = clamp(cam.x, hw, W - hw), cy = clamp(cam.y, hh, H - hh + sheetH / scale / cam.z);
-    camG.setAttribute('transform', `translate(${W / 2} ${H / 2}) scale(${cam.z.toFixed(3)}) translate(${f1(-cx)} ${f1(-cy)})`);
+    const hw = vw / 2 / cam.z, hh = vh / 2 / cam.z, ex = sheetH / scale / cam.z;
+    if (manual) { manual.x = clampAxis(manual.x, hw, W); manual.y = clampAxis(manual.y, hh, H, ex); }
+    const cx = clampAxis(cam.x, hw, W), cy = clampAxis(cam.y, hh, H, ex);
+    camG.setAttribute('transform', `translate(${VBW / 2} ${VBH / 2}) scale(${cam.z.toFixed(3)}) translate(${f1(-cx)} ${f1(-cy)})`);
+    const far = cam.z < 0.85;
+    if (far !== root.classList.contains('kn-far')) root.classList.toggle('kn-far', far);
   }
 
   // ---------- efek isi daya (partikel mengalir sepanjang kabel) ----------
@@ -684,7 +691,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
         chargeFx = { ...path, color: T.color, rate: T.rate, speed: T.speed, size: T.size || 2, streak: !!T.streak, acc: 0 };
         if (type === 'sun' && PH.sun) {
           rays = el('g', {}, Lfx);
-          [-8, 0, 8].forEach((dx) => el('line', { x1: PH.sun[0], y1: PH.sun[1], x2: PANEL[0] + dx, y2: PANEL[1], class: 'kn-ray' }, rays));
+          [-8, 0, 8].forEach((dx) => el('line', { x1: PH.sun[0] * city.phaseScale[0], y1: PH.sun[1] * city.phaseScale[1], x2: PANEL[0] + dx, y2: PANEL[1], class: 'kn-ray' }, rays));
           chargeFx.p0 = PANEL; chargeFx.c = [(PANEL[0] + path.p1[0]) / 2, PANEL[1] + 10];
         }
       }
@@ -806,7 +813,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
   function startManual() { if (!manual) { const c = camNow(); manual = { x: c.x, y: c.y, z: c.z }; } }
   function zoomBy(f) {
     if (!canPan()) { toast('Peta mengikuti taksi selama narik'); return; }
-    startManual(); manual.z = clamp(manual.z * f, 0.8, 3.2);
+    startManual(); manual.z = clamp(manual.z * f, fitZ() * 0.95, 3.2);
   }
   svg.addEventListener('pointerdown', (e) => {
     if (!canPan()) return;
@@ -821,7 +828,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     p.x = e.clientX; p.y = e.clientY;
     if (ptrs.size === 2 && pinch0) {
       const [a, b] = [...ptrs.values()];
-      manual.z = clamp((pinch0.z * Math.hypot(a.x - b.x, a.y - b.y)) / Math.max(1, pinch0.d), 0.8, 3.2);
+      manual.z = clamp((pinch0.z * Math.hypot(a.x - b.x, a.y - b.y)) / Math.max(1, pinch0.d), fitZ() * 0.95, 3.2);
       return;
     }
     if (Math.abs(dx) + Math.abs(dy) < 1) return;
@@ -924,7 +931,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     boltT -= dt;
     if (boltT > 0) return;
     boltT = rand(4, 9);
-    const x = rand(100, W - 100), y0 = rand(-20, 60), y1 = y0 + rand(160, 300);
+    const x = rand(100, W - 100), y0 = rand(-20, H * 0.3), y1 = y0 + rand(160, 300);
     const zig = el('polyline', { class: 'kn-bolt-line sky', points: `${x},${y0} ${x - 14},${y0 + (y1 - y0) * 0.4} ${x + 8},${y0 + (y1 - y0) * 0.55} ${x - 6},${y1}` }, Lfx);
     flash();
     setTimeout(() => zig.remove(), 260);

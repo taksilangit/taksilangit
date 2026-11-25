@@ -1,130 +1,234 @@
 // Kota Langit · peta bersama. Dipakai oleh game di browser (kota.js, coba-narik.js) DAN server (functions/api/main.js),
 // supaya rute jalan/tol, bayaran, tarif tol, dan durasi minimum dihitung sama persis.
 //
-// Kota Langit = Jabodetabek di atas awan: pulau wilayah dihubungkan jalan biasa, jembatan layang, dan tiga jalan tol
-// seperti aslinya: Tol Dalam Kota (lingkar dalam), JORR (lingkar luar), dan JORR 2 (lingkar luar kedua).
-// Dunia memakai satu grid (a, b). Proyeksi isometrik ke layar: x = 590 + (a - b)·0,866, y = (a + b)/2 + 40 - z.
+// Kota Langit = Jabodetabek di atas awan, dengan arah mata angin seperti aslinya (utara = atas layar):
+// Jakarta Pusat di tengah, kawasan Jakarta di sekelilingnya, lalu Tangerang, Tangsel, Depok, Bogor, Bekasi, Cikarang.
+// Jalan tol mengikuti analisa 25 ruas tol Jabodetabek (BPJT):
+//  - Tol Dalam Kota: lingkar dalam (Cawang–Tomang–Pluit + Cawang–Tj. Priok–Pluit), tertutup.
+//  - JORR: lingkar luar 1 (W1, W2 Utara, S, E, Akses Tanjung Priok), tertutup.
+//  - JORR 2: lingkar luar 2 berbentuk tapal kuda, TERBUKA di utara (laut): Cengkareng–Kunciran–Serpong–Cinere–
+//    Jagorawi–Cimanggis–Cibitung–Cilincing.
+//  - Radial: Prof. Sedyatmo (bandara), Jakarta–Tangerang, Jakarta–Cikampek, Jagorawi, Depok–Antasari.
+// Dunia memakai grid (a, b). Proyeksi isometrik ke layar: x = O.x + (a - b)·0,866, y = O.y + (a + b)/2 - z.
+// Jaringan dibangun otomatis: semua ruas sejajar sumbu; titik potong & sambungan T menjadi simpul.
 
 export const C = 0.866;
-export const O = [590, 40];
-export const VIEW = { W: 1180, H: 740 };
-export const P = (o, a, b, z = 0) => [o[0] + (a - b) * C, o[1] + (a + b) * 0.5 - z];
-export const W2S = (a, b, z = 0) => P(O, a, b, z);
+const INS = 18; // jarak jalan lingkar pulau dari tepi pulau
 
-// Pulau wilayah: persegi di grid dunia (a0, b0) berukuran s.
-export const ISL = {
-  JU: { a0: 10, b0: 210, s: 120, n: 'Jakarta Utara', lbl: 'kiri' },
-  BK: { a0: 300, b0: 10, s: 120, n: 'Bekasi' },
-  JP: { a0: 190, b0: 190, s: 220, n: 'Jakarta Pusat' },
-  LR: { a0: 448, b0: 150, s: 96, n: 'Langit Residence', lbl: 'kanan' },
-  TG: { a0: 200, b0: 470, s: 130, n: 'Tangerang' },
-  JS: { a0: 470, b0: 290, s: 130, n: 'Jakarta Selatan', lbl: 'kanan' },
-  DB: { a0: 490, b0: 480, s: 120, n: 'Depok · Bogor' }
-};
-for (const k in ISL) {
-  const i = ISL[k];
-  i.o = W2S(i.a0, i.b0);
-  i.depth = i.a0 + i.b0 + i.s;
-}
-
-// Simpul jalan (koordinat dunia). Semua ruas sejajar sumbu a atau b.
-export const NODES = {
-  // Jakarta Pusat: jalan lingkar mengelilingi Medan Merdeka
-  c1: [235, 235], pool: [270, 235], monas: [300, 235], bkx: [330, 235], c2: [365, 235],
-  istiqlal: [365, 270], hi: [365, 300], jsx: [365, 330], c3: [365, 365],
-  tgx: [270, 365], c4: [235, 365], gambir: [235, 320], jux: [235, 270],
-  // Langit Residence (rumah semua driver: apartemen, gedung parkir, SPKLU)
-  residence: [470, 235], sp: [500, 235], ant: [525, 235],
-  // Jakarta Utara
-  kotatua: [40, 270], ancol: [95, 270], priok: [95, 315],
-  // Bekasi (bengkel di kawasan industri)
-  bekasi: [330, 40], stbekasi: [330, 90], bengkel: [360, 90], harapan: [390, 90],
-  // Jakarta Selatan
-  scbd: [500, 330], jsj: [535, 330], gbk: [575, 330], blokm: [535, 390], ragunan: [580, 390],
-  // Tangerang
-  tangerang: [270, 500], soetta: [270, 560], endap: [215, 560],
-  // Depok · Bogor
-  ui: [535, 505], margonda: [535, 560], kebunraya: [590, 560], puncak: [590, 505],
-  // simpang susun Tol Dalam Kota (lingkar a,b = 165 / 435)
-  td1: [165, 165], td2: [435, 165], td3: [435, 435], td4: [165, 435],
-  tdju: [165, 270], tdbk: [330, 165], tdjs: [435, 330], tdtg: [270, 435], tdlr: [435, 235],
-  // simpang JORR (lingkar a = 70 / 555, b = 70 / 520)
-  jr1: [70, 70], jr2: [555, 70], jr3: [555, 520], jr4: [70, 520],
-  jrju: [70, 270], jrbk: [330, 70], jrlr: [555, 235], jrjs: [555, 330], jrjs2: [555, 390], jrtg: [270, 520], jrdb: [535, 520],
-  // JORR 2 (lingkar a = -30 / 620, b = -30 / 625) dan gerbang ke wilayah
-  j21: [-30, -30], j22: [620, -30], j23: [620, 625], j24: [-30, 625],
-  j2ju: [-30, 270], j2bk: [330, -30], j2js: [620, 330], j2tg: [270, 625], j2db: [590, 625]
-};
-
-// Ruas: [p, q, jenis]. jenis: 'j' = jalan biasa, 'td' = Tol Dalam Kota, 'jr' = JORR, 'j2' = JORR 2.
-const J = 'j', TD = 'td', JR = 'jr', J2 = 'j2';
-export const EDGES = [
-  // lingkar Jakarta Pusat (jalan biasa)
-  ['c1', 'pool', J], ['pool', 'monas', J], ['monas', 'bkx', J], ['bkx', 'c2', J], ['c2', 'istiqlal', J], ['istiqlal', 'hi', J], ['hi', 'jsx', J], ['jsx', 'c3', J],
-  ['c3', 'tgx', J], ['tgx', 'c4', J], ['c4', 'gambir', J], ['gambir', 'jux', J], ['jux', 'c1', J],
-  // jembatan layang biasa ke wilayah (memotong Tol Dalam Kota di simpang susun)
-  ['jux', 'tdju', J], ['tdju', 'ancol', J], ['ancol', 'priok', J],
-  ['bkx', 'tdbk', J], ['tdbk', 'stbekasi', J], ['stbekasi', 'jrbk', J], ['jrbk', 'bekasi', J], ['stbekasi', 'bengkel', J], ['bengkel', 'harapan', J],
-  ['jsx', 'tdjs', J], ['tdjs', 'scbd', J], ['scbd', 'jsj', J], ['jsj', 'jrjs', J], ['jrjs', 'gbk', J], ['jsj', 'blokm', J], ['blokm', 'jrjs2', J], ['jrjs2', 'ragunan', J],
-  ['tgx', 'tdtg', J], ['tdtg', 'tangerang', J], ['tangerang', 'jrtg', J], ['jrtg', 'soetta', J], ['soetta', 'endap', J],
-  ['blokm', 'ui', J], ['ui', 'jrdb', J], ['jrdb', 'margonda', J], ['margonda', 'kebunraya', J], ['kebunraya', 'puncak', J],
-  ['c2', 'tdlr', J], ['tdlr', 'residence', J], ['residence', 'sp', J], ['sp', 'ant', J], ['ant', 'jrlr', J],
-  ['kotatua', 'jrju', J], ['jrju', 'ancol', J],
-  // Tol Dalam Kota
-  ['td1', 'tdbk', TD], ['tdbk', 'td2', TD], ['td2', 'tdlr', TD], ['tdlr', 'tdjs', TD], ['tdjs', 'td3', TD], ['td3', 'tdtg', TD], ['tdtg', 'td4', TD], ['td4', 'tdju', TD], ['tdju', 'td1', TD],
-  // JORR (lingkar luar)
-  ['jr1', 'jrbk', JR], ['jrbk', 'jr2', JR], ['jr2', 'jrlr', JR], ['jrlr', 'jrjs', JR], ['jrjs', 'jrjs2', JR], ['jrjs2', 'jr3', JR], ['jr3', 'jrdb', JR], ['jrdb', 'jrtg', JR], ['jrtg', 'jr4', JR], ['jr4', 'jrju', JR], ['jrju', 'jr1', JR],
-  // JORR 2 (lingkar luar kedua) + gerbang masuk dari wilayah
-  ['j21', 'j2bk', J2], ['j2bk', 'j22', J2], ['j22', 'j2js', J2], ['j2js', 'j23', J2], ['j23', 'j2db', J2], ['j2db', 'j2tg', J2], ['j2tg', 'j24', J2], ['j24', 'j2ju', J2], ['j2ju', 'j21', J2],
-  ['kotatua', 'j2ju', J2], ['bekasi', 'j2bk', J2], ['gbk', 'j2js', J2], ['soetta', 'j2tg', J2], ['kebunraya', 'j2db', J2]
+// ---------- pulau wilayah & tempat ----------
+// [kode, nama, a0, b0, lebar a, lebar b, tempat[]]. Tempat: [kunci, nama, ikon, opsi]. Opsi: at (posisi 0..1 di jalan lingkar), node.
+const ISLANDS = [
+  ['JP', 'Jakarta Pusat', 260, 260, 240, 240, [
+    ['pool', 'Pool Kemayoran', '🚖'], ['jiexpo', 'JIExpo Kemayoran', '🎪'], ['senen', 'Pasar Senen', '🛒'], ['istiqlal', 'Masjid Istiqlal', '🕌'],
+    ['katedral', 'Gereja Katedral', '⛪'], ['galnas', 'Galeri Nasional', '🖼️'], ['rscm', 'RSCM', '🏥'], ['tim', 'Taman Ismail Marzuki', '🎭'],
+    ['suropati', 'Taman Suropati', '🌳'], ['hi', 'Bundaran HI', '⛲'], ['sarinah', 'Sarinah', '🛍️'], ['tanahabang', 'Pasar Tanah Abang', '🧵'],
+    ['monas', 'Monas', '🗼'], ['gambir', 'Stasiun Gambir', '🚉'], ['pasarbaru', 'Pasar Baru', '🧺']]],
+  ['JU', 'Jakarta Utara', 100, 100, 110, 110, [
+    ['pik', 'Pantai Indah Kapuk', '🏖️'], ['muaraangke', 'Muara Angke', '🐟'], ['pluit', 'Waduk Pluit', '💧'], ['sundakelapa', 'Pelabuhan Sunda Kelapa', '⛵'],
+    ['ancol', 'Ancol', '🎡'], ['seaworld', 'Sea World Ancol', '🐠'], ['priok', 'Tanjung Priok', '⚓'], ['manggadua', 'Mangga Dua', '🏬'], ['kotatua', 'Kota Tua', '🏛️']]],
+  ['LR', 'Langit Residence', 260, 100, 110, 110, [
+    ['residence', 'Langit Residence', '🏢', { at: 0.12 }], ['spklu', 'SPKLU Langit Residence', '⚡', { at: 0.55, node: 'sp', noBadge: true }],
+    ['antre', 'Antrean SPKLU', '', { at: 0.63, node: 'ant' }]]],
+  ['KG', 'Kelapa Gading', 390, 100, 110, 110, [
+    ['jis', 'Jakarta International Stadium', '🏟️'], ['sunter', 'Danau Sunter', '🛶'], ['kelapagading', 'Mall Kelapa Gading', '🛍️'], ['moi', 'Mall of Indonesia', '🏬']]],
+  ['JT', 'Jakarta Timur', 550, 100, 110, 110, [
+    ['pulogebang', 'Terminal Pulo Gebang', '🚌'], ['pulogadung', 'Kawasan Industri Pulogadung', '🏭'], ['rawamangun', 'Velodrome Rawamangun', '🚴'],
+    ['jatinegara', 'Stasiun Jatinegara', '🚉'], ['kpmelayu', 'Terminal Kampung Melayu', '🚌']]],
+  ['CH', 'Cawang · Halim', 550, 260, 110, 240, [
+    ['halim', 'Bandara Halim', '✈️'], ['kcic', 'Stasiun Kereta Cepat Halim', '🚄'], ['tmii', 'TMII', '🏯'], ['pgc', 'PGC Cililitan', '🛒'],
+    ['kalibata', 'Kalibata City', '🏢'], ['cawang', 'UKI Cawang', '🏫']]],
+  ['JS', 'Jakarta Selatan', 550, 550, 110, 110, [
+    ['blokm', 'Blok M', '🛍️'], ['kemang', 'Kemang', '🍴'], ['ragunan', 'Ragunan', '🦒'], ['citos', 'Cilandak Town Square', '🎬'],
+    ['fatmawati', 'RS Fatmawati', '🏥'], ['lebakbulus', 'MRT Lebak Bulus', '🚇'], ['pim', 'Pondok Indah Mall', '🛍️']]],
+  ['SS', 'Sudirman · Senayan', 260, 550, 240, 110, [
+    ['dukuhatas', 'Stasiun Dukuh Atas', '🚉'], ['kuningan', 'Kuningan', '🏙️'], ['kokas', 'Kota Kasablanka', '🛍️'], ['manggarai', 'Stasiun Manggarai', '🚉'],
+    ['scbd', 'SCBD', '🏢'], ['gbk', 'GBK Senayan', '🏟️'], ['plazasenayan', 'Plaza Senayan', '🛍️'], ['dpr', 'Gedung DPR', '🏛️']]],
+  ['JB', 'Jakarta Barat', 100, 550, 110, 110, [
+    ['kalideres', 'Terminal Kalideres', '🚌'], ['kembangan', 'Kantor Wali Kota Jakbar', '🏢'], ['kebonjeruk', 'Kebon Jeruk', '🍊'], ['meruya', 'Meruya', '🏘️'],
+    ['puri', 'Puri Indah Mall', '🛍️']]],
+  ['GS', 'Grogol · Slipi', 100, 260, 110, 240, [
+    ['grogol', 'Terminal Grogol', '🚌'], ['trisakti', 'Kampus Trisakti', '🎓'], ['tamananggrek', 'Mal Taman Anggrek', '🛍️'], ['centralpark', 'Central Park', '🌳'],
+    ['harapankita', 'RS Harapan Kita', '🏥'], ['roxy', 'Roxy Mas', '📱']]],
+  ['AP', 'Bandara Soekarno-Hatta', -110, 150, 110, 180, [
+    ['soetta', 'Bandara Soekarno-Hatta', '✈️'], ['t1', 'Terminal 1 Soetta', '🛫'], ['t2', 'Terminal 2 Soetta', '🛫'], ['t3', 'Terminal 3 Soetta', '🛬'],
+    ['kabandara', 'Stasiun KA Bandara', '🚆'], ['endap', 'Pengendapan Taksi', '🅿️'], ['kosambi', 'Kosambi', '🏘️']]],
+  ['TG', 'Kota Tangerang', -110, 420, 110, 200, [
+    ['tangerang', 'Kota Tangerang', '🏙️'], ['tangcity', 'Tang City Mall', '🛍️'], ['cisadane', 'Sungai Cisadane', '🚣'], ['alazhom', 'Masjid Raya Al-Azhom', '🕌'],
+    ['poris', 'Stasiun Poris', '🚉']]],
+  ['KR', 'Karawaci', -110, 760, 110, 110, [
+    ['karawaci', 'Lippo Karawaci', '🏙️'], ['uph', 'Universitas Pelita Harapan', '🎓'], ['citraraya', 'Citra Raya', '🏘️'], ['jatake', 'Kawasan Industri Jatake', '🏭']]],
+  ['SB', 'Serpong · BSD', 40, 760, 280, 110, [
+    ['alamsutera', 'Alam Sutera', '🏘️'], ['sms', 'Summarecon Mall Serpong', '🛍️'], ['ice', 'ICE BSD', '🎪'], ['aeon', 'AEON Mall BSD', '🛍️'],
+    ['bsd', 'BSD City', '🏙️'], ['stserpong', 'Stasiun Serpong', '🚉']]],
+  ['BC', 'Bintaro · Ciputat', 370, 760, 310, 110, [
+    ['bintaro', 'Bintaro Jaya Xchange', '🛍️'], ['jurangmangu', 'Stasiun Jurangmangu', '🚉'], ['pondokaren', 'Pondok Aren', '🏘️'], ['ciputat', 'Pasar Ciputat', '🧺'],
+    ['uin', 'UIN Jakarta', '🎓'], ['situgintung', 'Situ Gintung', '💧'], ['pamulang', 'Pamulang', '🏘️']]],
+  ['DP', 'Depok', 760, 760, 110, 110, [
+    ['ui', 'Kampus UI Depok', '🎓'], ['margonda', 'Margonda', '🍜'], ['margocity', 'Margo City', '🛍️'], ['depokbaru', 'Stasiun Depok Baru', '🚉'],
+    ['sawangan', 'Sawangan', '🌾'], ['cinere', 'Cinere', '🏘️']]],
+  ['CB', 'Cibubur · Cimanggis', 760, 560, 110, 120, [
+    ['cibubur', 'Cibubur Junction', '🛍️'], ['kotawisata', 'Kota Wisata', '🏘️'], ['buperta', 'Bumi Perkemahan Cibubur', '⛺'], ['cimanggis', 'Cimanggis', '🏘️'],
+    ['harjamukti', 'LRT Harjamukti', '🚈']]],
+  ['BK', 'Kota Bekasi', 760, 260, 110, 160, [
+    ['bekasi', 'Kota Bekasi', '🏙️'], ['stbekasi', 'Stasiun Bekasi', '🚉'], ['bengkel', 'Bengkel Langit', '🔧', { at: 0.3 }], ['smb', 'Summarecon Mall Bekasi', '🛍️'],
+    ['patriot', 'Stadion Patriot', '⚽'], ['galaxy', 'Grand Galaxy', '🏘️'], ['metmall', 'Metropolitan Mall', '🏬'], ['harapan', 'Harapan Indah', '🏘️']]],
+  ['CI', 'Cibitung', 760, -110, 110, 110, [
+    ['tambun', 'Tambun', '🏘️'], ['grandwisata', 'Grand Wisata', '🏘️'], ['mm2100', 'Kawasan MM2100', '🏭'], ['stcibitung', 'Stasiun Cibitung', '🚉']]],
+  ['CL', 'Cilincing · Marunda', 400, -110, 220, 110, [
+    ['cilincing', 'Pantai Cilincing', '🏖️'], ['marunda', 'Rumah Si Pitung', '🏠'], ['kbn', 'KBN Marunda', '🏭'], ['jic', 'Jakarta Islamic Centre', '🕌']]],
+  ['CK', 'Cikarang', 950, 200, 110, 120, [
+    ['jababeka', 'Kawasan Jababeka', '🏭'], ['lippocikarang', 'Lippo Cikarang', '🏙️'], ['deltamas', 'Kota Deltamas', '🏘️'], ['stcikarang', 'Stasiun Cikarang', '🚉']]],
+  ['BG', 'Bogor', 965, 760, 120, 130, [
+    ['kebunraya', 'Kebun Raya Bogor', '🌳'], ['istanabogor', 'Istana Bogor', '🏛️'], ['stbogor', 'Stasiun Bogor', '🚉'], ['botani', 'Botani Square', '🛍️'],
+    ['ipb', 'IPB Dramaga', '🎓'], ['puncak', 'Puncak', '⛰️'], ['sentul', 'Sirkuit Sentul', '🏎️'], ['pakansari', 'Stadion Pakansari', '⚽']]]
 ];
-export const ROAD_W = 16;
+
+// ---------- jalan tol ----------
+const J = 'j';
 export const TOLLS = {
   td: { n: 'Tol Dalam Kota', fee: 2 },
   jr: { n: 'JORR', fee: 3 },
-  j2: { n: 'JORR 2', fee: 4 }
+  j2: { n: 'JORR 2', fee: 4 },
+  sd: { n: 'Tol Prof. Sedyatmo', fee: 3 },
+  jt: { n: 'Tol Jakarta–Tangerang', fee: 3 },
+  jc: { n: 'Tol Jakarta–Cikampek', fee: 3 },
+  jg: { n: 'Tol Jagorawi', fee: 3 },
+  da: { n: 'Tol Depok–Antasari', fee: 2 }
 };
+// Polyline tol: [jenis, titik...]
+const TOLL_LINES = [
+  ['td', [240, 240], [520, 240], [520, 520], [240, 520], [240, 240]],
+  ['jr', [70, 70], [690, 70], [690, 690], [70, 690], [70, 70]],
+  ['j2', [-140, 240], [-140, 900], [900, 900], [900, -140], [470, -140]], // tapal kuda, terbuka di utara
+  ['sd', [240, 240], [35, 240]],
+  ['jt', [240, 520], [35, 520]],
+  ['jc', [520, 240], [925, 240]],
+  ['jg', [520, 520], [935, 520], [935, 850]],
+  ['da', [690, 600], [725, 600], [725, 790]]
+];
+// Papan nama ruas (nama asli ruas tol): [jenis, nama, a, b]
+export const SIGNS = [
+  ['td', 'Cawang–Tomang–Pluit', 380, 520], ['td', 'Cawang–Tj. Priok–Pluit', 380, 240],
+  ['jr', 'JORR W1', 70, 200], ['jr', 'JORR W2 Utara', 70, 470], ['jr', 'JORR S', 420, 690], ['jr', 'JORR E', 690, 420], ['jr', 'Akses Tanjung Priok', 300, 70],
+  ['j2', 'Cengkareng–Kunciran', -140, 520], ['j2', 'Kunciran–Serpong', 120, 900], ['j2', 'Serpong–Cinere', 420, 900], ['j2', 'Cinere–Jagorawi', 760, 900],
+  ['j2', 'Cimanggis–Cibitung', 900, 400], ['j2', 'Cibitung–Cilincing', 700, -140],
+  ['sd', 'Prof. Sedyatmo', 150, 240], ['jt', 'Jakarta–Tangerang', 150, 520], ['jc', 'Jakarta–Cikampek', 610, 240], ['jg', 'Jagorawi', 610, 520], ['da', 'Depok–Antasari', 725, 700]
+];
+// Jembatan jalan biasa antarpulau: [pulau A, pulau B, koordinat silang]
+const LINKS = [
+  ['JP', 'LR', 300], ['JP', 'KG', 450], ['JP', 'CH', 300], ['JP', 'SS', 400], ['JP', 'GS', 400], ['JP', 'CH', 450], ['JP', 'SS', 300],
+  ['JU', 'LR', 150], ['LR', 'KG', 170], ['KG', 'JT', 150], ['JT', 'CH', 600], ['CH', 'JS', 600], ['SS', 'JS', 600], ['JB', 'SS', 600], ['GS', 'JB', 150], ['JU', 'GS', 150],
+  ['AP', 'JU', 180], ['TG', 'GS', 460], ['AP', 'GS', 300], ['TG', 'JB', 590], ['JB', 'SB', 150], ['SS', 'SB', 290], ['SS', 'BC', 440], ['JS', 'BC', 620],
+  ['CH', 'BK', 340], ['JS', 'CB', 620], ['CL', 'JT', 590], ['CL', 'KG', 450], ['CI', 'BK', 815], ['CL', 'CI', -55],
+  ['AP', 'TG', -55], ['TG', 'KR', -55], ['KR', 'SB', 815], ['SB', 'BC', 815], ['BC', 'DP', 815], ['CB', 'DP', 815], ['BK', 'CB', 815],
+  ['BK', 'CK', 290], ['DP', 'BG', 815]
+];
+// Jalan biasa penghubung ujung tol ke pulau: [[a,b],[a,b]]
+const RAMPS = [
+  [[35, 240], [-INS, 240]], [[35, 520], [-INS, 520]], [[925, 240], [950 + INS, 240]], [[935, 850], [965 + INS, 850]],
+  [[660 - INS, 600], [690, 600]], [[725, 790], [760 + INS, 790]], [[-140, 240], [-110 + INS, 240]], [[470, -140], [470, -110 + INS]]
+];
+
+// ---------- pembangun jaringan ----------
+export const ISL = {};
+const PLACE_DEF = {};
+const segs = []; // { p:[a,b], q:[a,b], t }
+for (const [k, n, a0, b0, sa, sb, places] of ISLANDS) {
+  const r = { a0: a0 + INS, b0: b0 + INS, a1: a0 + sa - INS, b1: b0 + sb - INS };
+  ISL[k] = { k, n, a0, b0, sa, sb, ring: r, depth: a0 + b0 + sa + sb };
+  const ringPts = [[r.a0, r.b0], [r.a1, r.b0], [r.a1, r.b1], [r.a0, r.b1]];
+  for (let i = 0; i < 4; i++) segs.push({ p: ringPts[i], q: ringPts[(i + 1) % 4], t: J });
+  const la = r.a1 - r.a0, lb = r.b1 - r.b0, per = 2 * (la + lb);
+  places.forEach(([key, name, icon, o = {}], i) => {
+    let d = (o.at != null ? o.at : (i + 0.5) / places.length) * per;
+    let a, b, ia = 0, ib = 0;
+    if (d < la) { a = r.a0 + d; b = r.b0; ib = 1; }
+    else if ((d -= la) < lb) { a = r.a1; b = r.b0 + d; ia = -1; }
+    else if ((d -= lb) < la) { a = r.a1 - d; b = r.b1; ib = -1; }
+    else { d -= la; a = r.a0; b = r.b1 - d; ia = 1; }
+    PLACE_DEF[key] = { n: name, i: icon, isl: k, a: Math.round(a), b: Math.round(b), ia, ib, node: o.node || key, noBadge: !!o.noBadge };
+  });
+}
+function islandSideFacing(A, B, axisA) {
+  // jalan lingkar A yang menghadap B (sepanjang sumbu a bila axisA, selain itu sumbu b)
+  return axisA ? (B.a0 >= A.a0 + A.sa ? A.ring.a1 : A.ring.a0) : (B.b0 >= A.b0 + A.sb ? A.ring.b1 : A.ring.b0);
+}
+for (const [x, y, c] of LINKS) {
+  const A = ISL[x], B = ISL[y];
+  const overlapB = Math.max(A.b0, B.b0) < Math.min(A.b0 + A.sb, B.b0 + B.sb);
+  if (overlapB) segs.push({ p: [islandSideFacing(A, B, true), c], q: [islandSideFacing(B, A, true), c], t: J });
+  else segs.push({ p: [c, islandSideFacing(A, B, false)], q: [c, islandSideFacing(B, A, false)], t: J });
+}
+for (const [p, q] of RAMPS) segs.push({ p, q, t: J });
+// tempat yang terlalu dekat dengan sambungan jembatan/tanjakan digeser sedikit di sepanjang jalan lingkar
+{
+  const ends = [];
+  for (const s of segs) if (s.t === J) ends.push(s.p, s.q);
+  for (const k in PLACE_DEF) {
+    const d = PLACE_DEF[k], r = ISL[d.isl].ring;
+    for (let tries = 0; tries < 4; tries++) {
+      const hit = ends.find((e) => Math.abs(e[0] - d.a) + Math.abs(e[1] - d.b) < 9 && (e[0] !== d.a || e[1] !== d.b || true));
+      if (!hit) break;
+      if (d.ib) { const dir = d.a - hit[0] >= 0 ? 1 : -1; let na = hit[0] + dir * 10; if (na > r.a1 - 4 || na < r.a0 + 4) na = hit[0] - dir * 10; d.a = na; }
+      else { const dir = d.b - hit[1] >= 0 ? 1 : -1; let nb = hit[1] + dir * 10; if (nb > r.b1 - 4 || nb < r.b0 + 4) nb = hit[1] - dir * 10; d.b = nb; }
+    }
+  }
+}
+for (const [t, ...pts] of TOLL_LINES) for (let i = 1; i < pts.length; i++) segs.push({ p: pts[i - 1], q: pts[i], t });
+
+const key2 = (a, b) => a + ',' + b;
+const nodeAt = {}; // "a,b" -> id
+export const NODES = {};
+for (const k in PLACE_DEF) { const d = PLACE_DEF[k]; NODES[d.node] = [d.a, d.b]; nodeAt[key2(d.a, d.b)] = d.node; }
+let nid = 0;
+const idFor = (a, b) => { const k = key2(a, b); if (!nodeAt[k]) { const id = 'n' + nid++; nodeAt[k] = id; NODES[id] = [a, b]; } return nodeAt[k]; };
+const alongA = (s) => s.p[1] === s.q[1];
+const onSeg = (s, a, b) => (alongA(s) ? b === s.p[1] && a >= Math.min(s.p[0], s.q[0]) && a <= Math.max(s.p[0], s.q[0]) : a === s.p[0] && b >= Math.min(s.p[1], s.q[1]) && b <= Math.max(s.p[1], s.q[1]));
+export const EDGES = [];
+for (const s of segs) {
+  const pts = [s.p, s.q];
+  for (const k in PLACE_DEF) { const d = PLACE_DEF[k]; if (s.t === J && onSeg(s, d.a, d.b)) pts.push([d.a, d.b]); }
+  for (const o of segs) {
+    if (o === s) continue;
+    for (const e of [o.p, o.q]) if (onSeg(s, e[0], e[1])) pts.push(e);
+    if (alongA(o) !== alongA(s)) {
+      const x = alongA(s) ? [o.p[0], s.p[1]] : [s.p[0], o.p[1]];
+      if (onSeg(s, x[0], x[1]) && onSeg(o, x[0], x[1])) pts.push(x);
+    }
+  }
+  const i0 = alongA(s) ? 0 : 1;
+  const uniq = [...new Map(pts.map((p) => [key2(p[0], p[1]), p])).values()].sort((u, v) => u[i0] - v[i0]);
+  for (let i = 1; i < uniq.length; i++) EDGES.push([idFor(...uniq[i - 1]), idFor(...uniq[i]), s.t]);
+}
+
+// ---------- proyeksi & ukuran dunia ----------
+let minU = Infinity, maxU = -Infinity, minV = Infinity, maxV = -Infinity;
+const grow = (a, b) => { minU = Math.min(minU, a - b); maxU = Math.max(maxU, a - b); minV = Math.min(minV, a + b); maxV = Math.max(maxV, a + b); };
+for (const k in ISL) { const i = ISL[k]; grow(i.a0, i.b0); grow(i.a0 + i.sa, i.b0); grow(i.a0, i.b0 + i.sb); grow(i.a0 + i.sa, i.b0 + i.sb); }
+for (const k in NODES) grow(...NODES[k]);
+const MX = 70, TOP = 190, BOT = 160;
+export const O = [Math.round(MX - minU * C), Math.round(TOP - minV / 2)];
+export const VIEW = { W: Math.round((maxU - minU) * C + 2 * MX), H: Math.round((maxV - minV) / 2 + TOP + BOT) };
+export const P = (o, a, b, z = 0) => [o[0] + (a - b) * C, o[1] + (a + b) * 0.5 - z];
+export const W2S = (a, b, z = 0) => P(O, a, b, z);
+for (const k in ISL) ISL[k].o = W2S(ISL[k].a0, ISL[k].b0);
+
+export const ROAD_W = 16;
 export const isToll = (t) => t !== J;
 
 // Tempat (titik jemput/antar) dengan ikon.
-const DEF = {
-  residence: { n: 'Langit Residence', i: '🏢', isl: 'LR', side: 'kiri' },
-  pool: { n: 'Pool Kemayoran', i: '🚖', isl: 'JP', side: 'kiri' },
-  monas: { n: 'Monas', i: '🗼', isl: 'JP' },
-  istiqlal: { n: 'Masjid Istiqlal', i: '🕌', isl: 'JP' },
-  hi: { n: 'Bundaran HI', i: '⛲', isl: 'JP' },
-  gambir: { n: 'Stasiun Gambir', i: '🚉', isl: 'JP' },
-  kotatua: { n: 'Kota Tua', i: '🏛️', isl: 'JU' },
-  ancol: { n: 'Ancol', i: '🎡', isl: 'JU' },
-  priok: { n: 'Tanjung Priok', i: '⚓', isl: 'JU' },
-  bekasi: { n: 'Kota Bekasi', i: '🏙️', isl: 'BK' },
-  stbekasi: { n: 'Stasiun Bekasi', i: '🚉', isl: 'BK', side: 'kiri' },
-  harapan: { n: 'Harapan Indah', i: '🏘️', isl: 'BK' },
-  scbd: { n: 'SCBD', i: '🏢', isl: 'JS' },
-  gbk: { n: 'GBK Senayan', i: '🏟️', isl: 'JS' },
-  blokm: { n: 'Blok M', i: '🛍️', isl: 'JS' },
-  ragunan: { n: 'Ragunan', i: '🦒', isl: 'JS' },
-  tangerang: { n: 'Kota Tangerang', i: '🏙️', isl: 'TG' },
-  soetta: { n: 'Bandara Soekarno-Hatta', i: '✈️', isl: 'TG' },
-  endap: { n: 'Pengendapan Taksi', i: '🅿️', isl: 'TG', side: 'kiri' },
-  ui: { n: 'Kampus UI Depok', i: '🎓', isl: 'DB' },
-  margonda: { n: 'Margonda', i: '🍜', isl: 'DB' },
-  kebunraya: { n: 'Kebun Raya Bogor', i: '🌳', isl: 'DB' },
-  puncak: { n: 'Puncak', i: '⛰️', isl: 'DB' },
-  spklu: { n: 'SPKLU Langit Residence', i: '⚡', isl: 'LR', node: 'sp', noBadge: true },
-  antre: { n: 'Antrean SPKLU', i: '', isl: 'LR', node: 'ant' },
-  bengkel: { n: 'Bengkel Langit', i: '🔧', isl: 'BK' }
-};
-for (const k in DEF) DEF[k].node = DEF[k].node || k;
+const DEF = PLACE_DEF;
 export const PLACES = DEF;
 export const START = 'residence';
 
 export function makePads() {
   const out = {};
+  const cx = {};
+  for (const k in ISL) { const i = ISL[k]; cx[k] = W2S(i.a0 + i.sa / 2, i.b0 + i.sb / 2)[0]; }
   for (const k in DEF) {
     const [a, b] = NODES[DEF[k].node];
     const [x, y] = W2S(a, b);
-    out[k] = { ...DEF[k], k, a, b, x, y };
+    out[k] = { ...DEF[k], k, a, b, x, y, side: x < cx[DEF[k].isl] - 4 ? 'kiri' : 'kanan' };
   }
   return out;
 }
@@ -133,39 +237,50 @@ export const padKey = (k) => (PAD_NODE[k] ? k : START); // posisi lama (versi se
 
 // Tempat yang bisa jadi titik jemput/antar penumpang.
 export const STOPS = Object.keys(DEF).filter((k) => !['spklu', 'antre', 'bengkel', 'residence'].includes(k));
-export const KM = 30; // satuan dunia per km
+export const KM = 45; // satuan dunia per km
 export const DRAIN = 0.8; // % baterai per km
-
-// ---------- rute ----------
 // Waktu tempuh per satuan dunia (ms): tol lebih cepat dari jalan biasa.
-export const SPEED = { j: 6, td: 3.2, jr: 2.8, j2: 2.5 };
+export const SPEED = { j: 5, td: 2.8, jr: 2.5, j2: 2.2, sd: 2.6, jt: 2.6, jc: 2.4, jg: 2.4, da: 2.6 };
 export const segLen = (p, q) => Math.abs(NODES[p][0] - NODES[q][0]) + Math.abs(NODES[p][1] - NODES[q][1]);
 const ADJ = {};
+const ETYPE = {};
 for (const [p, q, t] of EDGES) {
   (ADJ[p] = ADJ[p] || []).push([q, t]);
   (ADJ[q] = ADJ[q] || []).push([p, t]);
+  ETYPE[p + '|' + q] = t; ETYPE[q + '|' + p] = t;
 }
 export const NEIGHBORS = ADJ;
-export function edgeType(p, q) {
-  const e = (ADJ[p] || []).find(([n]) => n === q);
-  return e ? e[1] : J;
-}
-// Rute tercepat (tol boleh) atau rute jalan biasa saja (tol = false). Mengembalikan simpul, panjang, waktu, tarif.
+export const edgeType = (p, q) => ETYPE[p + '|' + q] || J;
+// Jarak lurus (Manhattan) antar tempat, untuk memilih order yang dekat tanpa menghitung rute.
+export const manhattan = (k1, k2) => Math.abs(DEF[k1].a - DEF[k2].a) + Math.abs(DEF[k1].b - DEF[k2].b);
+
+// Rute untuk pengemudi: lewat tol hanya bila menghemat waktu minimal 20% dibanding jalan biasa (seperti driver sungguhan).
 export function shortestPath(from, to, tol = false) {
+  const r0 = dijkstra(from, to, false);
+  if (!tol || !r0) return r0;
+  const r1 = dijkstra(from, to, true);
+  return r1 && r1.fee && r1.ms <= r0.ms * 0.8 ? r1 : r0;
+}
+// Rute tercepat (tol boleh) atau rute jalan biasa saja (tol = false). Dijkstra dengan antrean biner.
+function dijkstra(from, to, tol) {
   if (from === to) return { nodes: [from], len: 0, ms: 0, fee: 0, tolls: [] };
   const d = { [from]: 0 }, prev = {}, done = new Set();
-  for (;;) {
-    let u = null;
-    for (const k in d) if (!done.has(k) && (u === null || d[k] < d[u])) u = k;
-    if (u === null) return null;
-    if (u === to) break;
+  const h = [[0, from]];
+  const push = (x) => { h.push(x); let i = h.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (h[p][0] <= h[i][0]) break; [h[p], h[i]] = [h[i], h[p]]; i = p; } };
+  const pop = () => { const top = h[0], last = h.pop(); if (h.length) { h[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < h.length && h[l][0] < h[m][0]) m = l; if (r < h.length && h[r][0] < h[m][0]) m = r; if (m === i) break; [h[m], h[i]] = [h[i], h[m]]; i = m; } } return top; };
+  let found = false;
+  while (h.length) {
+    const [du, u] = pop();
+    if (done.has(u)) continue;
+    if (u === to) { found = true; break; }
     done.add(u);
     for (const [v, t] of ADJ[u] || []) {
       if (!tol && t !== J) continue;
-      const nd = d[u] + segLen(u, v) * SPEED[t];
-      if (d[v] === undefined || nd < d[v]) { d[v] = nd; prev[v] = u; }
+      const nd = du + segLen(u, v) * SPEED[t];
+      if (d[v] === undefined || nd < d[v]) { d[v] = nd; prev[v] = u; push([nd, v]); }
     }
   }
+  if (!found) return null;
   const nodes = [to];
   while (nodes[0] !== from) nodes.unshift(prev[nodes[0]]);
   return summarize(nodes);

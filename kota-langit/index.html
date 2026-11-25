@@ -470,6 +470,13 @@ h3 .kw{display:inline;margin-left:6px}
 .app #knSvg{touch-action:none;cursor:grab}.kn-panning #knSvg{cursor:grabbing}
 @media (max-width:560px){.phase:not(.clock){display:none}}
 @media (prefers-reduced-motion:reduce){.rain{animation:none}}
+/* v88: peta besar, sembunyikan nama saat zoom jauh */
+.kn-far .pin-n,.kn-far .gate,.kn-far .tsign{display:none}
+.kn-far .pin-ic circle{r:12}.kn-far .pin-e{font-size:14px}
+.kn-lbl{display:none}.kn-far .kn-lbl{display:block;font:700 21px Sora,Inter,sans-serif;fill:#0b2a36;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}.kn-night.kn-far .kn-lbl{fill:#eaf7fb;stroke:#07151d}
+.umb{fill:#e5484d}.tentc{fill:#ffce00;stroke:#e5484d;stroke-width:1.2}
+.tsign-sd rect{fill:#0a7a82}.tsign-jt rect{fill:#16a34a}.tsign-jc rect{fill:#2563eb}.tsign-jg rect{fill:#b45309}.tsign-da rect{fill:#db2777}
+.trail-sd{stroke:#0a7a82}.trail-jt{stroke:#16a34a}.trail-jc{stroke:#2563eb}.trail-jg{stroke:#b45309}.trail-da{stroke:#db2777}
 </style>
 </head>
 <body>
@@ -492,7 +499,7 @@ return{step:step,done:fin};})();
 </script>
 
 <section class="app kn" id="kn" aria-label="Kota Langit: permainan taksi listrik">
-  <svg id="knSvg" viewBox="0 0 1180 740" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Peta isometrik Kota Langit: tujuh pulau (Jakarta Pusat, Jakarta Utara, Jakarta Selatan, Bekasi, Tangerang, Depok · Bogor, Langit Residence) dihubungkan jalan biasa, jembatan layang, dan tol layang Tol Dalam Kota, JORR, serta JORR 2, dengan 22 tempat bertanda ikon, SPKLU, dan Bengkel Langit."></svg>
+  <svg id="knSvg" viewBox="0 0 1180 740" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Peta isometrik Kota Langit: Jabodetabek di atas awan dengan 22 pulau kawasan dan 130 lebih tempat, jalan biasa, Tol Dalam Kota, JORR, JORR 2 yang terbuka di utara, serta tol radial Sedyatmo, Jakarta–Tangerang, Jakarta–Cikampek, Jagorawi, dan Depok–Antasari."></svg>
   <div class="app-top">
     <a class="app-brand" href="/" title="Taksi Langit"><img src="/icon.svg" alt="" width="30" height="30"><span>Kota Langit<small>by Taksi Langit</small></span></a>
     <span class="phase clock" id="knClock" aria-live="off">🕐 --.--</span>
@@ -570,8 +577,8 @@ return{step:step,done:fin};})();
     </div>
   </div>
 </section>
-<script type="module" src="/kota-langit/warga.js?v=87"></script>
-<script type="module" src="/kota-langit/coba-narik.js?v=87"></script>
+<script type="module" src="/kota-langit/warga.js?v=88"></script>
+<script type="module" src="/kota-langit/coba-narik.js?v=88"></script>
 <script src="/hit.js?v=80" defer></script>
 </body>
 </html>

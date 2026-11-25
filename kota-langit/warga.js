@@ -88,6 +88,8 @@ let wargaInfo = null;
 function setAcc() {
   const s = readSesi();
   accBtn.textContent = s ? '@' + s.username : 'Masuk';
+  accBtn.dataset.ini = s ? s.username.replace(/[^a-z0-9]/gi, '').charAt(0).toUpperCase() || '@' : '';
+  accBtn.setAttribute('aria-label', s ? 'Akun @' + s.username : 'Masuk');
   accBtn.classList.toggle('in', !!s);
   accBtn.setAttribute('aria-expanded', 'false');
   if (!s) accMenu.hidden = true;

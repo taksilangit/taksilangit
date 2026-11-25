@@ -368,7 +368,7 @@ footer a{color:inherit}
 .sp-car svg{display:block;width:52px;height:auto}
 .sp-msg{margin:14px 0 0;color:#9cc0cc!important;font-size:.88rem;min-height:1.3em}
 @media (prefers-reduced-motion:reduce){.sp-logo{animation:none}.sp-fill,.sp-car{transition:none}}
-.app{position:relative;height:100vh;height:100svh;min-height:480px;overflow:hidden;border:0;border-radius:0;background:linear-gradient(180deg,var(--sky-a,#8fd3f0),var(--sky-b,#e9f8fb));transition:background 1s}
+.app{position:relative;height:100vh;height:100svh;min-height:320px;overflow:hidden;border:0;border-radius:0;background:linear-gradient(180deg,var(--sky-a,#8fd3f0),var(--sky-b,#e9f8fb));transition:background 1s}
 .app #knSvg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .app-top{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 12px;background:linear-gradient(180deg,rgba(7,21,29,.5),rgba(7,21,29,0))}
 .app-brand{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-family:Sora,sans-serif;font-weight:700;line-height:1.05;text-shadow:0 1px 6px rgba(0,0,0,.35)}
@@ -393,8 +393,8 @@ footer a{color:inherit}
 .app .kn-hud .kn-stage{position:static;flex:0 1 auto;max-width:100%;margin-top:2px}
 .app .kn-toast{top:134px;bottom:auto;z-index:6}
 .app .kn-flash{z-index:3}
-.app .kn-panel.sheet{position:absolute;z-index:8;left:auto;right:16px;bottom:16px;width:380px;max-width:calc(100% - 32px);max-height:calc(100% - 170px);overflow:auto;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--fg);box-shadow:0 16px 40px rgba(0,0,0,.25);padding:16px;min-height:0}
-@media (max-width:720px){.app .kn-panel.sheet{left:10px;right:10px;bottom:10px;width:auto;max-width:none;max-height:52%;border-radius:16px;padding:14px}}
+.app .kn-sheet{position:absolute;z-index:8;left:auto;right:16px;bottom:16px;width:380px;max-width:calc(100% - 32px);max-height:calc(100% - 170px);overflow:auto;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--fg);box-shadow:0 16px 40px rgba(0,0,0,.25);padding:16px;min-height:0}
+@media (max-width:720px){.app .kn-sheet{left:10px;right:10px;bottom:10px;width:auto;max-width:none;max-height:52%;border-radius:16px;padding:14px}}
 .notif{position:absolute;z-index:12;left:50%;top:58px;transform:translate(-50%,-160%);transition:transform .35s cubic-bezier(.2,.9,.3,1.2);display:grid;gap:2px;width:min(360px,calc(100% - 24px));background:#0b1f29;color:#eaf7fb;border:2px solid #ffce00;border-radius:16px;padding:10px 14px;box-shadow:0 12px 30px rgba(0,0,0,.35);cursor:pointer}
 .notif.show{transform:translate(-50%,0)}
 .notif b{font-family:Sora,sans-serif;color:#ffce00}.notif small{color:#9cc0cc}
@@ -519,8 +519,51 @@ h3 .kw{display:inline;margin-left:6px}
 .share-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.share-acts .btn{margin:0!important;justify-content:center;font-size:.88rem;padding:10px}
 .share-acts [data-s="native"]{grid-column:1/-1}
 @media (max-width:420px){.kn-depots{grid-template-columns:1fr}}
+
+/* ===== v94: ponsel dulu ===== */
+.app{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.app input,.app textarea{-webkit-user-select:text;user-select:text}
+.app .kn-sheet{display:flex;flex-direction:column;padding:0!important;overflow:hidden!important}
+.app .kn-sheet .kn-panel{padding:14px 18px 16px;border:0;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.kn-handle{display:none;border:0;background:none;padding:12px 0 10px;min-height:32px;cursor:grab;touch-action:none;flex:none;width:100%}
+.kn-handle i{display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto}
+.app-top{padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 10px calc(12px + env(safe-area-inset-left))}
+.app .kn-hud{top:calc(60px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left))}
+.menu{top:calc(58px + env(safe-area-inset-top))}
+.notif{top:calc(58px + env(safe-area-inset-top))}
+.app .kn-hud .kn-online{position:static!important;inset:auto!important;font-size:inherit;font-weight:600;color:#fff;background:rgba(7,21,29,.6);margin-top:2px;padding:4px 10px}
+.pin-minor{display:none}.pin-minor.pin-on{display:inline}
+.pin-on .pin-plate{fill:#ffce00;stroke:#0b2a36;stroke-opacity:.5}.pin-on .pin-n{fill:#1b1500}
+.kn-night .pin-on .pin-plate{fill:#ffce00}.kn-night .pin-on .pin-n{fill:#1b1500}
+.kn-far .pin-on .pin-plate,.kn-far .pin-on .pin-n{display:inline}
+.kn-hemat .kn-rain,.kn-hemat .lamp-glow,.kn-hemat .win{display:none!important}
+@media (pointer:coarse){#knZoomIn,#knZoomOut{display:none}}
+@media (max-width:720px){
+  .ibtn{min-width:44px;height:44px;border-radius:14px}
+  .ibtn.acc.in{width:44px;padding:0;font-size:0;max-width:none}
+  .ibtn.acc.in::before{content:attr(data-ini);font:700 1.05rem Sora,sans-serif;line-height:42px}
+  .app-top{gap:8px}
+  .app .kn-hud{top:calc(64px + env(safe-area-inset-top));gap:5px;font-size:.78rem;max-width:calc(100% - 20px);left:10px}
+  .app .kn-hud .kn-trips,.app .kn-hud .kn-who{display:none!important}
+  .app .kn-batt{padding:3px 8px;gap:5px}.app .kn-bar{width:40px}.app .kn-pill{padding:3px 8px}
+  .kn-zoom{right:10px;left:auto;bottom:auto;top:calc(150px + env(safe-area-inset-top))}
+  .app .kn-toast{top:auto;bottom:calc(var(--sheet-h,0px) + 20px)}
+  .app .kn-sheet{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-height:none;border-radius:18px}
+  .kn-handle{display:block}
+  .app .kn-sheet .kn-panel{padding:4px 16px 14px}
+  .kn-sheet[data-size="peek"]{max-height:150px}
+  .kn-sheet[data-size="half"]{max-height:52%}
+  .kn-sheet[data-size="full"]{max-height:calc(100% - 140px - env(safe-area-inset-top))}
+  .kn-sheet[data-size="peek"] .kn-panel > :not(h3):not(.kn-bar2):not(.kn-acts){display:none}
+  .kn-sheet[data-size="peek"] .kn-panel .kn-acts ~ .kn-acts{display:none}
+  .kn-sheet[data-size="peek"] .kn-panel .kn-acts > :not(:first-child){display:none}
+  .kn-sheet[data-size="peek"] .kn-panel h3{margin:2px 0 6px;font-size:1rem}
+  .kn-sheet[data-size="peek"] .kn-panel .kn-acts{margin-top:6px}
+}
+@media (max-height:500px) and (min-width:721px){.app .kn-sheet{width:340px;max-height:calc(100% - 72px - env(safe-area-inset-top));bottom:calc(8px + env(safe-area-inset-bottom));right:calc(8px + env(safe-area-inset-right))}.app .kn-sheet .kn-panel{padding:12px 14px}}
+@media (max-height:500px){.app .kn-sheet .kn-panel > .kn-acts:not(.kn-acts ~ .kn-acts):not(:has(.kn-opt)){position:sticky;bottom:-16px;z-index:1;background:var(--card);margin-bottom:-16px;padding:8px 0 16px;box-shadow:0 -10px 12px -12px rgba(0,0,0,.35)}}
 /* mode rekam promosi */
-.kn-promo .app-top,.kn-promo .kn-hud,.kn-promo .kn-panel,.kn-promo .kn-zoom,.kn-promo .kn-online,.kn-promo .kn-toast,.kn-promo .modal{display:none!important}
+.kn-promo .app-top,.kn-promo .kn-hud,.kn-promo .kn-sheet,.kn-promo .kn-panel,.kn-promo .kn-zoom,.kn-promo .kn-online,.kn-promo .kn-toast,.kn-promo .modal{display:none!important}
 .kn-promo .notif{top:290px;transition:transform .35s,opacity .3s}.kn-promo .notif:not(.show){opacity:0}
 /* v88: peta besar, sembunyikan nama saat zoom jauh */
 .kn-far .pin-n,.kn-far .tsign{display:none}
@@ -564,29 +607,33 @@ return{step:step,done:fin};})();
   </div>
   <div class="menu" id="accMenu" hidden>
     <p class="acc-info" id="accInfo"></p>
+    <button type="button" class="btn btn-ghost" id="hematBtn">🔋 Mode hemat: …</button>
     <button type="button" class="btn btn-ghost" id="logoutBtn">🚪 Keluar</button>
   </div>
   <div class="kn-hud">
     <div class="kn-batt"><span aria-hidden="true">🔋</span><div class="kn-bar" role="img" aria-label="Baterai"><i id="knBattFill"></i></div><b id="knBattTxt">100%</b></div>
     <span class="kn-pill" id="knCoinsBox">🪙 <b id="knCoins">0</b></span>
-    <span class="kn-pill" title="Order selesai">🚕 <b id="knTrips">0</b></span>
+    <span class="kn-pill kn-trips" title="Order selesai">🚕 <b id="knTrips">0</b></span>
     <span class="kn-pill" id="knKond" title="Kondisi taksi">🔧 100%</span>
     <span class="kn-pill" id="knKerja" hidden>⏱️ 0j 00m / 8j</span>
     <span class="kn-pill kn-who" id="knWho" hidden></span>
     <span class="kn-br" aria-hidden="true"></span>
     <div class="kn-stage" id="knStage">Memuat peta…</div>
+    <span class="kn-pill kn-online" id="knOnline" hidden></span>
   </div>
   <div class="kn-zoom" role="group" aria-label="Kontrol peta">
     <button type="button" class="ibtn" id="knZoomIn" aria-label="Perbesar peta">＋</button>
     <button type="button" class="ibtn" id="knZoomOut" aria-label="Perkecil peta">－</button>
     <button type="button" class="ibtn" id="knRecenter" aria-label="Kembali ke taksiku">🎯</button>
   </div>
-  <span class="kn-online" id="knOnline" hidden></span>
   <div class="notif" id="orderNotif" role="alert" hidden></div>
   <div class="kn-toast" id="knToast" aria-hidden="true"></div>
   <div class="kn-rain" aria-hidden="true"></div>
   <div class="kn-flash" id="knFlash"></div>
-  <div class="kn-panel sheet" id="knPanel"><p>Memuat…</p></div>
+  <div class="kn-sheet" id="knSheet" data-size="half">
+    <button type="button" class="kn-handle" id="knHandle" aria-label="Perbesar atau perkecil panel"><i></i></button>
+    <div class="kn-panel" id="knPanel"><p>Memuat…</p></div>
+  </div>
   <div class="kn-sr" id="knLive" aria-live="polite"></div>
   <noscript><p class="nojs">Kota Langit membutuhkan JavaScript.</p></noscript>
 
@@ -630,8 +677,8 @@ return{step:step,done:fin};})();
     </div>
   </div>
 </section>
-<script type="module" src="/kota-langit/warga.js?v=93"></script>
-<script type="module" src="/kota-langit/coba-narik.js?v=93"></script>
+<script type="module" src="/kota-langit/warga.js?v=94"></script>
+<script type="module" src="/kota-langit/coba-narik.js?v=94"></script>
 <script src="/hit.js?v=80" defer></script>
 </body>
 </html>

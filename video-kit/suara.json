@@ -1,15 +1,15 @@
 {
-  "_catatan": "Suara tetap untuk SEMUA video. Saat ini: suara bawaan ElevenLabs 'Chris' (model multibahasa, berbicara bahasa Indonesia). Dipilih setelah uji transkripsi ulang 5 suara (semua terbaca sempurna; Chris tempo paling pas). Akun ElevenLabs masih paket gratis: lihat VIDEO.md bagian Lisensi. voiceId bukan rahasia; API key ada di pengaturan lingkungan.",
-  "voiceId": "iP95p4xoKVk53GoZ742B",
-  "namaSuara": "Chris - Charming, Down-to-Earth (bawaan ElevenLabs)",
+  "_catatan": "Suara tetap untuk SEMUA video. Saat ini: Bram, suara Indonesia asli dari Voice Library ElevenLabs (paket berbayar, lisensi komersial; tidak wajib mencantumkan ElevenLabs). voiceId bukan rahasia; API key ada di pengaturan lingkungan.",
+  "voiceId": "X8n8hOy3e8VLQnHTUcc5",
+  "namaSuara": "Taksi Langit - Bram (ID), Voice Library ElevenLabs",
   "model": "eleven_multilingual_v2",
   "bahasa": "id",
   "setelan": {
-    "stability": 0.65,
+    "stability": 0.55,
     "similarity_boost": 0.8,
-    "style": 0.05,
+    "style": 0.1,
     "use_speaker_boost": true,
-    "speed": 1.06
+    "speed": 1.0
   },
   "musik": null
 }

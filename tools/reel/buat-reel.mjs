@@ -59,7 +59,7 @@ function naskah() {
   const isl = [...islands].sort(() => rnd() - 0.5);
   const S = [];
   if (tema === 'laporan') {
-    S.push({ jam: jamSekarang, cuaca: cuacaK, cam: [WIDE, [380, 380, 0.8]], lab: 'LAPORAN KOTA LANGIT', l1: `Hari ke-${g.day}`, l2: `${wx.ico} ${wx.n}`, sub: `Pukul ${String(g.h).padStart(2, '0')}.${String(g.m).padStart(2, '0')} waktu Kota Langit`, vo: `Laporan Kota Langit, hari ke-${g.day}. Cuaca ${wx.n.toLowerCase()}, taksi listrik terus berkeliling.`, min: 4.2 });
+    S.push({ jam: jamSekarang, cuaca: cuacaK, cam: [WIDE, [380, 380, 0.8]], lab: 'LAPORAN KOTA LANGIT', l1: `Hari ke-${g.day}`, l2: `${wx.ico} ${wx.n}`, sub: `Pukul ${String(g.h).padStart(2, '0')}.${String(g.m).padStart(2, '0')} waktu Kota Langit`, vo: `Laporan Kota Langit hari ini. Cuaca ${wx.n.toLowerCase()}, taksi listrik terus berkeliling.`, min: 4.2 });
     const i = isl[0], [a, b] = ctr(i);
     S.push({ jam: TERANG, cuaca: 'cerah', cam: [[a - 40, b - 30, 1.0], [a + 20, b + 20, 1.3]], lab: 'KAWASAN HARI INI', l1: i.n, l2: '', sub: '', vo: `Hari ini kita mampir ke ${i.n.replace('·', 'dan')}.`, min: 3.6 });
     if (juara) S.push({ jam: TERANG + 3, cuaca: 'cerah', cam: [[560, 300, 0.9], [520, 330, 1.05]], lab: 'DRIVER TERATAS PEKAN INI', l1: juara.nama, l2: `${angka(juara.gmv)} GMV`, sub: `${juara.trips} perjalanan · rating ${String(juara.rating).replace('.', ',')}`, vo: `Driver teratas pekan ini: ${tanpaAt(juara.nama).replace(/[._]/g, ' ')}, dengan ${angka(juara.gmv)} GMV.`, min: 4 });
@@ -187,5 +187,5 @@ function caption(S) {
     cuaca: ['🌧️ Hujan dan badai di Kota Langit = bonus order. Tapi keselamatan tetap nomor satu.', '💬 Kamu tetap narik pas hujan?'],
     awan: [`☕ Terima kasih ${awanNama.join(', ')}! Nama kalian melayang di awan Kota Langit.`, 'Mau namamu juga di awan? Traktir lewat halaman Dukung di taksilangit.my.id/dukung']
   }[tema] || [];
-  return [...H.filter(Boolean), '', '🚖 Main gratis jadi driver taksi listrik di Jabodetabek di atas awan: link di bio.', '', tag, '', 'Suara: ElevenLabs'].join('\n');
+  return [...H.filter(Boolean), '', '🚖 Main gratis jadi driver taksi listrik di Jabodetabek di atas awan: link di bio.', '', tag].join('\n');
 }

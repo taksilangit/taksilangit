@@ -129,9 +129,9 @@ node tools/render-video.cjs <video>            # video + VO + .srt, diperiksa
 
 ### Suara yang dipakai sekarang & lisensi
 
-- **Saat ini:** suara bawaan ElevenLabs **Chris** (model multibahasa, mengucapkan bahasa Indonesia; aksennya bisa terdengar sedikit asing). Dipilih setelah uji transkripsi ulang 5 suara: semua terbaca sempurna, tempo Chris paling pas.
-- **Akun ElevenLabs masih paket gratis:** tidak berlisensi untuk konten yang dimonetisasi, dan **wajib mencantumkan ElevenLabs** (misalnya "Suara: ElevenLabs" di keterangan unggahan).
-- **Rencana:** setelah naik ke paket Starter, ganti `voiceId` di `suara.json` menjadi `X8n8hOy3e8VLQnHTUcc5` (**Bram**, suara Indonesia asli dari Voice Library, sudah ditambahkan ke akun), lalu jalankan ulang `voiceover.cjs --fit` dan `render-video.cjs`.
+- **Saat ini:** **Bram** (`X8n8hOy3e8VLQnHTUcc5`), suara Indonesia asli dari Voice Library ElevenLabs, model multibahasa. Lulus uji transkripsi ulang.
+- **Akun ElevenLabs sudah paket berbayar:** berlisensi untuk konten komersial; tidak wajib mencantumkan ElevenLabs di keterangan unggahan.
+- Suara lama (Chris, `iP95p4xoKVk53GoZ742B`) tidak dipakai lagi. Video lama tidak perlu dibuat ulang.
 
 ## Efek suara & sound logo
 

@@ -17,7 +17,7 @@ untuk host itu (disuntik proxy), dan network secret ElevenLabs. Playwright, Chro
    sudah punya `media_id`, berhenti (jangan dobel).
 4. `node tools/reel/unggah.mjs` → mencetak `video_url` (sudah diverifikasi bisa diunduh utuh).
 5. Posting dengan Windsor `execute_action` konektor `instagram`, akun `17841437250194151`, aksi `create_video_post`:
-   `video_url`, `caption` dari meta.json (boleh dipoles, tetap ≤ 2200 karakter, tetap ada baris "Suara: ElevenLabs"),
+   `video_url`, `caption` dari meta.json (boleh dipoles, tetap ≤ 2200 karakter),
    `thumb_offset` dari meta.json, `share_to_feed: true`. Satu kali saja; jika gagal karena video masih diproses, tunggu lalu coba lagi maksimal 2 kali.
 6. `node tools/reel/unggah.mjs --log <media_id>` untuk mencatat.
 7. Laporkan singkat: tema, durasi, link posting.

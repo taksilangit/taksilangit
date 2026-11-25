@@ -113,3 +113,14 @@
 .hero-status-row .op-status{flex:1 1 auto;min-width:0;line-height:1.25}
 .hero-status-row .hero-join-cta{flex:0 0 auto;white-space:nowrap}
 .share-bar-foot{margin:14px 0 6px;padding-top:12px;border-top:1px dashed var(--line)}
+/* v80 – tata letak desktop: konten terpusat dengan lebar nyaman dibaca */
+@media (min-width:900px){
+  body > #app, body > .wrap{width:100%;max-width:1080px;margin-inline:auto}
+  body .wrap{max-width:1080px;margin-inline:auto}
+}
+@media (min-width:1500px){
+  body > #app, body > .wrap, body .wrap{max-width:1160px}
+}
+@media (min-width:900px){
+  .mitra-subnav{grid-template-columns:repeat(7,1fr)}
+}

@@ -1,0 +1,66 @@
+import { jsonRes } from './_utils.js';
+import { ensureReel, cleanNama, authed, putFile, MAX_BYTES } from './_reel-lib.js';
+
+// /api/reel (semua butuh Authorization: Bearer <REEL_TOKEN>)
+// POST ?nama=2026-11-26-laporan.mp4  body: isi file mentah -> disimpan, tersaji di /reel/<nama>
+// POST {act:'log', id, tema, media_id, caption}  -> catat Reel yang sudah diposting
+// POST {act:'balas', ids:[comment_id...], aksi}  -> tandai komentar sudah ditangani
+// GET  ?act=log                                  -> 30 posting terakhir
+// GET  ?act=balas&ids=a,b,c                      -> komentar mana yang sudah ditangani
+// GET                                            -> daftar file tersimpan
+export async function onRequestGet(context) {
+  const { request, env } = context;
+  if (!authed(request, env)) return jsonRes({ ok: false, error: 'Token tidak valid.' }, 401);
+  const db = env.DB;
+  await ensureReel(db);
+  const url = new URL(request.url);
+  const act = url.searchParams.get('act') || '';
+  if (act === 'log') {
+    const r = await db.prepare('SELECT * FROM kl_reel_log ORDER BY at DESC LIMIT 30').all();
+    return jsonRes({ ok: true, log: r.results || [] });
+  }
+  if (act === 'balas') {
+    const ids = String(url.searchParams.get('ids') || '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, 200);
+    if (!ids.length) return jsonRes({ ok: true, done: [] });
+    const r = await db.prepare(`SELECT comment_id, aksi FROM kl_ig_balas WHERE comment_id IN (${ids.map(() => '?').join(',')})`).bind(...ids).all();
+    return jsonRes({ ok: true, done: r.results || [] });
+  }
+  const r = await db.prepare('SELECT nama, type, size, at FROM kl_reel_meta ORDER BY at DESC').all();
+  return jsonRes({ ok: true, files: r.results || [] });
+}
+
+export async function onRequestPost(context) {
+  const { request, env } = context;
+  if (!authed(request, env)) return jsonRes({ ok: false, error: 'Token tidak valid.' }, 401);
+  const db = env.DB;
+  await ensureReel(db);
+  const url = new URL(request.url);
+  const nm = url.searchParams.get('nama');
+  try {
+    if (nm) {
+      const f = cleanNama(nm);
+      if (!f) return jsonRes({ ok: false, error: 'Nama file tidak valid (a-z, 0-9, -, .mp4/.jpg).' }, 400);
+      const buf = await request.arrayBuffer();
+      if (!buf.byteLength || buf.byteLength > MAX_BYTES) return jsonRes({ ok: false, error: 'Ukuran file tidak valid.' }, 413);
+      const r = await putFile(db, f.nama, f.type, buf);
+      return jsonRes({ ok: true, ...r, url: url.origin + '/reel/' + f.nama });
+    }
+    const body = await request.json().catch(() => ({}));
+    if (body.act === 'log') {
+      const id = String(body.id || '').slice(0, 80);
+      if (!id) return jsonRes({ ok: false, error: 'id wajib.' }, 400);
+      await db.prepare('INSERT INTO kl_reel_log (id, tema, media_id, caption, at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET tema = excluded.tema, media_id = excluded.media_id, caption = excluded.caption, at = excluded.at')
+        .bind(id, String(body.tema || '').slice(0, 40), String(body.media_id || '').slice(0, 80), String(body.caption || '').slice(0, 2200), Date.now()).run();
+      return jsonRes({ ok: true });
+    }
+    if (body.act === 'balas') {
+      const ids = (Array.isArray(body.ids) ? body.ids : []).map((s) => String(s).slice(0, 80)).filter(Boolean).slice(0, 200);
+      const aksi = ['balas', 'sembunyi', 'lewati', 'eskalasi'].includes(body.aksi) ? body.aksi : 'balas';
+      if (ids.length) await db.batch(ids.map((id) => db.prepare('INSERT INTO kl_ig_balas (comment_id, aksi, at) VALUES (?, ?, ?) ON CONFLICT(comment_id) DO UPDATE SET aksi = excluded.aksi').bind(id, aksi, Date.now())));
+      return jsonRes({ ok: true, n: ids.length });
+    }
+    return jsonRes({ ok: false, error: 'Aksi tidak dikenali.' }, 400);
+  } catch (e) {
+    return jsonRes({ ok: false, error: 'Gagal memproses.' }, 500);
+  }
+}

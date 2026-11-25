@@ -368,7 +368,8 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
   // ---------- pemain & NPC ----------
   const player = new Taxi(false);
   player.at(PADS[START]);
-  const npcs = [new Taxi(true), new Taxi(true), new Taxi(true)];
+  // taksi otomatis (NPC) supaya kota selalu hidup; tidak masuk leaderboard dan tidak dihitung sebagai driver aktif
+  const npcs = Array.from({ length: hemat ? 3 : 6 }, () => new Taxi(true));
   const npcCharger = new Taxi(true); npcCharger.show(false);
   let npcCable = null;
   let order = null, orderTimer = 0, autoTimer = 0, searchTimer = 0;
@@ -972,7 +973,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
           if (!rc) { rc = { car: new Taxi(true) }; rc.car.g.classList.add('peer'); rc.car.g.dataset.peer = c.id; rc.car.at(firstPad); others.set(c.id, rc); }
           const key = c.order ? (c.order.pickup + c.order.dest + c.order.src) : '';
           if (key !== rc.key) { rc.plans = c.order ? remotePlans(c.order) : null; rc.key = key; }
-          rc.at = kotaAt;
+          rc.at = kotaAt; rc.data = c;
           const sk = c.order ? '' : c.state + c.pos;
           rc.slot = sk ? (slots[sk] = (slots[sk] || 0) + 1) - 1 : 0;
           rc.car.balloon((c.pangkat ? c.pangkat + ' ' : '') + c.nama + (c.lambung ? ' · ' + c.lambung : ''), false);

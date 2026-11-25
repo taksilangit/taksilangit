@@ -2,7 +2,8 @@ import { jsonRes } from './_utils.js';
 import { cleanText } from '../../validasi.js';
 import { ensureTables, getByToken, publicWarga, rankOf, allow, maybePurge } from './_warga-lib.js';
 import { displayName } from './_saring.js';
-import { makePads, STOPS, manhattan, padRoute, padKey, KM, payFor, minTripMs, CHARGE, SKIP_COST, DEREK_COST, SERVIS_COST, gameClock, DEPOTS, DEPOT_DEFAULT, LAMBUNG_DIGITS } from '../../kota-langit/peta.js';
+import { makePads, STOPS, manhattan, padRoute, padKey, KM, payFor, minTripMs, CHARGE, SKIP_COST, DEREK_COST, SERVIS_COST, gameClock, weatherAt, PLACES, DEPOTS, DEPOT_DEFAULT, LAMBUNG_DIGITS } from '../../kota-langit/peta.js';
+import { BANDARA, isBandara, jamSibuk, isMalam, BONUS, misiHari, MISI, hariWIB, lencanaBaru, LENCANA } from '../../kota-langit/progres.js';
 import { KERJA_MAX, STREAK_MAX, ISTIRAHAT, SEHAT_STREAK, SEHAT_HARI, SEHAT_CEPAT, gameMinMs, msToGameMin, SOAL, soalHariIni, LULUS_MIN, TD_RUTE } from '../../kota-langit/aturan.js';
 
 // Permainan Kota Langit untuk warga (token sesi dari pendaftaran).
@@ -28,6 +29,32 @@ function randInt(n) {
   return a[0] % n;
 }
 const pick = (arr) => arr[randInt(arr.length)];
+// Misi harian: tambah progres, kembalikan pernyataan SQL, misi yang baru selesai, dan total hadiah.
+async function majuMisi(db, wid, now, ctx) {
+  const day = hariWIB(now), list = misiHari(day);
+  const rows = await db.prepare('SELECT k, prog, done FROM kl_misi WHERE warga_id = ? AND day = ?').bind(wid, day).all();
+  const cur = Object.fromEntries((rows.results || []).map((r) => [r.k, r]));
+  const stmts = [], selesai = [];
+  let reward = 0, doneCount = 0;
+  for (const m of list) {
+    const c = cur[m.k] || { prog: 0, done: 0 };
+    if (c.done) { doneCount++; continue; }
+    const inc = Math.max(0, Math.round(m.inc(ctx) || 0));
+    if (!inc) continue;
+    const prog = Math.min(m.t, Number(c.prog) + inc), done = prog >= m.t ? 1 : 0;
+    if (done) { selesai.push({ k: m.k, n: m.n, ico: m.ico, r: m.r }); reward += m.r; doneCount++; }
+    stmts.push(db.prepare('INSERT INTO kl_misi (warga_id, day, k, prog, done) VALUES (?, ?, ?, ?, ?) ON CONFLICT(warga_id, day, k) DO UPDATE SET prog = excluded.prog, done = excluded.done').bind(wid, day, m.k, prog, done));
+  }
+  if (reward) stmts.push(db.prepare('UPDATE warga SET spent = spent - ? WHERE id = ?').bind(reward, wid));
+  return { stmts, selesai, reward, semua: selesai.length > 0 && doneCount === list.length };
+}
+// Lencana: simpan yang belum dimiliki, kembalikan yang baru.
+async function beriLencana(db, wid, keys, now) {
+  if (!keys.length) return { stmts: [], baru: [] };
+  const have = new Set(((await db.prepare('SELECT k FROM kl_lencana WHERE warga_id = ?').bind(wid).all()).results || []).map((r) => r.k));
+  const baru = [...new Set(keys)].filter((k) => LENCANA[k] && !have.has(k));
+  return { stmts: baru.map((k) => db.prepare('INSERT OR IGNORE INTO kl_lencana (warga_id, k, at) VALUES (?, ?, ?)').bind(wid, k, now)), baru };
+}
 const orderId = () => { const a = new Uint8Array(12); crypto.getRandomValues(a); return [...a].map((b) => b.toString(16).padStart(2, '0')).join(''); };
 
 async function leaderboard(db, period) {
@@ -139,7 +166,17 @@ export async function onRequestPost(context) {
       if (now - st < need) return jsonRes({ ok: false, code: 'cepat', retryMs: need - (now - st), error: 'Test drive belum selesai.' }, 425);
       const simNo = w.sim_no || 'SL-' + String(100000 + randInt(900000)) + '-' + String(w.id).padStart(4, '0');
       await db.prepare("UPDATE warga SET td_at = ?, td_start = 0, sim_no = ?, sim_at = CASE WHEN sim_at = 0 THEN ? ELSE sim_at END, pos = 'residence' WHERE id = ?").bind(now, simNo, now, w.id).run();
-      return out({ sim: simNo });
+      const le = await beriLencana(db, w.id, ['sim'], now); if (le.stmts.length) await db.batch(le.stmts);
+      return out({ sim: simNo, lencanaBaru: le.baru });
+    }
+
+    // ---------- misi harian, pangkat, lencana ----------
+    if (act === 'misi') {
+      const day = hariWIB(now), list = misiHari(day);
+      const rows = await db.prepare('SELECT k, prog, done FROM kl_misi WHERE warga_id = ? AND day = ?').bind(w.id, day).all();
+      const cur = Object.fromEntries((rows.results || []).map((r) => [r.k, r]));
+      const lenc = await db.prepare('SELECT k, at FROM kl_lencana WHERE warga_id = ? ORDER BY at').bind(w.id).all();
+      return out({ day, misi: list.map((m) => ({ k: m.k, n: m.n, ico: m.ico, t: m.t, r: m.r, prog: Number((cur[m.k] || {}).prog || 0), done: !!(cur[m.k] || {}).done })), lencana: (lenc.results || []).map((r) => r.k) });
     }
 
     // ---------- pool depot & nomor lambung ----------
@@ -182,7 +219,8 @@ export async function onRequestPost(context) {
         return out({ hasil: 'lambat', rt });
       }
       await db.prepare(clear + ' WHERE id = ?').bind(w.id).run();
-      return out({ hasil: 'lulus', rt });
+      const le = await beriLencana(db, w.id, ['sehat'], now); if (le.stmts.length) await db.batch(le.stmts);
+      return out({ hasil: 'lulus', rt, lencanaBaru: le.baru });
     }
 
     if (act === 'order') {
@@ -202,7 +240,7 @@ export async function onRequestPost(context) {
       // mencari penumpang: order baru muncul setelah jeda acak yang ditentukan server
       const due = Number(w.next_order_at || 0);
       if (!due || now - due > 120000) {
-        const wt = orderWait(context.env);
+        const wt = Math.round(orderWait(context.env) * (jamSibuk(gameClock(now).h) ? 0.5 : 1)); // jam sibuk: penumpang lebih cepat datang
         await db.prepare("UPDATE warga SET next_order_at = ?, last_seen = ?, state = 'online' WHERE id = ?").bind(now + wt, now, w.id).run();
         return jsonRes({ ok: false, code: 'tunggu', retryMs: wt });
       }
@@ -211,16 +249,21 @@ export async function onRequestPost(context) {
       // penumpang menunggu tidak jauh dari taksi; tujuan bisa lebih jauh (sesekali lintas kota)
       const near = (k0, n) => STOPS.filter((k) => k !== k0).sort((x, y) => manhattan(k0, x) - manhattan(k0, y)).slice(0, n);
       const pickup = pick(near(from.k, 24));
-      const dest = pick(randInt(10) < 2 ? STOPS.filter((k) => k !== pickup) : near(pickup, 60));
+      const bandaraStops = BANDARA.filter((k) => STOPS.includes(k) && k !== pickup);
+      const r10 = randInt(10);
+      const dest = pick(!isBandara(pickup) && r10 < 2 ? bandaraStops : r10 < 4 ? STOPS.filter((k) => k !== pickup) : near(pickup, 60)); // sebagian order ke bandara
       const tol = data.tol ? 1 : 0;
       // bayaran dari jarak jalan biasa (adil, tidak tergantung pilihan tol); waktu minimum dan tarif dari rute yang dipilih
       const r1 = padRoute(from.k, pickup, !!tol), r2 = padRoute(pickup, dest, !!tol);
       const d2 = padRoute(pickup, dest, false).len;
-      const o = { id: orderId(), pickup, dest, pay: payFor(d2), km: Math.round((r1.len + r2.len) / KM), minMs: minTripMs(r1, r2), tol, fee: r1.fee + r2.fee, tolls: [...new Set([...r1.tolls, ...r2.tolls])] };
+      const gc = gameClock(now), cu = weatherAt(now).k;
+      const bonus = [isBandara(pickup) || isBandara(dest) ? 'bandara' : '', jamSibuk(gc.h) ? 'sibuk' : '', cu === 'hujan' || cu === 'badai' ? cu : ''].filter(Boolean);
+      const payB = Math.round(bonus.reduce((v, k) => v * BONUS[k].x, payFor(d2)));
+      const o = { id: orderId(), pickup, dest, pay: payB, bonus: bonus.map((k) => ({ k, n: BONUS[k].n, ico: BONUS[k].ico, x: BONUS[k].x })), km: Math.round((r1.len + r2.len) / KM), minMs: minTripMs(r1, r2), tol, fee: r1.fee + r2.fee, tolls: [...new Set([...r1.tolls, ...r2.tolls])] };
       await db.batch([
         db.prepare("UPDATE warga SET next_order_at = 0, last_seen = ?, state = 'narik' WHERE id = ?").bind(now, w.id),
         db.prepare("UPDATE kl_order SET status = 'batal' WHERE warga_id = ? AND status = 'buka'").bind(w.id),
-        db.prepare('INSERT INTO kl_order (id, warga_id, pickup, dest, pay, km, created_at, min_ms, src, tol, fee) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(o.id, w.id, pickup, dest, o.pay, o.km, now, o.minMs, from.k, tol, o.fee)
+        db.prepare('INSERT INTO kl_order (id, warga_id, pickup, dest, pay, km, created_at, min_ms, src, tol, fee, jenis) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(o.id, w.id, pickup, dest, o.pay, o.km, now, o.minMs, from.k, tol, o.fee, bonus.join(','))
       ]);
       return jsonRes({ ok: true, order: { ...o, from: from.k } });
     }
@@ -238,7 +281,9 @@ export async function onRequestPost(context) {
       if (age < Number(o.min_ms)) return jsonRes({ ok: false, code: 'cepat', retryMs: Number(o.min_ms) - age, error: 'Perjalanan belum selesai.' }, 425);
       const hour = await db.prepare('SELECT COUNT(*) AS n FROM kl_trip WHERE warga_id = ? AND done_at > ?').bind(w.id, now - 3600000).first();
       if (Number(hour.n) >= MAX_TRIPS_HOUR) return jsonRes({ ok: false, error: 'Batas perjalanan per jam tercapai. Istirahat dulu, Kapten.' }, 429);
-      const rating = randInt(10) < 8 ? 5 : 4;
+      // rating dari keselamatan: taksi kurang terawat atau driver kelelahan menurunkan rating
+      const lelah = Number(w.streak_min) >= 180, kusam = Number(w.kondisi) < 30;
+      const rating = lelah || kusam ? (randInt(10) < 3 ? 5 : 4) : randInt(10) < 9 ? 5 : 4;
       // tarif tol dipotong dari Koin Awan (tidak pernah membuat saldo minus); GMV tetap penuh
       const bal = Number(w.gmv) - Number(w.spent) + Number(o.pay);
       const fee = Math.min(Number(o.fee || 0), Math.max(0, bal));
@@ -257,7 +302,15 @@ export async function onRequestPost(context) {
       ]);
       // kiriman ganda bersamaan: hanya satu yang boleh mengubah status order
       if (!res[0] || !res[0].meta || res[0].meta.changes !== 1) return jsonRes({ ok: false, error: 'Order sudah selesai.' }, 409);
-      return out({ rating, pay: o.pay, fee, wear, worked });
+      // misi harian & lencana
+      const jenis = String(o.jenis || '').split(',');
+      const r1 = padRoute(o.src || o.pickup, o.pickup, !!o.tol), r2 = padRoute(o.pickup, o.dest, !!o.tol);
+      const tolls = [...(r1 ? r1.tolls : []), ...(r2 ? r2.tolls : [])];
+      const ctx = { pay: Number(o.pay), tol: tolls.length > 0, tolls, bandara: jenis.includes('bandara'), malam: isMalam(g.h), cuaca: weatherAt(now).k, sibuk: jenis.includes('sibuk'), destIsl: PLACES[o.dest] ? PLACES[o.dest].isl : '' };
+      const mi = await majuMisi(db, w.id, now, ctx);
+      const le = await beriLencana(db, w.id, [...lencanaBaru({ ...ctx, trips: Number(w.trips) + 1 }), ...(mi.semua ? ['misi'] : [])], now);
+      if (mi.stmts.length + le.stmts.length) await db.batch([...mi.stmts, ...le.stmts]);
+      return out({ rating, pay: o.pay, fee, wear, worked, misiSelesai: mi.selesai, hadiah: mi.reward, lencanaBaru: le.baru });
     }
 
     if (act === 'isi' || act === 'derek') {
@@ -268,7 +321,9 @@ export async function onRequestPost(context) {
       else { const c = CHARGE[String(data.type || '')]; if (!c) return jsonRes({ ok: false, error: 'Jenis pengisian tidak dikenal.' }, 400); cost = c.cost; }
       if (cost > bal) return jsonRes({ ok: false, error: 'Koin Awan tidak cukup.' }, 400);
       await db.prepare("UPDATE warga SET spent = spent + ?, pos = 'spklu', last_seen = ?, state = 'isi' WHERE id = ?").bind(cost, now, w.id).run();
-      return out({ cost });
+      let misiSelesai = [];
+      if (act === 'isi' && data.type === 'sun' && !data.skip) { const mi = await majuMisi(db, w.id, now, { surya: true }); if (mi.stmts.length) await db.batch(mi.stmts); misiSelesai = mi.selesai; }
+      return out({ cost, misiSelesai });
     }
 
     // servis di Bengkel Langit: kondisi kembali 100%. Kalau koin kurang, servis darurat gratis (taksi tidak pernah terkunci).

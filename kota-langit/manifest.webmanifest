@@ -1,0 +1,20 @@
+{
+  "name": "Kota Langit · Taksi Langit",
+  "short_name": "Kota Langit",
+  "description": "Permainan virtual: jadi driver taksi listrik keliling Jabodetabek di atas awan.",
+  "id": "/kota-langit/",
+  "start_url": "/kota-langit/?utm_source=pwa",
+  "scope": "/kota-langit/",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#0b1f29",
+  "theme_color": "#0b1f29",
+  "lang": "id",
+  "categories": ["games"],
+  "icons": [
+    { "src": "/kota-langit/pwa/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/kota-langit/pwa/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/kota-langit/pwa/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

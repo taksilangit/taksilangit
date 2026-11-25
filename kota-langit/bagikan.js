@@ -34,6 +34,7 @@ export async function makeCard(d) {
   c.textBaseline = 'alphabetic'; c.fillStyle = '#fff'; c.font = '800 76px Sora, sans-serif'; c.fillText('Pencapaian', 90, 340);
   c.fillStyle = '#7FF0F5'; c.fillText('Driver Kota Langit', 90, 426);
   // identitas
+  if (d.pangkat) { c.fillStyle = '#FFCE00'; c.font = '700 30px Inter, sans-serif'; c.fillText(d.pangkat + (d.lencana ? '  ·  ' + d.lencana + ' lencana' : ''), 90, 478); }
   const who = '@' + d.username;
   c.fillStyle = '#fff'; fit(c, who, 900, '800 64px Sora, sans-serif'); c.fillText(who, 90, 540);
   c.fillStyle = '#9cc0cc'; c.font = '600 32px Inter, sans-serif';

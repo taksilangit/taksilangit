@@ -1,8 +1,9 @@
 import { jsonRes } from './_utils.js';
-import { ensureReel, cleanNama, authed, putFile, MAX_BYTES } from './_reel-lib.js';
+import { ensureReel, cleanNama, authed, putFile, putPart, MAX_BYTES, CHUNK } from './_reel-lib.js';
 
 // /api/reel (semua butuh Authorization: Bearer <REEL_TOKEN>)
-// POST ?nama=2026-11-26-laporan.mp4  body: isi file mentah -> disimpan, tersaji di /reel/<nama>
+// POST ?nama=2026-11-26-laporan.mp4  body: isi file mentah (kecil) -> disimpan, tersaji di /reel/<nama>
+// POST ?nama=...&part=i&parts=n&size=bytes  body: potongan ke-i (≤ 1,5 MB); potongan terakhir menyelesaikan file
 // POST {act:'log', id, tema, media_id, caption}  -> catat Reel yang sudah diposting
 // POST {act:'balas', ids:[comment_id...], aksi}  -> tandai komentar sudah ditangani
 // GET  ?act=log                                  -> 30 posting terakhir
@@ -41,6 +42,13 @@ export async function onRequestPost(context) {
       const f = cleanNama(nm);
       if (!f) return jsonRes({ ok: false, error: 'Nama file tidak valid (a-z, 0-9, -, .mp4/.jpg).' }, 400);
       const buf = await request.arrayBuffer();
+      if (url.searchParams.has('part')) {
+        const part = Number(url.searchParams.get('part')), parts = Number(url.searchParams.get('parts')), size = Number(url.searchParams.get('size'));
+        if (!(Number.isInteger(part) && Number.isInteger(parts) && parts > 0 && part >= 0 && part < parts && size > 0 && size <= MAX_BYTES) || buf.byteLength > CHUNK || !buf.byteLength) return jsonRes({ ok: false, error: 'Potongan tidak valid.' }, 400);
+        const r = await putPart(db, f.nama, f.type, part, parts, size, buf);
+        if (r.error) return jsonRes({ ok: false, ...r }, 409);
+        return jsonRes({ ok: true, ...r, url: url.origin + '/reel/' + f.nama });
+      }
       if (!buf.byteLength || buf.byteLength > MAX_BYTES) return jsonRes({ ok: false, error: 'Ukuran file tidak valid.' }, 413);
       const r = await putFile(db, f.nama, f.type, buf);
       return jsonRes({ ok: true, ...r, url: url.origin + '/reel/' + f.nama });

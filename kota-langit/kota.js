@@ -3,7 +3,7 @@
 // Langit Residence (rumah semua driver), Bengkel Langit, landmark, ikon tempat, cuaca, dan taksi listrik toska (#2DCCD3).
 import {
   O, P, W2S, VIEW, ISL, NODES, EDGES, ROAD_W, TOLLS, SIGNS, SPEED, makePads, shortestPath, summarize, edgeType, NEIGHBORS
-} from '/kota-langit/peta.js?v=92';
+} from '/kota-langit/peta.js?v=93';
 
 const NS = 'http://www.w3.org/2000/svg';
 const TOLLZ = 13; // ketinggian dek tol layang
@@ -137,7 +137,7 @@ function landmarks(g, PADS) {
     } else if (c === 'lot') {
       const [a0, b0, sa, sb] = lot(p, 26, 18);
       add(D(a0, b0, 0, 0), () => { el('polygon', { class: 'lot', points: pts([W2S(a0, b0, 0.2), W2S(a0 + sa, b0, 0.2), W2S(a0 + sa, b0 + sb, 0.2), W2S(a0, b0 + sb, 0.2)]) }, g); });
-      if (k === 'pool') { const [a0b, b0b, sab, sbb] = lot(p, 12, 10); add(D(a0b, b0b, sab, sbb) + 1, () => wbox(g, a0b + 7, b0b + 4, sab, sbb, 0, 10, 'g')); }
+      if (k.startsWith('pool')) { const [a0b, b0b, sab, sbb] = lot(p, 12, 10); add(D(a0b, b0b, sab, sbb) + 1, () => wbox(g, a0b + 7, b0b + 4, sab, sbb, 0, 10, 'g')); }
     } else if (c === 'port') {
       const [a0, b0, sa, sb] = lot(p, 24, 18);
       add(D(a0, b0, sa, sb), () => { wbox(g, a0, b0, 10, 8, 0, 8, 'r'); wbox(g, a0 + 12, b0 + 6, 10, 8, 0, 8, 'b'); wbox(g, a0 + sa - 4, b0 + 2, 3, 3, 0, 36, 'w'); });

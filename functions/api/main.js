@@ -5,7 +5,7 @@ import { makePads, STOPS, dist, KM, payFor, minTripMs, CHARGE, SKIP_COST, DEREK_
 
 // Permainan Kota Langit untuk warga (token sesi dari pendaftaran).
 // Server yang menentukan order, bayaran, dan kapan perjalanan boleh selesai, sehingga GMV tidak bisa dipalsukan dari browser.
-// GET ?lb=7|all -> Leaderboard GMV Taksi Langit (hanya warga tetap), di-cache 60 detik.
+// GET ?lb=7|all -> Leaderboard GMV Taksi Langit (warga tetap dan sementara yang masih aktif), di-cache 60 detik.
 const PADS = makePads();
 const ORDER_TTL = 15 * 60000; // order kedaluwarsa setelah 15 menit
 const MIN_ORDER_GAP = 3000; // jeda minimum antar order baru per warga
@@ -25,21 +25,21 @@ async function leaderboard(db, period) {
   if (period === '7') {
     const r = await db
       .prepare(
-        `SELECT w.username, w.status, SUM(t.pay) AS gmv, COUNT(*) AS trips, ROUND(AVG(t.rating), 2) AS rating
+        `SELECT w.username, w.status, w.tipe, SUM(t.pay) AS gmv, COUNT(*) AS trips, ROUND(AVG(t.rating), 2) AS rating
          FROM kl_trip t JOIN warga w ON w.id = t.warga_id
-         WHERE t.done_at > ? AND w.tipe = 'tetap'
+         WHERE t.done_at > ? AND (w.expires_at = 0 OR w.expires_at > ?)
          GROUP BY t.warga_id ORDER BY gmv DESC, trips DESC LIMIT ?`
       )
-      .bind(now - 7 * 86400000, LB_SIZE)
+      .bind(now - 7 * 86400000, now, LB_SIZE)
       .all();
     return r.results || [];
   }
   const r = await db
     .prepare(
-      `SELECT username, status, gmv, trips, CASE WHEN trips > 0 THEN ROUND(1.0 * rating_sum / trips, 2) ELSE 0 END AS rating
-       FROM warga WHERE tipe = 'tetap' AND gmv > 0 ORDER BY gmv DESC, trips DESC LIMIT ?`
+      `SELECT username, status, tipe, gmv, trips, CASE WHEN trips > 0 THEN ROUND(1.0 * rating_sum / trips, 2) ELSE 0 END AS rating
+       FROM warga WHERE gmv > 0 AND (expires_at = 0 OR expires_at > ?) ORDER BY gmv DESC, trips DESC LIMIT ?`
     )
-    .bind(LB_SIZE)
+    .bind(now, LB_SIZE)
     .all();
   return r.results || [];
 }
@@ -57,7 +57,7 @@ export async function onRequestGet(context) {
     const db = context.env.DB;
     await ensureTables(db);
     const rows = await leaderboard(db, period);
-    const res = new Response(JSON.stringify({ ok: true, period, at: new Date().toISOString(), rows: rows.map((r) => ({ username: r.username, asli: r.status === 'asli', gmv: Number(r.gmv), trips: Number(r.trips), rating: Number(r.rating) })) }), {
+    const res = new Response(JSON.stringify({ ok: true, period, at: new Date().toISOString(), rows: rows.map((r) => ({ username: r.username, asli: r.status === 'asli', sementara: r.tipe === 'sementara', gmv: Number(r.gmv), trips: Number(r.trips), rating: Number(r.rating) })) }), {
       headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=60' }
     });
     if (cache && context.waitUntil) context.waitUntil(cache.put(key, res.clone()));

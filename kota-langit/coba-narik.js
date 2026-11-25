@@ -335,7 +335,7 @@ import { ISL as ISL0, P as P0, makePads, STOPS as STOPS0, KM as KM0, DRAIN as DR
     const delta = w.koin - st.coins;
     if (delta) addCoins(delta); else hud();
     whoEl.hidden = false;
-    whoEl.innerHTML = `@${escH(sesi.username)} · GMV <b>${Number(w.gmv).toLocaleString('id-ID')}</b>${w.tipe === 'tetap' ? (rank ? ` · #${rank}` : '') : ' · sementara'}`;
+    whoEl.innerHTML = `@${escH(sesi.username)} · GMV <b>${Number(w.gmv).toLocaleString('id-ID')}</b>${rank ? ` · #${rank}` : ''}${w.tipe === 'sementara' ? ' · ⏳' : ''}`;
   }
   function endSesi(msg) {
     try { localStorage.removeItem(SESS_KEY); } catch (e) {}
@@ -354,7 +354,7 @@ import { ISL as ISL0, P as P0, makePads, STOPS as STOPS0, KM as KM0, DRAIN as DR
     try { const b = Number(localStorage.getItem(battKey())); if (localStorage.getItem(battKey()) !== null && Number.isFinite(b)) st.batt = clamp(b, 0, 100); } catch (e) {}
     player.at(PADS[d.warga.pos] || PADS.akademi);
     applyWarga(d.warga, d.rank);
-    idle(`Masuk sebagai <b>@${escH(sesi.username)}</b>. Setiap perjalanan menambah GMV-mu${d.warga.tipe === 'tetap' ? ' di Leaderboard GMV Taksi Langit.' : '. Sebagai warga sementara, namamu belum tampil di leaderboard.'}`);
+    idle(`Masuk sebagai <b>@${escH(sesi.username)}</b>. Setiap perjalanan menambah GMV-mu${d.warga.tipe === 'tetap' ? ' di Leaderboard GMV Taksi Langit.' : ' di Leaderboard GMV. Sebagai warga sementara, GMV-mu hilang setelah 3 hari kecuali kamu follow @taksi.langit.'}`);
   }
   window.addEventListener('kl-sesi', () => startSesi());
 
@@ -529,14 +529,14 @@ import { ISL as ISL0, P as P0, makePads, STOPS as STOPS0, KM as KM0, DRAIN as DR
     setStage('Jemput', 7, 7, 'Ringkasan');
     boost = 1;
     const tip = confErr ? '<span class="kn-bad">' + escH(confErr) + '</span>'
-      : sesi ? (st.batt < 20 ? 'Baterai di bawah 20%. Mampir SPKLU dulu sebelum ambil order lagi.' : sesi.tipe === 'tetap' ? 'GMV-mu tercatat di Leaderboard GMV Taksi Langit.' : 'GMV tercatat, tapi warga sementara tidak tampil di leaderboard. Follow @taksi.langit untuk jadi warga tetap.')
+      : sesi ? (st.batt < 20 ? 'Baterai di bawah 20%. Mampir SPKLU dulu sebelum ambil order lagi.' : sesi.tipe === 'tetap' ? 'GMV-mu tercatat di Leaderboard GMV Taksi Langit.' : 'GMV-mu masuk leaderboard, tapi hilang setelah 3 hari. Follow @taksi.langit supaya jadi warga tetap.')
       : st.trips === 3
       ? 'Kamu sudah 3 kali antar. Di Kota Langit, ini saatnya mengurus SIM Langit dan jadi Mitra Driver resmi.'
       : st.batt < 20 ? 'Baterai di bawah 20%. Mampir SPKLU dulu sebelum ambil order lagi.'
       : stars === 5 ? 'Mulus! Selalu cek baterai sebelum menerima order berikutnya.' : 'Bagus. Pendaratan lebih halus biasanya dapat bintang 5.';
     panel.innerHTML = `${MODE()}<h3>Perjalanan selesai</h3>
       <div class="kn-stars on-all">${'<span class="on">★</span>'.repeat(stars)}${'<span>★</span>'.repeat(5 - stars)}</div>
-      <ul class="kn-sum"><li>🪙 +${confErr ? 0 : o.pay} Koin Awan</li>${conf ? `<li>📈 GMV total ${Number(conf.warga.gmv).toLocaleString('id-ID')} · ${conf.rank ? 'peringkat #' + conf.rank : 'warga sementara, belum di leaderboard'}</li>` : ''}<li>🔋 −${o.need}% baterai (${o.km} km)</li><li>🌱 0 g asap knalpot</li></ul>
+      <ul class="kn-sum"><li>🪙 +${confErr ? 0 : o.pay} Koin Awan</li>${conf ? `<li>📈 GMV total ${Number(conf.warga.gmv).toLocaleString('id-ID')} · ${conf.rank ? 'peringkat #' + conf.rank : '-'}${conf.warga.tipe === 'sementara' ? ' (sementara)' : ''}</li>` : ''}<li>🔋 −${o.need}% baterai (${o.km} km)</li><li>🌱 0 g asap knalpot</li></ul>
       <p class="kn-note"><b>Instruktur:</b> ${tip}</p>
       <div class="kn-acts">${btn('order', '🚕 Ambil order lagi', st.batt < 20 ? 'btn-ghost' : 'btn-gold')}${btn('charge', '⚡ Isi daya', st.batt < 20 ? 'btn-gold' : 'btn-ghost', st.batt >= 100)}</div>`;
     setTimeout(() => out.fade(), 1500 * SP);

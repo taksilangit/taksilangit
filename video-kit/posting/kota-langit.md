@@ -44,7 +44,7 @@ Kenalan dengan Kota Langit, kota virtual untuk follower @taksi.langit:
 🌱 Kota 100% bebas polusi, tanpa asap knalpot
 🗳️ Warga ikut memilih pulau dan SPKLU berikutnya
 
-Kotanya sudah buka! Daftar pakai username Instagram 👉 link di bio. Follower @taksi.langit jadi warga tetap dan bisa masuk Leaderboard GMV 🏆
+Kotanya sudah buka! Daftar pakai username Instagram 👉 link di bio. Semua warga bisa masuk Leaderboard GMV 🏆 Follow @taksi.langit supaya jadi warga tetap dan GMV-mu tidak hilang
 
 Mau mulai jadi penumpang atau langsung coba narik? Tulis di komentar 👇
 
@@ -97,7 +97,7 @@ Caption Reel:
 ```
 Coba narik taksi terbang di kota awan 🚕⚡ Baterai habis? Mampir SPKLU. Asap knalpot? 0 gram.
 
-Kota Langit sudah buka. Semua bisa jadi driver. Follower @taksi.langit jadi warga tetap dan masuk Leaderboard GMV 🏆 Daftar: link di bio ☁️
+Kota Langit sudah buka. Semua bisa jadi driver. Kejar Leaderboard GMV 🏆 Follow @taksi.langit supaya GMV-mu permanen Daftar: link di bio ☁️
 
 Permainan virtual, bukan layanan transportasi sungguhan. Bukan akun resmi Green SM.
 

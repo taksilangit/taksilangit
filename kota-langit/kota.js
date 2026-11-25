@@ -3,9 +3,29 @@
 // dan taksi listrik bandara warna hijau toska (#2DCCD3) seperti di beranda.
 import {
   O, P, W2S, VIEW, ISL, NODES, EDGES, ROAD_W, makePads, shortestPath, driveMs
-} from '/kota-langit/peta.js?v=85';
+} from '/kota-langit/peta.js?v=86';
 
 const NS = 'http://www.w3.org/2000/svg';
+
+// ---------- fase waktu (mengikuti jam perangkat) ----------
+// sky = gradasi langit (atas, bawah); tint = rona cahaya di atas kota (multiply); sun/moon = posisi di langit.
+// sunlit = panel surya bisa mengisi daya; lights = lampu taksi menyala; dark = tema halaman gelap.
+export const PHASES = [
+  { k: 'dinihari', n: 'Dini hari', ico: '🌄', from: 3 * 60, sky: ['#1d1f4f', '#5b4a86'], tint: '#5a4c90', op: 0.6, moon: [820, 120], stars: 0.6, dark: true, lights: true },
+  { k: 'pagi', n: 'Pagi', ico: '🌅', from: 5 * 60, sky: ['#ffd6a8', '#c4e9f3'], tint: '#ffd6ad', op: 0.28, sun: [150, 175], sunR: 22, sunC: '#ffc46b', sunlit: true },
+  { k: 'siang', n: 'Siang', ico: '☀️', from: 10 * 60, sky: ['#8fd3f0', '#e9f8fb'], tint: '#ffffff', op: 0, sun: [480, 55], sunR: 20, sunC: '#ffce00', sunlit: true },
+  { k: 'sore', n: 'Sore', ico: '🌤️', from: 15 * 60, sky: ['#ffe0a3', '#c2e4ee'], tint: '#ffcf8a', op: 0.26, sun: [800, 140], sunR: 22, sunC: '#ffb347', sunlit: true },
+  { k: 'senja', n: 'Senja', ico: '🌇', from: 17 * 60 + 30, sky: ['#ff8a5c', '#6b4c9a'], tint: '#ff9a7a', op: 0.5, sun: [880, 255], sunR: 32, sunC: '#ff6f3c', dark: true, lights: true },
+  { k: 'malam', n: 'Malam', ico: '🌙', from: 19 * 60, sky: ['#0b2a4a', '#071423'], tint: '#2a3b7a', op: 0.72, moon: [160, 110], stars: 0.85, dark: true, lights: true },
+  { k: 'tengahmalam', n: 'Tengah malam', ico: '🌌', from: 23 * 60, sky: ['#03070f', '#0a1330'], tint: '#18204a', op: 0.82, moon: [480, 70], stars: 1, dark: true, lights: true }
+];
+// Fase untuk sebuah waktu (00.00-03.00 termasuk tengah malam).
+export function phaseAt(d) {
+  const m = d.getHours() * 60 + d.getMinutes();
+  let p = PHASES[PHASES.length - 1];
+  for (const ph of PHASES) if (m >= ph.from) p = ph;
+  return m < PHASES[0].from ? PHASES[PHASES.length - 1] : p;
+}
 export const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 export const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 const f1 = (v) => (+v).toFixed(1);
@@ -136,7 +156,7 @@ function drawBridge(g, sg) {
 
 // ---------- kota ----------
 export function createCity(svg, opts = {}) {
-  const day = opts.day !== false, reduce = !!opts.reduce, SP = opts.SP || 1;
+  const reduce = !!opts.reduce, SP = opts.SP || 1;
   const { W, H } = VIEW;
   const tween = (ms, fn, ease = easeInOut) => new Promise((res) => {
     ms = Math.max(16, ms * SP);
@@ -147,16 +167,28 @@ export function createCity(svg, opts = {}) {
 
   const camG = el('g', {}, svg);
   const L = {};
-  for (const k of ['sky', 'world', 'road', 'route', 'ground', 'shadow', 'car', 'badge', 'fx']) L[k] = el('g', {}, camG);
-  // langit
-  if (day) {
-    el('circle', { cx: 70, cy: 60, r: 34, fill: '#ffce00', opacity: 0.18 }, L.sky);
-    el('circle', { cx: 70, cy: 60, r: 20, fill: '#ffce00' }, L.sky);
-  } else {
-    el('circle', { cx: 70, cy: 60, r: 17, fill: '#dfeff3' }, L.sky);
-    el('circle', { cx: 77, cy: 55, r: 15, class: 'kn-moon-cut' }, L.sky);
-    for (let i = 0; i < 30; i++) el('circle', { cx: Math.random() * W, cy: Math.random() * 150, r: 0.6 + Math.random() * 0.9, fill: '#fff', opacity: 0.3 + Math.random() * 0.5 }, L.sky);
+  // urutan lapisan: rona waktu (tint) di atas kota & mobil; lampu, ikon, dan efek tetap terang di atasnya
+  for (const k of ['sky', 'world', 'road', 'route', 'ground', 'shadow', 'car', 'tint', 'glow', 'badge', 'fx']) L[k] = el('g', {}, camG);
+  // langit: bintang, matahari, bulan (ditata ulang oleh setPhase)
+  const stars = el('g', { class: 'stars' }, L.sky);
+  for (let i = 0; i < 60; i++) el('circle', { cx: (Math.random() * 1.3 - 0.15) * W, cy: Math.random() * 230 - 40, r: 0.6 + Math.random() * 1.1, fill: '#fff', opacity: 0.35 + Math.random() * 0.6 }, stars);
+  const sun = el('g', {}, L.sky);
+  const sunGlow = el('circle', { r: 36, opacity: 0.2 }, sun), sunDisk = el('circle', { r: 20 }, sun);
+  const moon = el('g', {}, L.sky);
+  el('circle', { r: 17, fill: '#eef6f8' }, moon);
+  el('circle', { cx: 4, cy: 3, r: 3, fill: '#c9d9de', opacity: 0.6 }, moon);
+  el('circle', { cx: -6, cy: -5, r: 2, fill: '#c9d9de', opacity: 0.5 }, moon);
+  const tint = el('rect', { x: -700, y: -700, width: 2400, height: 2100, class: 'tint' }, L.tint);
+  function setPhase(ph) {
+    stars.setAttribute('opacity', ph.stars || 0);
+    sun.style.display = ph.sun ? '' : 'none';
+    if (ph.sun) { sun.setAttribute('transform', `translate(${ph.sun[0]} ${ph.sun[1]})`); sunDisk.setAttribute('r', ph.sunR); sunGlow.setAttribute('r', ph.sunR * 1.8); sunDisk.setAttribute('fill', ph.sunC); sunGlow.setAttribute('fill', ph.sunC); }
+    moon.style.display = ph.moon ? '' : 'none';
+    if (ph.moon) moon.setAttribute('transform', `translate(${ph.moon[0]} ${ph.moon[1]})`);
+    tint.setAttribute('fill', ph.tint); tint.setAttribute('opacity', ph.op);
+    L.glow.style.display = ph.lights ? '' : 'none';
   }
+  setPhase(opts.phase || phaseAt(new Date()));
   [[110, 600, 80, 18], [860, 600, 70, 16], [560, 90, 80, 16], [250, 560, 60, 14], [880, 330, 50, 12], [90, 290, 50, 12]].forEach(([x, y, rx, ry]) => el('ellipse', { cx: x, cy: y, rx, ry, class: 'kn-cloud' }, L.sky));
 
   // pulau + bentang jembatan, diurutkan dari belakang ke depan
@@ -233,6 +265,7 @@ export function createCity(svg, opts = {}) {
     constructor(npc) {
       this.a = 0; this.b = 0; this.z = 0; this.npc = !!npc; this.node = null; this.atKey = null; this.dir = 'A+';
       this.sh = el('ellipse', { class: 'kn-shadow', rx: 16, ry: 7 }, L.shadow);
+      this.hl = el('ellipse', { class: 'hl', rx: 16, ry: 8 }, L.glow); // sorot lampu depan (malam)
       this.g = el('g', { class: 'kn-car' + (npc ? ' npc' : '') }, L.car);
       this.v = {};
       this.label = el('text', { class: 'kn-tag', 'text-anchor': 'middle', y: -26 }, this.g);
@@ -244,6 +277,7 @@ export function createCity(svg, opts = {}) {
       if (!this.v[d]) { this.v[d] = el('g', {}, this.g); carShape(this.v[d], d); this.g.appendChild(this.label); }
       for (const k in this.v) this.v[k].style.display = k === d ? '' : 'none';
       this.dir = d;
+      if (this.hl) this.draw();
     }
     at(p) { this.a = p.a; this.b = p.b; this.z = 0; this.node = p.node; this.atKey = p.k; this.draw(); }
     draw() {
@@ -252,9 +286,12 @@ export function createCity(svg, opts = {}) {
       const [sx, sy] = W2S(this.a, this.b);
       this.sh.setAttribute('cx', f1(sx)); this.sh.setAttribute('cy', f1(sy + 1));
       this.sh.setAttribute('opacity', this.z > 2 ? 0.12 : 0.25);
+      const f = { 'A+': [20, 0], 'A-': [-20, 0], 'B+': [0, 20], 'B-': [0, -20] }[this.dir];
+      const [hx, hy] = W2S(this.a + f[0], this.b + f[1]);
+      this.hl.setAttribute('cx', f1(hx)); this.hl.setAttribute('cy', f1(hy));
     }
     tag(t) { this.label.textContent = t || ''; }
-    show(v) { this.g.style.display = this.sh.style.display = v ? '' : 'none'; }
+    show(v) { this.g.style.display = this.sh.style.display = this.hl.style.display = v ? '' : 'none'; }
     top() { const [x, y] = W2S(this.a, this.b, this.z); return [x, y - 22]; }
   }
   const dirOf = (p, q) => (q[1] === p[1] ? (q[0] > p[0] ? 'A+' : 'A-') : (q[1] > p[1] ? 'B+' : 'B-'));
@@ -311,5 +348,5 @@ export function createCity(svg, opts = {}) {
   }
   const routeLen = (fromNode, toNode) => (shortestPath(fromNode, toNode) || { len: 0 }).len;
 
-  return { W, H, camG, L, PADS, el, box, tween, Car, drive, routeLine, routeLen, PANEL, POLE, beacon, reduce, SP };
+  return { W, H, camG, L, PADS, el, box, tween, Car, drive, routeLine, routeLen, PANEL, POLE, beacon, reduce, SP, setPhase };
 }

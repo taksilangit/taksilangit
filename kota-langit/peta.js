@@ -251,7 +251,7 @@ export const DEPOTS = {
   cinere: { n: 'Cinere', pad: 'poolcinere', kode: 'CN' },
   kapuk: { n: 'Kapuk', pad: 'poolkapuk', kode: 'KP' },
   joglo: { n: 'Joglo', pad: 'pooljoglo', kode: 'JG' },
-  bekasi: { n: 'Bekasi', pad: 'poolbekasi', kode: 'BK' },
+  bekasi: { n: 'Bekasi', pad: 'poolbekasi', kode: 'CT' },
   angkasa: { n: 'Angkasa (sementara)', pad: 'poolangkasa', kode: 'CA', ket: 'Depot sementara di Jl. Angkasa, Kemayoran' },
   cengkareng: { n: 'Cengkareng (Bandara)', pad: 'poolcengkareng', kode: 'CG', ket: 'Bandara Soekarno-Hatta' }
 };

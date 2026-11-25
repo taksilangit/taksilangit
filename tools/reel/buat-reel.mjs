@@ -58,6 +58,17 @@ function naskah() {
   const jamSekarang = g.h, cuacaK = wx.k;
   const isl = [...islands].sort(() => rnd() - 0.5);
   const S = [];
+  if (tema === 'perkenalan') {
+    // Reel pertama akun: perkenalan + ajakan. Tidak masuk giliran harian (jalankan dengan --tema perkenalan).
+    return [
+      { jam: 10, cuaca: 'cerah', cam: [[390, 370, 0.62], [390, 370, 0.78]], lab: 'KENALAN YUK', l1: 'Ini Kota Langit', l2: 'Jabodetabek di atas awan', sub: '22 kawasan · 130+ tempat', vo: 'Kenalan yuk, ini Kota Langit. Jabodetabek yang melayang di atas awan.', min: 4.4 },
+      { jam: 9, cuaca: 'cerah', cam: [[-20, 250, 1.05], [60, 300, 1.2]], lab: 'JADI DRIVER', l1: 'Taksi listrik', l2: 'jemput & antar penumpang', sub: 'Dari Bandara Soekarno-Hatta sampai Bogor', vo: 'Di sini kamu jadi driver taksi listrik. Jemput penumpang dan antar ke seluruh kota.', min: 4.4 },
+      { jam: 15, cuaca: 'cerah', cam: [[620, 180, 1.2], [520, 200, 1.25]], lab: 'JALAN TOL & SPKLU', l1: 'Lewat tol,', l2: 'isi daya, servis', sub: 'Tol Dalam Kota, JORR, sampai JORR 2', vo: 'Lewat tol, isi daya di SPKLU, dan rawat taksimu di bengkel.', min: 4.2 },
+      { jam: 21, cuaca: 'hujan', cam: [[330, 300, 1.25], [380, 340, 1.35]], lab: 'HIDUP BERSAMA', l1: 'Siang, malam,', l2: 'sampai badai', sub: 'Jam & cuaca sama untuk semua pemain', vo: 'Siang, malam, sampai badai, semuanya berjalan langsung bersama pemain lain.', min: 4.2 },
+      { jam: 17, cuaca: 'cerah', cam: [[600, 600, 1.0], [560, 560, 1.1]], lab: 'MISI & PERINGKAT', l1: 'Misi harian', l2: '& leaderboard GMV', sub: 'Naik pangkat sampai Legenda Langit 👑', vo: 'Selesaikan misi harian dan naik ke puncak leaderboard.', min: 3.8 },
+      { jam: 18, cuaca: 'cerah', cam: [[390, 370, 0.8], [390, 370, 0.66]], lab: 'GRATIS', l1: 'Main & follow', l2: '@kota.taksilangit', sub: 'taksilangit.my.id/kota-langit · link di bio', vo: 'Main gratis lewat link di bio, dan follow kota taksi langit buat kabar kota setiap hari.', min: 4.4 }
+    ];
+  }
   if (tema === 'laporan') {
     S.push({ jam: jamSekarang, cuaca: cuacaK, cam: [WIDE, [380, 380, 0.8]], lab: 'LAPORAN KOTA LANGIT', l1: `Hari ke-${g.day}`, l2: `${wx.ico} ${wx.n}`, sub: `Pukul ${String(g.h).padStart(2, '0')}.${String(g.m).padStart(2, '0')} waktu Kota Langit`, vo: `Laporan Kota Langit hari ini. Cuaca ${wx.n.toLowerCase()}, taksi listrik terus berkeliling.`, min: 4.2 });
     const i = isl[0], [a, b] = ctr(i);
@@ -181,6 +192,7 @@ async function rekam(browser, sc, i, dur) {
 function caption(S) {
   const tag = '#kotalangit #taksilangit #taksilistrik #mobillistrik #jabodetabek #gamesimulasi #gameindonesia #ev';
   const H = {
+    perkenalan: ['☁️ Kenalan yuk! Ini Kota Langit: Jabodetabek yang melayang di atas awan, dan kamu driver taksi listriknya.', '', '🚖 Jemput penumpang dari Bandara Soekarno-Hatta sampai Bogor', '🛣️ Lewat Tol Dalam Kota, JORR, sampai JORR 2', '⚡ Isi daya di SPKLU, servis di Bengkel Langit', '🌧️ Siang, malam, hujan, badai: berjalan langsung bersama pemain lain', '🏆 Misi harian, pangkat, dan Leaderboard GMV', '', 'Follow @kota.taksilangit untuk laporan kota setiap hari, dan ajak temanmu narik bareng 👇', '💬 Kawasan mana yang mau kamu datangi pertama?'],
     laporan: [`☁️ Laporan Kota Langit, hari ke-${g.day}: ${wx.ico} ${wx.n.toLowerCase()}.`, juara ? `🏆 Driver teratas pekan ini: ${juara.nama} (${angka(juara.gmv)} GMV).` : ''],
     timelapse: ['🕐 Satu hari di Kota Langit cuma 24 menit. Dari subuh sampai malam, taksi listrik nggak berhenti narik.', '💬 Kamu biasanya narik jam berapa? Tulis di komentar!'],
     tur: [`🗺️ Tur Kota Langit: ${S.filter((s) => s.l1 && s.lab !== 'MAIN GRATIS').map((s) => s.l1).join(', ')}.`, '💬 Kawasan mana yang paling sering kamu lewati?'],

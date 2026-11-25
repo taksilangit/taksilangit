@@ -1,7 +1,7 @@
 import { jsonRes } from './_utils.js';
 import { cleanText } from '../../validasi.js';
 import { ensureTables, getByToken, publicWarga, rankOf, allow, maybePurge } from './_warga-lib.js';
-import { makePads, STOPS, dist, KM, payFor, minTripMs, CHARGE, SKIP_COST, DEREK_COST } from '../../kota-langit/peta.js';
+import { makePads, STOPS, padRoute, padKey, KM, payFor, minTripMs, CHARGE, SKIP_COST, DEREK_COST } from '../../kota-langit/peta.js';
 
 // Permainan Kota Langit untuk warga (token sesi dari pendaftaran).
 // Server yang menentukan order, bayaran, dan kapan perjalanan boleh selesai, sehingga GMV tidak bisa dipalsukan dari browser.
@@ -91,10 +91,11 @@ export async function onRequestPost(context) {
     if (act === 'order') {
       const last = await db.prepare('SELECT created_at FROM kl_order WHERE warga_id = ? ORDER BY created_at DESC LIMIT 1').bind(w.id).first();
       if (last && now - Number(last.created_at) < MIN_ORDER_GAP) return jsonRes({ ok: false, error: 'Tunggu sebentar sebelum mengambil order baru.' }, 429);
-      const from = PADS[w.pos] || PADS.akademi;
+      const from = PADS[padKey(w.pos)]; // posisi dari versi lama (pulau lama) dianggap di Pool Kemayoran
       const pickup = pick(STOPS.filter((k) => k !== from.k));
       const dest = pick(STOPS.filter((k) => k !== pickup));
-      const d1 = dist(from, PADS[pickup]), d2 = dist(PADS[pickup], PADS[dest]);
+      // jarak = panjang rute jalan terpendek (sama dengan yang ditempuh mobil di game)
+      const d1 = padRoute(from.k, pickup).len, d2 = padRoute(pickup, dest).len;
       const o = { id: orderId(), pickup, dest, pay: payFor(d2), km: Math.round((d1 + d2) / KM), minMs: minTripMs(d1, d2) };
       await db.batch([
         db.prepare("UPDATE kl_order SET status = 'batal' WHERE warga_id = ? AND status = 'buka'").bind(w.id),

@@ -1,9 +1,10 @@
-// Kota Langit · prototipe animasi "Coba Narik".
+// Kota Langit · permainan "Coba Narik": taksi listrik toska berkeliling Jabodetabek di atas awan lewat jalan dan jembatan layang.
 // Alur jemput order (7 tahap) dan isi daya di SPKLU (6 tahap), termasuk antre dan Derek Awan.
 // Tanpa pustaka. Peta isometrik digambar di sini supaya satu sumber dengan logika gerak.
 // Parameter uji: ?cepat=1 (4x lebih cepat), ?jam=12 (paksa siang/malam), ?baterai=5, ?koin=20,
 // ?antre=1 atau 0 (paksa ada/tidak ada antrean di SPKLU).
-import { ISL as ISL0, P as P0, makePads, STOPS as STOPS0, KM as KM0, DRAIN as DRAIN0, CHARGE, SKIP_COST as SKIP0 } from '/kota-langit/peta.js?v=83';
+import { W2S, STOPS as STOPS0, KM as KM0, DRAIN as DRAIN0, CHARGE, SKIP_COST as SKIP0, START, padKey } from '/kota-langit/peta.js?v=85';
+import { createCity, easeInOut as eIO, easeOut as eO } from '/kota-langit/kota.js?v=85';
 
 (function () {
   'use strict';
@@ -26,173 +27,30 @@ import { ISL as ISL0, P as P0, makePads, STOPS as STOPS0, KM as KM0, DRAIN as DR
   const DAY = hour >= 6 && hour < 18;
   root.classList.toggle('kn-night', !DAY);
 
-  // ---------- utilitas ----------
-  const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
-  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+  // ---------- utilitas & kota ----------
+  const easeInOut = eIO, easeOut = eO;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const rand = (a, b) => a + Math.random() * (b - a);
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
-  const dist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
-  function tween(ms, fn, ease = easeInOut) {
-    ms = Math.max(16, ms * SP);
-    return new Promise((res) => {
-      const t0 = performance.now();
-      const f = (now) => {
-        const t = Math.min(1, (now - t0) / ms);
-        fn(ease(t));
-        if (t < 1) requestAnimationFrame(f); else res();
-      };
-      requestAnimationFrame(f);
-    });
-  }
+  const city = createCity(svg, { day: DAY, reduce, SP });
+  const { el, tween, PADS, PANEL, POLE } = city;
+  const W = city.W, H = city.H, camG = city.camG;
+  const Lground = city.L.ground, Lfx = city.L.fx, Ltaxi = city.L.car;
+  const STOPS = STOPS0, KM = KM0, DRAIN = DRAIN0; // dari peta.js, sama dengan server
   const wait = (ms) => new Promise((r) => setTimeout(r, ms * SP));
   const waitT = (ms) => new Promise((r) => setTimeout(r, ms * SPT));
-  function el(tag, attrs, parent) {
-    const e = document.createElementNS(NS, tag);
-    for (const k in attrs) e.setAttribute(k, attrs[k]);
-    if (parent) parent.appendChild(e);
-    return e;
-  }
-  const pts = (a) => a.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
-  const P = P0;
-  function box(g, o, a, b, sa, sb, z0, z1, cls) {
-    el('polygon', { class: cls + '-l', points: pts([P(o, a, b + sb, z0), P(o, a + sa, b + sb, z0), P(o, a + sa, b + sb, z1), P(o, a, b + sb, z1)]) }, g);
-    el('polygon', { class: cls + '-r', points: pts([P(o, a + sa, b, z0), P(o, a + sa, b + sb, z0), P(o, a + sa, b + sb, z1), P(o, a + sa, b, z1)]) }, g);
-    el('polygon', { class: cls + '-top', points: pts([P(o, a, b, z1), P(o, a + sa, b, z1), P(o, a + sa, b + sb, z1), P(o, a, b + sb, z1)]) }, g);
-  }
-  function tree(g, o, a, b) {
-    const [x, y] = P(o, a, b);
-    el('rect', { x: x - 1.5, y: y - 8, width: 3, height: 8, class: 'trunk' }, g);
-    el('circle', { cx: x, cy: y - 13, r: 8, class: 'leaf' }, g);
-  }
-  // kurva kuadrat: titik, dan potongan awal/akhir (untuk rute yang tumbuh dan terpakai)
+  // kurva kuadrat (kabel SPKLU dan partikel energi)
   const qpt = (p0, c, p1, t) => [(1 - t) * (1 - t) * p0[0] + 2 * (1 - t) * t * c[0] + t * t * p1[0], (1 - t) * (1 - t) * p0[1] + 2 * (1 - t) * t * c[1] + t * t * p1[1]];
   const lerp2 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-  const f1 = (v) => v.toFixed(1);
+  const f1 = (v) => (+v).toFixed(1);
   const head = (p0, c, p1, t) => { const q = lerp2(p0, c, t), r = qpt(p0, c, p1, t); return `M${f1(p0[0])} ${f1(p0[1])} Q${f1(q[0])} ${f1(q[1])} ${f1(r[0])} ${f1(r[1])}`; };
-  const tail = (p0, c, p1, t) => { const r = qpt(p0, c, p1, t), q = lerp2(c, p1, t); return `M${f1(r[0])} ${f1(r[1])} Q${f1(q[0])} ${f1(q[1])} ${f1(p1[0])} ${f1(p1[1])}`; };
-
-  // ---------- peta ----------
-  const W = 800, H = 520;
-  const camG = el('g', {}, svg);
-  const Lsky = el('g', {}, camG), Lworld = el('g', {}, camG), Lshadow = el('g', {}, camG), Lroute = el('g', {}, camG);
-  const Lground = el('g', {}, camG), Ltaxi = el('g', {}, camG), Lfx = el('g', {}, camG);
-
-  const ISL = JSON.parse(JSON.stringify(ISL0)); // salinan: game menempelkan elemen SVG ke tiap pulau
-  // langit
-  if (DAY) {
-    el('circle', { cx: 60, cy: 50, r: 30, fill: '#ffce00', opacity: 0.18 }, Lsky);
-    el('circle', { cx: 60, cy: 50, r: 18, fill: '#ffce00' }, Lsky);
-  } else {
-    el('circle', { cx: 60, cy: 50, r: 16, fill: '#dfeff3' }, Lsky);
-    el('circle', { cx: 67, cy: 45, r: 14, class: 'kn-moon-cut' }, Lsky);
-    for (let i = 0; i < 22; i++) el('circle', { cx: rand(0, W), cy: rand(0, 120), r: rand(0.6, 1.4), fill: '#fff', opacity: rand(0.3, 0.8) }, Lsky);
-  }
-  [[90, 470, 70, 16], [720, 500, 60, 14], [420, 60, 70, 14], [300, 120, 40, 10]].forEach(([x, y, rx, ry]) => el('ellipse', { cx: x, cy: y, rx, ry, class: 'kn-cloud' }, Lsky));
-
-  for (const k of ['A', 'T', 'M', 'K', 'R']) {
-    const { o, s } = ISL[k];
-    const g = el('g', {}, Lworld);
-    box(g, o, 8, 8, s - 16, s - 16, -40, -26, 'is');
-    box(g, o, 0, 0, s, s, -26, 0, 'is');
-    ISL[k].g = g;
-    const [lx, ly] = P(o, s, s, -40);
-    const t = el('text', { x: lx, y: ly + 16, class: 'kn-lbl', 'text-anchor': 'middle' }, Lworld);
-    t.textContent = ISL[k].n;
-  }
-  // bangunan (urut dari belakang ke depan)
-  {
-    const A = ISL.A.o, T = ISL.T.o, M = ISL.M.o, K = ISL.K.o, R = ISL.R.o;
-    const gA = ISL.A.g, gT = ISL.T.g, gM = ISL.M.g, gK = ISL.K.g, gR = ISL.R.g;
-    box(gA, A, 20, 15, 45, 45, 0, 52, 'w'); box(gA, A, 30, 25, 25, 25, 52, 62, 'g'); tree(gA, A, 95, 25); tree(gA, A, 20, 95);
-    box(gT, T, 20, 25, 60, 40, 0, 34, 'b'); box(gT, T, 30, 30, 40, 30, 34, 44, 'g'); tree(gT, T, 100, 20); tree(gT, T, 25, 100);
-    box(gM, M, 20, 20, 55, 55, 0, 34, 'w'); box(gM, M, 20, 20, 55, 55, 34, 40, 'r');
-    box(gM, M, 140, 15, 60, 35, 0, 26, 'b'); box(gM, M, 140, 15, 60, 35, 26, 52, 'b');
-    // SPKLU: dua tiang + kanopi surya
-    box(gM, M, 95, 120, 10, 10, 0, 40, 'g'); box(gM, M, 150, 120, 10, 10, 0, 40, 'g');
-    box(gM, M, 85, 108, 85, 34, 40, 45, 'sol');
-    [[25, 190], [60, 205], [100, 218], [215, 120], [200, 60], [15, 140]].forEach(([a, b]) => tree(gM, M, a, b));
-    box(gK, K, 15, 15, 25, 25, 0, 16, 'b'); box(gK, K, 15, 15, 25, 25, 16, 20, 'g');
-    box(gK, K, 50, 12, 25, 25, 0, 16, 'w'); box(gK, K, 50, 12, 25, 25, 16, 20, 'r');
-    box(gK, K, 12, 50, 25, 25, 0, 16, 'w'); box(gK, K, 12, 50, 25, 25, 16, 20, 'g'); tree(gK, K, 95, 25);
-    box(gR, R, 20, 20, 40, 40, 0, 30, 'w'); box(gR, R, 20, 20, 40, 40, 30, 36, 'r'); tree(gR, R, 85, 20); tree(gR, R, 20, 85);
-    // kincir angin
-    const [wx, wy] = P(M, 205, 200);
-    el('rect', { x: wx - 1.5, y: wy - 60, width: 3, height: 60, class: 'pole' }, gM);
-    const bl = el('g', { class: 'blades', style: `transform-origin:${wx}px ${wy - 60}px` }, gM);
-    el('path', { class: 'blade', d: `M${wx} ${wy - 60} l2 -26 l3 0 z M${wx} ${wy - 60} l22 14 l-2 3 z M${wx} ${wy - 60} l-24 12 l-1 -3 z` }, bl);
-  }
-  const PANEL = P(ISL.M.o, 127, 125, 45); // pusat kanopi surya
-  const POLE = P(ISL.M.o, 101, 131, 20); // colokan di tiang
-  const [bx, by] = P(ISL.M.o, 127, 125, 62);
-  const beacon = el('circle', { cx: bx, cy: by, r: 20, class: 'kn-beacon' }, Lworld);
-  const boltG = el('g', { class: 'bolt-wrap' }, Lworld);
-  el('circle', { cx: bx, cy: by, r: 12, class: 'bolt-bg' }, boltG);
-  el('path', { class: 'bolt', d: `M${bx + 1} ${by - 9} l-6 10 h5 l-3 9 l9-12 h-5 l3-7 z` }, boltG);
-
-  const PADS = makePads();
-  const STOPS = STOPS0, KM = KM0, DRAIN = DRAIN0; // dari peta.js, sama dengan server
-
-  // ---------- taksi ----------
-  class Taxi {
-    constructor(npc) {
-      this.x = 0; this.y = 0; this.z = 0; this.npc = npc; this.atKey = null;
-      this.sh = el('ellipse', { class: 'kn-shadow' }, Lshadow);
-      this.g = el('g', { class: 'kn-taxi parked' + (npc ? ' npc' : '') }, Ltaxi);
-      const inner = el('g', { transform: `scale(${npc ? 0.95 : 1.3}) translate(-12 -18)` }, this.g);
-      el('ellipse', { class: 'rotor', cx: 12, cy: 1, rx: 12, ry: 2, fill: '#9cc0cc' }, inner);
-      el('rect', { x: 11, y: 1, width: 2, height: 4, fill: '#4a6b78' }, inner);
-      el('rect', { x: 0, y: 5, width: 24, height: 13, rx: 4, fill: '#ffce00' }, inner);
-      el('rect', { x: 0, y: 11, width: 24, height: 3, fill: '#2dccd3' }, inner);
-      el('rect', { x: 14, y: 7, width: 7, height: 4, rx: 1, fill: '#0b2a36', opacity: 0.75 }, inner);
-      this.label = el('text', { class: 'kn-tag', 'text-anchor': 'middle', y: npc ? -24 : -31 }, this.g);
-    }
-    at(p, dx = 0, dy = 0) { this.x = p.x + dx; this.y = p.y + dy; this.z = 0; this.atKey = p.k; this.draw(); }
-    draw() {
-      this.g.setAttribute('transform', `translate(${f1(this.x)} ${f1(this.y - this.z - 3)})`);
-      const k = Math.max(0.35, 1 - this.z / 90);
-      this.sh.setAttribute('cx', f1(this.x)); this.sh.setAttribute('cy', f1(this.y));
-      this.sh.setAttribute('rx', f1(14 * k)); this.sh.setAttribute('ry', f1(4.5 * k));
-      this.sh.setAttribute('opacity', (0.3 * k).toFixed(2));
-    }
-    tag(t) { this.label.textContent = t || ''; }
-    show(v) { this.g.style.display = this.sh.style.display = v ? '' : 'none'; }
-    top() { return [this.x, this.y - this.z - (this.npc ? 20 : 26)]; }
-  }
-  // jalur terbang: bayangan lurus di "tanah", ketinggian melengkung, taksi tepat di atas garis rute
-  function flight(tx, to, cruise) {
-    const x0 = tx.x, y0 = tx.y, x1 = to.x, y1 = to.y, d = Math.hypot(x1 - x0, y1 - y0);
-    const arc = 14 + d * 0.1;
-    return { x0, y0, x1, y1, d, arc, cruise, p0: [x0, y0 - cruise], c: [(x0 + x1) / 2, (y0 + y1) / 2 - cruise - 2 * arc], p1: [x1, y1 - cruise] };
-  }
-  async function fly(tx, to, o = {}) {
-    const cruise = o.cruise == null ? 40 : o.cruise;
-    const f = flight(tx, to, cruise);
-    tx.g.classList.remove('parked'); tx.g.classList.add('fast');
-    const z0 = tx.z;
-    await tween(650, (t) => { tx.z = z0 + (cruise - z0) * t; tx.draw(); }, easeOut);
-    tx.g.classList.remove('fast');
-    const dur = 1100 + f.d * 8;
-    await tween(dur, (t) => {
-      tx.x = f.x0 + (f.x1 - f.x0) * t; tx.y = f.y0 + (f.y1 - f.y0) * t;
-      tx.z = cruise + 4 * f.arc * t * (1 - t); tx.draw();
-      if (o.onStep) o.onStep(t, dur * SP);
-    });
-    tx.atKey = to.k || null;
-    if (o.land === false) return;
-    tx.g.classList.add('fast');
-    await tween(650, (t) => { tx.z = cruise * (1 - t); tx.draw(); }, easeOut);
-    tx.g.classList.remove('fast'); tx.g.classList.add('parked');
-  }
-  function route(tx, to, dest) {
-    const f = flight(tx, to, 40);
-    const path = el('path', { class: 'kn-route' + (dest ? ' dest' : '') }, Lroute);
-    return {
-      grow: () => tween(550, (t) => path.setAttribute('d', head(f.p0, f.c, f.p1, Math.max(0.001, t))), easeOut),
-      consume: (t) => path.setAttribute('d', tail(f.p0, f.c, f.p1, t)),
-      remove: () => path.remove()
-    };
-  }
+  // taksi = mobil toska yang berjalan di jalan (kota.js)
+  const Taxi = city.Car;
+  const fly = (car, to, o = {}) => city.drive(car, to, o);
+  const route = (car, to, dest) => city.routeLine(car, to, dest);
+  const kmBetween = (n1, n2) => city.routeLen(n1, n2) / KM;
+  const needTo = (car, pad) => Math.round(kmBetween(car.node, pad.node) * DRAIN);
+  const beside = (p) => W2S(p.a + 12, p.b - 12); // trotoar di samping titik jalan
 
   // ---------- orang, penanda, partikel ----------
   const SKIN = ['#f2c9a0', '#d9a87c', '#a8754f', '#7c5235'];
@@ -245,7 +103,9 @@ import { ISL as ISL0, P as P0, makePads, STOPS as STOPS0, KM as KM0, DRAIN as DR
   // ---------- kamera ----------
   const cam = { x: W / 2, y: H / 2, z: 1 };
   let baseZoom = 1, boost = 1, focus = null; // focus: Taxi atau {x,y}
-  function computeBase() { baseZoom = root.clientWidth < 640 ? 1.6 : 1; }
+  function computeBase() { baseZoom = root.clientWidth < 640 ? 1.8 : 1; }
+  // saat berkendara, kamera desktop mendekat dan mengikuti taksi (di ponsel sudah diperbesar)
+  const TRAVEL = () => (baseZoom > 1 ? 1 : 1.45);
   computeBase();
   window.addEventListener('resize', computeBase);
   function updateCamera(dt) {
@@ -352,7 +212,7 @@ import { ISL as ISL0, P as P0, makePads, STOPS as STOPS0, KM as KM0, DRAIN as DR
     if (!d.ok) { if (sesi) { sesi = null; whoEl.hidden = true; } return; }
     st.coins = 0; st.coinsShown = 0;
     try { const b = Number(localStorage.getItem(battKey())); if (localStorage.getItem(battKey()) !== null && Number.isFinite(b)) st.batt = clamp(b, 0, 100); } catch (e) {}
-    player.at(PADS[d.warga.pos] || PADS.akademi);
+    player.at(PADS[padKey(d.warga.pos)]);
     applyWarga(d.warga, d.rank);
     idle(`Masuk sebagai <b>@${escH(sesi.username)}</b>. Setiap perjalanan menambah GMV-mu${d.warga.tipe === 'tetap' ? ' di Leaderboard GMV Taksi Langit.' : ' di Leaderboard GMV. Sebagai warga sementara, GMV-mu hilang setelah 3 hari kecuali kamu follow @taksi.langit.'}`);
   }
@@ -374,27 +234,27 @@ import { ISL as ISL0, P as P0, makePads, STOPS as STOPS0, KM as KM0, DRAIN as DR
 
   // ---------- pemain & NPC ----------
   const player = new Taxi(false);
-  player.at(PADS.akademi);
-  const npcs = [new Taxi(true), new Taxi(true)];
+  player.at(PADS[START]);
+  const npcs = [new Taxi(true), new Taxi(true), new Taxi(true)];
   const npcCharger = new Taxi(true); npcCharger.show(false);
   let npcCable = null;
-  async function ambient(tx, off) {
-    tx.at(PADS[pick(STOPS.filter((k) => k !== player.atKey))], off[0], off[1]);
+  async function ambient(tx) {
+    const busyNow = () => [player.atKey, order && order.pickup, order && order.dest, ...npcs.map((n) => n !== tx && n.atKey)];
+    // penempatan awal: belum ada order (variabel order baru dibuat di bawah)
+    tx.at(PADS[pick(STOPS.filter((k) => k !== player.atKey && !npcs.some((n) => n !== tx && n.atKey === k)))]);
     if (reduce) return;
     for (;;) {
       await new Promise((r) => setTimeout(r, rand(1800, 4200) * SPT));
-      const busy = [player.atKey, order && order.pickup, order && order.dest];
-      const k = pick(STOPS.filter((s) => s !== tx.atKey && !busy.includes(s)));
-      const p = PADS[k];
-      await fly(tx, { x: p.x + off[0], y: p.y + off[1], k }, { cruise: 58 });
+      const k = pick(STOPS.filter((s2) => s2 !== tx.atKey && !busyNow().includes(s2)));
+      await fly(tx, PADS[k]);
     }
   }
-  ambient(npcs[0], [20, 6]); ambient(npcs[1], [4, 14]);
+  npcs.forEach((n) => ambient(n));
 
   // ---------- panel ----------
   const MODE = () => sesi
     ? `<span class="kn-mode">${sesi.tipe === 'sementara' ? 'Warga sementara' : 'Warga'} @${escH(sesi.username)} · GMV tercatat</span>`
-    : '<span class="kn-mode">Mode percobaan · taksi pinjaman Akademi Pilot</span>';
+    : '<span class="kn-mode">Mode percobaan · taksi pinjaman Akademi Driver</span>';
   const btn = (act, label, cls = 'btn-ghost', dis = false, extra = '') => `<button type="button" class="btn ${cls}" data-act="${act}"${dis ? ' disabled' : ''}${extra}>${label}</button>`;
   function idle(msg) {
     focus = player; boost = 1;
@@ -424,17 +284,18 @@ import { ISL as ISL0, P as P0, makePads, STOPS as STOPS0, KM as KM0, DRAIN as DR
     const pickup = srv ? srv.pickup : pick(STOPS.filter((k) => k !== player.atKey));
     const dest = srv ? srv.dest : pick(STOPS.filter((k) => k !== pickup));
     const P1 = PADS[pickup], P2 = PADS[dest];
-    const km1 = dist(player, P1) / KM, km2 = dist(P1, P2) / KM;
+    const km1 = kmBetween(player.node, P1.node), km2 = kmBetween(P1.node, P2.node);
     order = { pickup, dest, km: Math.round(km1 + km2), km2: Math.round(km2), need1: Math.round(km1 * DRAIN), need2: Math.round(km2 * DRAIN), pay: srv ? srv.pay : Math.round(km2) + 3, id: srv ? srv.id : '' };
     order.need = order.need1 + order.need2;
     order.pin = makePin(P1);
-    order.person = new Person(P1.x - 18, P1.y + 2);
+    const sp1 = beside(P1);
+    order.person = new Person(sp1[0], sp1[1]);
     focus = P1; boost = 1.08;
     setStage('Jemput', 1, 7, 'Order masuk');
     const ok = st.batt >= order.need;
     const secs = 10 * SPT;
     panel.innerHTML = `${MODE()}<h3>Order masuk</h3>
-      <div class="kn-trip"><b>${P1.n}</b><span>→</span><b>${P2.n}</b></div>
+      <div class="kn-trip"><b>${P1.i} ${P1.n}</b><span>→</span><b>${P2.i} ${P2.n}</b></div>
       <dl class="kn-kv"><dt>Jarak</dt><dd>${order.km} km (${Math.round(km1)} km ke penjemputan)</dd>
       <dt>Bayaran</dt><dd>${order.pay} Koin Awan</dd>
       <dt>Baterai dibutuhkan</dt><dd class="${ok ? '' : 'kn-bad'}">${order.need}% · sisa ${Math.round(st.batt)}%</dd></dl>
@@ -467,7 +328,7 @@ import { ISL as ISL0, P as P0, makePads, STOPS as STOPS0, KM as KM0, DRAIN as DR
     const o = order, P1 = PADS[o.pickup], P2 = PADS[o.dest];
     // 2. diterima
     setStage('Jemput', 2, 7, 'Order diterima');
-    focus = player; boost = 1;
+    focus = player; boost = TRAVEL();
     let bar = progress('Menuju penjemputan', `Penumpang menunggu di <b>${P1.n}</b>.`);
     const r1 = route(player, P1); await r1.grow();
     sfx('whoosh');
@@ -487,7 +348,7 @@ import { ISL as ISL0, P as P0, makePads, STOPS as STOPS0, KM as KM0, DRAIN as DR
     await wait(500);
     // 5. mengantar
     setStage('Jemput', 5, 7, 'Mengantar');
-    boost = 1;
+    boost = TRAVEL();
     bar = progress('Mengantar penumpang', `Tujuan: <b>${P2.n}</b>. Setiap 🌱 berarti 0 g asap knalpot.`);
     const flag = makePin(P2, '#2dccd3');
     const r2 = route(player, P2, true); await r2.grow();
@@ -579,39 +440,39 @@ import { ISL as ISL0, P as P0, makePads, STOPS as STOPS0, KM as KM0, DRAIN as DR
     if (order) { if (sesi && order.id) mainApi({ act: 'batal', orderId: order.id }); clearOrderVisuals(); order = null; }
     focus = PADS.spklu; boost = 1.08;
     setStage('Isi daya', 2, 6, 'Pilih jenis pengisian');
-    const need = player.atKey === 'spklu' ? 0 : Math.round((dist(player, PADS.spklu) / KM) * DRAIN);
+    const need = player.atKey === 'spklu' ? 0 : needTo(player, PADS.spklu);
     const rows = Object.keys(CH).map((k) => {
       const c = CH[k];
       const dis = (c.day && !DAY) ? 'malam: panel surya istirahat' : st.coins < c.cost ? `koin kurang (${c.cost})` : '';
       return `<button type="button" class="btn btn-ghost kn-opt" data-act="go" data-v="${k}"${dis ? ' disabled' : ''}><span>${c.ico} ${c.n}</span><small>${dis || (c.cost ? c.cost + ' koin' : 'gratis') + ' · ' + c.info}</small></button>`;
     }).join('');
     panel.innerHTML = `${MODE()}<h3>Isi daya di SPKLU Langit</h3>
-      <p>${need > st.batt ? `<span class="kn-bad">Baterai tidak cukup untuk terbang ke SPKLU (butuh ${need}%). Derek Awan akan menjemput, biaya 10 koin.</span>` : `Terbang ke SPKLU memakai ±${need}% baterai.`}</p>
+      <p>${need > st.batt ? `<span class="kn-bad">Baterai tidak cukup untuk sampai ke SPKLU (butuh ${need}%). Derek Awan akan menjemput, biaya 10 koin.</span>` : `Perjalanan ke SPKLU memakai ±${need}% baterai.`}</p>
       <div class="kn-acts">${rows}${btn('cancel', 'Batal')}</div>`;
   }
   async function startCharge(type) {
     if (st.busy) return;
     st.busy = true; sfx('klik');
     const T = CH[type], target = PADS.spklu;
-    focus = player; boost = 1;
+    focus = player; boost = TRAVEL();
     let srvLast = null;
     if (sesi) {
       progress('Menghubungi SPKLU…', 'Memesan slot pengisian.');
-      const needD = player.atKey !== 'spklu' && Math.round((dist(player, target) / KM) * DRAIN) > st.batt;
+      const needD = player.atKey !== 'spklu' && needTo(player, target) > st.batt;
       if (needD) { const d = await mainApi({ act: 'derek' }); if (!d.ok) { st.busy = false; if (sesi) idle('<span class="kn-bad">' + escH(d.error) + '</span>'); return; } srvLast = d; }
       const d = await mainApi({ act: 'isi', type });
       if (!d.ok) { st.busy = false; if (srvLast) applyWarga(srvLast.warga, srvLast.rank); if (sesi) idle('<span class="kn-bad">' + escH(d.error) + '</span>'); return; }
       srvLast = d;
     }
     if (player.atKey !== 'spklu') {
-      const need = Math.round((dist(player, target) / KM) * DRAIN);
+      const need = needTo(player, target);
       if (need > st.batt) {
         await derek(target);
       } else {
         const queue = qs.has('antre') ? qs.get('antre') === '1' : Math.random() < 0.5;
         if (queue) npcAtCharger();
         setStage('Isi daya', 2, 6, 'Menuju SPKLU');
-        progress('Menuju SPKLU', queue ? 'SPKLU sedang dipakai taksi lain.' : 'Mendarat di depan tiang pengisian.');
+        progress('Menuju SPKLU', queue ? 'SPKLU sedang dipakai taksi lain.' : 'Parkir di depan tiang pengisian.');
         const dst = queue ? PADS.antre : target;
         const r = route(player, dst); await r.grow(); sfx('whoosh');
         const b0 = st.batt;
@@ -625,7 +486,7 @@ import { ISL as ISL0, P as P0, makePads, STOPS as STOPS0, KM as KM0, DRAIN as DR
           await waitT(2600);
           await npcLeave();
           player.tag('');
-          await fly(player, target, { cruise: 14 });
+          await fly(player, target);
         }
       }
     }
@@ -633,7 +494,7 @@ import { ISL as ISL0, P as P0, makePads, STOPS as STOPS0, KM as KM0, DRAIN as DR
     // 4. parkir & colok
     setStage('Isi daya', 4, 6, 'Parkir & colok');
     boost = 1.2; focus = player;
-    const plug = [player.x - 10, player.y - 9];
+    const plug = [player.x - 6, player.y - 8];
     const cc = [(POLE[0] + plug[0]) / 2, Math.max(POLE[1], plug[1]) + 14];
     const cable = el('path', { class: 'kn-cable' }, Lground);
     await tween(600, (t) => cable.setAttribute('d', head(POLE, cc, plug, Math.max(0.001, t))), easeOut);
@@ -669,7 +530,7 @@ import { ISL as ISL0, P as P0, makePads, STOPS as STOPS0, KM as KM0, DRAIN as DR
         chargeFx = { ...path, color: T.color, rate: T.rate, speed: T.speed, size: T.size || 2, streak: !!T.streak, acc: 0 };
         if (type === 'sun') {
           rays = el('g', {}, Lfx);
-          [[-8, 0], [0, 0], [8, 0]].forEach(([dx]) => el('line', { x1: 60, y1: 50, x2: PANEL[0] + dx, y2: PANEL[1], class: 'kn-ray' }, rays));
+          [[-8, 0], [0, 0], [8, 0]].forEach(([dx]) => el('line', { x1: 70, y1: 60, x2: PANEL[0] + dx, y2: PANEL[1], class: 'kn-ray' }, rays));
           chargeFx.p0 = PANEL; chargeFx.c = [(PANEL[0] + path.p1[0]) / 2, PANEL[1] + 10];
         }
       }
@@ -697,7 +558,7 @@ import { ISL as ISL0, P as P0, makePads, STOPS as STOPS0, KM as KM0, DRAIN as DR
     });
   }
   function lightning() {
-    const x = PANEL[0], top = 120;
+    const x = PANEL[0], top = PANEL[1] - 170;
     const cloud = el('g', { class: 'kn-storm' }, Lfx);
     [[-22, 0, 26, 12], [8, -6, 24, 13], [26, 4, 18, 9]].forEach(([dx, dy, rx, ry]) => el('ellipse', { cx: x + dx, cy: top + dy, rx, ry }, cloud));
     const zig = el('polyline', { class: 'kn-bolt-line', points: `${x},${top + 10} ${x - 10},${top + 60} ${x + 6},${top + 70} ${x - 6},${PANEL[1] - 6}` }, Lfx);
@@ -706,7 +567,7 @@ import { ISL as ISL0, P as P0, makePads, STOPS as STOPS0, KM as KM0, DRAIN as DR
   }
   async function derek(target) {
     setStage('Isi daya', 2, 6, 'Derek Awan datang');
-    progress('Derek Awan', 'Baterai tidak cukup untuk terbang ke SPKLU. Balon derek menarik taksimu (−10 koin).');
+    progress('Derek Awan', 'Baterai tidak cukup untuk sampai ke SPKLU. Balon Derek Awan mengangkat taksimu ke sana (−10 koin).');
     toast('🎈 Derek Awan menjemput (−10 koin)');
     const g = el('g', { class: 'kn-derek' }, Ltaxi);
     el('line', { class: 'kn-rope', x1: 0, y1: 16, x2: 0, y2: 46 }, g);
@@ -714,28 +575,26 @@ import { ISL as ISL0, P as P0, makePads, STOPS as STOPS0, KM as KM0, DRAIN as DR
     el('path', { d: 'M-15 -2 a15 18 0 0 0 30 0', fill: '#fff', opacity: 0.35 }, g);
     el('rect', { x: -6, y: 12, width: 12, height: 7, rx: 1.5, fill: '#8a5a2b' }, g);
     const place = (y) => g.setAttribute('transform', `translate(${f1(player.x)} ${f1(y)})`);
-    const hang = () => player.y - player.z - 72;
+    const hang = () => player.top()[1] - 48;
     const startY = player.y - 220;
     await tween(1200, (t) => place(startY + (hang() - startY) * t), easeOut);
-    player.g.classList.remove('parked');
     await tween(600, (t) => { player.z = 18 * t; player.draw(); place(hang()); });
     await addCoins(-10);
-    const x0 = player.x, y0 = player.y;
-    await tween(2800, (t) => { player.x = x0 + (target.x - x0) * t; player.y = y0 + (target.y - y0) * t; player.draw(); place(hang()); });
+    await city.drive(player, target, { z: 18, onStep: () => place(hang()) });
     await tween(600, (t) => { player.z = 18 * (1 - t); player.draw(); place(hang()); });
-    player.g.classList.add('parked'); player.atKey = 'spklu';
+    player.atKey = 'spklu';
     tween(900, (t) => { place(hang() - 150 * t); g.setAttribute('opacity', 1 - t); }).then(() => g.remove());
   }
   function npcAtCharger() {
     npcCharger.at(PADS.spklu); npcCharger.show(true); npcCharger.tag('mengisi');
-    const plug = [npcCharger.x - 8, npcCharger.y - 7];
+    const plug = [npcCharger.x - 6, npcCharger.y - 8];
     npcCable = el('path', { class: 'kn-cable', d: `M${f1(POLE[0])} ${f1(POLE[1])} Q${f1((POLE[0] + plug[0]) / 2)} ${f1(Math.max(POLE[1], plug[1]) + 12)} ${f1(plug[0])} ${f1(plug[1])}` }, Lground);
   }
   async function npcLeave() {
     if (npcCable) { npcCable.remove(); npcCable = null; }
     npcCharger.tag(''); sfx('whoosh', 0.4);
     const k = pick(STOPS);
-    await fly(npcCharger, PADS[k], { cruise: 50, land: false });
+    await fly(npcCharger, PADS[k]);
     npcCharger.show(false);
   }
 
@@ -779,7 +638,7 @@ import { ISL as ISL0, P as P0, makePads, STOPS as STOPS0, KM as KM0, DRAIN as DR
   }
   requestAnimationFrame(loop);
   hud();
-  idle('Kamu di Akademi Pilot dengan taksi pinjaman. Ambil order pertamamu.');
+  idle('Kamu di Pool Kemayoran dengan taksi pinjaman Akademi Driver. Ambil order pertamamu, jemput penumpang di seluruh Jabodetabek.');
   startSesi();
   root.classList.add('kn-ready');
 })();

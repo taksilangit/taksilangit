@@ -25,7 +25,7 @@ export async function onRequestGet(context) {
     const sql = 'SELECT * FROM warga' + (where.length ? ' WHERE ' + where.join(' AND ') : '') + ' ORDER BY id DESC LIMIT ' + PAGE;
     const rows = await db.prepare(sql).bind(...args).all();
     const list = (rows.results || []).map((w) => {
-      const { token_hash, pin_hash, ...rest } = w; // token & hash PIN tidak pernah dikirim ke luar
+      const { token_hash, pin_hash, sehat_token, ...rest } = w; // token, hash PIN, dan token tes tidak pernah dikirim ke luar
       return { ...rest, flight: flightOf(w.arrival_at) };
     });
     return jsonRes({ ok: true, stats: { ...(await counts(db)), lastImport: await getMeta(db, 'last_import') }, warga: list, page: PAGE });

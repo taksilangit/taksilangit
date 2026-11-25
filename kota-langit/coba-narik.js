@@ -5,8 +5,9 @@
 // Jam Kota Langit (1 detik = 1 menit) mengatur siang-malam; cuaca berganti tiap 3 jam Kota Langit. Sama di semua perangkat.
 // Pengunjung melihat taksi warga lain yang sedang aktif secara realtime (/api/kota), lengkap dengan balon nama.
 // Parameter uji: ?cepat=1 (animasi 4x lebih cepat), ?jam=19&menit=30 (paksa jam Kota Langit), ?cuaca=hujan, ?baterai=5, ?antre=1|0.
-import { W2S, STOPS as STOPS0, KM as KM0, DRAIN as DRAIN0, CHARGE, SKIP_COST as SKIP0, SERVIS_COST, START, padKey, gameClock, GAME_RATE, weatherAt, WEATHER, TOLLS } from '/kota-langit/peta.js?v=91';
-import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-langit/kota.js?v=91';
+import { W2S, STOPS as STOPS0, KM as KM0, DRAIN as DRAIN0, CHARGE, SKIP_COST as SKIP0, SERVIS_COST, START, padKey, gameClock, GAME_RATE, weatherAt, WEATHER, TOLLS } from '/kota-langit/peta.js?v=92';
+import { KERJA_MAX, STREAK_MAX, ISTIRAHAT, TIPS, TD_RUTE, msToGameMin } from '/kota-langit/aturan.js?v=92';
+import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-langit/kota.js?v=92';
 
 (function () {
   'use strict';
@@ -19,7 +20,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
   const toastEl = $('knToast'), flashEl = $('knFlash'), notifEl = $('orderNotif'), phaseEl = $('phase');
   const battFill = $('knBattFill'), battTxt = $('knBattTxt'), coinsEl = $('knCoins'), tripsEl = $('knTrips'), coinsBox = $('knCoinsBox');
   const sndBtn = $('knSnd'), whoEl = $('knWho');
-  const clockEl = $('knClock'), kondEl = $('knKond'), onlineEl = $('knOnline');
+  const clockEl = $('knClock'), kondEl = $('knKond'), onlineEl = $('knOnline'), kerjaEl = $('knKerja');
 
   const qs = new URLSearchParams(location.search);
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -225,6 +226,13 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     root.classList.toggle('kn-low', b < 20);
     coinsEl.textContent = Math.round(st.coinsShown);
     tripsEl.textContent = st.trips;
+    if (kerjaEl) {
+      const m = kerjaHariIni(), sm = st.w ? Number(st.w.streakMin || 0) : 0;
+      kerjaEl.hidden = !sesi;
+      kerjaEl.textContent = `⏱️ ${Math.floor(m / 60)}j ${String(Math.round(m % 60)).padStart(2, '0')}m / 8j`;
+      kerjaEl.classList.toggle('bad', m >= KERJA_MAX - 60 || sm >= STREAK_MAX - 30);
+      kerjaEl.title = `Jam kerja hari ini (maks 8 jam). Mengemudi tanpa jeda: ${Math.round(sm)} menit (wajib istirahat 30 menit tiap 4 jam).`;
+    }
     if (kondEl) { kondEl.textContent = '🔧 ' + Math.round(st.kondisi) + '%'; kondEl.classList.toggle('bad', st.kondisi < 30); kondEl.title = 'Kondisi taksi. Servis di Bengkel Langit bila di bawah 30%.'; }
   }
   function addCoins(d) {
@@ -250,8 +258,12 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     if (r.status === 401 && sesi) endSesi(d.error || 'Sesi berakhir. Masuk lagi untuk bermain.');
     return d;
   }
+  // jam kerja hari ini (menit Kota Langit); 0 bila hari sudah berganti
+  function kerjaHariIni() { const w = st.w; if (!w) return 0; return Number(w.kerjaDay) === gameNow().day ? Number(w.kerjaMin || 0) : 0; }
+  const fmtGM = (ms) => { const m = Math.max(1, Math.ceil(msToGameMin(ms))); return m >= 60 ? `${Math.floor(m / 60)} jam ${m % 60} menit` : `${m} menit`; };
   function applyWarga(w, rank) {
     if (!sesi) return;
+    st.w = w;
     sesi.tipe = w.tipe; sesi.gmv = w.gmv; sesi.rank = rank; sesi.nomor = w.nomor;
     st.trips = w.trips; st.kondisi = w.kondisi == null ? 100 : w.kondisi;
     sesi.nama = w.username;
@@ -294,7 +306,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     const hello = info && info.baru
       ? `Selamat datang, <b>@${escH(sesi.username)}</b>! Unit apartemenmu di <b>Langit Residence</b> sudah siap, taksimu parkir di gedung parkirnya.` + (temp ? ' Kamu <b>warga sementara</b> (3 hari). Follow @taksi.langit di Instagram supaya jadi warga tetap.' : ' Kamu <b>warga tetap</b>.')
       : `Selamat datang kembali, <b>@${escH(sesi.username)}</b>. Taksimu di ${escH(PADS[padKey(d.warga.pos)].n)}.`;
-    idle(hello + ' Tekan <b>Mulai narik</b> untuk mencari penumpang.');
+    idle(hello + (d.warga.sim ? ' Tekan <b>Mulai narik</b> untuk mencari penumpang.' : ''));
     beat(); pollKota();
     return true;
   }
@@ -354,6 +366,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
   }
   function idle(msg) {
     if (!sesi) return gate(msg);
+    if (st.w && !st.w.sim) return onboard(msg);
     if (st.online && !st.busy && !order) return showSearching(msg);
     if (!manual) focus = player;
     boost = 1;
@@ -379,6 +392,9 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     if (st.busy || order) return;
     if (st.batt < 20) { idle('Baterai di bawah 20%. Isi daya dulu sebelum mencari penumpang.'); return; }
     if (st.kondisi < 10) { idle('Kondisi taksi di bawah 10%. Servis dulu di Bengkel Langit.'); return; }
+    if (st.w && !st.w.sim) return onboard();
+    if (st.w && st.w.sehatDue) return sehatTest();
+    if (kerjaHariIni() >= KERJA_MAX) { idle('⏱️ Batas 8 jam kerja hari ini sudah tercapai. Istirahat sampai besok pukul 00.00 Kota Langit.'); return; }
     st.online = true; manual = null; askNotif(); sfx('klik'); beat();
     searchLoop();
   }
@@ -395,6 +411,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     radar.style.display = '';
     panel.innerHTML = `${MODE()}<h3><span class="kn-live-dot"></span>Mencari penumpang…</h3>
       <p>${msg ? msg + ' ' : ''}Order bisa datang kapan saja. Kamu akan mendengar <b>“Taksi, Taksi, Taksi”</b>.</p>
+      <p class="kn-tip">${pick(TIPS)}</p>
       ${autoHtml()}
       <div class="kn-acts">${btn('offline', '⏸️ Berhenti narik')}${btn('charge', '⚡ Isi daya', 'btn-ghost', st.batt >= 100)}${btn('servis', '🔧 Servis', 'btn-ghost', st.kondisi >= 100)}</div>`;
   }
@@ -407,6 +424,10 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     if (d.ok) { radar.style.display = 'none'; presentOrder(d.order); return; }
     if (d.code === 'tunggu') { searchTimer = setTimeout(searchLoop, Math.min(25000, (d.retryMs || 3000) + 150)); return; }
     if (d.code === 'servis') { st.kondisi = 0; hud(); goOffline('<span class="kn-bad">Taksi perlu servis di Bengkel Langit dulu.</span>'); return; }
+    if (d.code === 'sim') { st.online = false; radar.style.display = 'none'; beat(); onboard(); return; }
+    if (d.code === 'sehat') { st.online = false; radar.style.display = 'none'; beat(); sehatTest(); return; }
+    if (d.code === 'batas') { goOffline(`⏱️ <b>Batas 8 jam kerja hari ini tercapai.</b> Sesuai UU LLAJ Pasal 90, istirahat dulu. Bisa narik lagi dalam ±${fmtGM(d.retryMs)} Kota Langit (besok pukul 00.00).`); return; }
+    if (d.code === 'istirahat') { goOffline(`😴 <b>Waktunya istirahat.</b> Setelah 4 jam mengemudi wajib istirahat 30 menit. Sisa ±${fmtGM(d.retryMs)} Kota Langit.`); return; }
     goOffline('<span class="kn-bad">' + escH(d.error || 'Gagal mencari penumpang.') + '</span>');
   }
 
@@ -939,6 +960,130 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     setTimeout(() => zig.remove(), 260);
   }
 
+  // ---------- D. pelatihan keselamatan, test drive, SIM Langit ----------
+  function simCard(w) {
+    const t = w.simAt ? new Date(w.simAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
+    return `<div class="kn-sim"><div class="kn-sim-h"><span>SIM LANGIT · A UMUM</span><small>Kota Langit · kartu virtual</small></div>
+      <div class="kn-sim-b"><div class="kn-sim-ph">🧑‍✈️</div><dl><dt>Nama</dt><dd>@${escH(w.username)}</dd><dt>No.</dt><dd>${escH(w.sim)}</dd><dt>Terbit</dt><dd>${t}</dd><dt>Golongan</dt><dd>A Umum · taksi</dd></dl></div>
+      <p class="kn-sim-f">Bukan dokumen resmi. Hanya berlaku di permainan Kota Langit.</p></div>`;
+  }
+  function onboard(msg) {
+    focus = player; boost = 1;
+    const w = st.w || {};
+    const s1 = !!w.latih, s2 = !!w.testDrive, s3 = !!w.sim;
+    setStage('SIM', s1 ? (s2 ? 3 : 2) : 1, 3, 'Sebelum mengemudi');
+    const li = (ok, cur, t, d) => `<li class="${ok ? 'ok' : cur ? 'cur' : ''}"><b>${ok ? '✅' : cur ? '👉' : '⬜'} ${t}</b><span>${d}</span></li>`;
+    panel.innerHTML = `${MODE()}<h3>🪪 Dapatkan SIM Langit dulu</h3>
+      <p>${msg ? msg + ' ' : ''}Keselamatan nomor satu. Setiap driver Kota Langit wajib lulus pelatihan dan test drive sebelum menerima penumpang.</p>
+      <ol class="kn-steps">${li(s1, !s1, 'Pelatihan keselamatan berlalu lintas', 'Materi mengacu aturan Korlantas & UU LLAJ · 6 soal, lulus minimal 5')}
+      ${li(s2, s1 && !s2, 'Test drive bersama instruktur', 'Langit Residence → Bundaran HI → kembali, lewat jalan biasa')}
+      ${li(s3, false, 'SIM Langit A Umum terbit', 'Kartu virtual, berlaku di Kota Langit')}</ol>
+      <div class="kn-acts">${!s1 ? btn('kuis', '📘 Mulai pelatihan', 'btn-gold') : btn('td', '🚗 Mulai test drive', 'btn-gold')}</div>`;
+  }
+  let kuis = null;
+  async function startKuis() {
+    panel.innerHTML = `${MODE()}<h3>📘 Pelatihan keselamatan</h3><p>Memuat materi…</p>`;
+    const d = await mainApi({ act: 'soal' });
+    if (!d.ok) { onboard('<span class="kn-bad">' + escH(d.error || 'Gagal memuat soal.') + '</span>'); return; }
+    kuis = { seed: d.seed, soal: d.soal, ans: [], i: 0 };
+    tanyaKuis();
+  }
+  function tanyaKuis() {
+    const k = kuis, q = k.soal[k.i];
+    setStage('Pelatihan', k.i + 1, k.soal.length, 'Soal keselamatan');
+    panel.innerHTML = `${MODE()}<h3>📘 Soal ${k.i + 1} dari ${k.soal.length}</h3><p class="kn-q">${escH(q.q)}</p>
+      <div class="kn-acts">${q.o.map((o, j) => btn('jawab', escH(o), 'btn-ghost kn-opt', false, ` data-v="${j}"`)).join('')}</div>`;
+  }
+  async function jawabKuis(j) {
+    const k = kuis; if (!k) return;
+    k.ans[k.i] = j; sfx('klik', 0.4);
+    if (++k.i < k.soal.length) return tanyaKuis();
+    panel.innerHTML = `${MODE()}<h3>📘 Memeriksa jawaban…</h3>`;
+    const d = await mainApi({ act: 'ujian', seed: k.seed, answers: k.ans });
+    if (!d.ok) { onboard('<span class="kn-bad">' + escH(d.error || 'Gagal.') + '</span>'); return; }
+    applyWarga(d.warga, d.rank);
+    const salah = k.soal.map((q, i) => (d.benar[i] ? '' : `<li>${escH(q.q)}</li>`)).join('');
+    kuis = null;
+    panel.innerHTML = `${MODE()}<h3>${d.lulus ? '🎉 Lulus pelatihan' : '📘 Belum lulus'}</h3>
+      <p>Skor <b>${d.skor}/${d.total}</b>. ${d.lulus ? 'Lanjut ke test drive bersama instruktur.' : 'Minimal 5 benar. Pelajari lagi lalu coba ulang.'}</p>
+      ${salah ? `<p class="kn-note">Perlu dipelajari lagi:</p><ul class="kn-sum">${salah}</ul>` : ''}
+      <div class="kn-acts">${d.lulus ? btn('td', '🚗 Mulai test drive', 'btn-gold') : btn('kuis', '🔁 Ulangi pelatihan', 'btn-gold')}</div>`;
+  }
+  async function startTestDrive() {
+    if (st.busy) return;
+    const d = await mainApi({ act: 'td_mulai' });
+    if (!d.ok) { onboard('<span class="kn-bad">' + escH(d.error || 'Gagal memulai test drive.') + '</span>'); return; }
+    st.busy = true; st.doing = 'narik'; manual = null;
+    player.at(PADS[TD_RUTE[0]]);
+    const tips = ['👨‍🏫 Pasang sabuk keselamatan', '👨‍🏫 Cek spion, beri sein', '👨‍🏫 Jaga jarak 3 detik', '👨‍🏫 Kurangi kecepatan di persimpangan', '👨‍🏫 Bagus, pertahankan'];
+    for (let leg = 1; leg < TD_RUTE.length; leg++) {
+      const to = PADS[TD_RUTE[leg]];
+      setStage('Test drive', leg, TD_RUTE.length - 1, leg === 1 ? 'Menuju ' + to.n : 'Kembali ke Langit Residence');
+      const bar = progress('🚗 Test drive', `Instruktur mendampingi. Tujuan: <b>${escH(to.n)}</b>, lewat jalan biasa.`);
+      focus = player; boost = TRAVEL();
+      const r = city.routeLine(player, to, leg === 2, false); await r.grow();
+      let ti = -1;
+      await city.drive(player, to, { tol: false, slow: WX.slow || 1, onStep: (t) => { r.consume(t); bar.style.width = t * 100 + '%'; const k = Math.min(tips.length - 1, Math.floor(t * tips.length)); if (k !== ti) { ti = k; player.tag(tips[(k + leg * 2) % tips.length]); } } });
+      player.tag(''); r.remove(); dust(player);
+      await wait(500);
+    }
+    panel.innerHTML = `${MODE()}<h3>🚗 Test drive selesai</h3><p>Instruktur menilai cara mengemudimu…</p>`;
+    let res = null;
+    for (let i = 0; i < 20 && sesi; i++) {
+      const x = await mainApi({ act: 'td_selesai' });
+      if (x.ok) { res = x; break; }
+      if (x.code === 'cepat') { await new Promise((ok) => setTimeout(ok, Math.min(15000, x.retryMs + 250))); continue; }
+      break;
+    }
+    st.busy = false; st.doing = '';
+    if (!res) { onboard('<span class="kn-bad">Test drive belum tercatat. Coba lagi.</span>'); return; }
+    applyWarga(res.warga, res.rank);
+    sfx('sound_logo', 0.5); flash();
+    setStage('SIM', 3, 3, 'SIM Langit terbit');
+    panel.innerHTML = `${MODE()}<h3>🪪 SIM Langit terbit!</h3>${simCard(res.warga)}
+      <p>Selamat, kamu resmi jadi driver Kota Langit. Utamakan keselamatan: maksimal 8 jam kerja sehari, istirahat 30 menit tiap 4 jam.</p>
+      <div class="kn-acts">${btn('online', '🟢 Mulai narik', 'btn-gold')}</div>`;
+  }
+
+  // ---------- E. tes kesehatan pengemudi ----------
+  let sehat = null;
+  function sehatTest() {
+    focus = player; boost = 1;
+    setStage('Tes kesehatan', 1, 2, 'Pemeriksaan pengemudi');
+    panel.innerHTML = `${MODE()}<h3>🩺 Tes kesehatan pengemudi</h3>
+      <p>Kamu sudah mengemudi cukup lama atau pola kerjamu tidak biasa. Demi keselamatan, pastikan kamu fit sebelum lanjut.</p>
+      <p class="kn-q">Apakah kamu merasa mengantuk atau lelah?</p>
+      <div class="kn-acts">${btn('sehatYa', '😴 Ya, saya perlu istirahat')}${btn('sehatTidak', '💪 Tidak, saya fit', 'btn-gold')}</div>`;
+  }
+  async function sehatJawab(ngantuk) {
+    const d0 = await mainApi({ act: 'sehat_mulai' });
+    if (!d0.ok) return idle('<span class="kn-bad">' + escH(d0.error || 'Gagal.') + '</span>');
+    const d = await mainApi({ act: 'sehat_jawab', tes: d0.tes, ngantuk: !!ngantuk });
+    if (d.ok) applyWarga(d.warga, d.rank);
+    idle('😴 Terima kasih sudah jujur. Istirahat 30 menit Kota Langit dulu, lalu lanjut narik dengan segar.');
+  }
+  async function sehatReaksi() {
+    setStage('Tes kesehatan', 2, 2, 'Tes reaksi');
+    panel.innerHTML = `${MODE()}<h3>🩺 Tes reaksi</h3><p>Tekan tombol <b>segera setelah lampu berubah hijau</b>. Jangan menekan sebelum hijau.</p>
+      <div class="kn-react" id="knReact" data-s="wait">🔴</div><div class="kn-acts">${btn('reaksi', 'Tekan saat hijau!', 'btn-gold')}</div>`;
+    const d = await mainApi({ act: 'sehat_mulai' });
+    if (!d.ok) return idle('<span class="kn-bad">' + escH(d.error || 'Gagal.') + '</span>');
+    sehat = { tes: d.tes, green: false, done: false };
+    sehat.timer = setTimeout(() => { if (!sehat || sehat.done) return; sehat.green = true; const e = $('knReact'); if (e) { e.textContent = '🟢'; e.dataset.s = 'go'; } sfx('pop', 0.5); }, d.delayMs);
+  }
+  async function sehatTap() {
+    if (!sehat || sehat.done) return;
+    sehat.done = true; clearTimeout(sehat.timer);
+    const d = await mainApi({ act: 'sehat_jawab', tes: sehat.tes, ngantuk: false });
+    sehat = null;
+    if (!d.ok) return idle('<span class="kn-bad">' + escH(d.error || 'Gagal.') + '</span>');
+    applyWarga(d.warga, d.rank);
+    const rt = (d.rt / 1000).toLocaleString('id-ID', { maximumFractionDigits: 2 });
+    if (d.hasil === 'lulus') idle(`✅ <b>Lulus tes kesehatan</b> (reaksi ${rt} detik). Tetap utamakan keselamatan.`);
+    else if (d.hasil === 'cepat') { panel.innerHTML = `${MODE()}<h3>🩺 Terlalu cepat</h3><p>Tombol ditekan sebelum lampu hijau. Ulangi tesnya.</p><div class="kn-acts">${btn('sehatTidak', '🔁 Ulangi tes reaksi', 'btn-gold')}</div>`; }
+    else idle(`😴 <b>Reaksi lambat</b> (${rt} detik). Tanda kelelahan. Wajib istirahat 30 menit Kota Langit dulu.`);
+  }
+
   // ---------- aksi tombol ----------
   const actions = {
     login: openLogin,
@@ -947,6 +1092,13 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     accept: acceptOrder,
     decline: () => declineOrder(false),
     servis: () => startServis(),
+    kuis: () => startKuis(),
+    jawab: (v) => jawabKuis(Number(v)),
+    td: () => startTestDrive(),
+    sehat: () => sehatTest(),
+    sehatYa: () => sehatJawab(true),
+    sehatTidak: () => sehatReaksi(),
+    reaksi: () => sehatTap(),
     tol: (v, elx) => { lsSet('kl_tol', elx.checked ? '1' : '0'); toast(elx.checked ? '🛣️ Lewat tol: lebih cepat, ada tarif' : '🚗 Jalan biasa: tanpa tarif tol'); },
     toCharge: () => { clearTimeout(orderTimer); clearTimeout(autoTimer); hideNotif(); if (order && order.id) mainApi({ act: 'batal', orderId: order.id }); clearOrderVisuals(); order = null; chargeMenu(); },
     charge: chargeMenu,

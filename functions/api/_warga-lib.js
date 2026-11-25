@@ -17,7 +17,7 @@ export const WAITLIST_SOURCE = 'kota-langit-waitlist';
 export const SLOTS_WIB = [6, 12, 18]; // jadwal penerbangan kedatangan (jam WIB)
 export const TEMP_MS = 3 * 86400000; // umur warga sementara
 const WIB_MS = 7 * 3600 * 1000;
-const SCHEMA = '5';
+const SCHEMA = '6';
 
 const DDL = [
   `CREATE TABLE IF NOT EXISTS calon_warga (
@@ -79,7 +79,21 @@ const WARGA_V2 = [
   // v5: kondisi taksi (bengkel), kehadiran realtime
   ['kondisi', 'INTEGER NOT NULL DEFAULT 100'],
   ['last_seen', 'INTEGER NOT NULL DEFAULT 0'],
-  ['state', "TEXT NOT NULL DEFAULT ''"]
+  ['state', "TEXT NOT NULL DEFAULT ''"],
+  // v6: pelatihan keselamatan, test drive, SIM, batas jam kerja, tes kesehatan
+  ['latih_at', 'INTEGER NOT NULL DEFAULT 0'],
+  ['td_start', 'INTEGER NOT NULL DEFAULT 0'],
+  ['td_at', 'INTEGER NOT NULL DEFAULT 0'],
+  ['sim_no', "TEXT NOT NULL DEFAULT ''"],
+  ['sim_at', 'INTEGER NOT NULL DEFAULT 0'],
+  ['kerja_day', 'INTEGER NOT NULL DEFAULT 0'],
+  ['kerja_min', 'INTEGER NOT NULL DEFAULT 0'],
+  ['streak_min', 'INTEGER NOT NULL DEFAULT 0'],
+  ['last_done', 'INTEGER NOT NULL DEFAULT 0'],
+  ['rest_until', 'INTEGER NOT NULL DEFAULT 0'],
+  ['sehat_due', 'INTEGER NOT NULL DEFAULT 0'],
+  ['sehat_token', "TEXT NOT NULL DEFAULT ''"],
+  ['sehat_t', 'INTEGER NOT NULL DEFAULT 0']
 ];
 // v5: order mencatat asal, pilihan tol, dan tarif tol
 const ORDER_V5 = [
@@ -263,7 +277,17 @@ export function publicWarga(w, withKode) {
     koin: Number(w.gmv || 0) - Number(w.spent || 0),
     pos: w.pos || 'akademi',
     platform: w.platform || 'ig',
-    kondisi: w.kondisi == null ? 100 : Number(w.kondisi)
+    kondisi: w.kondisi == null ? 100 : Number(w.kondisi),
+    latih: Number(w.latih_at || 0) > 0,
+    testDrive: Number(w.td_at || 0) > 0,
+    sim: w.sim_no || '',
+    simAt: Number(w.sim_at || 0) ? new Date(Number(w.sim_at)).toISOString() : '',
+    kerjaDay: Number(w.kerja_day || 0),
+    kerjaMin: Number(w.kerja_min || 0),
+    streakMin: Number(w.streak_min || 0),
+    lastDone: Number(w.last_done || 0),
+    restUntil: Number(w.rest_until || 0),
+    sehatDue: Number(w.sehat_due || 0) > 0
   };
   if (withKode) o.kode = w.kode;
   return o;

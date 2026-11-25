@@ -12,8 +12,13 @@
 <meta property="og:url" content="https://taksilangit.my.id/kota-langit/">
 <meta property="og:title" content="Kota Langit: semua bisa terbang, semua bisa mengemudi">
 <meta property="og:description" content="Kota awan untuk follower @taksi.langit. Coba jadi Mitra Driver taksi terbang listrik, isi daya di SPKLU Langit, jaga langit tetap bersih.">
-<meta property="og:image" content="https://taksilangit.my.id/og-banner.jpg">
+<meta property="og:image" content="https://taksilangit.my.id/kota-langit/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="Ilustrasi isometrik Kota Langit: pulau awan, SPKLU surya, dan taksi terbang kuning.">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://taksilangit.my.id/kota-langit/og.jpg">
 <meta name="theme-color" content="#0b1f29">
 <link rel="icon" type="image/svg+xml" href="/icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -137,25 +142,90 @@ section.alt{background:var(--bg2)}
 .tbl tr:last-child td{border-bottom:0}
 .tbl-wrap{overflow-x:auto;border-radius:14px}
 
-/* demo */
-.demo{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
-@media (max-width:820px){.demo{grid-template-columns:1fr}}
-.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
-.stat{background:var(--bg2);border-radius:12px;padding:10px 12px}
-.stat b{display:block;font-family:Sora,sans-serif;font-size:1.35rem}
-.stat span{font-size:.8rem;color:var(--mut)}
-.batt{height:14px;border-radius:7px;background:var(--bg2);overflow:hidden;border:1px solid var(--line);margin:6px 0 4px}
-.batt i{display:block;height:100%;width:100%;background:var(--eco);transition:width .6s ease,background .3s}
-.batt.low i{background:#e5484d}
-.log{list-style:none;margin:12px 0 0;padding:0;font-size:.9rem;max-height:180px;overflow:auto}
-.log li{padding:6px 0;border-top:1px solid var(--line);color:var(--mut)}
-.log li:first-child{color:var(--fg)}
-.charge{display:grid;gap:8px;margin-top:8px}
-.charge button{justify-content:space-between;width:100%}
-.charge button small{color:var(--mut);font-weight:500}
-.btn[disabled]{opacity:.45;cursor:not-allowed}
-.msg{border-radius:12px;padding:10px 12px;margin-top:12px;font-size:.92rem;background:var(--eco-soft);color:var(--fg);display:none}
-.msg.show{display:block}
+/* prototipe Coba Narik */
+.kn{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.kn-hud{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);font-size:.9rem}
+.kn-batt{display:flex;align-items:center;gap:8px;flex:1 1 180px;max-width:300px}
+.kn-bar{flex:1;height:10px;border-radius:6px;background:var(--bg2);border:1px solid var(--line);overflow:hidden}
+.kn-bar i{display:block;height:100%;width:100%;background:var(--eco);transition:background .3s}
+.kn-low .kn-bar i{background:#e5484d;animation:knPulse 1s ease-in-out infinite}
+.kn-spark .kn-bar i{animation:knSpark .8s ease-out}
+@keyframes knPulse{50%{opacity:.45}}
+@keyframes knSpark{0%{filter:brightness(1)}30%{filter:brightness(1.8)}100%{filter:brightness(1)}}
+.kn-pill{display:inline-flex;gap:5px;align-items:center;background:var(--bg2);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.kn-unit{color:var(--mut);font-size:.82rem}
+.kn-snd{margin-left:auto;background:none;border:1px solid var(--line);color:var(--fg);border-radius:999px;padding:4px 10px;font:inherit;font-size:.85rem;cursor:pointer}
+.kn-snd[aria-pressed="true"]{background:var(--bg2);border-color:var(--acc)}
+.kn-body{display:grid;grid-template-columns:1.75fr 1fr}
+@media (max-width:860px){.kn-body{grid-template-columns:1fr}}
+.kn-map{position:relative;aspect-ratio:800/520;overflow:hidden;background:linear-gradient(180deg,var(--sky1),var(--bg2))}
+.kn-night .kn-map{background:linear-gradient(180deg,#0b2a3a,#07151d)}
+.kn-map svg{display:block;width:100%;height:100%}
+.kn-stage{position:absolute;left:10px;top:10px;max-width:calc(100% - 20px);background:rgba(11,31,41,.85);color:#eaf7fb;font-size:.78rem;padding:4px 10px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kn-stage b{color:#ffce00}
+.kn-toast{position:absolute;left:50%;bottom:10px;transform:translate(-50%,8px);opacity:0;transition:opacity .3s,transform .3s;background:var(--card);color:var(--fg);border:1px solid var(--line);padding:5px 12px;border-radius:999px;font-size:.84rem;font-weight:600;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.kn-toast.show{opacity:1;transform:translate(-50%,0)}
+.kn-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.kn-panel{padding:16px;border-left:1px solid var(--line);min-height:260px}
+@media (max-width:860px){.kn-panel{border-left:0;border-top:1px solid var(--line);min-height:0}}
+.kn-panel h3{font-size:1.08rem;margin:4px 0 6px}
+.kn-panel p{margin:0 0 10px;color:var(--mut);font-size:.93rem}
+.kn-mode{display:inline-block;font-size:.72rem;font-weight:600;color:var(--eco);background:var(--eco-soft);border-radius:6px;padding:2px 8px}
+.kn-acts{display:grid;gap:8px;margin-top:12px}
+.kn-acts .btn{justify-content:center;width:100%;padding:10px 14px}
+.kn-opt{justify-content:space-between!important;text-align:left}
+.kn-opt small{color:var(--mut);font-weight:500;font-size:.78rem;text-align:right}
+.kn-trip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.98rem;margin:6px 0}
+.kn-trip span{color:var(--mut)}
+.kn-kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.9rem;margin:8px 0}
+.kn-kv dt{color:var(--mut)}.kn-kv dd{margin:0;font-weight:600}
+.kn-bad{color:#e5484d!important}
+.kn-ring{width:20px;height:20px;transform:rotate(-90deg)}
+.kn-ring circle{fill:none;stroke:#1b1500;stroke-width:3;stroke-dasharray:56.6;stroke-dashoffset:0;animation:knCount var(--d,10s) linear forwards}
+@keyframes knCount{to{stroke-dashoffset:56.6}}
+.kn-bar2{position:relative;height:8px;border-radius:5px;background:var(--bg2);overflow:hidden;margin-top:6px}
+.kn-bar2 i{display:block;height:100%;width:0;background:var(--acc-b)}
+.kn-bar2.big{height:22px;border-radius:8px}
+.kn-bar2.big i{background:var(--eco)}
+.kn-bar2 span{position:absolute;inset:0;display:grid;place-items:center;font-size:.8rem;font-weight:700;color:var(--fg)}
+.kn-stars{font-size:1.9rem;letter-spacing:3px;color:var(--line);margin:2px 0 6px;line-height:1.2}
+.kn-stars span{display:inline-block}
+.kn-stars span.on{color:#ffce00;animation:knPop .35s ease-out}
+.kn-stars.on-all span.on{animation:none}
+@keyframes knPop{50%{transform:scale(1.45)}}
+.kn-sum{list-style:none;padding:0;margin:4px 0 10px;font-size:.93rem}
+.kn-sum li{padding:3px 0}
+.kn-note{background:var(--bg2);border-radius:10px;padding:8px 10px;color:var(--fg)!important}
+.kn-coin{position:fixed;z-index:60;pointer-events:none;font-size:18px;line-height:18px}
+.kn-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* elemen peta */
+.kn-cloud{fill:var(--card);opacity:.6}.kn-night .kn-cloud{fill:#fff;opacity:.07}
+.kn-moon-cut{fill:#0b2a3a}
+.kn-lbl{font:600 11px Inter,system-ui,sans-serif;fill:var(--mut)}.kn-night .kn-lbl{fill:#9cc0cc}
+.kn-shadow{fill:#0b2a36}
+.kn-taxi .rotor{animation-duration:.22s}
+.kn-taxi.fast .rotor{animation-duration:.07s}
+.kn-taxi.parked .rotor{animation:none;opacity:.6}
+.kn-taxi.npc{opacity:.85}
+.kn-tag{font:700 10px Inter,system-ui,sans-serif;fill:#0b2a36;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.kn-route{fill:none;stroke:#2dccd3;stroke-width:2.5;stroke-dasharray:5 6;stroke-linecap:round}
+.kn-route.dest{stroke:#ffce00}
+.kn-ripple{fill:none;stroke:#ffce00;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:knRip 1.4s ease-out infinite}
+@keyframes knRip{from{transform:scale(.3);opacity:1}to{transform:scale(1.7);opacity:0}}
+.kn-bob{animation:knBob 1.1s ease-in-out infinite}
+@keyframes knBob{50%{transform:translateY(-4px)}}
+.kn-beacon{fill:none;stroke:#ffce00;stroke-width:3;opacity:0;transform-box:fill-box;transform-origin:center}
+.kn-low .kn-beacon{animation:knRip 1.1s ease-out infinite}
+.kn-cable{fill:none;stroke:#1b2c33;stroke-width:2.5;stroke-linecap:round}.kn-night .kn-cable{stroke:#cfe6ec}
+.kn-streak{stroke-width:2.5;stroke-linecap:round}
+.kn-ray{stroke:#ffce00;stroke-width:3;stroke-dasharray:6 10;opacity:.7;animation:knDash .5s linear infinite}
+@keyframes knDash{to{stroke-dashoffset:-16}}
+.kn-storm ellipse{fill:#4a5a66}
+.kn-bolt-line{fill:none;stroke:#fff6a8;stroke-width:4;stroke-linejoin:round;filter:drop-shadow(0 0 4px #ffce00)}
+.kn-dust{fill:#fff}
+.kn-rope{stroke:#8a5a2b;stroke-width:1.5}
+.kn-emoji{font-size:11px}
+@media (prefers-reduced-motion:reduce){.kn-ripple,.kn-bob,.kn-ray,.kn-low .kn-bar i,.kn-stars span.on{animation:none}.kn-low .kn-beacon{animation:none;opacity:1}}
 
 /* eco */
 .eco-band{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center}
@@ -347,32 +417,28 @@ footer a{color:inherit}
 
   <section id="coba" class="alt">
     <div class="wrap">
-      <div class="eyebrow">Coba Narik</div>
+      <div class="eyebrow">Coba Narik · prototipe animasi</div>
       <h2 class="sec-h">Rasakan jadi driver, langsung di sini</h2>
-      <p class="sec-p">Ambil order, antar penumpang, dan atur baterai. Ini cuplikan mode percobaan Akademi Pilot.</p>
-      <div class="demo">
-        <div class="card">
-          <div class="stat-row">
-            <div class="stat"><b id="dTrips">0</b><span>antaran</span></div>
-            <div class="stat"><b id="dCoins">0</b><span>Koin Awan</span></div>
-            <div class="stat"><b>0 g</b><span>asap knalpot</span></div>
-          </div>
-          <div style="display:flex;justify-content:space-between;font-size:.9rem"><span>🔋 Baterai taksi pinjaman</span><b id="dBattTxt">100%</b></div>
-          <div class="batt" id="dBatt" role="progressbar" aria-label="Baterai" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i></i></div>
-          <div class="btns" style="margin-top:12px"><button class="btn btn-gold" id="dOrder" type="button">🚕 Ambil order</button></div>
-          <div class="msg" id="dMsg" role="status" aria-live="polite"></div>
-          <ul class="log" id="dLog" aria-label="Riwayat perjalanan"><li>Instruktur: “Selamat datang di Akademi Pilot. Ambil order pertamamu.”</li></ul>
+      <p class="sec-p">Ambil order, jemput penumpang, antar ke tujuan, lalu isi daya di SPKLU. Ini cuplikan mode percobaan Akademi Pilot dengan taksi pinjaman.</p>
+      <div class="kn" id="kn">
+        <div class="kn-hud">
+          <div class="kn-batt"><span aria-hidden="true">🔋</span><div class="kn-bar" role="img" aria-label="Baterai"><i id="knBattFill"></i></div><b id="knBattTxt">100%</b></div>
+          <span class="kn-pill" id="knCoinsBox">🪙 <b id="knCoins">0</b> <span class="kn-unit">Koin Awan</span></span>
+          <span class="kn-pill">🚕 <b id="knTrips">0</b> <span class="kn-unit">antaran</span></span>
+          <button type="button" class="kn-snd" id="knSnd" aria-pressed="false">🔈 Suara</button>
         </div>
-        <div class="card">
-          <h3>⚡ Isi daya di SPKLU</h3>
-          <p style="color:var(--mut);font-size:.93rem;margin:0 0 6px">Biaya dipotong dari Koin Awan.</p>
-          <div class="charge">
-            <button class="btn btn-ghost" type="button" data-c="reg"><span>🐢 Reguler</span><small>3 koin · lambat</small></button>
-            <button class="btn btn-ghost" type="button" data-c="fast"><span>⚡ Fast Charging</span><small>8 koin · cepat</small></button>
-            <button class="btn btn-ghost" type="button" data-c="sun" id="dSun"><span>☀️ Surya Gratis</span><small id="dSunNote">gratis · siang saja</small></button>
+        <div class="kn-body">
+          <div class="kn-map">
+            <svg id="knSvg" viewBox="0 0 800 520" role="img" aria-label="Peta isometrik Kota Langit dengan lima pulau: Akademi Pilot, Terminal Langit, Pusat Kota dengan SPKLU, Pasar Pelangi, dan Rumah Awan. Taksi terbang bergerak di antaranya."></svg>
+            <div class="kn-stage" id="knStage">Memuat peta…</div>
+            <div class="kn-toast" id="knToast" aria-hidden="true"></div>
+            <div class="kn-flash" id="knFlash"></div>
           </div>
+          <div class="kn-panel" id="knPanel"><p>Memuat prototipe…</p></div>
         </div>
+        <div class="kn-sr" id="knLive" aria-live="polite"></div>
       </div>
+      <noscript><p class="sec-p">Prototipe animasi membutuhkan JavaScript.</p></noscript>
     </div>
   </section>
 
@@ -469,48 +535,6 @@ footer a{color:inherit}
     var t1=document.getElementById('taxi1'),t2=document.getElementById('taxi2');
     t1.setAttribute('transform','translate(210,80)');t2.setAttribute('transform','translate(395,80)');}
 
-  var routes=[['Terminal Langit','Pasar Pelangi'],['Rumah Awan','Akademi Pilot'],['Rusun Mendung','Balai Kota'],['Pasar Pelangi','Taman Awan'],['Menara Kendali','Pulau Badai'],['Sekolah Awan','Terminal Langit']];
-  var s={b:100,c:0,t:0,busy:false};
-  var $=function(id){return document.getElementById(id)};
-  var order=$('dOrder'),log=$('dLog'),msg=$('dMsg'),bar=$('dBatt');
-  var day=(function(h){return h>=6&&h<18})(new Date().getHours());
-  if(!day){$('dSun').disabled=true;$('dSunNote').textContent='malam: panel surya istirahat';}
-
-  function say(t){var li=document.createElement('li');li.textContent=t;log.insertBefore(li,log.firstChild);}
-  function note(t){msg.textContent=t;msg.classList.toggle('show',!!t);}
-  function render(){
-    $('dTrips').textContent=s.t;$('dCoins').textContent=s.c;$('dBattTxt').textContent=s.b+'%';
-    bar.querySelector('i').style.width=s.b+'%';bar.setAttribute('aria-valuenow',s.b);
-    bar.classList.toggle('low',s.b<20);
-    order.disabled=s.busy;
-    document.querySelectorAll('.charge button').forEach(function(btn){
-      if(btn.id==='dSun'&&!day)return;btn.disabled=s.busy||s.b>=100;});
-  }
-  order.addEventListener('click',function(){
-    var r=routes[Math.floor(Math.random()*routes.length)],km=8+Math.floor(Math.random()*15),need=Math.round(km*1.4);
-    if(s.b-need<0){note('Baterai tidak cukup untuk '+km+' km. Isi daya dulu di SPKLU, kalau tidak Derek Awan harus menjemputmu.');return;}
-    s.busy=true;render();note('');
-    say('Menerbangkan penumpang: '+r[0]+' → '+r[1]+' ('+km+' km)…');
-    setTimeout(function(){
-      s.b-=need;s.c+=km;s.t++;s.busy=false;
-      var stars=Math.random()<.8?'⭐⭐⭐⭐⭐':'⭐⭐⭐⭐';
-      log.firstChild.textContent='Tiba di '+r[1]+'. +'+km+' Koin Awan, baterai −'+need+'%. Penumpang: '+stars;
-      if(s.t===3)note('Kamu menyelesaikan 3 antar percobaan. Di Kota Langit, ini saatnya mengurus SIM Langit dan menjadi Mitra Driver resmi.');
-      else if(s.b<20)note('Baterai di bawah 20%. Instruktur menyarankan mampir ke SPKLU terdekat.');
-      render();
-    },reduce?150:1100);
-  });
-  var cost={reg:3,fast:8,sun:0},dur={reg:2200,fast:700,sun:2600},name={reg:'Reguler',fast:'Fast Charging',sun:'Surya Gratis'};
-  document.querySelectorAll('.charge button').forEach(function(btn){
-    btn.addEventListener('click',function(){
-      var k=btn.getAttribute('data-c');
-      if(s.c<cost[k]){note('Koin Awan belum cukup untuk '+name[k]+'. Coba pengisian yang lebih murah.');return;}
-      s.busy=true;s.c-=cost[k];render();note('');
-      say('Mengisi daya di SPKLU ('+name[k]+')…');
-      setTimeout(function(){s.b=100;s.busy=false;log.firstChild.textContent='Baterai penuh lewat '+name[k]+(cost[k]?' (−'+cost[k]+' koin).':', gratis dari matahari.');render();},reduce?150:dur[k]);
-    });
-  });
-  render();
 })();
 </script>
 <script type="module">
@@ -542,6 +566,7 @@ f.addEventListener('submit', async (e) => {
   }
 });
 </script>
+<script src="/kota-langit/coba-narik.js?v=81" defer></script>
 <script src="/hit.js?v=80" defer></script>
 </body>
 </html>

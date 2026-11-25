@@ -1,0 +1,133 @@
+# Promosi: Kota Langit (daftar tunggu)
+
+Tujuan: mengisi daftar jemput di `taksilangit.my.id/kota-langit/` dan mengukur minat sebelum kotanya dibangun.
+
+Gambar siap pakai:
+- Feed 4:5 (1080×1350): `video-kit/contoh/kota-langit-feed.jpg`
+- Story 9:16 (1080×1920, teks di dalam zona aman Reels): `video-kit/contoh/kota-langit-story.jpg`
+- Pratinjau tautan (1200×630): `kota-langit/og.jpg`, muncul otomatis saat tautan dibagikan di WhatsApp/Instagram/X
+
+Aturan untuk semua unggahan:
+- Baris pertama = kait (hook).
+- Kota Langit adalah **permainan virtual**. Jangan menulis seolah-olah ini layanan taksi sungguhan.
+- Selalu cantumkan "Bukan akun resmi Green SM" (akun ini juga memuat konten driver Green SM sungguhan).
+- **Jangan menulis jumlah pendaftar** sebelum angkanya nyata dan cukup besar (di atas 100).
+- Kalau memakai voice over ElevenLabs: tulis "suara: ElevenLabs" dan nyalakan label konten AI.
+- Tautan selalu memakai `utm_source` supaya ringkasan kunjungan di admin menunjukkan asal pengunjung.
+
+## Bio Instagram · @taksi.langit
+
+Tambahkan satu baris ini (maksimal 150 karakter untuk seluruh bio):
+
+```
+☁️ Kota Langit segera dibuka: semua bisa jadi driver taksi terbang ⚡ Daftar jemput ↓
+```
+
+Tautan di bio:
+
+```
+https://taksilangit.my.id/kota-langit/?utm_source=ig_bio
+```
+
+Kalau tautan di bio dipakai bersama halaman lain, jadikan Kota Langit tautan **pertama** selama masa promosi.
+
+## Instagram feed (gambar `kota-langit-feed.jpg`)
+
+```
+Kalau ada kota di atas awan, kamu mau diantar atau jadi yang mengantar? ☁️🚕
+
+Kenalan dengan Kota Langit, kota virtual untuk follower @taksi.langit:
+
+🧑‍✈️ Semua warga bisa coba jadi Mitra Driver taksi terbang, tanpa komitmen
+⚡ Taksi listrik, isi daya di SPKLU Langit (ada yang gratis tenaga surya)
+🌱 Kota 100% bebas polusi, tanpa asap knalpot
+🗳️ Warga ikut memilih pulau dan SPKLU berikutnya
+
+Kotanya masih dibangun. Daftar jemput sekarang supaya kamu ikut rombongan pertama 👉 link di bio
+
+Mau mulai jadi penumpang atau langsung coba narik? Tulis di komentar 👇
+
+Kota Langit adalah permainan virtual dari Taksi Langit. Bukan layanan transportasi sungguhan, bukan akun resmi Green SM.
+
+#KotaLangit #TaksiLangit #TaksiListrik #MobilListrik #EVIndonesia #GameIndonesia #KotaVirtual #BebasPolusi #SPKLU
+```
+
+**Komentar yang disematkan** (tulis sendiri setelah unggah, lalu sematkan):
+
+```
+Daftar jemput: taksilangit.my.id/kota-langit 🚖 Cukup username Instagram, 10 detik selesai.
+```
+
+## Instagram Story (gambar `kota-langit-story.jpg`)
+
+Urutan 3 slide:
+
+1. **Gambar `kota-langit-story.jpg`** + stiker **Tautan** ke
+   `https://taksilangit.my.id/kota-langit/?utm_source=ig_story` dengan teks stiker `Daftar jemput`.
+   Letakkan stiker di area kosong di bawah tulisan kuning (sekitar 1/5 bawah layar).
+2. **Stiker Polling** di latar polos biru gelap:
+   pertanyaan `Di Kota Langit kamu mau…` · pilihan `Diantar 🧳` / `Mengantar 🧑‍✈️`.
+3. **Stiker Kuis** atau **Pertanyaan**:
+   `Kasih nama untuk pulau pertama di Kota Langit ☁️` (jawaban terbaik bisa dipakai sebagai nama pulau sungguhan).
+
+Simpan ketiganya ke Sorotan (Highlight) bernama **Kota Langit**.
+
+## Reel (rekam layar, tanpa adegan baru)
+
+Video Kit belum punya adegan kota awan, jadi Reel pertama dibuat dengan **merekam layar ponsel** di halaman `/kota-langit/`. Ini cukup untuk menguji minat. Kalau minatnya bagus, adegan isometrik khusus bisa ditambahkan ke `scenes.js` nanti.
+
+Durasi target 20–25 detik, 9:16. Rekam dengan mode gelap aktif supaya warnanya sama dengan gambar promosi.
+
+| Detik | Di layar (rekam) | Teks tambahan (editor Reels) | VO / ucapan |
+|---|---|---|---|
+| 0–3 | Bagian atas halaman, taksi terbang bergerak | `Kota di atas awan ☁️` | "Bayangkan ada kota di atas awan." |
+| 3–7 | Gulir pelan ke **Semua bisa jadi Mitra Driver** | `Semua bisa jadi driver` | "Di sini semua orang bisa jadi driver taksi terbang." |
+| 7–14 | Bagian **Coba Narik**: tekan *Ambil order* 2–3 kali sampai baterai merah | `Baterai habis? Ke SPKLU ⚡` | "Ambil order, antar penumpang, jaga baterai." |
+| 14–17 | Tekan *Fast Charging*, baterai penuh lagi | `0 g asap knalpot` | "Isi daya di SPKLU. Kotanya bebas polusi." |
+| 17–22 | Gulir ke formulir **Masuk daftar jemput** | `Daftar jemput · link di bio` | "Kotanya segera dibuka. Daftar jemput lewat link di bio." |
+
+Catatan:
+- Kalau VO direkam dengan suara sendiri, tidak perlu label AI. Kalau memakai ElevenLabs, ikuti aturan di `VIDEO.md`.
+- Tambahkan musik dari pustaka Instagram dengan volume rendah.
+- Sampul Reel: pakai `kota-langit-feed.jpg` (dipotong otomatis ke 4:5 di profil).
+
+Caption Reel:
+
+```
+Coba narik taksi terbang di kota awan 🚕⚡ Baterai habis? Mampir SPKLU. Asap knalpot? 0 gram.
+
+Kota Langit segera dibuka untuk follower @taksi.langit. Semua bisa jadi driver. Daftar jemput: link di bio ☁️
+
+Permainan virtual, bukan layanan transportasi sungguhan. Bukan akun resmi Green SM.
+
+#KotaLangit #TaksiLangit #TaksiListrik #EVIndonesia #GameIndonesia #SPKLU
+```
+
+## TikTok (video Reel yang sama, unggah manual)
+
+```
+Kota di atas awan, semua bisa jadi driver taksi terbang ⚡☁️ Kamu mau diantar atau mengantar? 👇 Daftar jemput: taksilangit.my.id/kota-langit
+
+Game virtual · bukan akun resmi Green SM
+
+#kotalangit #taksilistrik #evindonesia #gameindonesia #fyp
+```
+
+TikTok tidak membuat tautan di caption bisa diklik. Tulis alamatnya di caption dan di teks layar terakhir. Pasang tautan bio TikTok ke `https://taksilangit.my.id/kota-langit/?utm_source=tiktok`.
+
+## WhatsApp / grup
+
+```
+Lagi bikin Kota Langit ☁️🚕 kota virtual di atas awan. Semua bisa coba jadi driver taksi terbang listrik, isi daya di SPKLU, kotanya 100% bebas polusi.
+
+Masih dibangun, daftar jemput dulu ya (cukup username IG):
+https://taksilangit.my.id/kota-langit/?utm_source=whatsapp
+```
+
+Tautan ini otomatis menampilkan gambar `og.jpg` sebagai pratinjau.
+
+## Cara membaca hasil (setelah 1–2 minggu)
+
+- **Admin → filter "Daftar tunggu Kota Langit"**: jumlah pendaftar dan pembagian *Penumpang dulu* vs *Langsung coba jadi driver*.
+- **Admin → ringkasan kunjungan**: kunjungan `/kota-langit/` per sumber (`ig_bio`, `ig_story`, `tiktok`, `whatsapp`).
+- Bandingkan pendaftar dengan kunjungan. Kalau banyak yang berkunjung tapi sedikit yang mendaftar, yang perlu diperbaiki adalah halamannya, bukan promosinya.

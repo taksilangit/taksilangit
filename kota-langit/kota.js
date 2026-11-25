@@ -3,7 +3,7 @@
 // Langit Residence (rumah semua driver), Bengkel Langit, landmark, ikon tempat, cuaca, dan taksi listrik toska (#2DCCD3).
 import {
   O, P, W2S, VIEW, ISL, NODES, EDGES, ROAD_W, TOLLS, SIGNS, SPEED, makePads, shortestPath, summarize, edgeType, NEIGHBORS
-} from '/kota-langit/peta.js?v=91';
+} from '/kota-langit/peta.js?v=92';
 
 const NS = 'http://www.w3.org/2000/svg';
 const TOLLZ = 13; // ketinggian dek tol layang
@@ -63,11 +63,15 @@ function landmarks(g, PADS) {
     el('circle', { cx: x, cy: y - 11, r, class: 'leaf' }, g);
   });
   // persegi bangunan di sisi dalam jalan lingkar, menghadap jalan
+  let LAST = null;
   const lot = (p, wid, dep) => {
     const off = ROAD_W / 2 + 3;
-    if (p.ib) { const b0 = p.ib > 0 ? p.b + off : p.b - off - dep; return [p.a - wid / 2, b0, wid, dep]; }
-    const a0 = p.ia > 0 ? p.a + off : p.a - off - dep; return [a0, p.b - wid / 2, dep, wid];
+    if (p.ib) { const b0 = p.ib > 0 ? p.b + off : p.b - off - dep; return (LAST = [p.a - wid / 2, b0, wid, dep]); }
+    const a0 = p.ia > 0 ? p.a + off : p.a - off - dep; return (LAST = [a0, p.b - wid / 2, dep, wid]);
   };
+  // titik tempel papan nama di atap tiap bangunan: [a, b, z]
+  const ANCH = {};
+  const TOP = { mall: 18, station: 11, civic: 22, church: 26, mosque: 20, green: 14, water: 4, beach: 6, stadium: 8, factory: 16, garage: 16, houses: 11, air: 14, wheel: 44, tent: 22, pagoda: 27, mount: 46, lot: 4, port: 10 };
   const SPECIAL = new Set(['monas', 'residence', 'spklu', 'antre', 'soetta']);
   for (const k in PADS) {
     const p = PADS[k];
@@ -138,9 +142,12 @@ function landmarks(g, PADS) {
       const [a0, b0, sa, sb] = lot(p, 24, 18);
       add(D(a0, b0, sa, sb), () => { wbox(g, a0, b0, 10, 8, 0, 8, 'r'); wbox(g, a0 + 12, b0 + 6, 10, 8, 0, 8, 'b'); wbox(g, a0 + sa - 4, b0 + 2, 3, 3, 0, 36, 'w'); });
     }
+    if (LAST) ANCH[k] = [LAST[0] + LAST[2] / 2, LAST[1] + LAST[3] / 2, c === 'tall' ? 38 + (h % 40) : TOP[c] || 16, c];
+    LAST = null;
   }
   // Jakarta Pusat: Medan Merdeka + Monas di tengah
   const jp = ISL.JP, ca = jp.a0 + jp.sa / 2, cb = jp.b0 + jp.sb / 2;
+  ANCH.monas = [ca, cb, 74, 'mount'];
   add(ca + cb - 200, () => el('polygon', { class: 'park', points: pts([W2S(ca - 52, cb - 52, 0.2), W2S(ca + 52, cb - 52, 0.2), W2S(ca + 52, cb + 52, 0.2), W2S(ca - 52, cb + 52, 0.2)]) }, g));
   add(ca + cb + 24, () => {
     wbox(g, ca - 12, cb - 12, 24, 24, 0, 5, 'w'); wbox(g, ca - 4, cb - 4, 8, 8, 5, 62, 'w'); wbox(g, ca - 6, cb - 6, 12, 12, 30, 34, 'w');
@@ -150,14 +157,43 @@ function landmarks(g, PADS) {
   [[-40, -40], [40, -40], [-40, 40], [40, 40], [-25, 30], [30, -25]].forEach(([da, db]) => treeAt(ca + da, cb + db, 6));
   // Bandara: menara kontrol + pesawat
   const ap = ISL.AP, aa = ap.a0 + ap.sa / 2, ab = ap.b0 + ap.sb / 2;
+  ANCH.soetta = [aa, ab, 56, 'tall'];
   add(aa + ab + 12, () => { wbox(g, aa - 3, ab - 3, 6, 6, 0, 44, 'w'); wbox(g, aa - 6, ab - 6, 12, 12, 44, 52, 'b'); });
   add(aa + ab + 40, () => { const [x, y] = W2S(aa, ab + 40, 2); el('text', { x, y, class: 'plane', 'text-anchor': 'middle' }, g).textContent = '✈️'; });
   // Langit Residence: tiga menara mewah + gedung parkir bertingkat
   const lr = ISL.LR.ring;
+  ANCH.residence = [lr.a0 + 19, lr.b0 + 17, 100, 'tall'];
   [[lr.a0 + 12, 14, 92], [lr.a0 + 30, 12, 76], [lr.a0 + 46, 13, 84]].forEach(([a, s, hh]) => add(a + lr.b0 + 10 + 2 * s, () => { wbox(g, a, lr.b0 + 10, s, s, 0, hh, 'lux'); wbox(g, a + 2, lr.b0 + 12, s - 4, s - 4, hh, hh + 5, 'g'); }));
   add(lr.a0 + 12 + lr.b0 + 32 + 44, () => { for (let lv = 0; lv < 4; lv++) { wbox(g, lr.a0 + 12, lr.b0 + 32, 22, 20, lv * 8, lv * 8 + 6, 'pk'); wbox(g, lr.a0 + 14, lr.b0 + 34, 18, 16, lv * 8 + 6, lv * 8 + 8, 'pk2'); } });
   L.sort((p, q) => p[0] - q[0]).forEach(([, fn]) => fn());
+  return ANCH;
 }
+// ---------- lampu kota: tiang lampu di tepi jalan lingkar pulau dan di median tol, menyala saat malam ----------
+function streetLights(poleG, glowG) {
+  const posts = []; // [a, b, z0]
+  for (const k in ISL) {
+    const r = ISL[k].ring, o = 12;
+    const sides = [[r.a0 - o, r.b0 - o, r.a1 + o, r.b0 - o], [r.a1 + o, r.b0 - o, r.a1 + o, r.b1 + o], [r.a1 + o, r.b1 + o, r.a0 - o, r.b1 + o], [r.a0 - o, r.b1 + o, r.a0 - o, r.b0 - o]];
+    for (const [a0, b0, a1, b1] of sides) {
+      const len = Math.abs(a1 - a0) + Math.abs(b1 - b0), n = Math.max(1, Math.round(len / 55));
+      for (let i = 0; i < n; i++) posts.push([a0 + ((a1 - a0) * i) / n, b0 + ((b1 - b0) * i) / n, 0]);
+    }
+  }
+  for (const [p, q, t] of EDGES) {
+    if (t === 'j') continue;
+    const len = segLenAB(p, q), n = Math.floor(len / 80);
+    for (let i = 1; i <= n; i++) { const s = (len * i) / (n + 1); const [pa, pb] = NODES[p], [qa, qb] = NODES[q]; const u = s / len; posts.push([pa + (qa - pa) * u, pb + (qb - pb) * u, tollZ(p, q, s)]); }
+  }
+  let d = '';
+  for (const [a, b, z] of posts) {
+    const [x, y] = W2S(a, b, z), [x2, y2] = W2S(a, b, z + 15);
+    d += `M${f1(x)} ${f1(y)}V${f1(y2)}h3`;
+    el('circle', { cx: f1(x2 + 3), cy: f1(y2 + 1), r: 6, class: 'lamp-glow' }, glowG);
+    el('circle', { cx: f1(x2 + 3), cy: f1(y2 + 1), r: 1.8, class: 'lamp-bulb' }, glowG);
+  }
+  el('path', { d, class: 'lamp-pole' }, poleG);
+}
+const segLenAB = (p, q) => Math.abs(NODES[p][0] - NODES[q][0]) + Math.abs(NODES[p][1] - NODES[q][1]);
 
 // ---------- jalan, jembatan, tol ----------
 function insideIsland(a, b) {
@@ -200,7 +236,7 @@ function rails(g, sg, a0, a1, b0, b1, z, cls) {
 }
 function drawBridge(g, sg) {
   pillars(g, sg, -6, -90);
-  const [a0, a1, b0, b1] = segRect(sg, 0);
+  const [a0, a1, b0, b1] = segRect(sg, ROAD_W / 2); // menyatu dengan jalan pulau & tikungan
   wbox(g, a0, b0, a1 - a0, b1 - b0, -6, 0, 'brg');
   rails(g, sg, a0, a1, b0, b1, 4, 'rail');
 }
@@ -332,11 +368,20 @@ export function createCity(svg, opts = {}) {
   items.sort((p, q) => p[0] - q[0]).forEach(([, fn]) => fn());
   // lintasan 2: jalan biasa di atas pulau
   for (const sg of segs.filter((s) => s.on && s.t === 'j')) { const [a0, a1, b0, b1] = segRect(sg, ROAD_W / 2); flat(L.road, a0, a1, b0, b1, 0.3, 'road'); }
+  // simpang & tikungan: tambalan aspal penuh, marka tengah berhenti sebelum simpang supaya sudut jalan menyatu rapi
+  const jDeg = (n) => (NEIGHBORS[n] || []).filter(([, t]) => t === 'j');
+  const isBend = (n) => { const e = jDeg(n); if (e.length !== 2) return e.length > 2; const [a, b] = NODES[n], [a1, b1] = NODES[e[0][0]], [a2, b2] = NODES[e[1][0]]; return (a1 === a) !== (a2 === a) || (b1 === b) !== (b2 === b); };
+  for (const n in NODES) { if (!jDeg(n).length || !isBend(n)) continue; const [a, b] = NODES[n]; flat(L.road, a - ROAD_W / 2, a + ROAD_W / 2, b - ROAD_W / 2, b + ROAD_W / 2, 0.32, 'road'); }
   for (const [p, q, t] of EDGES) {
     if (t !== 'j') continue;
-    const [x1, y1] = W2S(...NODES[p], 0.5), [x2, y2] = W2S(...NODES[q], 0.5);
+    const [pa, pb] = NODES[p], [qa, qb] = NODES[q], len = segLenAB(p, q);
+    const cp = isBend(p) ? ROAD_W / 2 + 2 : 0, cq = isBend(q) ? ROAD_W / 2 + 2 : 0;
+    if (len - cp - cq < 3) continue;
+    const ua = (qa - pa) / len, ub = (qb - pb) / len;
+    const [x1, y1] = W2S(pa + ua * cp, pb + ub * cp, 0.5), [x2, y2] = W2S(qa - ua * cq, qb - ub * cq, 0.5);
     el('line', { x1, y1, x2, y2, class: 'road-line' }, L.road);
   }
+  streetLights(L.road, L.glow);
   // lintasan 3: tol layang (tiang pendek di atas pulau, lalu dek), selalu di atas jalan biasa
   for (const sg of segs.filter((s) => s.on && s.t !== 'j')) pillars(L.tollp, sg, TOLLZ - 5, 0, 60);
   // dek tol per ruas: layang di tengah, turun ke permukaan di setiap gerbang tol
@@ -356,21 +401,39 @@ export function createCity(svg, opts = {}) {
   }
   const PADS = makePads();
   const add2 = (fn) => fn();
-  landmarks(L.land, PADS);
+  const ANCH = landmarks(L.land, PADS);
   for (const k in ISL) {
     const i = ISL[k];
     const [x, y] = W2S(i.a0 + i.sa / 2, i.b0 + i.sb / 2, 30);
     el('text', { x, y, class: 'kn-lbl', 'text-anchor': 'middle' }, L.badge).textContent = i.n;
   }
+  const plates = [];
   for (const k in PADS) {
     const p = PADS[k];
     if (!p.i || p.noBadge) continue;
-    const [x, y] = W2S(p.a + 15, p.b - 15, 8);
+    // papan nama menempel di atap bangunannya (ikon + nama dalam satu papan)
+    const an = ANCH[k] || [p.a, p.b, 8];
+    const [x, y0] = W2S(an[0], an[1], an[2]);
+    const y = y0 - 4, w = p.n.length * 4.9 + 24;
     const gb = el('g', { class: 'pin-ic', 'data-k': k }, L.badge);
-    el('circle', { cx: x, cy: y, r: 9.5, class: 'pin-bg' }, gb);
-    el('text', { x, y: y + 4, class: 'pin-e', 'text-anchor': 'middle' }, gb).textContent = p.i;
-    const left = p.side === 'kiri';
-    el('text', { x: x + (left ? -12 : 12), y: y + 3.5, class: 'pin-n', 'text-anchor': left ? 'end' : 'start' }, gb).textContent = p.n;
+    el('line', { x1: x, y1: y0, x2: x, y2: y + 6, class: 'pin-stem' }, gb);
+    const plate = el('rect', { x: x - w / 2, y: y - 7, width: w, height: 13, rx: 6.5, class: 'pin-plate' }, gb);
+    const ic = el('text', { x: x - w / 2 + 8, y: y + 3, class: 'pin-e', 'text-anchor': 'middle' }, gb); ic.textContent = p.i;
+    const nm = el('text', { x: x - w / 2 + 16, y: y + 2.6, class: 'pin-n', 'text-anchor': 'start' }, gb); nm.textContent = p.n;
+    plates.push([plate, ic, nm, x]);
+    // jendela menyala saat malam
+    if (['tall', 'mall', 'civic', 'church', 'mosque', 'factory', 'garage', 'air', 'station'].includes(an[3])) {
+      const [fx, fy] = W2S(an[0], an[1] + 9, Math.max(4, an[2] * 0.45));
+      for (const dx of [-6, -1, 4]) el('rect', { x: f1(fx + dx), y: f1(fy - 2), width: 3, height: 4, class: 'win' }, L.glow);
+    }
+  }
+  // ukur teks sekali supaya papan pas dengan namanya
+  for (const [plate, ic, nm, x] of plates) {
+    let tw = 0; try { tw = nm.getComputedTextLength(); } catch (e) {}
+    if (!tw) continue;
+    const w = tw + 24;
+    plate.setAttribute('x', f1(x - w / 2)); plate.setAttribute('width', f1(w));
+    ic.setAttribute('x', f1(x - w / 2 + 8)); nm.setAttribute('x', f1(x - w / 2 + 16));
   }
   // SPKLU Langit Residence: kanopi, colokan, mercusuar
   const SPK = PADS.spklu, cvB = SPK.b + (SPK.ib || 0) * 22, cvA = SPK.a + (SPK.ia || 0) * 22;

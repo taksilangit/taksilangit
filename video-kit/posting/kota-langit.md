@@ -1,6 +1,6 @@
 # Promosi: Kota Langit (daftar tunggu)
 
-Tujuan: mengisi daftar jemput di `taksilangit.my.id/kota-langit/` dan mengukur minat sebelum kotanya dibangun.
+Tujuan: mengajak orang jadi warga di `taksilangit.my.id/kota-langit/` (cukup username Instagram) dan main untuk masuk Leaderboard GMV. Follower jadi warga tetap; selain itu warga sementara 3 hari, jadi ajakan follow adalah kuncinya.
 
 Gambar siap pakai:
 - Feed 4:5 (1080×1350): `video-kit/contoh/kota-langit-feed.jpg`
@@ -12,6 +12,7 @@ Aturan untuk semua unggahan:
 - Kota Langit adalah **permainan virtual**. Jangan menulis seolah-olah ini layanan taksi sungguhan.
 - Selalu cantumkan "Bukan akun resmi Green SM" (akun ini juga memuat konten driver Green SM sungguhan).
 - **Jangan menulis jumlah pendaftar** sebelum angkanya nyata dan cukup besar (di atas 100).
+- GMV dan Koin Awan adalah nilai virtual permainan. Jangan menyebutnya hadiah uang.
 - Kalau memakai voice over ElevenLabs: tulis "suara: ElevenLabs" dan nyalakan label konten AI.
 - Tautan selalu memakai `utm_source` supaya ringkasan kunjungan di admin menunjukkan asal pengunjung.
 
@@ -20,7 +21,7 @@ Aturan untuk semua unggahan:
 Tambahkan satu baris ini (maksimal 150 karakter untuk seluruh bio):
 
 ```
-☁️ Kota Langit segera dibuka: semua bisa jadi driver taksi terbang ⚡ Daftar jemput ↓
+☁️ Kota Langit sudah buka: jadi warga & kejar Leaderboard GMV taksi terbang ⚡ Daftar ↓
 ```
 
 Tautan di bio:
@@ -43,7 +44,7 @@ Kenalan dengan Kota Langit, kota virtual untuk follower @taksi.langit:
 🌱 Kota 100% bebas polusi, tanpa asap knalpot
 🗳️ Warga ikut memilih pulau dan SPKLU berikutnya
 
-Kotanya masih dibangun. Daftar jemput sekarang supaya kamu ikut rombongan pertama 👉 link di bio
+Kotanya sudah buka! Daftar pakai username Instagram 👉 link di bio. Follower @taksi.langit jadi warga tetap dan bisa masuk Leaderboard GMV 🏆
 
 Mau mulai jadi penumpang atau langsung coba narik? Tulis di komentar 👇
 
@@ -55,7 +56,7 @@ Kota Langit adalah permainan virtual dari Taksi Langit. Bukan layanan transporta
 **Komentar yang disematkan** (tulis sendiri setelah unggah, lalu sematkan):
 
 ```
-Daftar jemput: taksilangit.my.id/kota-langit 🚖 Cukup username Instagram, 10 detik selesai.
+Jadi warga: taksilangit.my.id/kota-langit 🚖 Cukup username Instagram, 10 detik selesai. Follow dulu supaya jadi warga tetap!
 ```
 
 ## Instagram Story (gambar `kota-langit-story.jpg`)
@@ -63,7 +64,7 @@ Daftar jemput: taksilangit.my.id/kota-langit 🚖 Cukup username Instagram, 10 d
 Urutan 3 slide:
 
 1. **Gambar `kota-langit-story.jpg`** + stiker **Tautan** ke
-   `https://taksilangit.my.id/kota-langit/?utm_source=ig_story` dengan teks stiker `Daftar jemput`.
+   `https://taksilangit.my.id/kota-langit/?utm_source=ig_story` dengan teks stiker `Jadi warga`.
    Letakkan stiker di area kosong di bawah tulisan kuning (sekitar 1/5 bawah layar).
 2. **Stiker Polling** di latar polos biru gelap:
    pertanyaan `Di Kota Langit kamu mau…` · pilihan `Diantar 🧳` / `Mengantar 🧑‍✈️`.
@@ -84,7 +85,7 @@ Durasi target 20–25 detik, 9:16. Rekam dengan mode gelap aktif supaya warnanya
 | 3–7 | Gulir pelan ke **Semua bisa jadi Mitra Driver** | `Semua bisa jadi driver` | "Di sini semua orang bisa jadi driver taksi terbang." |
 | 7–14 | Bagian **Coba Narik**: tekan *Ambil order* 2–3 kali sampai baterai merah | `Baterai habis? Ke SPKLU ⚡` | "Ambil order, antar penumpang, jaga baterai." |
 | 14–17 | Tekan *Fast Charging*, baterai penuh lagi | `0 g asap knalpot` | "Isi daya di SPKLU. Kotanya bebas polusi." |
-| 17–22 | Gulir ke formulir **Masuk daftar jemput** | `Daftar jemput · link di bio` | "Kotanya segera dibuka. Daftar jemput lewat link di bio." |
+| 17–22 | Gulir ke **Leaderboard GMV**, lalu formulir **Daftar** | `Masuk leaderboard · link di bio` | "Follow, daftar, dan kejar Leaderboard GMV. Link di bio." |
 
 Catatan:
 - Kalau VO direkam dengan suara sendiri, tidak perlu label AI. Kalau memakai ElevenLabs, ikuti aturan di `VIDEO.md`.
@@ -96,7 +97,7 @@ Caption Reel:
 ```
 Coba narik taksi terbang di kota awan 🚕⚡ Baterai habis? Mampir SPKLU. Asap knalpot? 0 gram.
 
-Kota Langit segera dibuka untuk follower @taksi.langit. Semua bisa jadi driver. Daftar jemput: link di bio ☁️
+Kota Langit sudah buka. Semua bisa jadi driver. Follower @taksi.langit jadi warga tetap dan masuk Leaderboard GMV 🏆 Daftar: link di bio ☁️
 
 Permainan virtual, bukan layanan transportasi sungguhan. Bukan akun resmi Green SM.
 
@@ -106,7 +107,7 @@ Permainan virtual, bukan layanan transportasi sungguhan. Bukan akun resmi Green 
 ## TikTok (video Reel yang sama, unggah manual)
 
 ```
-Kota di atas awan, semua bisa jadi driver taksi terbang ⚡☁️ Kamu mau diantar atau mengantar? 👇 Daftar jemput: taksilangit.my.id/kota-langit
+Kota di atas awan, semua bisa jadi driver taksi terbang ⚡☁️ Kejar Leaderboard GMV 🏆 Daftar: taksilangit.my.id/kota-langit
 
 Game virtual · bukan akun resmi Green SM
 
@@ -120,7 +121,7 @@ TikTok tidak membuat tautan di caption bisa diklik. Tulis alamatnya di caption d
 ```
 Lagi bikin Kota Langit ☁️🚕 kota virtual di atas awan. Semua bisa coba jadi driver taksi terbang listrik, isi daya di SPKLU, kotanya 100% bebas polusi.
 
-Masih dibangun, daftar jemput dulu ya (cukup username IG):
+Sudah buka! Jadi warga pakai username IG, follow @taksi.langit supaya jadi warga tetap:
 https://taksilangit.my.id/kota-langit/?utm_source=whatsapp
 ```
 

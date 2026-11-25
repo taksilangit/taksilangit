@@ -1,0 +1,145 @@
+import { jsonRes } from './_utils.js';
+import { cleanText } from '../../validasi.js';
+import { ensureTables, getByToken, publicWarga, rankOf, allow, maybePurge } from './_warga-lib.js';
+import { makePads, STOPS, dist, KM, payFor, minTripMs, CHARGE, SKIP_COST, DEREK_COST } from '../../kota-langit/peta.js';
+
+// Permainan Kota Langit untuk warga (token sesi dari pendaftaran).
+// Server yang menentukan order, bayaran, dan kapan perjalanan boleh selesai, sehingga GMV tidak bisa dipalsukan dari browser.
+// GET ?lb=7|all -> Leaderboard GMV Taksi Langit (hanya warga tetap), di-cache 60 detik.
+const PADS = makePads();
+const ORDER_TTL = 15 * 60000; // order kedaluwarsa setelah 15 menit
+const MIN_ORDER_GAP = 3000; // jeda minimum antar order baru per warga
+const MAX_TRIPS_HOUR = 90; // batas perjalanan per jam per warga
+const LB_SIZE = 20;
+
+function randInt(n) {
+  const a = new Uint32Array(1);
+  crypto.getRandomValues(a);
+  return a[0] % n;
+}
+const pick = (arr) => arr[randInt(arr.length)];
+const orderId = () => { const a = new Uint8Array(12); crypto.getRandomValues(a); return [...a].map((b) => b.toString(16).padStart(2, '0')).join(''); };
+
+async function leaderboard(db, period) {
+  const now = Date.now();
+  if (period === '7') {
+    const r = await db
+      .prepare(
+        `SELECT w.username, w.status, SUM(t.pay) AS gmv, COUNT(*) AS trips, ROUND(AVG(t.rating), 2) AS rating
+         FROM kl_trip t JOIN warga w ON w.id = t.warga_id
+         WHERE t.done_at > ? AND w.tipe = 'tetap'
+         GROUP BY t.warga_id ORDER BY gmv DESC, trips DESC LIMIT ?`
+      )
+      .bind(now - 7 * 86400000, LB_SIZE)
+      .all();
+    return r.results || [];
+  }
+  const r = await db
+    .prepare(
+      `SELECT username, status, gmv, trips, CASE WHEN trips > 0 THEN ROUND(1.0 * rating_sum / trips, 2) ELSE 0 END AS rating
+       FROM warga WHERE tipe = 'tetap' AND gmv > 0 ORDER BY gmv DESC, trips DESC LIMIT ?`
+    )
+    .bind(LB_SIZE)
+    .all();
+  return r.results || [];
+}
+
+export async function onRequestGet(context) {
+  try {
+    const url = new URL(context.request.url);
+    const period = url.searchParams.get('lb') === '7' ? '7' : 'all';
+    const cache = typeof caches !== 'undefined' ? caches.default : null;
+    const key = new Request(url.origin + '/api/main?lb=' + period);
+    if (cache) {
+      const hit = await cache.match(key);
+      if (hit) return hit;
+    }
+    const db = context.env.DB;
+    await ensureTables(db);
+    const rows = await leaderboard(db, period);
+    const res = new Response(JSON.stringify({ ok: true, period, at: new Date().toISOString(), rows: rows.map((r) => ({ username: r.username, asli: r.status === 'asli', gmv: Number(r.gmv), trips: Number(r.trips), rating: Number(r.rating) })) }), {
+      headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=60' }
+    });
+    if (cache && context.waitUntil) context.waitUntil(cache.put(key, res.clone()));
+    return res;
+  } catch (e) {
+    return jsonRes({ ok: false, error: 'Gagal memuat leaderboard.' }, 500);
+  }
+}
+
+export async function onRequestPost(context) {
+  try {
+    const db = context.env.DB;
+    await ensureTables(db);
+    let data;
+    try { data = await context.request.json(); } catch (e) { return jsonRes({ ok: false, error: 'Format data tidak valid.' }, 400); }
+    const act = cleanText(data && data.act, 10);
+    if (!(await allow(context, 'main', 240, 10))) return jsonRes({ ok: false, error: 'Terlalu banyak permintaan. Istirahat sebentar.' }, 429);
+    const w = await getByToken(db, data.token);
+    if (!w) return jsonRes({ ok: false, code: 'sesi', error: 'Sesi warga tidak ditemukan atau sudah kedaluwarsa. Daftar lagi untuk bermain.' }, 401);
+    const now = Date.now();
+    const out = async (extra, ww) => {
+      const cur = ww || (await db.prepare('SELECT * FROM warga WHERE id = ?').bind(w.id).first());
+      return jsonRes({ ok: true, warga: publicWarga(cur, false), rank: await rankOf(db, cur), ...extra });
+    };
+
+    if (act === 'sesi') {
+      if (context.waitUntil) context.waitUntil(maybePurge(db));
+      return out({}, w);
+    }
+
+    if (act === 'order') {
+      const last = await db.prepare('SELECT created_at FROM kl_order WHERE warga_id = ? ORDER BY created_at DESC LIMIT 1').bind(w.id).first();
+      if (last && now - Number(last.created_at) < MIN_ORDER_GAP) return jsonRes({ ok: false, error: 'Tunggu sebentar sebelum mengambil order baru.' }, 429);
+      const from = PADS[w.pos] || PADS.akademi;
+      const pickup = pick(STOPS.filter((k) => k !== from.k));
+      const dest = pick(STOPS.filter((k) => k !== pickup));
+      const d1 = dist(from, PADS[pickup]), d2 = dist(PADS[pickup], PADS[dest]);
+      const o = { id: orderId(), pickup, dest, pay: payFor(d2), km: Math.round((d1 + d2) / KM), minMs: minTripMs(d1, d2) };
+      await db.batch([
+        db.prepare("UPDATE kl_order SET status = 'batal' WHERE warga_id = ? AND status = 'buka'").bind(w.id),
+        db.prepare('INSERT INTO kl_order (id, warga_id, pickup, dest, pay, km, created_at, min_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(o.id, w.id, pickup, dest, o.pay, o.km, now, o.minMs)
+      ]);
+      return jsonRes({ ok: true, order: { ...o, from: from.k } });
+    }
+
+    if (act === 'batal') {
+      await db.prepare("UPDATE kl_order SET status = 'batal' WHERE id = ? AND warga_id = ? AND status = 'buka'").bind(String(data.orderId || ''), w.id).run();
+      return jsonRes({ ok: true });
+    }
+
+    if (act === 'selesai') {
+      const o = await db.prepare('SELECT * FROM kl_order WHERE id = ? AND warga_id = ?').bind(String(data.orderId || ''), w.id).first();
+      if (!o || o.status !== 'buka') return jsonRes({ ok: false, error: 'Order tidak ditemukan atau sudah selesai.' }, 409);
+      const age = now - Number(o.created_at);
+      if (age > ORDER_TTL) return jsonRes({ ok: false, error: 'Order sudah kedaluwarsa.' }, 410);
+      if (age < Number(o.min_ms)) return jsonRes({ ok: false, code: 'cepat', retryMs: Number(o.min_ms) - age, error: 'Perjalanan belum selesai.' }, 425);
+      const hour = await db.prepare('SELECT COUNT(*) AS n FROM kl_trip WHERE warga_id = ? AND done_at > ?').bind(w.id, now - 3600000).first();
+      if (Number(hour.n) >= MAX_TRIPS_HOUR) return jsonRes({ ok: false, error: 'Batas perjalanan per jam tercapai. Istirahat dulu, Kapten.' }, 429);
+      const rating = randInt(10) < 8 ? 5 : 4;
+      const res = await db.batch([
+        db.prepare("UPDATE kl_order SET status = 'selesai' WHERE id = ? AND status = 'buka'").bind(o.id),
+        db.prepare('INSERT INTO kl_trip (warga_id, pay, rating, done_at) VALUES (?, ?, ?, ?)').bind(w.id, o.pay, rating, now),
+        db.prepare('UPDATE warga SET gmv = gmv + ?, trips = trips + 1, rating_sum = rating_sum + ?, pos = ? WHERE id = ?').bind(o.pay, rating, o.dest, w.id)
+      ]);
+      // kiriman ganda bersamaan: hanya satu yang boleh mengubah status order
+      if (!res[0] || !res[0].meta || res[0].meta.changes !== 1) return jsonRes({ ok: false, error: 'Order sudah selesai.' }, 409);
+      return out({ rating, pay: o.pay });
+    }
+
+    if (act === 'isi' || act === 'derek') {
+      const bal = Number(w.gmv) - Number(w.spent);
+      let cost;
+      if (act === 'derek') cost = Math.min(DEREK_COST, Math.max(0, bal));
+      else if (data.skip) cost = SKIP_COST;
+      else { const c = CHARGE[String(data.type || '')]; if (!c) return jsonRes({ ok: false, error: 'Jenis pengisian tidak dikenal.' }, 400); cost = c.cost; }
+      if (cost > bal) return jsonRes({ ok: false, error: 'Koin Awan tidak cukup.' }, 400);
+      await db.prepare("UPDATE warga SET spent = spent + ?, pos = 'spklu' WHERE id = ?").bind(cost, w.id).run();
+      return out({ cost });
+    }
+
+    return jsonRes({ ok: false, error: 'Aksi tidak dikenali.' }, 400);
+  } catch (e) {
+    return jsonRes({ ok: false, error: 'Gagal memproses. Coba lagi sebentar lagi.' }, 500);
+  }
+}

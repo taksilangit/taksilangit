@@ -5,7 +5,7 @@ import { ensureDukung, addDukung, publicDukung, fromTrakteer, safeEq, cleanNama,
 // GET              : publik, awan nama aktif + riwayat ringkas (koin), di-cache 60 detik.
 // GET  ?admin=1    : admin (X-Admin-Pin), riwayat lengkap termasuk nominal & pesan.
 // POST + X-Webhook-Token : webhook Trakteer (token disimpan di env TRAKTEER_TOKEN).
-// POST + X-Admin-Pin     : admin: tambah (manual/QRIS), sembunyi, tampil, hapus.
+// POST + X-Admin-Pin     : admin: tambah (manual), sembunyi, tampil, hapus.
 const CACHE_KEY = (origin) => new Request(origin + '/api/dukung?pub=1');
 const cacheOf = () => (typeof caches !== 'undefined' ? caches.default : null);
 async function purge(url) {
@@ -71,7 +71,7 @@ export async function onRequestPost(context) {
       const rp = Math.round(Number(body.rp || 0));
       if (!(rp >= 1000 && rp <= 100000000)) return jsonRes({ ok: false, error: 'Nominal minimal Rp1.000.' }, 400);
       if (!nama && !body.anon) return jsonRes({ ok: false, error: 'Isi nama, atau centang anonim.' }, 400);
-      const r = await addDukung(db, { src: body.src === 'trakteer' ? 'trakteer' : 'qris', nama, anon: !!body.anon, rp, pesan: body.pesan });
+      const r = await addDukung(db, { src: body.src === 'trakteer' ? 'trakteer' : 'manual', nama, anon: !!body.anon, rp, pesan: body.pesan });
       await purge(request.url);
       return jsonRes({ ok: true, id: r.id });
     }

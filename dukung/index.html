@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dukung Taksi Langit</title>
-<meta name="description" content="Dukung Taksi Langit dan Kota Langit lewat Trakteer atau QRIS. Namamu tampil di awan Kota Langit sebagai ucapan terima kasih. Nominal bebas, sukarela.">
+<meta name="description" content="Dukung Taksi Langit dan Kota Langit lewat Trakteer (bisa bayar QRIS, GoPay, OVO, DANA, ShopeePay). Namamu tampil di awan Kota Langit sebagai ucapan terima kasih. Nominal bebas, sukarela.">
 <link rel="canonical" href="https://taksilangit.my.id/dukung/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Taksi Langit">
 <meta property="og:locale" content="id_ID">
 <meta property="og:url" content="https://taksilangit.my.id/dukung/">
 <meta property="og:title" content="Dukung Taksi Langit">
-<meta property="og:description" content="Dukungan sukarela lewat Trakteer atau QRIS untuk Taksi Langit dan Kota Langit. Namamu melayang di awan Kota Langit.">
+<meta property="og:description" content="Dukungan sukarela lewat Trakteer untuk Taksi Langit dan Kota Langit. Namamu melayang di awan Kota Langit.">
 <meta property="og:image" content="https://taksilangit.my.id/og-banner.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b1f29">
@@ -72,12 +72,6 @@ h2{font-size:1.15rem;margin-bottom:10px}
 .who{flex:1;min-width:0}.who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.who small{color:var(--muted)}
 .tag{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-left:6px;white-space:nowrap}
 .empty{color:var(--muted);text-align:center;padding:18px 8px}
-.qris{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:18px;align-items:start}
-@media (max-width:680px){.qris{grid-template-columns:1fr}}
-.qris figure{margin:0;background:#fff;border-radius:16px;padding:8px;border:1px solid var(--line)}
-.qris img{display:block;width:100%;height:auto;border-radius:10px}
-.cek{background:var(--subtle);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.92rem;margin-bottom:10px}
-.cek b{display:block}
 ol{padding-left:20px;margin:8px 0}li{margin:3px 0}
 .small{font-size:.85rem;color:var(--muted)}
 .note{background:var(--gold-soft);border:1px solid var(--gold-border);border-radius:14px;padding:12px 14px;font-size:.92rem}
@@ -100,8 +94,9 @@ footer a{color:inherit}
   <div class="stats" id="stats" hidden></div>
   <div class="btns">
     <a class="btn trk" href="https://trakteer.id/taksilangit" target="_blank" rel="noopener">☕ Traktir di Trakteer</a>
-    <a class="btn" href="#qris">📱 Lewat QRIS</a>
+    <button type="button" class="btn" id="bagikan" hidden>📤 Bagikan</button>
   </div>
+  <p class="small" style="margin:12px 0 0">Di Trakteer kamu bisa bayar pakai QRIS, GoPay, OVO, DANA, ShopeePay, atau virtual account. Namamu otomatis masuk awan Kota Langit.</p>
 </section>
 
 <div class="grid2">
@@ -111,11 +106,11 @@ footer a{color:inherit}
   <ul class="rules">
     <li><span>✍️</span><span>Yang tampil <b>hanya namamu</b>, tanpa nominal.</span></li>
     <li><span>🔄</span><span>5 awan melayang sekaligus. Kalau pendukungnya lebih dari 5, nama tampil <b>bergantian</b>.</span></li>
-    <li><span>⏳</span><span>Lama tayang sesuai dukungan: <b>1 hari per 🪙 5</b>, paling lama 30 hari. Mendukung lagi dengan nama yang sama akan memperpanjang tayangnya.</span></li>
+    <li><span>⏳</span><span>Lama tayang sesuai dukungan: <b>🪙 5 = 1 hari Kota Langit</b> (±24 menit nyata, karena 1 hari di game berlangsung 24 menit). Mendukung lagi dengan nama yang sama akan memperpanjang tayangnya.</span></li>
     <li><span>🙈</span><span>Pilih anonim di Trakteer kalau tidak ingin namamu tampil. Nama yang tidak pantas tidak ditampilkan.</span></li>
   </ul>
-  <table class="tbl"><thead><tr><th>Dukungan</th><th>Tayang di awan</th></tr></thead>
-  <tbody><tr><td><span class="chip koin">🪙 5</span></td><td>1 hari</td></tr><tr><td><span class="chip koin">🪙 25</span></td><td>5 hari</td></tr><tr><td><span class="chip koin">🪙 50</span></td><td>10 hari</td></tr><tr><td><span class="chip koin">🪙 150+</span></td><td>30 hari</td></tr></tbody></table>
+  <table class="tbl"><thead><tr><th>Dukungan</th><th>Hari Kota Langit</th><th>Waktu nyata</th></tr></thead>
+  <tbody><tr><td><span class="chip koin">🪙 5</span></td><td>1 hari</td><td>±24 menit</td></tr><tr><td><span class="chip koin">🪙 25</span></td><td>5 hari</td><td>±2 jam</td></tr><tr><td><span class="chip koin">🪙 50</span></td><td>10 hari</td><td>±4 jam</td></tr><tr><td><span class="chip koin">🪙 150</span></td><td>30 hari</td><td>±12 jam</td></tr></tbody></table>
   <p class="small">🪙 1 = Rp1.000. Ini hanya satuan tampilan dukungan, bukan Koin Awan di dalam permainan.</p>
 </section>
 
@@ -134,24 +129,8 @@ footer a{color:inherit}
   </ul>
 </section>
 
-<section class="card" id="qris" aria-labelledby="qrisT">
-  <h2 id="qrisT">📱 Atau langsung lewat QRIS</h2>
-  <div class="qris">
-    <figure><img src="/dukung/qris-taksi-langit-v2.png" width="1080" height="1350" loading="lazy" alt="QRIS Taksi Langit atas nama GreenSM Driver - Mega Udi, NMID ID1024363477588"></figure>
-    <div>
-      <div class="cek"><b>Pastikan nama penerima sebelum membayar</b><span>GreenSM Driver - Mega Udi</span><br><span>NMID <code>ID1024363477588</code></span></div>
-      <div class="btns"><a class="btn gold" href="/dukung/qris-taksi-langit-v2.png" download="QRIS-Taksi-Langit.png">⬇️ Simpan QRIS</a><button type="button" class="btn" id="bagikan" hidden>📤 Bagikan</button></div>
-      <ol>
-        <li><b>Dari HP lain atau layar komputer:</b> buka aplikasi pembayaran, pilih <b>Scan/Bayar</b>, arahkan ke QR.</li>
-        <li><b>Dari HP yang sama:</b> tekan <b>Simpan QRIS</b>, buka aplikasi pembayaran, pilih <b>Scan</b>, lalu <b>ambil dari galeri</b>.</li>
-        <li>Masukkan nominal sesukamu, cek nama penerima, lalu bayar.</li>
-      </ol>
-      <p class="small">QRIS tidak mengirimkan nama pengirim. Ingin namamu di awan? Kirim DM ke <a href="https://www.instagram.com/taksi.langit/" target="_blank" rel="noopener">@taksi.langit</a> berisi nama dan waktu transfer. Bisa dari GoPay, OVO, DANA, ShopeePay, LinkAja, dan aplikasi bank. <a href="/dukung/qris-gopay-asli.png" download="QRIS-GoPay-Taksi-Langit.png">Unduh QRIS asli</a>.</p>
-    </div>
-  </div>
-</section>
 
-<p class="note">Dukungan diterima langsung oleh pemilik Taksi Langit, <b>bukan oleh perusahaan Green SM</b>. Taksi Langit bukan akun resmi Green SM.<br>Dukungan bukan pembelian: tidak memberi Koin Awan, GMV, pangkat, atau keuntungan apa pun dalam permainan. Namamu hanya tampil di awan sebagai ucapan terima kasih, kalau kamu mau.</p>
+<p class="note">Dukungan lewat Trakteer diterima oleh pemilik Taksi Langit, <b>bukan oleh perusahaan Green SM</b>. Taksi Langit bukan akun resmi Green SM.<br>Dukungan bukan pembelian: tidak memberi Koin Awan, GMV, pangkat, atau keuntungan apa pun dalam permainan. Namamu hanya tampil di awan sebagai ucapan terima kasih, kalau kamu mau.</p>
 
 <section class="card" aria-labelledby="freeT">
   <h2 id="freeT">💛 Dukungan gratis juga berarti banyak</h2>

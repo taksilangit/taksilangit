@@ -2,8 +2,8 @@
 // Jabodetabek di atas awan: pulau wilayah, jalan biasa, jembatan layang, tiga tol layang (Tol Dalam Kota, JORR, JORR 2),
 // Langit Residence (rumah semua driver), Bengkel Langit, landmark, ikon tempat, cuaca, dan taksi listrik toska (#2DCCD3).
 import {
-  O, P, W2S, VIEW, ISL, NODES, EDGES, ROAD_W, TOLLS, SPEED, makePads, shortestPath, summarize, edgeType, NEIGHBORS
-} from '/kota-langit/peta.js?v=87';
+  O, P, W2S, VIEW, ISL, NODES, EDGES, ROAD_W, TOLLS, SIGNS, SPEED, makePads, shortestPath, summarize, edgeType, NEIGHBORS
+} from '/kota-langit/peta.js?v=88';
 
 const NS = 'http://www.w3.org/2000/svg';
 const TOLLZ = 13; // ketinggian dek tol layang
@@ -44,85 +44,122 @@ export function box(g, o, a, b, sa, sb, z0, z1, cls) {
 const flat = (g, a0, a1, b0, b1, z, cls) => el('polygon', { class: cls, points: pts([W2S(a0, b0, z), W2S(a1, b0, z), W2S(a1, b1, z), W2S(a0, b1, z)]) }, g);
 const wbox = (g, a, b, sa, sb, z0, z1, cls) => box(g, O, a, b, sa, sb, z0, z1, cls);
 
-// ---------- landmark (koordinat dunia), digambar urut dari belakang ke depan ----------
-function landmarks(g) {
+// ---------- landmark: gedung untuk setiap tempat (otomatis menurut ikon) + bangunan khusus ----------
+const hsh = (s) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
+const CAT = [
+  ['tall', '🏢🏙️🏬'], ['mall', '🛍️🛒🧺🧵📱🍴🍜🎬'], ['station', '🚉🚇🚆🚈🚄🚌'], ['civic', '🏥🎓🏫🏛️🖼️🎭'],
+  ['mosque', '🕌'], ['church', '⛪'], ['green', '🌳🦒⛺🌾🍊'], ['water', '💧🚣🛶⛵🐟🐠⛲'], ['beach', '🏖️'], ['stadium', '🏟️⚽🚴🏎️'],
+  ['factory', '🏭'], ['houses', '🏘️🏠'], ['air', '✈️🛫🛬'], ['wheel', '🎡'], ['tent', '🎪'], ['pagoda', '🏯'], ['mount', '⛰️'], ['lot', '🅿️🚖'], ['port', '⚓']
+];
+const catOf = (ico) => { for (const [c, s] of CAT) if (ico && s.includes(ico)) return c; return 'civic'; };
+function landmarks(g, PADS) {
   const L = [];
   const add = (d, fn) => L.push([d, fn]);
-  const tree = (a, b, r = 7) => add(a + b, () => {
+  const treeAt = (a, b, r = 6) => add(a + b, () => {
     const [x, y] = W2S(a, b);
     el('rect', { x: x - 1.5, y: y - 7, width: 3, height: 7, class: 'trunk' }, g);
-    el('circle', { cx: x, cy: y - 12, r, class: 'leaf' }, g);
+    el('circle', { cx: x, cy: y - 11, r, class: 'leaf' }, g);
   });
-  const house = (a, b, s = 16, cls = 'w', roof = 'r') => add(a + b + s, () => { wbox(g, a, b, s, s, 0, 12, cls); wbox(g, a - 1, b - 1, s + 2, s + 2, 12, 15, roof); });
-  const tower = (a, b, sa, sb, h, cls = 'b', top = null) => add(a + b + sa + sb, () => { wbox(g, a, b, sa, sb, 0, h, cls); if (top) wbox(g, a + 2, b + 2, sa - 4, sb - 4, h, h + 4, top); });
-
-  // Jakarta Pusat: Medan Merdeka + Monas
-  add(500, () => flat(g, 247, 353, 247, 353, 0.2, 'park'));
-  add(600, () => {
-    wbox(g, 288, 288, 24, 24, 0, 5, 'w'); wbox(g, 296, 296, 8, 8, 5, 62, 'w'); wbox(g, 294, 294, 12, 12, 30, 34, 'w');
-    const [x, y] = W2S(300, 300, 68);
+  // persegi bangunan di sisi dalam jalan lingkar, menghadap jalan
+  const lot = (p, wid, dep) => {
+    const off = ROAD_W / 2 + 3;
+    if (p.ib) { const b0 = p.ib > 0 ? p.b + off : p.b - off - dep; return [p.a - wid / 2, b0, wid, dep]; }
+    const a0 = p.ia > 0 ? p.a + off : p.a - off - dep; return [a0, p.b - wid / 2, dep, wid];
+  };
+  const SPECIAL = new Set(['monas', 'residence', 'spklu', 'antre', 'soetta']);
+  for (const k in PADS) {
+    const p = PADS[k];
+    if (SPECIAL.has(k)) continue;
+    const h = hsh(k), c = k === 'bengkel' ? 'garage' : catOf(p.i);
+    const pal = ['b', 'w', 'g'][h % 3];
+    const D = (a0, b0, sa, sb) => a0 + b0 + sa + sb;
+    if (c === 'tall') {
+      const [a0, b0, sa, sb] = lot(p, 16, 16), hh = 34 + (h % 40);
+      add(D(a0, b0, sa, sb), () => { wbox(g, a0, b0, sa, sb, 0, hh, pal === 'g' ? 'b' : pal); wbox(g, a0 + 2, b0 + 2, sa - 4, sb - 4, hh, hh + 4, 'g'); });
+    } else if (c === 'mall') {
+      const [a0, b0, sa, sb] = lot(p, 24, 18), hh = 12 + (h % 8);
+      add(D(a0, b0, sa, sb), () => { wbox(g, a0, b0, sa, sb, 0, hh, 'w'); wbox(g, a0 - 1, b0 - 1, sa + 2, sb + 2, hh, hh + 3, h % 2 ? 'r' : 'b'); });
+    } else if (c === 'station') {
+      const [a0, b0, sa, sb] = lot(p, 26, 12);
+      add(D(a0, b0, sa, sb), () => { wbox(g, a0, b0, sa, sb, 0, 8, 'w'); wbox(g, a0 - 1, b0 - 1, sa + 2, sb + 2, 8, 11, 'g'); });
+    } else if (c === 'civic' || c === 'church') {
+      const [a0, b0, sa, sb] = lot(p, 18, 16), hh = 14 + (h % 10);
+      add(D(a0, b0, sa, sb), () => { wbox(g, a0, b0, sa, sb, 0, hh, 'w'); wbox(g, a0 - 1, b0 - 1, sa + 2, sb + 2, hh, hh + 3, c === 'church' ? 'b' : 'r'); if (c === 'church') wbox(g, a0 + sa / 2 - 2, b0 + sb / 2 - 2, 4, 4, hh + 3, hh + 22, 'w'); });
+    } else if (c === 'mosque') {
+      const [a0, b0, sa, sb] = lot(p, 18, 18);
+      add(D(a0, b0, sa, sb), () => { wbox(g, a0, b0, sa, sb, 0, 12, 'w'); const [x, y] = W2S(a0 + sa / 2, b0 + sb / 2, 12); el('ellipse', { cx: x, cy: y - 4, rx: 9, ry: 7, class: 'dome' }, g); wbox(g, a0 + sa - 3, b0, 3, 3, 0, 34, 'w'); });
+    } else if (c === 'green') {
+      const [a0, b0, sa, sb] = lot(p, 22, 20);
+      add(D(a0, b0, 0, 0) - 1, () => el('polygon', { class: 'park', points: pts([W2S(a0, b0, 0.2), W2S(a0 + sa, b0, 0.2), W2S(a0 + sa, b0 + sb, 0.2), W2S(a0, b0 + sb, 0.2)]) }, g));
+      treeAt(a0 + 5, b0 + 5, 6); treeAt(a0 + sa - 5, b0 + 6, 7); treeAt(a0 + sa / 2, b0 + sb - 5, 6);
+    } else if (c === 'water' || c === 'beach') {
+      const [a0, b0, sa, sb] = lot(p, 24, 20);
+      add(D(a0, b0, 0, 0), () => {
+        el('polygon', { class: c === 'beach' ? 'sand' : 'water', points: pts([W2S(a0, b0, 0.2), W2S(a0 + sa, b0, 0.2), W2S(a0 + sa, b0 + sb, 0.2), W2S(a0, b0 + sb, 0.2)]) }, g);
+        if (c === 'beach') { const [x, y] = W2S(a0 + sa / 2, b0 + sb / 2); el('path', { d: `M${f1(x - 8)} ${f1(y - 10)} q8 -8 16 0z`, class: 'umb' }, g); el('line', { x1: x, y1: y - 10, x2: x, y2: y, class: 'spoke' }, g); }
+        if (p.i === '⛲') { const [x, y] = W2S(a0 + sa / 2, b0 + sb / 2); el('rect', { x: x - 1.5, y: y - 12, width: 3, height: 12, class: 'pole' }, g); }
+      });
+    } else if (c === 'stadium') {
+      const [a0, b0, sa, sb] = lot(p, 26, 22);
+      add(D(a0, b0, sa, sb), () => { const [x, y] = W2S(a0 + sa / 2, b0 + sb / 2); el('ellipse', { cx: x, cy: y, rx: 20, ry: 11, class: 'stadium' }, g); el('ellipse', { cx: x, cy: y - 2, rx: 13, ry: 6.5, class: 'field' }, g); });
+    } else if (c === 'factory' || c === 'garage') {
+      const [a0, b0, sa, sb] = lot(p, 24, 18);
+      add(D(a0, b0, sa, sb), () => {
+        wbox(g, a0, b0, sa, sb, 0, 13, c === 'garage' ? 'bkl' : 'w'); wbox(g, a0 - 1, b0 - 1, sa + 2, sb + 2, 13, 15, c === 'garage' ? 'r' : 'b');
+        if (c === 'factory') wbox(g, a0 + 3, b0 + 3, 4, 4, 15, 34, 'w');
+        else { const fa = p.ib ? [a0 + 6, p.ib > 0 ? b0 : b0 + sb] : [p.ia > 0 ? a0 : a0 + sa, b0 + 6]; const q = p.ib ? (z) => W2S(fa[0] + 12, fa[1], z) : (z) => W2S(fa[0], fa[1] + 12, z); el('polygon', { class: 'door', points: pts([W2S(fa[0], fa[1], 1), q(1), q(10), W2S(fa[0], fa[1], 10)]) }, g); }
+      });
+    } else if (c === 'houses') {
+      const [a0, b0, sa, sb] = lot(p, 26, 18);
+      const s1 = 10;
+      [[0, 0], [14, 4]].forEach(([da, db]) => { const aa = a0 + (p.ib ? da : db), bb = b0 + (p.ib ? db : da); add(aa + bb + 2 * s1, () => { wbox(g, aa, bb, s1, s1, 0, 8, 'w'); wbox(g, aa - 1, bb - 1, s1 + 2, s1 + 2, 8, 11, h % 2 ? 'r' : 'g'); }); });
+    } else if (c === 'air') {
+      const [a0, b0, sa, sb] = lot(p, 28, 16);
+      add(D(a0, b0, sa, sb), () => { wbox(g, a0, b0, sa, sb, 0, 11, 'w'); wbox(g, a0 - 2, b0 - 2, sa + 4, sb + 4, 11, 14, 'g'); });
+    } else if (c === 'wheel') {
+      const [a0, b0, sa, sb] = lot(p, 20, 20);
+      add(D(a0, b0, sa, sb), () => { const [bx2, by2] = W2S(a0 + sa / 2, b0 + sb / 2); const [x, y] = W2S(a0 + sa / 2, b0 + sb / 2, 26); el('line', { x1: bx2, y1: by2, x2: x, y2: y, class: 'spoke' }, g); el('circle', { cx: x, cy: y, r: 17, class: 'wheel' }, g); for (let i = 0; i < 6; i++) { const t = (i / 6) * Math.PI * 2; el('line', { x1: x, y1: y, x2: x + Math.cos(t) * 17, y2: y + Math.sin(t) * 17, class: 'spoke' }, g); } });
+    } else if (c === 'tent') {
+      const [a0, b0, sa, sb] = lot(p, 22, 20);
+      add(D(a0, b0, sa, sb), () => { wbox(g, a0, b0, sa, sb, 0, 8, 'w'); const [x, y] = W2S(a0 + sa / 2, b0 + sb / 2, 8); el('path', { d: `M${f1(x - 16)} ${f1(y + 4)} L${f1(x)} ${f1(y - 16)} L${f1(x + 16)} ${f1(y + 4)}z`, class: 'tentc' }, g); });
+    } else if (c === 'pagoda') {
+      const [a0, b0, sa, sb] = lot(p, 18, 18);
+      add(D(a0, b0, sa, sb), () => { for (let i = 0; i < 3; i++) { wbox(g, a0 + i * 2, b0 + i * 2, sa - i * 4, sb - i * 4, i * 9, i * 9 + 6, 'w'); wbox(g, a0 + i * 2 - 1, b0 + i * 2 - 1, sa - i * 4 + 2, sb - i * 4 + 2, i * 9 + 6, i * 9 + 9, 'r'); } });
+    } else if (c === 'mount') {
+      const [a0, b0, sa, sb] = lot(p, 30, 22);
+      add(D(a0, b0, sa, sb), () => { const [x1, y1] = W2S(a0, b0 + sb), [x2, y2] = W2S(a0 + sa, b0), [x3, y3] = W2S(a0 + sa, b0 + sb); const [px, py] = W2S(a0 + sa / 2, b0 + sb / 2, 44); el('polygon', { points: pts([[x1, y1], [px, py], [x2, y2], [x3, y3]]), class: 'mount' }, g); el('polygon', { points: pts([[px, py], [px - 8, py + 11], [px + 7, py + 12]]), class: 'snow' }, g); });
+    } else if (c === 'lot') {
+      const [a0, b0, sa, sb] = lot(p, 26, 18);
+      add(D(a0, b0, 0, 0), () => { el('polygon', { class: 'lot', points: pts([W2S(a0, b0, 0.2), W2S(a0 + sa, b0, 0.2), W2S(a0 + sa, b0 + sb, 0.2), W2S(a0, b0 + sb, 0.2)]) }, g); });
+      if (k === 'pool') { const [a0b, b0b, sab, sbb] = lot(p, 12, 10); add(D(a0b, b0b, sab, sbb) + 1, () => wbox(g, a0b + 7, b0b + 4, sab, sbb, 0, 10, 'g')); }
+    } else if (c === 'port') {
+      const [a0, b0, sa, sb] = lot(p, 24, 18);
+      add(D(a0, b0, sa, sb), () => { wbox(g, a0, b0, 10, 8, 0, 8, 'r'); wbox(g, a0 + 12, b0 + 6, 10, 8, 0, 8, 'b'); wbox(g, a0 + sa - 4, b0 + 2, 3, 3, 0, 36, 'w'); });
+    }
+  }
+  // Jakarta Pusat: Medan Merdeka + Monas di tengah
+  const jp = ISL.JP, ca = jp.a0 + jp.sa / 2, cb = jp.b0 + jp.sb / 2;
+  add(ca + cb - 200, () => el('polygon', { class: 'park', points: pts([W2S(ca - 52, cb - 52, 0.2), W2S(ca + 52, cb - 52, 0.2), W2S(ca + 52, cb + 52, 0.2), W2S(ca - 52, cb + 52, 0.2)]) }, g));
+  add(ca + cb + 24, () => {
+    wbox(g, ca - 12, cb - 12, 24, 24, 0, 5, 'w'); wbox(g, ca - 4, cb - 4, 8, 8, 5, 62, 'w'); wbox(g, ca - 6, cb - 6, 12, 12, 30, 34, 'w');
+    const [x, y] = W2S(ca, cb, 68);
     el('path', { d: `M${f1(x)} ${f1(y - 8)} q5 6 0 10 q-5 -4 0 -10z`, class: 'flame' }, g);
   });
-  [[255, 255], [345, 255], [255, 345], [345, 345], [270, 330], [330, 270]].forEach(([a, b]) => tree(a, b, 6));
-  tower(196, 196, 32, 30, 22, 'w', 'r'); // Pool Kemayoran
-  add(380 + 260, () => { wbox(g, 375, 252, 30, 34, 0, 16, 'w'); const [x, y] = W2S(390, 269, 16); el('ellipse', { cx: x, cy: y - 5, rx: 13, ry: 9, class: 'dome' }, g); wbox(g, 402, 250, 4, 4, 0, 46, 'w'); });
-  add(395 + 300, () => { const [x, y] = W2S(392, 302); el('ellipse', { cx: x, cy: y, rx: 14, ry: 8, class: 'water' }, g); el('rect', { x: x - 1.5, y: y - 14, width: 3, height: 14, class: 'pole' }, g); });
-  tower(194, 300, 30, 40, 14, 'g'); // Stasiun Gambir
-  tower(240, 196, 22, 30, 32, 'b'); tower(372, 196, 32, 32, 40, 'b', 'g');
-  add(395 + 395, () => { const [wx, wy] = W2S(395, 395); el('rect', { x: wx - 1.5, y: wy - 56, width: 3, height: 56, class: 'pole' }, g); const bl = el('g', { class: 'blades', style: `transform-origin:${f1(wx)}px ${f1(wy - 56)}px` }, g); el('path', { class: 'blade', d: `M${f1(wx)} ${f1(wy - 56)} l2 -24 l3 0 z M${f1(wx)} ${f1(wy - 56)} l20 13 l-2 3 z M${f1(wx)} ${f1(wy - 56)} l-22 11 l-1 -3 z` }, bl); });
-  [[290, 385], [320, 395], [345, 388], [200, 400], [400, 200]].forEach(([a, b]) => tree(a, b));
-
-  // Langit Residence: tiga menara apartemen mewah, gedung parkir bertingkat, SPKLU berkanopi surya
-  add(455 + 156 + 50, () => { wbox(g, 455, 156, 24, 24, 0, 92, 'lux'); wbox(g, 457, 158, 20, 20, 92, 97, 'g'); });
-  add(485 + 156 + 42, () => { wbox(g, 485, 158, 20, 20, 0, 76, 'lux'); wbox(g, 487, 160, 16, 16, 76, 80, 'g'); });
-  add(512 + 158 + 44, () => { wbox(g, 512, 158, 22, 22, 0, 84, 'lux'); wbox(g, 514, 160, 18, 18, 84, 89, 'g'); });
-  add(455 + 194 + 60, () => { for (let lv = 0; lv < 4; lv++) { wbox(g, 455, 194, 28, 28, lv * 8, lv * 8 + 6, 'pk'); wbox(g, 457, 196, 24, 24, lv * 8 + 6, lv * 8 + 8, 'pk2'); } });
-  add(500 + 210 + 40, () => { wbox(g, 490, 212, 5, 5, 0, 30, 'g'); wbox(g, 510, 212, 5, 5, 0, 30, 'g'); wbox(g, 486, 198, 34, 26, 30, 34, 'sol'); });
-  tree(540, 200, 6); tree(452, 240, 5);
-
-  // Jakarta Utara
-  add(20 + 220 + 30, () => { wbox(g, 18, 222, 34, 30, 0, 18, 'w'); wbox(g, 16, 220, 38, 34, 18, 22, 'r'); });
-  add(110 + 240, () => { const [x, y] = W2S(110, 240, 34); el('circle', { cx: x, cy: y, r: 22, class: 'wheel' }, g); for (let i = 0; i < 6; i++) { const t = (i / 6) * Math.PI * 2; el('line', { x1: x, y1: y, x2: x + Math.cos(t) * 22, y2: y + Math.sin(t) * 22, class: 'spoke' }, g); } const [bx2, by2] = W2S(110, 240); el('line', { x1: bx2, y1: by2, x2: x, y2: y, class: 'spoke' }, g); });
-  add(60 + 320, () => flat(g, 14, 58, 290, 326, 0.2, 'sand'));
-  [[100, 290, 'b'], [114, 290, 'r'], [100, 302, 'g'], [114, 302, 'b']].forEach(([a, b, c]) => add(a + b + 20, () => wbox(g, a, b, 12, 10, 0, 10, c)));
-
-  // Bekasi + Bengkel Langit (kawasan industri)
-  tower(345, 20, 26, 26, 46, 'b', 'g'); tower(304, 20, 18, 18, 30, 'w');
-  tower(304, 100, 18, 26, 12, 'g'); // Stasiun Bekasi
-  add(342 + 100 + 56, () => {
-    wbox(g, 342, 100, 32, 24, 0, 18, 'bkl'); wbox(g, 340, 98, 36, 28, 18, 21, 'r');
-    const [x1, y1] = W2S(350, 124, 2), [x2, y2] = W2S(366, 124, 2), [x3, y3] = W2S(366, 124, 13), [x4, y4] = W2S(350, 124, 13);
-    el('polygon', { points: pts([[x1, y1], [x2, y2], [x3, y3], [x4, y4]]), class: 'door' }, g);
-  });
-  house(398, 104, 14); house(380, 22, 14);
-  tree(410, 46); tree(310, 120);
-
-  // Jakarta Selatan
-  tower(476, 296, 16, 16, 70, 'b', 'w'); tower(496, 296, 14, 14, 54, 'w'); tower(512, 298, 14, 14, 62, 'b');
-  add(585 + 303, () => { const [x, y] = W2S(585, 303); el('ellipse', { cx: x, cy: y, rx: 24, ry: 13, class: 'stadium' }, g); el('ellipse', { cx: x, cy: y - 2, rx: 16, ry: 8, class: 'field' }, g); });
-  tower(478, 350, 30, 22, 16, 'w', 'r'); // Blok M
-  [[572, 410], [586, 412], [594, 398], [582, 372], [596, 376]].forEach(([a, b]) => tree(a, b, 8));
-
-  // Tangerang + Bandara Soekarno-Hatta
-  tower(286, 478, 26, 20, 34, 'b', 'g'); tower(210, 480, 22, 26, 20, 'w');
-  add(300 + 540, () => { wbox(g, 286, 532, 36, 54, 0, 14, 'w'); wbox(g, 284, 530, 40, 58, 14, 18, 'g'); });
-  add(318 + 596, () => { wbox(g, 314, 590, 6, 6, 0, 40, 'w'); wbox(g, 311, 587, 12, 12, 40, 48, 'b'); });
-  add(230 + 590, () => { const [x, y] = W2S(232, 588, 2); el('text', { x, y, class: 'plane', 'text-anchor': 'middle' }, g).textContent = '✈️'; });
-  add(215 + 540, () => flat(g, 204, 238, 532, 548, 0.2, 'lot'));
-
-  // Depok · Bogor
-  tower(497, 566, 26, 12, 26, 'w', 'r'); add(507 + 574, () => wbox(g, 505, 569, 6, 6, 26, 46, 'w'));
-  house(498, 488); house(516, 492, 12, 'b', 'g');
-  [[560, 575], [575, 585], [600, 578], [560, 590], [600, 592]].forEach(([a, b]) => tree(a, b, 8));
-  add(600 + 482, () => { const [x1, y1] = W2S(565, 482), [x2, y2] = W2S(606, 482), [x3, y3] = W2S(606, 502); const [px, py] = W2S(592, 488, 48); el('polygon', { points: pts([[x1, y1], [px, py], [x3, y3], [x2, y2]]), class: 'mount' }, g); el('polygon', { points: pts([[px, py], [px - 9, py + 12], [px + 8, py + 13]]), class: 'snow' }, g); });
-  tree(600, 540, 6);
-
+  [[-40, -40], [40, -40], [-40, 40], [40, 40], [-25, 30], [30, -25]].forEach(([da, db]) => treeAt(ca + da, cb + db, 6));
+  // Bandara: menara kontrol + pesawat
+  const ap = ISL.AP, aa = ap.a0 + ap.sa / 2, ab = ap.b0 + ap.sb / 2;
+  add(aa + ab + 12, () => { wbox(g, aa - 3, ab - 3, 6, 6, 0, 44, 'w'); wbox(g, aa - 6, ab - 6, 12, 12, 44, 52, 'b'); });
+  add(aa + ab + 40, () => { const [x, y] = W2S(aa, ab + 40, 2); el('text', { x, y, class: 'plane', 'text-anchor': 'middle' }, g).textContent = '✈️'; });
+  // Langit Residence: tiga menara mewah + gedung parkir bertingkat
+  const lr = ISL.LR.ring;
+  [[lr.a0 + 12, 14, 92], [lr.a0 + 30, 12, 76], [lr.a0 + 46, 13, 84]].forEach(([a, s, hh]) => add(a + lr.b0 + 10 + 2 * s, () => { wbox(g, a, lr.b0 + 10, s, s, 0, hh, 'lux'); wbox(g, a + 2, lr.b0 + 12, s - 4, s - 4, hh, hh + 5, 'g'); }));
+  add(lr.a0 + 12 + lr.b0 + 32 + 44, () => { for (let lv = 0; lv < 4; lv++) { wbox(g, lr.a0 + 12, lr.b0 + 32, 22, 20, lv * 8, lv * 8 + 6, 'pk'); wbox(g, lr.a0 + 14, lr.b0 + 34, 18, 16, lv * 8 + 6, lv * 8 + 8, 'pk2'); } });
   L.sort((p, q) => p[0] - q[0]).forEach(([, fn]) => fn());
 }
 
 // ---------- jalan, jembatan, tol ----------
 function insideIsland(a, b) {
-  for (const k in ISL) { const i = ISL[k]; if (a >= i.a0 && a <= i.a0 + i.s && b >= i.b0 && b <= i.b0 + i.s) return true; }
+  for (const k in ISL) { const i = ISL[k]; if (a >= i.a0 && a <= i.a0 + i.sa && b >= i.b0 && b <= i.b0 + i.sb) return true; }
   return false;
 }
 // Ruas dibagi jadi bagian di atas pulau dan di atas awan.
@@ -190,7 +227,7 @@ export function createCity(svg, opts = {}) {
   for (const k of ['sky', 'world', 'road', 'tollp', 'toll', 'land', 'route', 'ground', 'shadow', 'car', 'tint', 'weather', 'glow', 'badge', 'balloon', 'fx']) L[k] = el('g', {}, camG);
   // langit
   const stars = el('g', { class: 'stars' }, L.sky);
-  for (let i = 0; i < 80; i++) el('circle', { cx: (Math.random() * 1.3 - 0.15) * W, cy: Math.random() * 270 - 40, r: 0.6 + Math.random() * 1.1, fill: '#fff', opacity: 0.35 + Math.random() * 0.6 }, stars);
+  for (let i = 0; i < 160; i++) el('circle', { cx: (Math.random() * 1.3 - 0.15) * W, cy: Math.random() * H * 0.45 - 40, r: 0.6 + Math.random() * 1.1, fill: '#fff', opacity: 0.35 + Math.random() * 0.6 }, stars);
   const sun = el('g', {}, L.sky);
   const sunGlow = el('circle', { r: 36, opacity: 0.2 }, sun), sunDisk = el('circle', { r: 20 }, sun);
   const moon = el('g', {}, L.sky);
@@ -198,20 +235,21 @@ export function createCity(svg, opts = {}) {
   el('circle', { cx: 4, cy: 3, r: 3, fill: '#c9d9de', opacity: 0.6 }, moon);
   el('circle', { cx: -6, cy: -5, r: 2, fill: '#c9d9de', opacity: 0.5 }, moon);
   const clouds = el('g', { class: 'clouds' }, L.sky);
-  [[130, 700, 90, 20], [1050, 690, 80, 18], [700, 110, 90, 18], [300, 640, 70, 16], [1110, 420, 60, 14], [80, 340, 60, 14], [420, 60, 70, 14]].forEach(([x, y, rx, ry]) => el('ellipse', { cx: x, cy: y, rx, ry, class: 'kn-cloud' }, clouds));
-  const tint = el('rect', { x: -900, y: -900, width: 3000, height: 2600, class: 'tint' }, L.tint);
+  [[.1, .95, 90, 20], [.9, .93, 80, 18], [.6, .12, 90, 18], [.25, .85, 70, 16], [.95, .55, 60, 14], [.05, .45, 60, 14], [.35, .08, 70, 14], [.75, .78, 80, 16], [.15, .2, 70, 15]].forEach(([x, y, rx, ry]) => el('ellipse', { cx: x * W, cy: y * H, rx, ry, class: 'kn-cloud' }, clouds));
+  const tint = el('rect', { x: -2500, y: -2500, width: W + 5000, height: H + 5000, class: 'tint' }, L.tint);
   // cuaca: lapisan mendung + hujan
-  const overcast = el('rect', { x: -900, y: -900, width: 3000, height: 2600, class: 'overcast' }, L.weather);
+  const overcast = el('rect', { x: -2500, y: -2500, width: W + 5000, height: H + 5000, class: 'overcast' }, L.weather);
   const rain = el('g', { class: 'rain' }, L.weather);
-  for (let i = 0; i < 260; i++) { const x = Math.random() * (W + 200) - 100, y = Math.random() * (H + 200) - 150; el('line', { x1: x, y1: y, x2: x - 5, y2: y + 14, class: i % 2 ? 'r2' : 'r1' }, rain); }
+  for (let i = 0; i < 520; i++) { const x = Math.random() * (W + 200) - 100, y = Math.random() * (H + 200) - 150; el('line', { x1: x, y1: y, x2: x - 5, y2: y + 14, class: i % 2 ? 'r2' : 'r1' }, rain); }
   let PH = null, WX = null;
   function setPhase(ph) {
     PH = ph;
     stars.setAttribute('opacity', WX && WX.k !== 'cerah' ? (ph.stars || 0) * 0.25 : ph.stars || 0);
     sun.style.display = ph.sun && (!WX || WX.k === 'cerah' || WX.k === 'berawan') ? '' : 'none';
-    if (ph.sun) { sun.setAttribute('transform', `translate(${ph.sun[0]} ${ph.sun[1]})`); sunDisk.setAttribute('r', ph.sunR); sunGlow.setAttribute('r', ph.sunR * 1.8); sunDisk.setAttribute('fill', ph.sunC); sunGlow.setAttribute('fill', ph.sunC); }
+    const sx = W / 1180, sy = H / 740;
+    if (ph.sun) { sun.setAttribute('transform', `translate(${ph.sun[0] * sx} ${ph.sun[1] * sy})`); sunDisk.setAttribute('r', ph.sunR); sunGlow.setAttribute('r', ph.sunR * 1.8); sunDisk.setAttribute('fill', ph.sunC); sunGlow.setAttribute('fill', ph.sunC); }
     moon.style.display = ph.moon && (!WX || WX.k !== 'badai') ? '' : 'none';
-    if (ph.moon) moon.setAttribute('transform', `translate(${ph.moon[0]} ${ph.moon[1]})`);
+    if (ph.moon) moon.setAttribute('transform', `translate(${ph.moon[0] * sx} ${ph.moon[1] * sy})`);
     tint.setAttribute('fill', ph.tint); tint.setAttribute('opacity', ph.op);
     L.glow.style.display = ph.lights || (WX && (WX.k === 'hujan' || WX.k === 'badai')) ? '' : 'none';
   }
@@ -232,8 +270,8 @@ export function createCity(svg, opts = {}) {
   const items = [];
   for (const k in ISL) items.push([ISL[k].depth, () => {
     const i = ISL[k];
-    wbox(L.world, i.a0 + 8, i.b0 + 8, i.s - 16, i.s - 16, -44, -28, 'is');
-    wbox(L.world, i.a0, i.b0, i.s, i.s, -28, 0, i.k === 'LR' ? 'isl' : 'is');
+    wbox(L.world, i.a0 + 8, i.b0 + 8, i.sa - 16, i.sb - 16, -44, -28, 'is');
+    wbox(L.world, i.a0, i.b0, i.sa, i.sb, -28, 0, i.k === 'LR' ? 'isl' : 'is');
   }]);
   for (const sg of segs.filter((s) => !s.on)) {
     const mid = (sg.s0 + sg.s1) / 2, d = sg.alongA ? mid + sg.c : sg.c + mid;
@@ -255,22 +293,22 @@ export function createCity(svg, opts = {}) {
   const gates = new Set();
   for (const [p, q, t] of EDGES) if (t !== 'j') for (const n of [p, q]) if (hasLocal(n)) gates.add(n);
   gates.forEach((n) => { const [x, y] = W2S(...NODES[n], TOLLZ + 2); el('text', { x, y: y - 4, class: 'gate', 'text-anchor': 'middle' }, L.badge).textContent = '🚧'; });
-  // papan nama tol
-  [['td', 'tdbk', 'td2'], ['jr', 'jr1', 'jrbk'], ['j2', 'j21', 'j2bk'], ['jr', 'jrtg', 'jr4'], ['j2', 'j2tg', 'j24']].forEach(([t, p, q]) => {
-    const [a1, b1] = NODES[p], [a2, b2] = NODES[q];
-    const [x, y] = W2S((a1 + a2) / 2, (b1 + b2) / 2, TOLLZ + 12);
+  // papan nama ruas tol (nama asli)
+  for (const [t, name, a, b] of SIGNS) {
+    const [x, y] = W2S(a, b, TOLLZ + 12);
     const gb = el('g', { class: 'tsign tsign-' + t }, L.badge);
-    const w = TOLLS[t].n.length * 6.2 + 14;
+    const w = name.length * 5.6 + 14;
     el('rect', { x: x - w / 2, y: y - 9, width: w, height: 14, rx: 3 }, gb);
-    el('text', { x, y: y + 1.5, 'text-anchor': 'middle' }, gb).textContent = TOLLS[t].n;
-  });
-  landmarks(L.land);
-  for (const k in ISL) {
-    const i = ISL[k];
-    const [x, y] = i.lbl === 'kiri' ? W2S(i.a0, i.b0 + i.s, -30) : i.lbl === 'kanan' ? W2S(i.a0 + i.s, i.b0, -30) : W2S(i.a0 + i.s, i.b0 + i.s, -44);
-    el('text', { x: x + (i.lbl === 'kiri' ? -8 : i.lbl === 'kanan' ? 8 : 0), y: y + (i.lbl ? 4 : 15), class: 'kn-lbl', 'text-anchor': i.lbl === 'kiri' ? 'end' : i.lbl === 'kanan' ? 'start' : 'middle' }, L.badge).textContent = i.n;
+    el('text', { x, y: y + 1.5, 'text-anchor': 'middle' }, gb).textContent = name;
   }
   const PADS = makePads();
+  const add2 = (fn) => fn();
+  landmarks(L.land, PADS);
+  for (const k in ISL) {
+    const i = ISL[k];
+    const [x, y] = W2S(i.a0 + i.sa / 2, i.b0 + i.sb / 2, 30);
+    el('text', { x, y, class: 'kn-lbl', 'text-anchor': 'middle' }, L.badge).textContent = i.n;
+  }
   for (const k in PADS) {
     const p = PADS[k];
     if (!p.i || p.noBadge) continue;
@@ -282,8 +320,15 @@ export function createCity(svg, opts = {}) {
     el('text', { x: x + (left ? -12 : 12), y: y + 3.5, class: 'pin-n', 'text-anchor': left ? 'end' : 'start' }, gb).textContent = p.n;
   }
   // SPKLU Langit Residence: kanopi, colokan, mercusuar
-  const PANEL = W2S(503, 211, 34), POLE = W2S(495, 216, 14);
-  const [bx, by] = W2S(503, 211, 52);
+  const SPK = PADS.spklu, cvB = SPK.b + (SPK.ib || 0) * 22, cvA = SPK.a + (SPK.ia || 0) * 22;
+  add2(() => {
+    const ca0 = SPK.ib ? SPK.a - 15 : Math.min(SPK.a, cvA) + (SPK.ia > 0 ? 11 : -11), cb0 = SPK.ib ? Math.min(SPK.b + SPK.ib * 11, SPK.b + SPK.ib * 33) : SPK.b - 15;
+    const sa = SPK.ib ? 30 : 22, sb = SPK.ib ? 22 : 30;
+    wbox(L.land, ca0 + 2, cb0 + 2, 4, 4, 0, 28, 'g'); wbox(L.land, ca0 + sa - 6, cb0 + 2, 4, 4, 0, 28, 'g');
+    wbox(L.land, ca0, cb0, sa, sb, 28, 31, 'sol');
+  });
+  const PANEL = W2S(cvA, cvB, 31), POLE = W2S(SPK.a + (SPK.ia || 0) * 12 - (SPK.ib ? 8 : 0), SPK.b + (SPK.ib || 0) * 12 - (SPK.ia ? 8 : 0), 12);
+  const [bx, by] = W2S(cvA, cvB, 50);
   const beacon = el('circle', { cx: bx, cy: by, r: 20, class: 'kn-beacon' }, L.badge);
   const boltG = el('g', { class: 'bolt-wrap' }, L.badge);
   el('circle', { cx: bx, cy: by, r: 11, class: 'bolt-bg' }, boltG);
@@ -435,5 +480,5 @@ export function createCity(svg, opts = {}) {
   }
   const routeOf = (fromNode, toNode, tol) => shortestPath(fromNode, toNode, !!tol) || summarize([fromNode]);
 
-  return { W, H, camG, L, PADS, el, box, tween, Car, drive, routeLine, routeOf, planNodes, posAtT, PANEL, POLE, beacon, reduce, SP, setPhase, setWeather, TOLLZ };
+  return { W, H, camG, L, PADS, phaseScale: [W / 1180, H / 740], el, box, tween, Car, drive, routeLine, routeOf, planNodes, posAtT, PANEL, POLE, beacon, reduce, SP, setPhase, setWeather, TOLLZ };
 }

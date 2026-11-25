@@ -2,7 +2,7 @@ import { jsonRes } from './_utils.js';
 import { cleanText } from '../../validasi.js';
 import { ensureTables, getByToken, publicWarga, rankOf, allow, maybePurge } from './_warga-lib.js';
 import { displayName } from './_saring.js';
-import { makePads, STOPS, padRoute, padKey, KM, payFor, minTripMs, CHARGE, SKIP_COST, DEREK_COST, SERVIS_COST } from '../../kota-langit/peta.js';
+import { makePads, STOPS, manhattan, padRoute, padKey, KM, payFor, minTripMs, CHARGE, SKIP_COST, DEREK_COST, SERVIS_COST } from '../../kota-langit/peta.js';
 
 // Permainan Kota Langit untuk warga (token sesi dari pendaftaran).
 // Server yang menentukan order, bayaran, dan kapan perjalanan boleh selesai, sehingga GMV tidak bisa dipalsukan dari browser.
@@ -123,8 +123,10 @@ export async function onRequestPost(context) {
       }
       if (now < due) return jsonRes({ ok: false, code: 'tunggu', retryMs: due - now });
       const from = PADS[padKey(w.pos)]; // posisi dari versi lama dianggap di Langit Residence
-      const pickup = pick(STOPS.filter((k) => k !== from.k));
-      const dest = pick(STOPS.filter((k) => k !== pickup));
+      // penumpang menunggu tidak jauh dari taksi; tujuan bisa lebih jauh (sesekali lintas kota)
+      const near = (k0, n) => STOPS.filter((k) => k !== k0).sort((x, y) => manhattan(k0, x) - manhattan(k0, y)).slice(0, n);
+      const pickup = pick(near(from.k, 24));
+      const dest = pick(randInt(10) < 2 ? STOPS.filter((k) => k !== pickup) : near(pickup, 60));
       const tol = data.tol ? 1 : 0;
       // bayaran dari jarak jalan biasa (adil, tidak tergantung pilihan tol); waktu minimum dan tarif dari rute yang dipilih
       const r1 = padRoute(from.k, pickup, !!tol), r2 = padRoute(pickup, dest, !!tol);

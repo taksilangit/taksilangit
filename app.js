@@ -3456,6 +3456,7 @@ function mountPublic() {
         </div>
         <nav class="kl-nav" aria-label="Kota Langit">
           <a class="kl-menu" href="/kota-langit/tentang/">☁️ Kota Langit</a>
+          <a class="kl-menu" href="/dukung/">☕ Dukung</a>
           <a class="kl-cta" href="/kota-langit/"><span class="kl-cta-car" aria-hidden="true">🚖</span> Jelajahi Kota Langit<span class="kl-cta-new">BARU</span></a>
         </nav>
       </header>

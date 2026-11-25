@@ -1,7 +1,7 @@
 // Kota Langit · service worker (cakupan /kota-langit/). Membuat game bisa dipasang & cepat dibuka ulang.
 // HTML: jaringan dulu (selalu versi terbaru), cadangan dari cache saat offline. Aset berversi (?v=): cache dulu.
 // API (/api/) tidak pernah di-cache.
-const CACHE = 'kota-langit-v97';
+const CACHE = 'kota-langit-v98';
 const PRECACHE = ['/kota-langit/', '/icon.svg', '/kota-langit/pwa/icon-192.png', '/kota-langit/sfx/taksi.mp3?v=86'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {

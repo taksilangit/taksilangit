@@ -227,6 +227,12 @@ section.alt{background:var(--bg2)}
 .pin-n{font:600 8.5px Inter,system-ui,sans-serif;fill:#0b2a36;paint-order:stroke;stroke:#fff;stroke-width:2.6px;stroke-linejoin:round}
 .kn-night .pin-n{fill:#eaf7fb;stroke:#07151d}
 .kn-cloud{fill:var(--card);opacity:.6}.kn-night .kn-cloud{fill:#fff;opacity:.07}
+.kn-dukung{pointer-events:none}.kn-awan{transition:opacity .9s ease}.kn-awan>g{opacity:.88}
+.kn-awan-b{fill:#fff}.kn-awan-t{font:700 15px Inter,system-ui,-apple-system,sans-serif;fill:#0b2a36;letter-spacing:.01em}
+.kn-night .kn-awan>g{opacity:.8}.kn-night .kn-awan-b{fill:#d7e4ea}
+.kn-awan.drift0>g{animation:knDrift 28s ease-in-out infinite alternate}.kn-awan.drift1>g{animation:knDrift 34s ease-in-out infinite alternate-reverse}
+@keyframes knDrift{from{transform:translateX(-36px)}to{transform:translateX(36px)}}
+@media (prefers-reduced-motion:reduce){.kn-awan>g{animation:none!important}}
 .kn-moon-cut{fill:#0b2a3a}
 .kn-lbl{font:600 11px Inter,system-ui,sans-serif;fill:var(--mut)}.kn-night .kn-lbl{fill:#9cc0cc}
 .kn-shadow{fill:#0b2a36}
@@ -549,6 +555,16 @@ h3 .kw{display:inline;margin-left:6px}
   .ibtn.acc.in{width:44px;padding:0;font-size:0;max-width:none}
   .ibtn.acc.in::before{content:attr(data-ini);font:700 1.05rem Sora,sans-serif;line-height:42px}
   .app-top{gap:8px}
+}
+@media (max-width:430px){
+  .app-top{gap:6px}.app-btns{gap:4px}
+  .ibtn{min-width:40px;border-radius:13px}.ibtn.acc{padding:0 10px}.ibtn.acc.in{width:42px}
+}
+@media (max-width:350px){.app-brand{display:none}}
+@media (max-width:360px){
+  .ibtn{min-width:36px;padding:0 5px}.ibtn.acc{padding:0 8px;font-size:.8rem}.ibtn.acc.in{width:38px}.phase.clock{padding:3px 6px}
+}
+@media (max-width:720px){
   .app .kn-hud{top:calc(64px + env(safe-area-inset-top));gap:5px;font-size:.78rem;max-width:calc(100% - 20px);left:10px}
   .app .kn-hud .kn-trips,.app .kn-hud .kn-who{display:none!important}
   .app .kn-batt{padding:3px 8px;gap:5px}.app .kn-bar{width:40px}.app .kn-pill{padding:3px 8px}
@@ -617,6 +633,7 @@ return{step:step,done:fin};})();
     <div class="app-btns">
       <button type="button" class="ibtn" id="lbBtn" title="Leaderboard GMV" aria-label="Leaderboard GMV">🏆</button>
       <button type="button" class="ibtn" id="knSnd" aria-pressed="true" aria-label="Suara">🔊</button>
+      <a class="ibtn kn-dukung-btn" href="/dukung/?utm_source=kota-langit-ikon" target="_blank" rel="noopener" title="Dukung Taksi Langit" aria-label="Dukung Taksi Langit">☕</a>
       <a class="ibtn" href="/kota-langit/tentang/" title="Tentang & Syarat Ketentuan" aria-label="Tentang Kota Langit dan Syarat & Ketentuan">ℹ️</a>
       <button type="button" class="ibtn acc" id="accBtn" aria-haspopup="true" aria-expanded="false">Masuk</button>
     </div>
@@ -696,8 +713,8 @@ return{step:step,done:fin};})();
     </div>
   </div>
 </section>
-<script type="module" src="/kota-langit/warga.js?v=97"></script>
-<script type="module" src="/kota-langit/coba-narik.js?v=97"></script>
+<script type="module" src="/kota-langit/warga.js?v=98"></script>
+<script type="module" src="/kota-langit/coba-narik.js?v=98"></script>
 <script src="/hit.js?v=80" defer></script>
 <script>if('serviceWorker' in navigator&&!/promo=1/.test(location.search))addEventListener('load',function(){navigator.serviceWorker.register('/kota-langit/sw.js',{scope:'/kota-langit/'}).catch(function(){});});</script>
 </body>

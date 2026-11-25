@@ -5,11 +5,11 @@
 // Jam Kota Langit (1 detik = 1 menit) mengatur siang-malam; cuaca berganti tiap 3 jam Kota Langit. Sama di semua perangkat.
 // Pengunjung melihat taksi warga lain yang sedang aktif secara realtime (/api/kota), lengkap dengan balon nama.
 // Parameter uji: ?cepat=1 (animasi 4x lebih cepat), ?jam=19&menit=30 (paksa jam Kota Langit), ?cuaca=hujan, ?baterai=5, ?antre=1|0.
-import { W2S, STOPS as STOPS0, KM as KM0, DRAIN as DRAIN0, CHARGE, SKIP_COST as SKIP0, SERVIS_COST, START, padKey, gameClock, GAME_RATE, weatherAt, WEATHER, TOLLS, DEPOTS, DEPOT_DEFAULT, lambungOf, ISL } from '/kota-langit/peta.js?v=97';
-import { openShare } from '/kota-langit/bagikan.js?v=97';
-import { LENCANA, PANGKAT } from '/kota-langit/progres.js?v=97';
-import { KERJA_MAX, STREAK_MAX, ISTIRAHAT, TIPS, TD_RUTE, msToGameMin } from '/kota-langit/aturan.js?v=97';
-import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-langit/kota.js?v=97';
+import { W2S, STOPS as STOPS0, KM as KM0, DRAIN as DRAIN0, CHARGE, SKIP_COST as SKIP0, SERVIS_COST, START, padKey, gameClock, GAME_RATE, weatherAt, WEATHER, TOLLS, DEPOTS, DEPOT_DEFAULT, lambungOf, ISL } from '/kota-langit/peta.js?v=98';
+import { openShare } from '/kota-langit/bagikan.js?v=98';
+import { LENCANA, PANGKAT } from '/kota-langit/progres.js?v=98';
+import { KERJA_MAX, STREAK_MAX, ISTIRAHAT, TIPS, TD_RUTE, msToGameMin } from '/kota-langit/aturan.js?v=98';
+import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-langit/kota.js?v=98';
 
 (function () {
   'use strict';
@@ -1296,6 +1296,25 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
   }
   requestAnimationFrame(loop);
   hud();
+  // ---------- awan pendukung: nama saja, 5 sekaligus, bergantian tiap 30 detik bila lebih dari 5 ----------
+  (function awanDukung() {
+    let list = [], idx = 0;
+    const show = () => {
+      const n = Math.min(5, list.length), pick = [];
+      for (let i = 0; i < n; i++) pick.push(list[(idx + i) % list.length]);
+      idx = list.length ? (idx + n) % list.length : 0;
+      city.setAwanNama(pick);
+    };
+    async function load() {
+      try {
+        const d = await (await fetch('/api/dukung')).json();
+        const nl = (d.awan || []).map((a) => String(a.n || '')).filter(Boolean);
+        if (nl.join('|') !== list.join('|')) { list = nl; idx = 0; show(); }
+      } catch (e) {}
+    }
+    load(); setInterval(load, 5 * 60000);
+    setInterval(() => { if (list.length > 5 && !document.hidden) show(); }, 30000);
+  })();
   KL.step(88, 'Menghubungi Menara Kendali…');
   // Mode rekam video promosi (?promo=1): tombol & panel disembunyikan, kamera bisa diarahkan dari skrip perekam.
   if (qs.has('promo')) {

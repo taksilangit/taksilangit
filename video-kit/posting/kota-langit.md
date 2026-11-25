@@ -21,7 +21,7 @@ Aturan untuk semua unggahan:
 Tambahkan satu baris ini (maksimal 150 karakter untuk seluruh bio):
 
 ```
-☁️ Kota Langit sudah buka: jadi warga & kejar Leaderboard GMV taksi terbang ⚡ Daftar ↓
+☁️ Kota Langit sudah buka: Jabodetabek di atas awan, narik taksi listrik & kejar Leaderboard GMV ⚡ Daftar ↓
 ```
 
 Tautan di bio:
@@ -39,7 +39,8 @@ Kalau ada kota di atas awan, kamu mau diantar atau jadi yang mengantar? ☁️�
 
 Kenalan dengan Kota Langit, kota virtual untuk follower @taksi.langit:
 
-🧑‍✈️ Semua warga bisa coba jadi Mitra Driver taksi terbang, tanpa komitmen
+🧑‍✈️ Semua warga bisa coba jadi Mitra Driver taksi listrik toska, tanpa komitmen
+🗺️ 22 tempat Jabodetabek: Monas, Bandara Soekarno-Hatta, GBK, Ancol, sampai Kebun Raya Bogor, dihubungkan jalan layang di atas awan
 ⚡ Taksi listrik, isi daya di SPKLU Langit (ada yang gratis tenaga surya)
 🌱 Kota 100% bebas polusi, tanpa asap knalpot
 🗳️ Warga ikut memilih pulau dan SPKLU berikutnya
@@ -81,8 +82,8 @@ Durasi target 20–25 detik, 9:16. Rekam dengan mode gelap aktif supaya warnanya
 
 | Detik | Di layar (rekam) | Teks tambahan (editor Reels) | VO / ucapan |
 |---|---|---|---|
-| 0–3 | Bagian atas halaman, taksi terbang bergerak | `Kota di atas awan ☁️` | "Bayangkan ada kota di atas awan." |
-| 3–7 | Gulir pelan ke **Semua bisa jadi Mitra Driver** | `Semua bisa jadi driver` | "Di sini semua orang bisa jadi driver taksi terbang." |
+| 0–3 | Bagian atas halaman, taksi toska berkeliling | `Jabodetabek di atas awan ☁️` | "Bayangkan Jabodetabek di atas awan." |
+| 3–7 | Gulir pelan ke **Semua bisa jadi Mitra Driver** | `Semua bisa jadi driver` | "Di sini semua orang bisa jadi driver taksi listrik, dari Monas sampai Soekarno-Hatta." |
 | 7–14 | Bagian **Coba Narik**: tekan *Ambil order* 2–3 kali sampai baterai merah | `Baterai habis? Ke SPKLU ⚡` | "Ambil order, antar penumpang, jaga baterai." |
 | 14–17 | Tekan *Fast Charging*, baterai penuh lagi | `0 g asap knalpot` | "Isi daya di SPKLU. Kotanya bebas polusi." |
 | 17–22 | Gulir ke **Leaderboard GMV**, lalu formulir **Daftar** | `Masuk leaderboard · link di bio` | "Follow, daftar, dan kejar Leaderboard GMV. Link di bio." |
@@ -95,7 +96,7 @@ Catatan:
 Caption Reel:
 
 ```
-Coba narik taksi terbang di kota awan 🚕⚡ Baterai habis? Mampir SPKLU. Asap knalpot? 0 gram.
+Narik taksi listrik keliling Jabodetabek di atas awan 🚕⚡ Baterai habis? Mampir SPKLU. Asap knalpot? 0 gram.
 
 Kota Langit sudah buka. Semua bisa jadi driver. Kejar Leaderboard GMV 🏆 Follow @taksi.langit supaya GMV-mu permanen Daftar: link di bio ☁️
 
@@ -107,7 +108,7 @@ Permainan virtual, bukan layanan transportasi sungguhan. Bukan akun resmi Green 
 ## TikTok (video Reel yang sama, unggah manual)
 
 ```
-Kota di atas awan, semua bisa jadi driver taksi terbang ⚡☁️ Kejar Leaderboard GMV 🏆 Daftar: taksilangit.my.id/kota-langit
+Jabodetabek di atas awan, semua bisa jadi driver taksi listrik ⚡☁️ Kejar Leaderboard GMV 🏆 Daftar: taksilangit.my.id/kota-langit
 
 Game virtual · bukan akun resmi Green SM
 
@@ -119,7 +120,7 @@ TikTok tidak membuat tautan di caption bisa diklik. Tulis alamatnya di caption d
 ## WhatsApp / grup
 
 ```
-Lagi bikin Kota Langit ☁️🚕 kota virtual di atas awan. Semua bisa coba jadi driver taksi terbang listrik, isi daya di SPKLU, kotanya 100% bebas polusi.
+Lagi bikin Kota Langit ☁️🚕 kota virtual di atas awan. Jabodetabek di atas awan: semua bisa coba jadi driver taksi listrik, antar penumpang dari Monas sampai Puncak, isi daya di SPKLU, kotanya 100% bebas polusi.
 
 Sudah buka! Jadi warga pakai username IG, follow @taksi.langit supaya jadi warga tetap:
 https://taksilangit.my.id/kota-langit/?utm_source=whatsapp

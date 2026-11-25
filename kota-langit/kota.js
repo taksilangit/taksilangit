@@ -3,11 +3,13 @@
 // Langit Residence (rumah semua driver), Bengkel Langit, landmark, ikon tempat, cuaca, dan taksi listrik toska (#2DCCD3).
 import {
   O, P, W2S, VIEW, ISL, NODES, EDGES, ROAD_W, TOLLS, SIGNS, SPEED, makePads, shortestPath, summarize, edgeType, NEIGHBORS
-} from '/kota-langit/peta.js?v=89';
+} from '/kota-langit/peta.js?v=91';
 
 const NS = 'http://www.w3.org/2000/svg';
 const TOLLZ = 13; // ketinggian dek tol layang
-const RAMP = 30; // panjang tanjakan di gerbang tol
+const RAMP = 34; // panjang tanjakan dari gerbang tol ke dek layang
+const GATE_MS = 700; // jeda di gerbang tol (tap kartu, palang terbuka)
+const TOLL_W = 28; // jalan tol lebih lebar dari jalan biasa (ROAD_W)
 
 // ---------- fase waktu (jam Kota Langit) ----------
 export const PHASES = [
@@ -184,7 +186,9 @@ function pillars(g, sg, zTop, zBot, every = 70) {
   const span = sg.s1 - sg.s0, n = Math.max(1, Math.round(span / every));
   for (let i = 0; i < n; i++) {
     const [a, b] = atS(sg, sg.s0 + ((i + 0.5) * span) / n);
-    wbox(g, a - 3, b - 3, 6, 6, zBot, zTop, 'pil');
+    let top = zTop;
+    if (sg.t !== 'j') for (const n2 in NODES) { if (!isGate(n2)) continue; const d = Math.abs(NODES[n2][0] - a) + Math.abs(NODES[n2][1] - b); if (d < RAMP) top = Math.min(top, (TOLLZ * d) / RAMP - 5); }
+    wbox(g, a - 3, b - 3, 6, 6, zBot, Math.max(zBot + 1, top), 'pil');
   }
 }
 function rails(g, sg, a0, a1, b0, b1, z, cls) {
@@ -200,15 +204,54 @@ function drawBridge(g, sg) {
   wbox(g, a0, b0, a1 - a0, b1 - b0, -6, 0, 'brg');
   rails(g, sg, a0, a1, b0, b1, 4, 'rail');
 }
-function drawTollDeck(g, sg) {
-  const [a0, a1, b0, b1] = segRect(sg, ROAD_W / 2);
-  wbox(g, a0, b0, a1 - a0, b1 - b0, TOLLZ - 5, TOLLZ, 'tol');
-  rails(g, sg, a0, a1, b0, b1, TOLLZ + 3, 'trail trail-' + sg.t);
-  const [x1, y1] = W2S(...atS(sg, sg.s0), TOLLZ + 0.3), [x2, y2] = W2S(...atS(sg, sg.s1), TOLLZ + 0.3);
-  el('line', { x1, y1, x2, y2, class: 'road-line' }, g);
-}
-// simpul yang punya ruas jalan biasa = gerbang/simpang tol
+// simpul yang punya ruas jalan biasa = gerbang tol
 const hasLocal = (n) => (NEIGHBORS[n] || []).some(([, t]) => t === 'j');
+const isGate = hasLocal;
+// ketinggian dek tol pada jarak s dari p di ruas p-q (turun ke 0 di gerbang)
+function tollZ(p, q, s) {
+  const len = Math.abs(NODES[p][0] - NODES[q][0]) + Math.abs(NODES[p][1] - NODES[q][1]);
+  const r = Math.min(RAMP, len / 2);
+  let z = TOLLZ;
+  if (isGate(p)) z = Math.min(z, (TOLLZ * s) / r);
+  if (isGate(q)) z = Math.min(z, (TOLLZ * (len - s)) / r);
+  return z;
+}
+function drawTollEdge(g, p, q) {
+  const [pa, pb] = NODES[p], [qa, qb] = NODES[q];
+  const alongA = pb === qb, len = Math.abs(qa - pa) + Math.abs(qb - pb), hw = TOLL_W / 2;
+  const at = (s, off, z) => (alongA ? W2S(pa + Math.sign(qa - pa) * s, pb + off, z) : W2S(pa + off, pb + Math.sign(qb - pb) * s, z));
+  const r = Math.min(RAMP, len / 2);
+  const cuts = [...new Set([0, isGate(p) ? r : 0, isGate(q) ? len - r : len, len])].sort((x, y) => x - y);
+  for (let i = 1; i < cuts.length; i++) {
+    const s0 = cuts[i - 1], s1 = cuts[i];
+    if (s1 - s0 < 0.5) continue;
+    const z0 = tollZ(p, q, s0), z1 = tollZ(p, q, s1);
+    // sisi samping yang terlihat (ke arah +a / +b), lalu permukaan jalan
+    el('polygon', { class: 'tol-l', points: pts([at(s0, hw, z0 - 5), at(s1, hw, z1 - 5), at(s1, hw, z1), at(s0, hw, z0)]) }, g);
+    el('polygon', { class: 'tol-top', points: pts([at(s0, -hw, z0), at(s1, -hw, z1), at(s1, hw, z1), at(s0, hw, z0)]) }, g);
+    for (const off of [-hw + 1, hw - 1]) { const [x1, y1] = at(s0, off, z0 + 2.5), [x2, y2] = at(s1, off, z1 + 2.5); el('line', { x1, y1, x2, y2, class: 'trail' }, g); }
+    for (const off of [-hw / 2, hw / 2]) { const [x1, y1] = at(s0, off, z0 + 0.3), [x2, y2] = at(s1, off, z1 + 0.3); el('line', { x1, y1, x2, y2, class: 'road-line' }, g); }
+    const [m1x, m1y] = at(s0, 0, z0 + 0.3), [m2x, m2y] = at(s1, 0, z1 + 0.3);
+    el('line', { x1: m1x, y1: m1y, x2: m2x, y2: m2y, class: 'tol-median' }, g);
+  }
+}
+// gerbang tol: kanopi melintang, gardu di tiap lajur, palang merah-putih
+function drawPlaza(g, n) {
+  const [na, nb] = NODES[n];
+  const tn = (NEIGHBORS[n] || []).find(([, t]) => t !== 'j');
+  if (!tn) return;
+  const alongA = NODES[tn[0]][1] === nb, hw = TOLL_W / 2 + 4;
+  // kotak dalam koordinat (sepanjang tol u, melintang v)
+  const B = (u0, su, v0, sv, z0, z1, cls) => (alongA ? box(g, O, na + u0, nb + v0, su, sv, z0, z1, cls) : box(g, O, na + v0, nb + u0, sv, su, z0, z1, cls));
+  for (const v of [-hw, hw - 2]) B(-1, 2, v, 2, 0, 12, 'canopy-post');
+  for (const v of [-8, -1, 6]) B(-3, 6, v, 3, 0, 7, 'booth');
+  B(-5, 10, -hw - 1, 2 * hw + 2, 12, 14.5, 'canopy');
+  for (const v of [-11, -4, 3, 10]) {
+    const [x1, y1] = alongA ? W2S(na + 4, nb + v, 3) : W2S(na + v, nb + 4, 3);
+    const [x2, y2] = alongA ? W2S(na + 4, nb + v + 4, 3) : W2S(na + v + 4, nb + 4, 3);
+    el('line', { x1, y1, x2, y2, class: 'barrier' }, g);
+  }
+}
 
 // ---------- kota ----------
 export function createCity(svg, opts = {}) {
@@ -296,11 +339,13 @@ export function createCity(svg, opts = {}) {
   }
   // lintasan 3: tol layang (tiang pendek di atas pulau, lalu dek), selalu di atas jalan biasa
   for (const sg of segs.filter((s) => s.on && s.t !== 'j')) pillars(L.tollp, sg, TOLLZ - 5, 0, 60);
-  for (const sg of segs.filter((s) => s.t !== 'j')) drawTollDeck(L.toll, sg);
+  // dek tol per ruas: layang di tengah, turun ke permukaan di setiap gerbang tol
+  for (const [p, q, t] of EDGES) if (t !== 'j') drawTollEdge(L.toll, p, q);
   // gerbang tol (simpang dengan jalan biasa)
+  // gerbang tol (sistem tertutup): gardu & kanopi di setiap pintu masuk/keluar
   const gates = new Set();
-  for (const [p, q, t] of EDGES) if (t !== 'j') for (const n of [p, q]) if (hasLocal(n)) gates.add(n);
-  gates.forEach((n) => { const [x, y] = W2S(...NODES[n], TOLLZ + 2); el('text', { x, y: y - 4, class: 'gate', 'text-anchor': 'middle' }, L.badge).textContent = '🚧'; });
+  for (const [p, q, t] of EDGES) if (t !== 'j') for (const n of [p, q]) if (isGate(n)) gates.add(n);
+  [...gates].sort((m, n) => NODES[m][0] + NODES[m][1] - NODES[n][0] - NODES[n][1]).forEach((n) => drawPlaza(L.toll, n));
   // papan nama ruas tol (nama asli)
   for (const [t, name, a, b] of SIGNS) {
     const [x, y] = W2S(a, b, TOLLZ + 12);
@@ -418,13 +463,15 @@ export function createCity(svg, opts = {}) {
   function planNodes(nodes, startAB) {
     const ptsW = nodes.map((n) => NODES[n].slice());
     if (startAB) ptsW[0] = startAB.slice();
-    const types = [], lens = [], cumT = [0], cumL = [0];
+    const types = [], lens = [], cumT = [0], cumL = [0], dwell = [];
     for (let i = 1; i < nodes.length; i++) {
       const t = edgeType(nodes[i - 1], nodes[i]);
       const l = Math.abs(ptsW[i][0] - ptsW[i - 1][0]) + Math.abs(ptsW[i][1] - ptsW[i - 1][1]);
-      types.push(t); lens.push(l); cumL.push(cumL[i - 1] + l); cumT.push(cumT[i - 1] + l * SPEED[t]);
+      // gerbang tol tertutup: berhenti sebentar saat masuk atau keluar tol
+      const dw = i > 1 && (types[i - 2] === 'j') !== (t === 'j') && isGate(nodes[i - 1]) ? GATE_MS : 0;
+      types.push(t); lens.push(l); dwell.push(dw); cumL.push(cumL[i - 1] + l); cumT.push(cumT[i - 1] + dw + l * SPEED[t]);
     }
-    return { nodes, ptsW, types, lens, cumT, cumL, len: cumL[cumL.length - 1], ms: cumT[cumT.length - 1] };
+    return { nodes, ptsW, types, lens, dwell, cumT, cumL, len: cumL[cumL.length - 1], ms: cumT[cumT.length - 1] };
   }
   function plan(car, to, tol) {
     const sp = shortestPath(car.node, to.node, !!tol) || { nodes: [car.node] };
@@ -436,16 +483,12 @@ export function createCity(svg, opts = {}) {
     while (i < pl.cumT.length - 1 && pl.cumT[i] < tms) i++;
     if (pl.cumT.length < 2) return { p: pl.ptsW[0], dir: null, i: 1, z: 0, s: 0 };
     const a = pl.ptsW[i - 1], b = pl.ptsW[i], segT = pl.cumT[i] - pl.cumT[i - 1] || 1;
-    const u = Math.min(1, Math.max(0, (tms - pl.cumT[i - 1]) / segT));
+    const dw = (pl.dwell && pl.dwell[i - 1]) || 0;
+    const u = Math.min(1, Math.max(0, (tms - pl.cumT[i - 1] - dw) / Math.max(1, segT - dw)));
     const ty = pl.types[i - 1];
     let z = 0;
     if (ty !== 'j') {
-      const s = u * pl.lens[i - 1], rest = pl.lens[i - 1] - s;
-      const prevLocal = i === 1 ? true : pl.types[i - 2] === 'j';
-      const nextLocal = i === pl.types.length ? true : pl.types[i] === 'j';
-      z = TOLLZ;
-      if (prevLocal) z = Math.min(z, (TOLLZ * s) / RAMP);
-      if (nextLocal) z = Math.min(z, (TOLLZ * rest) / RAMP);
+      z = tollZ(pl.nodes[i - 1], pl.nodes[i], u * pl.lens[i - 1]);
     }
     return { p: [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u], dir: dirOf(a, b), i, z, s: pl.cumL[i - 1] + u * pl.lens[i - 1] };
   }
@@ -470,15 +513,13 @@ export function createCity(svg, opts = {}) {
   function routeLine(car, to, dest, tol) {
     const pl = plan(car, to, tol);
     const path = el('polyline', { class: 'kn-route' + (dest ? ' dest' : '') }, L.route);
-    const zOf = (k) => (k > 0 && pl.types[k - 1] !== 'j') || (k < pl.types.length && pl.types[k] !== 'j' && k > 0) ? TOLLZ + 1 : 1;
     const ptsS = (t0, t1) => {
       const a = posAtT(pl, t0 * pl.ms), b = posAtT(pl, t1 * pl.ms);
       const out = [W2S(a.p[0], a.p[1], a.z + 1)];
-      for (let i = a.i; i < b.i; i++) out.push(W2S(pl.ptsW[i][0], pl.ptsW[i][1], (pl.types[i - 1] !== 'j' && pl.types[i] !== 'j') ? TOLLZ + 1 : 1));
+      for (let i = a.i; i < b.i; i++) out.push(W2S(pl.ptsW[i][0], pl.ptsW[i][1], posAtT(pl, pl.cumT[i]).z + 1));
       out.push(W2S(b.p[0], b.p[1], b.z + 1));
       return pts(out);
     };
-    void zOf;
     return {
       len: pl.len, plan: pl,
       grow: () => tween(500, (t) => path.setAttribute('points', ptsS(0, Math.max(0.01, t))), easeOut),

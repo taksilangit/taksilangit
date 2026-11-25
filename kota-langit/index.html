@@ -181,6 +181,23 @@ details p{margin:10px 0 0;color:var(--mut)}
 .final{text-align:center;background:linear-gradient(180deg,var(--bg2),var(--sky1));}
 .final h2{font-size:clamp(1.6rem,4vw,2.4rem);margin-bottom:10px}
 .final .btns{justify-content:center;margin-top:18px}
+
+.wl{max-width:520px;margin:22px auto 0;text-align:left}
+.wl label.f{display:block;font-weight:600;font-size:.92rem;margin:14px 0 6px}
+.wl label.f small{font-weight:500;color:var(--mut)}
+.wl input[type=text]{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit}
+.wl input[type=text]:focus{outline:3px solid var(--acc-b);outline-offset:1px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg label{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);cursor:pointer;font-size:.93rem}
+.seg input{accent-color:var(--acc)}
+.seg label:has(input:checked){border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+@media (max-width:420px){.seg{grid-template-columns:1fr}}
+.wl .btn{width:100%;justify-content:center;margin-top:16px}
+.wl .err{color:#c2272d;font-size:.88rem;margin-top:10px;min-height:1.2em}
+.wl .fine{font-size:.8rem;color:var(--mut);margin-top:10px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.ok-box{display:none;text-align:center}.ok-box.show{display:block}
+.ok-box b{font-family:Sora,sans-serif;font-size:1.3rem;display:block;margin:6px 0}
 footer{padding:24px 0 40px;font-size:.85rem;color:var(--mut);border-top:1px solid var(--line)}
 footer .wrap{display:flex;flex-direction:column;gap:6px}
 footer a{color:inherit}
@@ -206,7 +223,7 @@ footer a{color:inherit}
         <p class="lead">Kota Langit adalah kota virtual isometrik untuk para follower Taksi Langit. Jelajahi pulau-pulau awan dengan taksi terbang listrik, coba menjadi Mitra Driver kapan saja, dan isi daya di SPKLU Langit. Langitnya 100% bebas polusi.</p>
         <div class="btns">
           <a class="btn btn-gold" href="https://instagram.com/taksi.langit" target="_blank" rel="noopener">Follow @taksi.langit untuk dijemput</a>
-          <a class="btn btn-ghost" href="#coba">Coba narik sekarang</a>
+          <a class="btn btn-ghost" href="#daftar">Daftar tunggu</a>
         </div>
         <div class="facts"><span><b>Semua</b> warga bisa jadi driver</span><span><b>100%</b> taksi listrik</span><span><b>0 g</b> asap knalpot</span></div>
       </div>
@@ -408,15 +425,32 @@ footer a{color:inherit}
       <details><summary>Apakah semua follower bisa jadi Mitra Driver?</summary><p>Bisa. Semua warga boleh mencoba lewat mode percobaan di Akademi Pilot, lalu mengurus SIM Langit kalau ingin menjadi driver resmi.</p></details>
       <details><summary>Kalau sudah jadi driver, apa masih bisa jadi penumpang?</summary><p>Bisa. Ubah status ke Off Duty dan kamu kembali menjelajah kota sebagai penumpang.</p></details>
       <details><summary>Apa yang terjadi kalau baterai habis?</summary><p>Taksi ditarik Derek Awan ke SPKLU terdekat, dan ada biaya dalam Koin Awan. Isi daya sebelum di bawah 20% supaya aman.</p></details>
-      <details><summary>Kapan kota dibuka?</summary><p>Kota sedang dibangun. Follow @taksi.langit supaya namamu masuk daftar jemput pertama dan dapat kabar saat dibuka.</p></details>
+      <details><summary>Kapan kota dibuka?</summary><p>Kota sedang dibangun. Isi <a href="#daftar">daftar jemput</a> dan follow @taksi.langit supaya kamu dikabari saat dibuka.</p></details>
     </div>
   </section>
 
-  <section class="final">
+  <section class="final" id="daftar">
     <div class="wrap">
       <h2>Mau diantar, atau jadi yang mengantar?</h2>
-      <p class="sec-p" style="margin:0 auto">Follow sekarang supaya kamu ikut rombongan jemputan pertama ke Kota Langit.</p>
-      <div class="btns"><a class="btn btn-gold" href="https://instagram.com/taksi.langit" target="_blank" rel="noopener">Follow @taksi.langit</a><a class="btn btn-ghost" href="#coba">Coba narik dulu</a></div>
+      <p class="sec-p" style="margin:0 auto">Masuk daftar jemput pertama. Kami kabari saat Kota Langit dibuka.</p>
+      <div class="card wl">
+        <form id="wlForm" novalidate>
+          <label class="f" for="wlIg">Username Instagram</label>
+          <input type="text" id="wlIg" name="instagram" placeholder="@username" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="60">
+          <span class="f" style="display:block;font-weight:600;font-size:.92rem;margin:14px 0 6px" id="wlPathL">Mau mulai sebagai</span>
+          <div class="seg" role="radiogroup" aria-labelledby="wlPathL">
+            <label><input type="radio" name="path" value="Penumpang dulu" checked> 🧳 Penumpang dulu</label>
+            <label><input type="radio" name="path" value="Langsung coba jadi driver"> 🧑‍✈️ Langsung coba driver</label>
+          </div>
+          <label class="f" for="wlC">WhatsApp atau email <small>(opsional)</small></label>
+          <input type="text" id="wlC" name="contact" placeholder="0812xxxxxxxx atau nama@email.com" autocomplete="off" maxlength="100">
+          <div class="hp" aria-hidden="true"><label>Jangan diisi <input type="text" name="hp" tabindex="-1" autocomplete="off"></label></div>
+          <button class="btn btn-gold" type="submit" id="wlBtn">Masuk daftar jemput</button>
+          <div class="err" id="wlErr" role="alert"></div>
+          <p class="fine">Data hanya dipakai untuk mengabari pembukaan Kota Langit. Jangan lupa follow <a href="https://instagram.com/taksi.langit" target="_blank" rel="noopener">@taksi.langit</a>, karena penjemputan mengikuti daftar follower.</p>
+        </form>
+        <div class="ok-box" id="wlOk" role="status" aria-live="polite"><span style="font-size:2rem">🚖☁️</span><b id="wlOkT">Kamu masuk daftar jemput!</b><p style="color:var(--mut);margin:0 0 14px" id="wlOkP"></p><a class="btn btn-gold" style="width:auto" href="https://instagram.com/taksi.langit" target="_blank" rel="noopener">Follow @taksi.langit</a></div>
+      </div>
     </div>
   </section>
 </main>
@@ -478,6 +512,35 @@ footer a{color:inherit}
   });
   render();
 })();
+</script>
+<script type="module">
+import { checkInstagram, WAITLIST_PATHS } from '/validasi.js?v=80';
+const f = document.getElementById('wlForm'), err = document.getElementById('wlErr'), btn = document.getElementById('wlBtn');
+const t0 = Date.now();
+f.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  err.textContent = '';
+  const ig = checkInstagram(f.instagram.value);
+  if (ig.error) { err.textContent = ig.error; f.instagram.focus(); return; }
+  const path = (f.querySelector('input[name=path]:checked') || {}).value;
+  if (!WAITLIST_PATHS.includes(path)) { err.textContent = 'Pilih mau mulai sebagai apa.'; return; }
+  btn.disabled = true; btn.textContent = 'Mengirim…';
+  try {
+    const r = await fetch('/api/daftar', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ source: 'kota-langit-waitlist', instagram: ig.value, path, contact: f.contact.value, hp: f.hp.value, fillMs: Date.now() - t0 }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) throw new Error(d.error || 'Gagal mengirim. Coba lagi sebentar lagi.');
+    f.style.display = 'none';
+    document.getElementById('wlOkT').textContent = d.already ? '@' + ig.value + ' sudah ada di daftar jemput' : 'Kamu masuk daftar jemput!';
+    document.getElementById('wlOkP').textContent = path === 'Penumpang dulu'
+      ? 'Kamu akan dijemput sebagai penumpang. Kapan pun mau, Akademi Pilot terbuka untuk coba jadi driver.'
+      : 'Kursi latihan di Akademi Pilot kami siapkan untukmu.';
+    document.getElementById('wlOk').classList.add('show');
+  } catch (x) {
+    err.textContent = x.message || 'Gagal mengirim. Periksa koneksi lalu coba lagi.';
+    btn.disabled = false; btn.textContent = 'Masuk daftar jemput';
+  }
+});
 </script>
 <script src="/hit.js?v=79" defer></script>
 </body>

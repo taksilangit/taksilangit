@@ -193,11 +193,11 @@ function caption(S) {
   const tag = '#kotalangit #taksilangit #taksilistrik #mobillistrik #jabodetabek #gamesimulasi #gameindonesia #ev';
   const H = {
     perkenalan: ['☁️ Kenalan yuk! Ini Kota Langit: Jabodetabek yang melayang di atas awan, dan kamu driver taksi listriknya.', '', '🚖 Jemput penumpang dari Bandara Soekarno-Hatta sampai Bogor', '🛣️ Lewat Tol Dalam Kota, JORR, sampai JORR 2', '⚡ Isi daya di SPKLU, servis di Bengkel Langit', '🌧️ Siang, malam, hujan, badai: berjalan langsung bersama pemain lain', '🏆 Misi harian, pangkat, dan Leaderboard GMV', '', 'Follow @kota.taksilangit untuk laporan kota setiap hari, dan ajak temanmu narik bareng 👇', '💬 Kawasan mana yang mau kamu datangi pertama?'],
-    laporan: [`☁️ Laporan Kota Langit, hari ke-${g.day}: ${wx.ico} ${wx.n.toLowerCase()}.`, juara ? `🏆 Driver teratas pekan ini: ${juara.nama} (${angka(juara.gmv)} GMV).` : ''],
+    laporan: [`☁️ Laporan Kota Langit, hari ke-${g.day}: ${wx.ico} ${wx.n.toLowerCase()}.`, ...(juara ? [`🏆 Driver teratas pekan ini: ${juara.nama} (${angka(juara.gmv)} GMV).`] : [])],
     timelapse: ['🕐 Satu hari di Kota Langit cuma 24 menit. Dari subuh sampai malam, taksi listrik nggak berhenti narik.', '💬 Kamu biasanya narik jam berapa? Tulis di komentar!'],
     tur: [`🗺️ Tur Kota Langit: ${S.filter((s) => s.l1 && s.lab !== 'MAIN GRATIS').map((s) => s.l1).join(', ')}.`, '💬 Kawasan mana yang paling sering kamu lewati?'],
     cuaca: ['🌧️ Hujan dan badai di Kota Langit = bonus order. Tapi keselamatan tetap nomor satu.', '💬 Kamu tetap narik pas hujan?'],
     awan: [`☕ Terima kasih ${awanNama.join(', ')}! Nama kalian melayang di awan Kota Langit.`, 'Mau namamu juga di awan? Traktir lewat halaman Dukung di taksilangit.my.id/dukung']
   }[tema] || [];
-  return [...H.filter(Boolean), '', '🚖 Main gratis jadi driver taksi listrik di Jabodetabek di atas awan: link di bio.', '', tag].join('\n');
+  return [...H, '', '🚖 Main gratis jadi driver taksi listrik di Jabodetabek di atas awan: link di bio.', '', tag].join('\n');
 }

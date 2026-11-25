@@ -2,7 +2,7 @@ import { jsonRes } from './_utils.js';
 import { cleanText } from '../../validasi.js';
 import { ensureTables, getByToken, publicWarga, rankOf, allow, maybePurge } from './_warga-lib.js';
 import { displayName } from './_saring.js';
-import { makePads, STOPS, manhattan, padRoute, padKey, KM, payFor, minTripMs, CHARGE, SKIP_COST, DEREK_COST, SERVIS_COST, gameClock } from '../../kota-langit/peta.js';
+import { makePads, STOPS, manhattan, padRoute, padKey, KM, payFor, minTripMs, CHARGE, SKIP_COST, DEREK_COST, SERVIS_COST, gameClock, DEPOTS, DEPOT_DEFAULT, LAMBUNG_DIGITS } from '../../kota-langit/peta.js';
 import { KERJA_MAX, STREAK_MAX, ISTIRAHAT, SEHAT_STREAK, SEHAT_HARI, SEHAT_CEPAT, gameMinMs, msToGameMin, SOAL, soalHariIni, LULUS_MIN, TD_RUTE } from '../../kota-langit/aturan.js';
 
 // Permainan Kota Langit untuk warga (token sesi dari pendaftaran).
@@ -140,6 +140,26 @@ export async function onRequestPost(context) {
       const simNo = w.sim_no || 'SL-' + String(100000 + randInt(900000)) + '-' + String(w.id).padStart(4, '0');
       await db.prepare("UPDATE warga SET td_at = ?, td_start = 0, sim_no = ?, sim_at = CASE WHEN sim_at = 0 THEN ? ELSE sim_at END, pos = 'residence' WHERE id = ?").bind(now, simNo, now, w.id).run();
       return out({ sim: simNo });
+    }
+
+    // ---------- pool depot & nomor lambung ----------
+    if (act === 'profil') {
+      const depot = String(data.depot || '');
+      if (!DEPOTS[depot]) return jsonRes({ ok: false, error: 'Pool depot tidak dikenal.' }, 400);
+      let no = String(data.lambung == null ? '' : data.lambung).replace(/\D/g, '');
+      if (no.length > LAMBUNG_DIGITS) return jsonRes({ ok: false, error: 'Nomor lambung maksimal 5 angka.' }, 400);
+      const taken = async (n) => !!(await db.prepare('SELECT id FROM warga WHERE depot = ? AND lambung = ? AND id != ?').bind(depot, n, w.id).first());
+      if (no) {
+        no = no.padStart(LAMBUNG_DIGITS, '0');
+        if (/^0+$/.test(no)) return jsonRes({ ok: false, error: 'Nomor lambung 00000 tidak dipakai.' }, 400);
+        if (await taken(no)) return jsonRes({ ok: false, code: 'lambung', error: 'Nomor lambung itu sudah dipakai driver lain di depot ini.' }, 409);
+      } else {
+        for (let i = 0; i < 20 && !no; i++) { const c = String(1 + randInt(99999)).padStart(LAMBUNG_DIGITS, '0'); if (!(await taken(c))) no = c; }
+        if (!no) return jsonRes({ ok: false, error: 'Gagal memberi nomor lambung. Coba lagi.' }, 500);
+      }
+      const pindah = depot !== (w.depot || '');
+      await db.prepare('UPDATE warga SET depot = ?, lambung = ?, pos = CASE WHEN ? THEN ? ELSE pos END WHERE id = ?').bind(depot, no, pindah ? 1 : 0, DEPOTS[depot].pad, w.id).run();
+      return out({ pindah });
     }
 
     // ---------- tes kesehatan (reaksi + pertanyaan kantuk) ----------

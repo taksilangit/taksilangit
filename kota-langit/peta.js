@@ -19,12 +19,12 @@ const INS = 18; // jarak jalan lingkar pulau dari tepi pulau
 // [kode, nama, a0, b0, lebar a, lebar b, tempat[]]. Tempat: [kunci, nama, ikon, opsi]. Opsi: at (posisi 0..1 di jalan lingkar), node.
 const ISLANDS = [
   ['JP', 'Jakarta Pusat', 260, 260, 240, 240, [
-    ['pool', 'Pool Kemayoran', '🚖'], ['jiexpo', 'JIExpo Kemayoran', '🎪'], ['senen', 'Pasar Senen', '🛒'], ['istiqlal', 'Masjid Istiqlal', '🕌'],
+    ['pool', 'Pool Depot Kemayoran', '🚖'], ['jiexpo', 'JIExpo Kemayoran', '🎪'], ['senen', 'Pasar Senen', '🛒'], ['istiqlal', 'Masjid Istiqlal', '🕌'],
     ['katedral', 'Gereja Katedral', '⛪'], ['galnas', 'Galeri Nasional', '🖼️'], ['rscm', 'RSCM', '🏥'], ['tim', 'Taman Ismail Marzuki', '🎭'],
     ['suropati', 'Taman Suropati', '🌳'], ['hi', 'Bundaran HI', '⛲'], ['sarinah', 'Sarinah', '🛍️'], ['tanahabang', 'Pasar Tanah Abang', '🧵'],
     ['monas', 'Monas', '🗼'], ['gambir', 'Stasiun Gambir', '🚉'], ['pasarbaru', 'Pasar Baru', '🧺']]],
   ['JU', 'Jakarta Utara', 100, 100, 110, 110, [
-    ['pik', 'Pantai Indah Kapuk', '🏖️'], ['muaraangke', 'Muara Angke', '🐟'], ['pluit', 'Waduk Pluit', '💧'], ['sundakelapa', 'Pelabuhan Sunda Kelapa', '⛵'],
+    ['pik', 'Pantai Indah Kapuk', '🏖️'], ['poolkapuk', 'Pool Depot Kapuk', '🚖'], ['muaraangke', 'Muara Angke', '🐟'], ['pluit', 'Waduk Pluit', '💧'], ['sundakelapa', 'Pelabuhan Sunda Kelapa', '⛵'],
     ['ancol', 'Ancol', '🎡'], ['seaworld', 'Sea World Ancol', '🐠'], ['priok', 'Tanjung Priok', '⚓'], ['manggadua', 'Mangga Dua', '🏬'], ['kotatua', 'Kota Tua', '🏛️']]],
   ['LR', 'Langit Residence', 260, 100, 110, 110, [
     ['residence', 'Langit Residence', '🏢', { at: 0.12 }], ['spklu', 'SPKLU Langit Residence', '⚡', { at: 0.55, node: 'sp', noBadge: true }],
@@ -44,13 +44,13 @@ const ISLANDS = [
     ['dukuhatas', 'Stasiun Dukuh Atas', '🚉'], ['kuningan', 'Kuningan', '🏙️'], ['kokas', 'Kota Kasablanka', '🛍️'], ['manggarai', 'Stasiun Manggarai', '🚉'],
     ['scbd', 'SCBD', '🏢'], ['gbk', 'GBK Senayan', '🏟️'], ['plazasenayan', 'Plaza Senayan', '🛍️'], ['dpr', 'Gedung DPR', '🏛️']]],
   ['JB', 'Jakarta Barat', 100, 550, 110, 110, [
-    ['kalideres', 'Terminal Kalideres', '🚌'], ['kembangan', 'Kantor Wali Kota Jakbar', '🏢'], ['kebonjeruk', 'Kebon Jeruk', '🍊'], ['meruya', 'Meruya', '🏘️'],
+    ['kalideres', 'Terminal Kalideres', '🚌'], ['pooljoglo', 'Pool Depot Joglo', '🚖'], ['kembangan', 'Kantor Wali Kota Jakbar', '🏢'], ['kebonjeruk', 'Kebon Jeruk', '🍊'], ['meruya', 'Meruya', '🏘️'],
     ['puri', 'Puri Indah Mall', '🛍️']]],
   ['GS', 'Grogol · Slipi', 100, 260, 110, 240, [
     ['grogol', 'Terminal Grogol', '🚌'], ['trisakti', 'Kampus Trisakti', '🎓'], ['tamananggrek', 'Mal Taman Anggrek', '🛍️'], ['centralpark', 'Central Park', '🌳'],
     ['harapankita', 'RS Harapan Kita', '🏥'], ['roxy', 'Roxy Mas', '📱']]],
   ['AP', 'Bandara Soekarno-Hatta', -110, 150, 110, 180, [
-    ['soetta', 'Bandara Soekarno-Hatta', '✈️'], ['t1', 'Terminal 1 Soetta', '🛫'], ['t2', 'Terminal 2 Soetta', '🛫'], ['t3', 'Terminal 3 Soetta', '🛬'],
+    ['soetta', 'Bandara Soekarno-Hatta', '✈️'], ['poolangkasa', 'Pool Depot Angkasa', '🚖'], ['t1', 'Terminal 1 Soetta', '🛫'], ['t2', 'Terminal 2 Soetta', '🛫'], ['t3', 'Terminal 3 Soetta', '🛬'],
     ['kabandara', 'Stasiun KA Bandara', '🚆'], ['endap', 'Pengendapan Taksi', '🅿️'], ['kosambi', 'Kosambi', '🏘️']]],
   ['TG', 'Kota Tangerang', -110, 420, 110, 200, [
     ['tangerang', 'Kota Tangerang', '🏙️'], ['tangcity', 'Tang City Mall', '🛍️'], ['cisadane', 'Sungai Cisadane', '🚣'], ['alazhom', 'Masjid Raya Al-Azhom', '🕌'],
@@ -65,13 +65,13 @@ const ISLANDS = [
     ['uin', 'UIN Jakarta', '🎓'], ['situgintung', 'Situ Gintung', '💧'], ['pamulang', 'Pamulang', '🏘️']]],
   ['DP', 'Depok', 760, 760, 110, 110, [
     ['ui', 'Kampus UI Depok', '🎓'], ['margonda', 'Margonda', '🍜'], ['margocity', 'Margo City', '🛍️'], ['depokbaru', 'Stasiun Depok Baru', '🚉'],
-    ['sawangan', 'Sawangan', '🌾'], ['cinere', 'Cinere', '🏘️']]],
+    ['sawangan', 'Sawangan', '🌾'], ['cinere', 'Cinere', '🏘️'], ['poolcinere', 'Pool Depot Cinere', '🚖']]],
   ['CB', 'Cibubur · Cimanggis', 760, 560, 110, 120, [
     ['cibubur', 'Cibubur Junction', '🛍️'], ['kotawisata', 'Kota Wisata', '🏘️'], ['buperta', 'Bumi Perkemahan Cibubur', '⛺'], ['cimanggis', 'Cimanggis', '🏘️'],
     ['harjamukti', 'LRT Harjamukti', '🚈']]],
   ['BK', 'Kota Bekasi', 760, 260, 110, 160, [
     ['bekasi', 'Kota Bekasi', '🏙️'], ['stbekasi', 'Stasiun Bekasi', '🚉'], ['bengkel', 'Bengkel Langit', '🔧', { at: 0.3 }], ['smb', 'Summarecon Mall Bekasi', '🛍️'],
-    ['patriot', 'Stadion Patriot', '⚽'], ['galaxy', 'Grand Galaxy', '🏘️'], ['metmall', 'Metropolitan Mall', '🏬'], ['harapan', 'Harapan Indah', '🏘️']]],
+    ['patriot', 'Stadion Patriot', '⚽'], ['galaxy', 'Grand Galaxy', '🏘️'], ['metmall', 'Metropolitan Mall', '🏬'], ['harapan', 'Harapan Indah', '🏘️'], ['poolbekasi', 'Pool Depot Bekasi', '🚖']]],
   ['CI', 'Cibitung', 760, -110, 110, 110, [
     ['tambun', 'Tambun', '🏘️'], ['grandwisata', 'Grand Wisata', '🏘️'], ['mm2100', 'Kawasan MM2100', '🏭'], ['stcibitung', 'Stasiun Cibitung', '🚉']]],
   ['CL', 'Cilincing · Marunda', 400, -110, 220, 110, [
@@ -245,7 +245,21 @@ export const PAD_NODE = Object.fromEntries(Object.entries(DEF).map(([k, v]) => [
 export const padKey = (k) => (PAD_NODE[k] ? k : START); // posisi lama (versi sebelumnya) -> Langit Residence
 
 // Tempat yang bisa jadi titik jemput/antar penumpang.
-export const STOPS = Object.keys(DEF).filter((k) => !['spklu', 'antre', 'bengkel', 'residence'].includes(k));
+// Pool depot (mengikuti depot Green SM Jabodetabek di situs): tempat taksi diambil & dikembalikan. Kode untuk nomor lambung.
+export const DEPOTS = {
+  kemayoran: { n: 'Kemayoran', pad: 'pool', kode: 'KM' },
+  cinere: { n: 'Cinere', pad: 'poolcinere', kode: 'CN' },
+  kapuk: { n: 'Kapuk', pad: 'poolkapuk', kode: 'KP' },
+  joglo: { n: 'Joglo', pad: 'pooljoglo', kode: 'JG' },
+  bekasi: { n: 'Bekasi', pad: 'poolbekasi', kode: 'BK' },
+  angkasa: { n: 'Angkasa (Bandara)', pad: 'poolangkasa', kode: 'AG' }
+};
+export const DEPOT_DEFAULT = 'kemayoran';
+// Nomor lambung: 2 huruf kode depot + 5 angka, misalnya KM 01234.
+export const LAMBUNG_DIGITS = 5;
+export const lambungOf = (depot, no) => (no ? (DEPOTS[depot] || DEPOTS[DEPOT_DEFAULT]).kode + ' ' + no : '');
+const POOL_PADS = Object.values(DEPOTS).map((d) => d.pad).filter((k) => k !== 'pool');
+export const STOPS = Object.keys(DEF).filter((k) => !['spklu', 'antre', 'bengkel', 'residence', ...POOL_PADS].includes(k));
 export const KM = 45; // satuan dunia per km
 export const DRAIN = 0.8; // % baterai per km
 // Waktu tempuh per satuan dunia (ms): tol lebih cepat dari jalan biasa.

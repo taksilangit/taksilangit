@@ -5,9 +5,10 @@
 // Jam Kota Langit (1 detik = 1 menit) mengatur siang-malam; cuaca berganti tiap 3 jam Kota Langit. Sama di semua perangkat.
 // Pengunjung melihat taksi warga lain yang sedang aktif secara realtime (/api/kota), lengkap dengan balon nama.
 // Parameter uji: ?cepat=1 (animasi 4x lebih cepat), ?jam=19&menit=30 (paksa jam Kota Langit), ?cuaca=hujan, ?baterai=5, ?antre=1|0.
-import { W2S, STOPS as STOPS0, KM as KM0, DRAIN as DRAIN0, CHARGE, SKIP_COST as SKIP0, SERVIS_COST, START, padKey, gameClock, GAME_RATE, weatherAt, WEATHER, TOLLS } from '/kota-langit/peta.js?v=92';
-import { KERJA_MAX, STREAK_MAX, ISTIRAHAT, TIPS, TD_RUTE, msToGameMin } from '/kota-langit/aturan.js?v=92';
-import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-langit/kota.js?v=92';
+import { W2S, STOPS as STOPS0, KM as KM0, DRAIN as DRAIN0, CHARGE, SKIP_COST as SKIP0, SERVIS_COST, START, padKey, gameClock, GAME_RATE, weatherAt, WEATHER, TOLLS, DEPOTS, DEPOT_DEFAULT, lambungOf, ISL } from '/kota-langit/peta.js?v=93';
+import { openShare } from '/kota-langit/bagikan.js?v=93';
+import { KERJA_MAX, STREAK_MAX, ISTIRAHAT, TIPS, TD_RUTE, msToGameMin } from '/kota-langit/aturan.js?v=93';
+import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-langit/kota.js?v=93';
 
 (function () {
   'use strict';
@@ -267,7 +268,8 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     sesi.tipe = w.tipe; sesi.gmv = w.gmv; sesi.rank = rank; sesi.nomor = w.nomor;
     st.trips = w.trips; st.kondisi = w.kondisi == null ? 100 : w.kondisi;
     sesi.nama = w.username;
-    player.balloon('@' + w.username, true);
+    const lb = lambungOf(w.depot, w.lambung);
+    player.balloon('@' + w.username + (lb ? ' · ' + lb : ''), true);
     const delta = w.koin - st.coins;
     if (delta) addCoins(delta); else hud();
     whoEl.hidden = false;
@@ -367,6 +369,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
   function idle(msg) {
     if (!sesi) return gate(msg);
     if (st.w && !st.w.sim) return onboard(msg);
+    if (st.w && !st.w.lambung && !profilAsked) { profilAsked = true; return profilForm(msg); }
     if (st.online && !st.busy && !order) return showSearching(msg);
     if (!manual) focus = player;
     boost = 1;
@@ -377,7 +380,8 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     panel.innerHTML = `${MODE()}<h3>${low ? 'Baterai rendah' : worn ? 'Taksi perlu servis' : 'Siap narik'}</h3>
       <p>${msg || (low ? 'Baterai di bawah 20%. Isi daya dulu di SPKLU Langit Residence sebelum mencari penumpang.' : worn ? 'Kondisi taksi di bawah 10%. Servis dulu di Bengkel Langit.' : 'Tekan <b>Mulai narik</b> untuk online. Selama offline, peta bisa digeser dan di-zoom.')}</p>
       ${autoHtml()}
-      <div class="kn-acts">${btn('online', '🟢 Mulai narik', low || worn ? 'btn-ghost' : 'btn-gold')}${btn('charge', '⚡ Isi daya', low ? 'btn-gold' : 'btn-ghost', st.batt >= 100)}${btn('servis', `🔧 Servis (${SERVIS_COST} koin)`, worn ? 'btn-gold' : 'btn-ghost', st.kondisi >= 100)}</div>`;
+      <div class="kn-acts">${btn('online', '🟢 Mulai narik', low || worn ? 'btn-ghost' : 'btn-gold')}${btn('charge', '⚡ Isi daya', low ? 'btn-gold' : 'btn-ghost', st.batt >= 100)}${btn('servis', `🔧 Servis (${SERVIS_COST} koin)`, worn ? 'btn-gold' : 'btn-ghost', st.kondisi >= 100)}</div>
+      <div class="kn-acts two">${btn('profil', '🚖 Pool & lambung')}${btn('bagikan', '📤 Bagikan pencapaian')}</div>`;
   }
 
   // ---------- online: mencari penumpang ----------
@@ -577,7 +581,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
       <ul class="kn-sum"><li>🪙 +${conf ? o.pay : 0} Koin Awan</li>${conf ? `<li>📈 GMV total ${Number(conf.warga.gmv).toLocaleString('id-ID')} · ${conf.rank ? 'peringkat #' + conf.rank : '-'}${conf.warga.tipe === 'sementara' ? ' ⏳' : ''}</li>` : ''}${conf && conf.fee ? `<li>🛣️ −${conf.fee} koin tarif tol</li>` : ''}<li>🔋 −${o.need}% baterai (${o.km} km)</li>${conf ? `<li>🔧 kondisi taksi ${Math.round(st.kondisi)}% (−${conf.wear}%)</li>` : ''}<li>🌱 0 g asap knalpot</li></ul>
       <p class="kn-note">${tip}</p>
       ${goOn ? '<p class="kn-next">🟢 Mencari order berikutnya…</p>' : ''}
-      <div class="kn-acts">${goOn ? btn('offline', '⏸️ Berhenti narik') : btn('online', '🟢 Mulai narik', st.batt < 20 || st.kondisi < 10 ? 'btn-ghost' : 'btn-gold')}${btn('charge', '⚡ Isi daya', st.batt < 20 ? 'btn-gold' : 'btn-ghost', st.batt >= 100)}${btn('servis', '🔧 Servis', st.kondisi < 10 ? 'btn-gold' : 'btn-ghost', st.kondisi >= 100)}</div>`;
+      <div class="kn-acts">${goOn ? btn('offline', '⏸️ Berhenti narik') : btn('online', '🟢 Mulai narik', st.batt < 20 || st.kondisi < 10 ? 'btn-ghost' : 'btn-gold')}${btn('charge', '⚡ Isi daya', st.batt < 20 ? 'btn-gold' : 'btn-ghost', st.batt >= 100)}${btn('servis', '🔧 Servis', st.kondisi < 10 ? 'btn-gold' : 'btn-ghost', st.kondisi >= 100)}${conf ? btn('bagikan', '📤 Bagikan pencapaian') : ''}</div>`;
     setTimeout(() => out.fade(), 1500 * SP);
     order = null; st.busy = false;
     if (st.online && st.kondisi < 10) { st.online = false; beat(); setStage('Servis', 1, 4, 'Taksi wajib servis'); }
@@ -921,7 +925,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
           rc.at = kotaAt;
           const sk = c.order ? '' : c.state + c.pos;
           rc.slot = sk ? (slots[sk] = (slots[sk] || 0) + 1) - 1 : 0;
-          rc.car.balloon(c.nama, false);
+          rc.car.balloon(c.nama + (c.lambung ? ' · ' + c.lambung : ''), false);
           rc.car.tag(c.order ? '' : c.state === 'isi' ? '⚡' : c.state === 'servis' ? '🔧' : c.state === 'online' ? '🟢' : '');
         }
         for (const [id, rc] of others) if (!seen.has(id)) { rc.car.remove(); others.delete(id); }
@@ -1042,7 +1046,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     setStage('SIM', 3, 3, 'SIM Langit terbit');
     panel.innerHTML = `${MODE()}<h3>🪪 SIM Langit terbit!</h3>${simCard(res.warga)}
       <p>Selamat, kamu resmi jadi driver Kota Langit. Utamakan keselamatan: maksimal 8 jam kerja sehari, istirahat 30 menit tiap 4 jam.</p>
-      <div class="kn-acts">${btn('online', '🟢 Mulai narik', 'btn-gold')}</div>`;
+      <div class="kn-acts">${btn('profil', '🚖 Pilih pool depot & nomor lambung', 'btn-gold')}</div>`;
   }
 
   // ---------- E. tes kesehatan pengemudi ----------
@@ -1084,6 +1088,47 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     else idle(`😴 <b>Reaksi lambat</b> (${rt} detik). Tanda kelelahan. Wajib istirahat 30 menit Kota Langit dulu.`);
   }
 
+  // ---------- F. pool depot & nomor lambung ----------
+  let profilAsked = false;
+  function profilForm(msg) {
+    if (!sesi || st.busy) return;
+    const w = st.w || {}, cur = w.depot || DEPOT_DEFAULT;
+    focus = player; boost = 1;
+    setStage('Profil', 1, 1, 'Pool depot & nomor lambung');
+    const opts = Object.entries(DEPOTS).map(([k, d]) => `<label class="kn-depot"><input type="radio" name="depot" value="${k}"${k === cur ? ' checked' : ''}><span><b>🚖 Pool ${escH(d.n)}</b><small>${escH(ISL[PADS[d.pad].isl].n)} · kode ${d.kode}</small></span></label>`).join('');
+    panel.innerHTML = `${MODE()}<h3>🚖 Pool depot & nomor lambung</h3>
+      <p>${msg ? msg + ' ' : ''}Pilih pool tempat taksimu diambil, dan nomor lambung di bodi taksi. Nomor lambung unik per depot.</p>
+      <div class="kn-depots">${opts}</div>
+      <label class="kn-lbl-in" for="knLambung">Nomor lambung (2 huruf kode depot + 5 angka; kosongkan untuk acak)</label>
+      <div class="kn-lambung"><span id="knKode">${(DEPOTS[cur] || DEPOTS[DEPOT_DEFAULT]).kode}</span><input id="knLambung" inputmode="numeric" maxlength="5" pattern="[0-9]*" placeholder="01234" value="${escH(w.lambung || '')}"></div>
+      <p class="kn-bad" id="knProfErr" role="alert"></p>
+      <div class="kn-acts">${btn('simpanProfil', '💾 Simpan', 'btn-gold')}${w.lambung ? btn('cancel', 'Batal') : ''}</div>`;
+    panel.querySelectorAll('input[name="depot"]').forEach((r) => r.addEventListener('change', () => { $('knKode').textContent = DEPOTS[r.value].kode; }));
+    const inp = $('knLambung'); inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g, '').slice(0, 5); });
+  }
+  async function simpanProfil() {
+    const r = panel.querySelector('input[name="depot"]:checked'), no = ($('knLambung') || {}).value || '';
+    const d = await mainApi({ act: 'profil', depot: r ? r.value : DEPOT_DEFAULT, lambung: no });
+    if (!d.ok) { const e = $('knProfErr'); if (e) e.textContent = d.error || 'Gagal menyimpan.'; return; }
+    applyWarga(d.warga, d.rank);
+    const lb = lambungOf(d.warga.depot, d.warga.lambung), dep = DEPOTS[d.warga.depot];
+    toast('🚖 Nomor lambung ' + lb);
+    if (d.pindah && dep && player.atKey !== dep.pad) {
+      st.busy = true; manual = null; focus = player; boost = TRAVEL();
+      setStage('Profil', 1, 1, 'Menuju Pool ' + dep.n);
+      const bar = progress('🚖 Menuju pool depot', `Mengambil taksi <b>${escH(lb)}</b> di <b>Pool ${escH(dep.n)}</b>.`);
+      const target = PADS[dep.pad], r2 = city.routeLine(player, target, true, tolOn()); await r2.grow();
+      await fly(player, target, { onStep: (t) => { r2.consume(t); bar.style.width = t * 100 + '%'; } });
+      r2.remove(); dust(player); st.busy = false;
+    }
+    idle(`✅ Taksi <b>${escH(lb)}</b> siap di <b>Pool ${escH(dep ? dep.n : '')}</b>. Selamat bertugas, utamakan keselamatan.`);
+  }
+  function bagikan() {
+    if (!sesi || !st.w) return openLogin();
+    const w = st.w;
+    openShare({ username: w.username, lambung: lambungOf(w.depot, w.lambung), depot: w.depot && DEPOTS[w.depot] ? DEPOTS[w.depot].n : '', sim: w.sim, gmv: w.gmv, trips: w.trips, rating: w.rating, rank: sesi.rank, tipe: w.tipe });
+  }
+
   // ---------- aksi tombol ----------
   const actions = {
     login: openLogin,
@@ -1098,6 +1143,9 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     sehat: () => sehatTest(),
     sehatYa: () => sehatJawab(true),
     sehatTidak: () => sehatReaksi(),
+    profil: () => profilForm(),
+    simpanProfil: () => simpanProfil(),
+    bagikan: () => bagikan(),
     reaksi: () => sehatTap(),
     tol: (v, elx) => { lsSet('kl_tol', elx.checked ? '1' : '0'); toast(elx.checked ? '🛣️ Lewat tol: lebih cepat, ada tarif' : '🚗 Jalan biasa: tanpa tarif tol'); },
     toCharge: () => { clearTimeout(orderTimer); clearTimeout(autoTimer); hideNotif(); if (order && order.id) mainApi({ act: 'batal', orderId: order.id }); clearOrderVisuals(); order = null; chargeMenu(); },

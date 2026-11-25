@@ -3,6 +3,8 @@
 // Tanpa pustaka. Peta isometrik digambar di sini supaya satu sumber dengan logika gerak.
 // Parameter uji: ?cepat=1 (4x lebih cepat), ?jam=12 (paksa siang/malam), ?baterai=5, ?koin=20,
 // ?antre=1 atau 0 (paksa ada/tidak ada antrean di SPKLU).
+import { ISL as ISL0, P as P0, makePads, STOPS as STOPS0, KM as KM0, DRAIN as DRAIN0, CHARGE, SKIP_COST as SKIP0 } from '/kota-langit/peta.js?v=83';
+
 (function () {
   'use strict';
   const root = document.getElementById('kn');
@@ -52,8 +54,7 @@
     return e;
   }
   const pts = (a) => a.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
-  const C = 0.866;
-  const P = (o, a, b, z = 0) => [o[0] + (a - b) * C, o[1] + (a + b) * 0.5 - z];
+  const P = P0;
   function box(g, o, a, b, sa, sb, z0, z1, cls) {
     el('polygon', { class: cls + '-l', points: pts([P(o, a, b + sb, z0), P(o, a + sa, b + sb, z0), P(o, a + sa, b + sb, z1), P(o, a, b + sb, z1)]) }, g);
     el('polygon', { class: cls + '-r', points: pts([P(o, a + sa, b, z0), P(o, a + sa, b + sb, z0), P(o, a + sa, b + sb, z1), P(o, a + sa, b, z1)]) }, g);
@@ -77,13 +78,7 @@
   const Lsky = el('g', {}, camG), Lworld = el('g', {}, camG), Lshadow = el('g', {}, camG), Lroute = el('g', {}, camG);
   const Lground = el('g', {}, camG), Ltaxi = el('g', {}, camG), Lfx = el('g', {}, camG);
 
-  const ISL = {
-    A: { o: [660, 100], s: 120, n: 'Akademi Pilot' },
-    T: { o: [150, 110], s: 120, n: 'Terminal Langit' },
-    M: { o: [400, 200], s: 230, n: 'Pusat Kota' },
-    K: { o: [660, 340], s: 110, n: 'Pasar Pelangi' },
-    R: { o: [140, 345], s: 110, n: 'Rumah Awan' }
-  };
+  const ISL = JSON.parse(JSON.stringify(ISL0)); // salinan: game menempelkan elemen SVG ke tiap pulau
   // langit
   if (DAY) {
     el('circle', { cx: 60, cy: 50, r: 30, fill: '#ffce00', opacity: 0.18 }, Lsky);
@@ -135,19 +130,8 @@
   el('circle', { cx: bx, cy: by, r: 12, class: 'bolt-bg' }, boltG);
   el('path', { class: 'bolt', d: `M${bx + 1} ${by - 9} l-6 10 h5 l-3 9 l9-12 h-5 l3-7 z` }, boltG);
 
-  const PADS = {
-    terminal: { n: 'Terminal Langit', i: 'T', a: 92, b: 92 },
-    akademi: { n: 'Akademi Pilot', i: 'A', a: 90, b: 92 },
-    balai: { n: 'Balai Kota', i: 'M', a: 48, b: 110 },
-    rusun: { n: 'Rusun Mendung', i: 'M', a: 172, b: 74 },
-    rumah: { n: 'Rumah Awan', i: 'R', a: 78, b: 82 },
-    pasar: { n: 'Pasar Pelangi', i: 'K', a: 82, b: 82 },
-    spklu: { n: 'SPKLU Langit', i: 'M', a: 127, b: 156 },
-    antre: { n: 'Antrean SPKLU', i: 'M', a: 192, b: 160 }
-  };
-  for (const k in PADS) { const p = PADS[k]; const [x, y] = P(ISL[p.i].o, p.a, p.b); p.x = x; p.y = y; p.k = k; }
-  const STOPS = ['terminal', 'akademi', 'balai', 'rusun', 'rumah', 'pasar'];
-  const KM = 24, DRAIN = 0.8; // piksel per km, % baterai per km
+  const PADS = makePads();
+  const STOPS = STOPS0, KM = KM0, DRAIN = DRAIN0; // dari peta.js, sama dengan server
 
   // ---------- taksi ----------
   class Taxi {
@@ -327,6 +311,53 @@
     const a = st.coinsShown; st.coins = Math.max(0, st.coins + d); const b = st.coins;
     return tween(500, (t) => { st.coinsShown = a + (b - a) * t; hud(); }, easeOut);
   }
+  // ---------- sesi warga (token dari pendaftaran di bagian #daftar) ----------
+  const SESS_KEY = 'kl_sesi_v1';
+  const whoEl = $('knWho');
+  const escH = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  let sesi = null; // { token, username, tipe, gmv, rank }
+  const readSesi = () => { try { const v = JSON.parse(localStorage.getItem(SESS_KEY) || 'null'); return v && /^[0-9a-f]{48}$/.test(v.token) ? v : null; } catch (e) { return null; } };
+  const battKey = () => 'kl_batt_' + (sesi ? sesi.username : '');
+  function saveBatt() { if (sesi) try { localStorage.setItem(battKey(), String(Math.round(st.batt))); } catch (e) {} }
+  async function mainApi(body) {
+    let r, d;
+    try {
+      r = await fetch('/api/main', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, token: sesi && sesi.token }) });
+      d = await r.json().catch(() => ({ ok: false, error: 'Jawaban server tidak terbaca.' }));
+    } catch (e) { return { ok: false, error: 'Gagal terhubung. Periksa koneksi.' }; }
+    if (r.status === 401) endSesi(d.error);
+    return d;
+  }
+  function applyWarga(w, rank) {
+    if (!sesi) return;
+    sesi.tipe = w.tipe; sesi.gmv = w.gmv; sesi.rank = rank;
+    st.trips = w.trips;
+    const delta = w.koin - st.coins;
+    if (delta) addCoins(delta); else hud();
+    whoEl.hidden = false;
+    whoEl.innerHTML = `@${escH(sesi.username)} · GMV <b>${Number(w.gmv).toLocaleString('id-ID')}</b>${w.tipe === 'tetap' ? (rank ? ` · #${rank}` : '') : ' · sementara'}`;
+  }
+  function endSesi(msg) {
+    try { localStorage.removeItem(SESS_KEY); } catch (e) {}
+    sesi = null; whoEl.hidden = true;
+    st.coins = 0; st.coinsShown = 0; st.trips = 0; hud();
+    toast('Sesi warga berakhir');
+    if (!st.busy) idle(escH(msg || 'Sesi warga berakhir. Kamu kembali ke mode percobaan.'));
+  }
+  async function startSesi() {
+    const v = readSesi();
+    if (!v || st.busy) return;
+    sesi = { token: v.token, username: v.username };
+    const d = await mainApi({ act: 'sesi' });
+    if (!d.ok) { if (sesi) { sesi = null; whoEl.hidden = true; } return; }
+    st.coins = 0; st.coinsShown = 0;
+    try { const b = Number(localStorage.getItem(battKey())); if (localStorage.getItem(battKey()) !== null && Number.isFinite(b)) st.batt = clamp(b, 0, 100); } catch (e) {}
+    player.at(PADS[d.warga.pos] || PADS.akademi);
+    applyWarga(d.warga, d.rank);
+    idle(`Masuk sebagai <b>@${escH(sesi.username)}</b>. Setiap perjalanan menambah GMV-mu${d.warga.tipe === 'tetap' ? ' di Leaderboard GMV Taksi Langit.' : '. Sebagai warga sementara, namamu belum tampil di leaderboard.'}`);
+  }
+  window.addEventListener('kl-sesi', () => startSesi());
+
   function setStage(flow, i, n, text) {
     stageEl.innerHTML = flow ? `<b>${flow} · ${i}/${n}</b> ${text}` : text;
     liveEl.textContent = (flow ? flow + ', tahap ' + i + ' dari ' + n + ': ' : '') + text;
@@ -361,28 +392,40 @@
   ambient(npcs[0], [20, 6]); ambient(npcs[1], [4, 14]);
 
   // ---------- panel ----------
-  const MODE = '<span class="kn-mode">Mode percobaan · taksi pinjaman Akademi Pilot</span>';
+  const MODE = () => sesi
+    ? `<span class="kn-mode">${sesi.tipe === 'sementara' ? 'Warga sementara' : 'Warga'} @${escH(sesi.username)} · GMV tercatat</span>`
+    : '<span class="kn-mode">Mode percobaan · taksi pinjaman Akademi Pilot</span>';
   const btn = (act, label, cls = 'btn-ghost', dis = false, extra = '') => `<button type="button" class="btn ${cls}" data-act="${act}"${dis ? ' disabled' : ''}${extra}>${label}</button>`;
   function idle(msg) {
     focus = player; boost = 1;
     const low = st.batt < 20;
     if (low) setStage('Isi daya', 1, 6, 'Baterai rendah: SPKLU terdekat menyala');
     else setStage('', 0, 0, 'Siap narik');
-    panel.innerHTML = `${MODE}<h3>${low ? 'Baterai rendah' : 'Siap narik'}</h3>
+    panel.innerHTML = `${MODE()}<h3>${low ? 'Baterai rendah' : 'Siap narik'}</h3>
       <p>${msg || (low ? 'Baterai di bawah 20%. Mercusuar kuning di peta menunjukkan SPKLU terdekat.' : 'Ambil order, jemput penumpang, lalu antar ke tujuan.')}</p>
       <div class="kn-acts">${btn('order', '🚕 Ambil order', low ? 'btn-ghost' : 'btn-gold')}${btn('charge', '⚡ Isi daya', low ? 'btn-gold' : 'btn-ghost', st.batt >= 100)}</div>`;
   }
 
   // ---------- A. alur jemput order ----------
   let order = null, orderTimer = 0;
-  function newOrder() {
+  async function newOrder() {
     if (st.busy || order) return;
+    let srv = null;
+    if (sesi) {
+      st.busy = true;
+      panel.innerHTML = `${MODE()}<h3>Mencari order…</h3><p>Menghubungi Menara Kendali.</p>`;
+      const d = await mainApi({ act: 'order' });
+      st.busy = false;
+      if (!d.ok) { if (sesi) idle('<span class="kn-bad">' + escH(d.error || 'Order gagal dimuat.') + '</span>'); return; }
+      srv = d.order;
+      if (srv.from !== player.atKey && PADS[srv.from]) player.at(PADS[srv.from]);
+    }
     sfx('notif');
-    const pickup = pick(STOPS.filter((k) => k !== player.atKey));
-    const dest = pick(STOPS.filter((k) => k !== pickup));
+    const pickup = srv ? srv.pickup : pick(STOPS.filter((k) => k !== player.atKey));
+    const dest = srv ? srv.dest : pick(STOPS.filter((k) => k !== pickup));
     const P1 = PADS[pickup], P2 = PADS[dest];
     const km1 = dist(player, P1) / KM, km2 = dist(P1, P2) / KM;
-    order = { pickup, dest, km: Math.round(km1 + km2), km2: Math.round(km2), need1: Math.round(km1 * DRAIN), need2: Math.round(km2 * DRAIN), pay: Math.round(km2) + 3 };
+    order = { pickup, dest, km: Math.round(km1 + km2), km2: Math.round(km2), need1: Math.round(km1 * DRAIN), need2: Math.round(km2 * DRAIN), pay: srv ? srv.pay : Math.round(km2) + 3, id: srv ? srv.id : '' };
     order.need = order.need1 + order.need2;
     order.pin = makePin(P1);
     order.person = new Person(P1.x - 18, P1.y + 2);
@@ -390,7 +433,7 @@
     setStage('Jemput', 1, 7, 'Order masuk');
     const ok = st.batt >= order.need;
     const secs = 10 * SPT;
-    panel.innerHTML = `${MODE}<h3>Order masuk</h3>
+    panel.innerHTML = `${MODE()}<h3>Order masuk</h3>
       <div class="kn-trip"><b>${P1.n}</b><span>→</span><b>${P2.n}</b></div>
       <dl class="kn-kv"><dt>Jarak</dt><dd>${order.km} km (${Math.round(km1)} km ke penjemputan)</dd>
       <dt>Bayaran</dt><dd>${order.pay} Koin Awan</dd>
@@ -409,11 +452,12 @@
   function declineOrder(timeout) {
     clearTimeout(orderTimer);
     if (!order || st.busy) return;
+    if (sesi && order.id) mainApi({ act: 'batal', orderId: order.id });
     clearOrderVisuals(); order = null;
     idle(timeout ? 'Order terlewat karena tidak diterima dalam 10 detik. Ambil order lain kapan saja.' : 'Order dilewati. Tidak ada penalti di mode percobaan.');
   }
   function progress(title, text) {
-    panel.innerHTML = `${MODE}<h3>${title}</h3><p>${text}</p><div class="kn-bar2"><i id="knProg"></i></div>`;
+    panel.innerHTML = `${MODE()}<h3>${title}</h3><p>${text}</p><div class="kn-bar2"><i id="knProg"></i></div>`;
     return $('knProg');
   }
   async function acceptOrder() {
@@ -461,24 +505,38 @@
     boost = 1.15; dust(player);
     const out = new Person(player.x + 6, player.y + 2);
     out.walkTo(player.x + 22, player.y + 8, 700).then(() => out.wave());
-    const stars = Math.random() < 0.8 ? 5 : 4;
-    panel.innerHTML = `${MODE}<h3>Tiba di ${P2.n}</h3><div class="kn-stars" aria-label="Rating ${stars} dari 5">${'<span>★</span>'.repeat(5)}</div><p>Penumpang memberi rating…</p>`;
+    let stars = Math.random() < 0.8 ? 5 : 4, conf = null, confErr = '';
+    if (sesi && o.id) {
+      panel.innerHTML = `${MODE()}<h3>Tiba di ${P2.n}</h3><p>Mengonfirmasi perjalanan ke Menara Kendali…</p>`;
+      for (let i = 0; i < 30 && sesi; i++) {
+        const d = await mainApi({ act: 'selesai', orderId: o.id });
+        if (d.ok) { conf = d; stars = d.rating; break; }
+        if (d.code === 'cepat') { await new Promise((r) => setTimeout(r, Math.min(15000, d.retryMs + 250))); continue; }
+        confErr = d.error || 'Perjalanan tidak tercatat.'; break;
+      }
+    }
+    panel.innerHTML = `${MODE()}<h3>Tiba di ${P2.n}</h3><div class="kn-stars" aria-label="Rating ${stars} dari 5">${'<span>★</span>'.repeat(5)}</div><p>Penumpang memberi rating…</p>`;
     const spans = panel.querySelectorAll('.kn-stars span');
     for (let i = 0; i < stars; i++) { await wait(260); spans[i].classList.add('on'); sfx('pop', 0.35); }
     await wait(300);
-    await flyCoins(o.pay);
-    st.trips++; hud();
+    if (!sesi || conf) await flyCoins(o.pay);
+    else if (confErr) toast('⚠️ ' + confErr);
+    if (conf) { applyWarga(conf.warga, conf.rank); window.dispatchEvent(new CustomEvent('kl-trip')); }
+    else if (!sesi) { st.trips++; hud(); }
+    saveBatt();
     await wait(400);
     // 7. ringkasan
     setStage('Jemput', 7, 7, 'Ringkasan');
     boost = 1;
-    const tip = st.trips === 3
+    const tip = confErr ? '<span class="kn-bad">' + escH(confErr) + '</span>'
+      : sesi ? (st.batt < 20 ? 'Baterai di bawah 20%. Mampir SPKLU dulu sebelum ambil order lagi.' : sesi.tipe === 'tetap' ? 'GMV-mu tercatat di Leaderboard GMV Taksi Langit.' : 'GMV tercatat, tapi warga sementara tidak tampil di leaderboard. Follow @taksi.langit untuk jadi warga tetap.')
+      : st.trips === 3
       ? 'Kamu sudah 3 kali antar. Di Kota Langit, ini saatnya mengurus SIM Langit dan jadi Mitra Driver resmi.'
       : st.batt < 20 ? 'Baterai di bawah 20%. Mampir SPKLU dulu sebelum ambil order lagi.'
       : stars === 5 ? 'Mulus! Selalu cek baterai sebelum menerima order berikutnya.' : 'Bagus. Pendaratan lebih halus biasanya dapat bintang 5.';
-    panel.innerHTML = `${MODE}<h3>Perjalanan selesai</h3>
+    panel.innerHTML = `${MODE()}<h3>Perjalanan selesai</h3>
       <div class="kn-stars on-all">${'<span class="on">★</span>'.repeat(stars)}${'<span>★</span>'.repeat(5 - stars)}</div>
-      <ul class="kn-sum"><li>🪙 +${o.pay} Koin Awan</li><li>🔋 −${o.need}% baterai (${o.km} km)</li><li>🌱 0 g asap knalpot</li></ul>
+      <ul class="kn-sum"><li>🪙 +${confErr ? 0 : o.pay} Koin Awan</li>${conf ? `<li>📈 GMV total ${Number(conf.warga.gmv).toLocaleString('id-ID')} · ${conf.rank ? 'peringkat #' + conf.rank : 'warga sementara, belum di leaderboard'}</li>` : ''}<li>🔋 −${o.need}% baterai (${o.km} km)</li><li>🌱 0 g asap knalpot</li></ul>
       <p class="kn-note"><b>Instruktur:</b> ${tip}</p>
       <div class="kn-acts">${btn('order', '🚕 Ambil order lagi', st.batt < 20 ? 'btn-ghost' : 'btn-gold')}${btn('charge', '⚡ Isi daya', st.batt < 20 ? 'btn-gold' : 'btn-ghost', st.batt >= 100)}</div>`;
     setTimeout(() => out.fade(), 1500 * SP);
@@ -513,11 +571,12 @@
     sun: { n: 'Surya Gratis', ico: '☀️', ms: 10000, cost: 0, color: '#ffce00', rate: 7, speed: 0.45, size: 2.6, skip: true, day: true, info: 'gratis · siang saja' },
     petir: { n: 'Ultra Petir', ico: '🌩️', ms: 900, cost: 15, info: 'instan · event Badai (demo)' }
   };
-  const SKIP_COST = 4;
+  const SKIP_COST = SKIP0;
+  for (const k in CH) CH[k].cost = CHARGE[k].cost; // biaya sama dengan server
   function chargeMenu() {
     if (st.busy) return;
     clearTimeout(orderTimer);
-    if (order) { clearOrderVisuals(); order = null; }
+    if (order) { if (sesi && order.id) mainApi({ act: 'batal', orderId: order.id }); clearOrderVisuals(); order = null; }
     focus = PADS.spklu; boost = 1.08;
     setStage('Isi daya', 2, 6, 'Pilih jenis pengisian');
     const need = player.atKey === 'spklu' ? 0 : Math.round((dist(player, PADS.spklu) / KM) * DRAIN);
@@ -526,7 +585,7 @@
       const dis = (c.day && !DAY) ? 'malam: panel surya istirahat' : st.coins < c.cost ? `koin kurang (${c.cost})` : '';
       return `<button type="button" class="btn btn-ghost kn-opt" data-act="go" data-v="${k}"${dis ? ' disabled' : ''}><span>${c.ico} ${c.n}</span><small>${dis || (c.cost ? c.cost + ' koin' : 'gratis') + ' · ' + c.info}</small></button>`;
     }).join('');
-    panel.innerHTML = `${MODE}<h3>Isi daya di SPKLU Langit</h3>
+    panel.innerHTML = `${MODE()}<h3>Isi daya di SPKLU Langit</h3>
       <p>${need > st.batt ? `<span class="kn-bad">Baterai tidak cukup untuk terbang ke SPKLU (butuh ${need}%). Derek Awan akan menjemput, biaya 10 koin.</span>` : `Terbang ke SPKLU memakai ±${need}% baterai.`}</p>
       <div class="kn-acts">${rows}${btn('cancel', 'Batal')}</div>`;
   }
@@ -535,6 +594,15 @@
     st.busy = true; sfx('klik');
     const T = CH[type], target = PADS.spklu;
     focus = player; boost = 1;
+    let srvLast = null;
+    if (sesi) {
+      progress('Menghubungi SPKLU…', 'Memesan slot pengisian.');
+      const needD = player.atKey !== 'spklu' && Math.round((dist(player, target) / KM) * DRAIN) > st.batt;
+      if (needD) { const d = await mainApi({ act: 'derek' }); if (!d.ok) { st.busy = false; if (sesi) idle('<span class="kn-bad">' + escH(d.error) + '</span>'); return; } srvLast = d; }
+      const d = await mainApi({ act: 'isi', type });
+      if (!d.ok) { st.busy = false; if (srvLast) applyWarga(srvLast.warga, srvLast.rank); if (sesi) idle('<span class="kn-bad">' + escH(d.error) + '</span>'); return; }
+      srvLast = d;
+    }
     if (player.atKey !== 'spklu') {
       const need = Math.round((dist(player, target) / KM) * DRAIN);
       if (need > st.batt) {
@@ -586,6 +654,8 @@
     player.g.classList.add('parked');
     boost = 1;
     st.busy = false;
+    saveBatt();
+    if (srvLast && sesi) applyWarga(srvLast.warga, srvLast.rank);
     idle('Baterai penuh lagi. Siap narik!');
   }
   function chargeAnim(type, path) {
@@ -604,11 +674,15 @@
         }
       }
       const canSkip = T.skip && !reduce;
-      panel.innerHTML = `${MODE}<h3>${T.ico} ${T.n}</h3><p>${type === 'sun' ? 'Sinar matahari ke panel kanopi, lalu ke taksi.' : type === 'petir' ? 'Petir ditangkap menara SPKLU. Penuh seketika.' : type === 'fast' ? 'Arus besar, baterai naik cepat.' : 'Arus pelan, ramah di kantong.'}</p>
+      panel.innerHTML = `${MODE()}<h3>${T.ico} ${T.n}</h3><p>${type === 'sun' ? 'Sinar matahari ke panel kanopi, lalu ke taksi.' : type === 'petir' ? 'Petir ditangkap menara SPKLU. Penuh seketika.' : type === 'fast' ? 'Arus besar, baterai naik cepat.' : 'Arus pelan, ramah di kantong.'}</p>
         <div class="kn-bar2 big"><i id="knProg"></i><span id="knPct"></span></div>
         <div class="kn-acts">${canSkip ? btn('skip', `⏩ Lewati (+${SKIP_COST} koin)`, 'btn-ghost', st.coins < SKIP_COST) : ''}</div>`;
       const bar = $('knProg'), pct = $('knPct');
-      actions.skip = () => { if (st.coins >= SKIP_COST && !skip) { skip = true; addCoins(-SKIP_COST); } };
+      actions.skip = async () => {
+        if (skip || st.coins < SKIP_COST) return;
+        if (sesi) { const d = await mainApi({ act: 'isi', skip: true }); if (!d.ok) { toast('⚠️ ' + (d.error || 'Gagal')); return; } }
+        skip = true; addCoins(-SKIP_COST);
+      };
       const f = (now) => {
         let t = Math.min(1, (now - t0) / ms);
         if (skip) t = 1;
@@ -706,5 +780,6 @@
   requestAnimationFrame(loop);
   hud();
   idle('Kamu di Akademi Pilot dengan taksi pinjaman. Ambil order pertamamu.');
+  startSesi();
   root.classList.add('kn-ready');
 })();

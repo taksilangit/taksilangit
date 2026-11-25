@@ -1,14 +1,22 @@
-// Kota Langit · logika bersama warga (dipakai /api/warga dan /api/admin-warga).
+// Kota Langit · logika bersama warga (dipakai /api/warga, /api/main, /api/admin-warga).
+//
+// Jenis warga:
+// - tetap      : username ada di daftar follower (atau diverifikasi DM). Permanen, tampil di leaderboard GMV.
+// - sementara  : siapa pun yang mengisi username tapi belum ada di daftar follower. Hilang setelah 3 hari
+//                (beserta data permainannya) dan tidak tampil di leaderboard. Naik jadi tetap otomatis bila
+//                muncul di unggahan follower berikutnya sebelum kedaluwarsa.
 //
 // Privasi:
-// - Follower yang belum mendaftar hanya disimpan sebagai hash SHA-256 (username + WARGA_PEPPER), tanpa teks aslinya.
-// - Username baru tersimpan apa adanya setelah pemiliknya sendiri mendaftar lewat formulir.
+// - Follower yang belum mendaftar hanya disimpan sebagai hash SHA-256 (username + WARGA_PEPPER).
 // - Pengecekan publik hanya menjawab ya/tidak untuk username yang diketik persis, dengan batas laju per IP (IP di-hash).
+// - Token sesi permainan hanya disimpan sebagai hash.
 import { sha256Hex } from './_utils.js';
 
 export const WAITLIST_SOURCE = 'kota-langit-waitlist';
 export const SLOTS_WIB = [6, 12, 18]; // jadwal penerbangan kedatangan (jam WIB)
+export const TEMP_MS = 3 * 86400000; // umur warga sementara
 const WIB_MS = 7 * 3600 * 1000;
+const SCHEMA = '2';
 
 const DDL = [
   `CREATE TABLE IF NOT EXISTS calon_warga (
@@ -30,14 +38,63 @@ const DDL = [
     sumber TEXT NOT NULL DEFAULT 'formulir'
   )`,
   `CREATE TABLE IF NOT EXISTS warga_meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)`,
-  `CREATE TABLE IF NOT EXISTS warga_cek (k TEXT PRIMARY KEY, n INTEGER NOT NULL, t INTEGER NOT NULL)`
+  `CREATE TABLE IF NOT EXISTS warga_cek (k TEXT PRIMARY KEY, n INTEGER NOT NULL, t INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS kl_order (
+    id TEXT PRIMARY KEY,
+    warga_id INTEGER NOT NULL,
+    pickup TEXT NOT NULL,
+    dest TEXT NOT NULL,
+    pay INTEGER NOT NULL,
+    km INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    min_ms INTEGER NOT NULL,
+    status TEXT NOT NULL DEFAULT 'buka'
+  )`,
+  `CREATE INDEX IF NOT EXISTS kl_order_w ON kl_order(warga_id, status)`,
+  `CREATE TABLE IF NOT EXISTS kl_trip (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    warga_id INTEGER NOT NULL,
+    pay INTEGER NOT NULL,
+    rating INTEGER NOT NULL,
+    done_at INTEGER NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS kl_trip_done ON kl_trip(done_at)`,
+  `CREATE INDEX IF NOT EXISTS kl_trip_w ON kl_trip(warga_id, done_at)`
+];
+// Kolom versi 2 untuk tabel warga (permainan + warga sementara).
+const WARGA_V2 = [
+  ['tipe', "TEXT NOT NULL DEFAULT 'tetap'"],
+  ['expires_at', 'INTEGER NOT NULL DEFAULT 0'],
+  ['token_hash', "TEXT NOT NULL DEFAULT ''"],
+  ['gmv', 'INTEGER NOT NULL DEFAULT 0'],
+  ['trips', 'INTEGER NOT NULL DEFAULT 0'],
+  ['spent', 'INTEGER NOT NULL DEFAULT 0'],
+  ['rating_sum', 'INTEGER NOT NULL DEFAULT 0'],
+  ['pos', "TEXT NOT NULL DEFAULT 'akademi'"]
+];
+const IDX_V2 = [
+  'CREATE INDEX IF NOT EXISTS warga_lb ON warga(tipe, gmv)',
+  'CREATE INDEX IF NOT EXISTS warga_exp ON warga(expires_at)',
+  'CREATE INDEX IF NOT EXISTS warga_tok ON warga(token_hash)'
 ];
 
 let ready = false;
-// Tabel dibuat otomatis saat pertama dipakai (sama dengan migrations/0004_warga.sql), jadi fitur langsung jalan setelah deploy.
+// Tabel dibuat/dimigrasi otomatis saat pertama dipakai (lihat juga migrations/0004 dan 0005).
 export async function ensureTables(db) {
   if (ready) return;
   await db.batch(DDL.map((s) => db.prepare(s)));
+  const v = await db.prepare("SELECT v FROM warga_meta WHERE k = 'schema'").first();
+  if (!v || v.v !== SCHEMA) {
+    const cols = await db.prepare('PRAGMA table_info(warga)').all();
+    const have = new Set((cols.results || []).map((c) => c.name));
+    for (const [name, def] of WARGA_V2) {
+      if (!have.has(name)) {
+        try { await db.prepare(`ALTER TABLE warga ADD COLUMN ${name} ${def}`).run(); } catch (e) { /* sudah ada (isolat lain) */ }
+      }
+    }
+    await db.batch(IDX_V2.map((s) => db.prepare(s)));
+    await db.prepare("INSERT INTO warga_meta (k, v) VALUES ('schema', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(SCHEMA).run();
+  }
   ready = true;
 }
 
@@ -49,6 +106,9 @@ export function normUser(u) {
 }
 export async function userHash(env, u) {
   return sha256Hex(pepper(env) + ':' + normUser(u));
+}
+export async function isFollower(env, db, u) {
+  return db.prepare('SELECT followed_at FROM calon_warga WHERE h = ?').bind(await userHash(env, u)).first();
 }
 
 // Penerbangan berikutnya setelah waktu t (ms). Mengembalikan { at: ISO UTC, flight: 'TL-1800' }.
@@ -67,11 +127,18 @@ export function flightOf(iso) {
   return 'TL-' + String(h).padStart(2, '0') + '00';
 }
 
+function randHex(bytes) {
+  const a = new Uint8Array(bytes);
+  crypto.getRandomValues(a);
+  return [...a].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
 export function newKode() {
   const a = new Uint32Array(1);
   crypto.getRandomValues(a);
   return 'TL-' + String(1000 + (a[0] % 9000));
 }
+export const newToken = () => randHex(24);
+export const tokenHash = (t) => sha256Hex('tok:' + String(t || ''));
 
 export async function getMeta(db, k) {
   const r = await db.prepare('SELECT v FROM warga_meta WHERE k = ?').bind(k).first();
@@ -95,35 +162,96 @@ export async function allow(context, bucket, max, windowMin) {
   return !r || Number(r.n) <= max;
 }
 
+// ---------- kedaluwarsa warga sementara ----------
+const alive = (w, now = Date.now()) => w && (!Number(w.expires_at) || Number(w.expires_at) > now);
+export async function deleteWarga(db, ids) {
+  if (!ids.length) return 0;
+  const stmts = [];
+  for (const id of ids) {
+    stmts.push(db.prepare('DELETE FROM kl_trip WHERE warga_id = ?').bind(id));
+    stmts.push(db.prepare('DELETE FROM kl_order WHERE warga_id = ?').bind(id));
+    stmts.push(db.prepare('DELETE FROM warga WHERE id = ?').bind(id));
+  }
+  await db.batch(stmts);
+  return ids.length;
+}
+// Menghapus warga sementara yang sudah lewat 3 hari (bertahap, maksimal 200 per panggilan).
+export async function purgeExpired(db, now = Date.now()) {
+  const r = await db.prepare("SELECT id FROM warga WHERE tipe = 'sementara' AND expires_at > 0 AND expires_at <= ? LIMIT 200").bind(now).all();
+  return deleteWarga(db, (r.results || []).map((x) => x.id));
+}
+export function maybePurge(db, p = 0.05) {
+  return Math.random() < p ? purgeExpired(db).catch(() => 0) : Promise.resolve(0);
+}
+// Warga berdasarkan username; yang kedaluwarsa langsung dihapus dan dianggap tidak ada.
+export async function getWarga(db, username) {
+  const w = await db.prepare('SELECT * FROM warga WHERE username = ?').bind(normUser(username)).first();
+  if (w && !alive(w)) { await deleteWarga(db, [w.id]); return null; }
+  return w;
+}
+export async function getByToken(db, token) {
+  if (!/^[0-9a-f]{48}$/.test(String(token || ''))) return null;
+  const w = await db.prepare('SELECT * FROM warga WHERE token_hash = ?').bind(await tokenHash(token)).first();
+  if (w && !alive(w)) { await deleteWarga(db, [w.id]); return null; }
+  return w;
+}
+// Warga sementara yang ternyata follower dinaikkan jadi tetap.
+export async function upgradeIfFollower(env, db, w) {
+  if (!w || w.tipe !== 'sementara') return w;
+  const c = await isFollower(env, db, w.username);
+  if (!c) return w;
+  await db.prepare("UPDATE warga SET tipe = 'tetap', expires_at = 0, followed_at = ? WHERE id = ?").bind(c.followed_at || '', w.id).run();
+  return { ...w, tipe: 'tetap', expires_at: 0, followed_at: c.followed_at || '' };
+}
+
+export async function rankOf(db, w) {
+  if (!w || w.tipe !== 'tetap') return null;
+  const r = await db
+    .prepare("SELECT COUNT(*) AS n FROM warga WHERE tipe = 'tetap' AND (gmv > ? OR (gmv = ? AND trips > ?))")
+    .bind(w.gmv, w.gmv, w.trips)
+    .first();
+  return Number(r.n) + 1;
+}
+
 export function publicWarga(w, withKode) {
   const o = {
     nomor: w.id,
     username: w.username,
     peran: w.peran,
     status: w.status,
+    tipe: w.tipe || 'tetap',
+    expiresAt: Number(w.expires_at) ? new Date(Number(w.expires_at)).toISOString() : '',
     arrivalAt: w.arrival_at,
     flight: flightOf(w.arrival_at),
-    followedAt: w.followed_at || ''
+    followedAt: w.followed_at || '',
+    gmv: Number(w.gmv || 0),
+    trips: Number(w.trips || 0),
+    koin: Number(w.gmv || 0) - Number(w.spent || 0),
+    pos: w.pos || 'akademi'
   };
   if (withKode) o.kode = w.kode;
   return o;
 }
 
-export async function insertWarga(db, { username, peran, kontak, followedAt, sumber, now }) {
+export async function insertWarga(db, { username, peran, kontak, followedAt, sumber, tipe, token, now }) {
   const t = now || Date.now();
   const f = nextFlight(t);
   const kode = newKode();
+  const temp = tipe === 'sementara';
   await db
     .prepare(
-      `INSERT INTO warga (username, peran, kontak, status, kode, followed_at, registered_at, arrival_at, sumber)
-       VALUES (?, ?, ?, 'terdaftar', ?, ?, ?, ?, ?)`
+      `INSERT INTO warga (username, peran, kontak, status, kode, followed_at, registered_at, arrival_at, sumber, tipe, expires_at, token_hash)
+       VALUES (?, ?, ?, 'terdaftar', ?, ?, ?, ?, ?, ?, ?, ?)`
     )
-    .bind(normUser(username), peran, kontak || '', kode, followedAt || '', new Date(t).toISOString(), f.at, sumber || 'formulir')
+    .bind(
+      normUser(username), peran, kontak || '', kode, followedAt || '', new Date(t).toISOString(), f.at, sumber || 'formulir',
+      temp ? 'sementara' : 'tetap', temp ? t + TEMP_MS : 0, token ? await tokenHash(token) : ''
+    )
     .run();
   return db.prepare('SELECT * FROM warga WHERE username = ?').bind(normUser(username)).first();
 }
 
-// Setelah impor: pendaftar daftar tunggu yang ternyata ada di daftar follower dipindahkan jadi warga.
+// Setelah impor: pendaftar daftar tunggu yang ternyata ada di daftar follower dipindahkan jadi warga tetap.
 export async function promoteWaitlist(env, db) {
   const rows = await db
     .prepare("SELECT id, name, contact, interest_level FROM pendaftaran_mitra WHERE source = ? AND status = 'waitlist' ORDER BY id")
@@ -134,26 +262,50 @@ export async function promoteWaitlist(env, db) {
   for (const r of rows.results || []) {
     const u = normUser(r.name);
     if (!/^[a-z0-9._]{1,30}$/.test(u)) continue;
-    const c = await db.prepare('SELECT followed_at FROM calon_warga WHERE h = ?').bind(await userHash(env, u)).first();
+    const c = await isFollower(env, db, u);
     if (!c) continue;
-    const exists = await db.prepare('SELECT id FROM warga WHERE username = ?').bind(u).first();
+    const exists = await getWarga(db, u);
     if (!exists) {
       const peran = r.interest_level === 'Langsung coba jadi driver' ? 'Langsung coba jadi driver' : 'Penumpang dulu';
-      await insertWarga(db, { username: u, peran, kontak: r.contact, followedAt: c.followed_at, sumber: 'daftar tunggu' });
+      await insertWarga(db, { username: u, peran, kontak: r.contact, followedAt: c.followed_at, sumber: 'daftar tunggu', tipe: 'tetap' });
       moved++;
     }
     await db.prepare("UPDATE pendaftaran_mitra SET status = 'dipindah' WHERE id = ?").bind(r.id).run();
   }
   return moved;
 }
+// Setelah impor: warga sementara yang ternyata follower dinaikkan jadi tetap.
+// Dicek per 100 (satu query IN per kelompok) supaya tetap cepat walau warga sementara sangat banyak.
+export async function upgradeTemps(env, db) {
+  const rows = await db.prepare("SELECT id, username FROM warga WHERE tipe = 'sementara' AND expires_at > ?").bind(Date.now()).all();
+  const list = rows.results || [];
+  let n = 0;
+  for (let i = 0; i < list.length; i += 100) {
+    const part = list.slice(i, i + 100);
+    const hs = await Promise.all(part.map((w) => userHash(env, w.username)));
+    const found = await db.prepare(`SELECT h, followed_at FROM calon_warga WHERE h IN (${hs.map(() => '?').join(',')})`).bind(...hs).all();
+    const map = new Map((found.results || []).map((r) => [r.h, r.followed_at || '']));
+    const stmts = [];
+    part.forEach((w, k) => {
+      if (map.has(hs[k])) stmts.push(db.prepare("UPDATE warga SET tipe = 'tetap', expires_at = 0, followed_at = ? WHERE id = ?").bind(map.get(hs[k]), w.id));
+    });
+    if (stmts.length) await db.batch(stmts);
+    n += stmts.length;
+  }
+  return n;
+}
 
 export async function counts(db) {
+  const now = Date.now();
   const r = await db
     .prepare(
       `SELECT (SELECT COUNT(*) FROM calon_warga) AS calon,
-              (SELECT COUNT(*) FROM warga) AS warga,
+              (SELECT COUNT(*) FROM warga WHERE tipe = 'tetap') AS tetap,
+              (SELECT COUNT(*) FROM warga WHERE tipe = 'sementara' AND expires_at > ?) AS sementara,
               (SELECT COUNT(*) FROM warga WHERE status = 'asli') AS asli`
     )
+    .bind(now)
     .first();
-  return { calon: Number(r.calon), warga: Number(r.warga), asli: Number(r.asli) };
+  const tetap = Number(r.tetap), sementara = Number(r.sementara);
+  return { calon: Number(r.calon), tetap, sementara, warga: tetap + sementara, asli: Number(r.asli) };
 }

@@ -125,11 +125,13 @@
           <input id="wSearch" type="search" placeholder="Cari username atau kode (TL-1234)" style="flex:1;min-width:180px" />
           <select id="wFilter">
             <option value="all">Semua warga</option>
-            <option value="terdaftar">Terdaftar (belum verifikasi)</option>
-            <option value="asli">Warga asli</option>
+            <option value="tetap">Warga tetap</option>
+            <option value="sementara">Warga sementara (3 hari)</option>
+            <option value="terdaftar">Belum verifikasi DM</option>
+            <option value="asli">Warga asli (DM)</option>
           </select>
         </div>
-        <p class="sub" style="margin:8px 0 0">Verifikasi: cocokkan DM yang masuk ke @taksi.langit. <b>Pengirim DM harus akun yang sama</b> dengan username warga, dan isi pesannya kode warga itu.</p>
+        <p class="sub" style="margin:8px 0 0">Warga sementara (bukan follower) terhapus otomatis 3 hari setelah daftar dan tidak tampil di Leaderboard GMV. Verifikasi DM membuat warga jadi tetap. Verifikasi: cocokkan DM yang masuk ke @taksi.langit. <b>Pengirim DM harus akun yang sama</b> dengan username warga, dan isi pesannya kode warga itu.</p>
         <div id="wList" style="margin-top:8px"></div>
       </section>
       <div class="row" style="justify-content:space-between;margin-bottom:10px">
@@ -245,8 +247,8 @@
 
     // ---------- Kota Langit · warga ----------
     let warga = [], wStats = null;
-    async function apiW(method, body) {
-      const res = await fetch('/api/admin-warga', { method, headers: { 'Content-Type': 'application/json', 'X-Admin-Pin': adminPin }, body: body ? JSON.stringify(body) : undefined });
+    async function apiW(method, body, qs = '') {
+      const res = await fetch('/api/admin-warga' + qs, { method, headers: { 'Content-Type': 'application/json', 'X-Admin-Pin': adminPin }, body: body ? JSON.stringify(body) : undefined });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || data.ok === false) throw new Error(data.error || 'Terjadi kesalahan.');
       return data;
@@ -255,13 +257,12 @@
     function renderWarga() {
       if (!wStats) return;
       const cell = (l, x) => `<div class="stat"><span>${l}</span><b>${x}</b></div>`;
-      $('wStats').innerHTML = cell('Calon warga (follower)', wStats.calon) + cell('Warga terdaftar', wStats.warga) + cell('Warga asli', wStats.asli) + cell('Belum verifikasi', wStats.warga - wStats.asli);
+      $('wStats').innerHTML = cell('Calon warga (follower)', wStats.calon) + cell('Warga tetap', wStats.tetap) + cell('Warga sementara', wStats.sementara) + cell('Warga asli (DM)', wStats.asli);
       $('wLast').textContent = wStats.lastImport ? 'Daftar follower diunggah ' + tgl(wStats.lastImport) : 'Daftar follower belum pernah diunggah · formulir publik masih daftar tunggu';
-      const q = $('wSearch').value.trim().toLowerCase().replace(/^@/, ''), f = $('wFilter').value;
-      const list = warga.filter((w) => (f === 'all' || w.status === f) && (!q || w.username.includes(q) || w.kode.toLowerCase() === q));
-      $('wList').innerHTML = list.slice(0, 100).map((w) => `<div class="item">
-          <div class="item-top"><div><b>@${esc(w.username)}</b> · kode <b>${esc(w.kode)}</b></div><span class="badge ${w.status === 'asli' ? 'b-approved' : 'b-waitlist'}">${w.status === 'asli' ? 'asli' : 'terdaftar'}</span></div>
-          <div class="meta">${esc(w.peran)} · ${esc(w.flight)} tiba ${tgl(w.arrival_at)} · daftar ${tgl(w.registered_at)} · sumber: ${esc(w.sumber)}${w.kontak ? ' · kontak: ' + esc(w.kontak) : ''}${w.verified_at ? ' · diverifikasi ' + tgl(w.verified_at) : ''}</div>
+      const list = warga; // sudah difilter di server (cari + jenis), maks. 100 terbaru
+      $('wList').innerHTML = list.map((w) => `<div class="item">
+          <div class="item-top"><div><b>@${esc(w.username)}</b> · kode <b>${esc(w.kode)}</b></div><span>${w.tipe === 'sementara' ? '<span class="badge b-pending">sementara</span> ' : ''}<span class="badge ${w.status === 'asli' ? 'b-approved' : 'b-waitlist'}">${w.status === 'asli' ? 'asli' : w.tipe === 'sementara' ? 'belum follow' : 'tetap'}</span></span></div>
+          <div class="meta">GMV <b>${Number(w.gmv || 0).toLocaleString('id-ID')}</b> · ${Number(w.trips || 0)} trip · ${esc(w.peran)} · daftar ${tgl(w.registered_at)}${w.tipe === 'sementara' && w.expires_at ? ' · <b>hilang ' + tgl(new Date(Number(w.expires_at)).toISOString()) + '</b>' : ''} · sumber: ${esc(w.sumber)}${w.kontak ? ' · kontak: ' + esc(w.kontak) : ''}${w.verified_at ? ' · diverifikasi ' + tgl(w.verified_at) : ''}</div>
           <div class="row">
             <a class="btn-ghost" target="_blank" rel="noopener" href="https://instagram.com/${encodeURIComponent(w.username)}">Profil IG</a>
             ${w.status === 'asli' ? `<button type="button" class="btn-ghost" data-w-unver="${w.id}">Batalkan verifikasi</button>` : `<button type="button" class="btn-ok" data-w-ver="${w.id}">✓ Verifikasi (DM cocok)</button>`}
@@ -269,7 +270,8 @@
           </div></div>`).join('') || '<p class="sub">Belum ada warga pada filter ini.</p>';
     }
     async function loadWarga() {
-      try { const d = await apiW('GET'); warga = d.warga || []; wStats = d.stats; renderWarga(); }
+      const q = $('wSearch').value.trim(), f = $('wFilter').value;
+      try { const d = await apiW('GET', null, '?f=' + encodeURIComponent(f) + (q ? '&q=' + encodeURIComponent(q) : '')); warga = d.warga || []; wStats = d.stats; renderWarga(); }
       catch (e) { $('wLast').textContent = 'Data warga belum bisa dimuat: ' + e.message; }
     }
     // Ekspor Instagram: array objek dengan string_list_data[0].value/href/timestamp (format lama) atau title (format baru).
@@ -308,18 +310,19 @@
           prog(`Mengirim ${Math.min(i + size, items.length).toLocaleString('id-ID')} dari ${items.length.toLocaleString('id-ID')} follower…`);
           r = await apiW('POST', { action: 'impor', importId, mode, items: items.slice(i, i + size), final: i + size >= items.length });
         }
-        prog(`Selesai: ${items.length.toLocaleString('id-ID')} follower diproses. Calon warga sekarang ${r.stats.calon.toLocaleString('id-ID')}` + (r.dihapus ? `, ${r.dihapus} dihapus (berhenti follow)` : '') + (r.dipindah ? `, ${r.dipindah} pendaftar daftar tunggu otomatis jadi warga` : '') + '.');
+        prog(`Selesai: ${items.length.toLocaleString('id-ID')} follower diproses. Calon warga sekarang ${r.stats.calon.toLocaleString('id-ID')}` + (r.dihapus ? `, ${r.dihapus} dihapus (berhenti follow)` : '') + (r.dipindah ? `, ${r.dipindah} pendaftar daftar tunggu otomatis jadi warga` : '') + (r.ditetapkan ? `, ${r.ditetapkan} warga sementara naik jadi tetap` : '') + '.');
         $('wFile').value = '';
         await loadWarga(); await load();
       } catch (e) { prog('❌ ' + e.message); }
       finally { btn.disabled = false; }
     });
-    $('wSearch').addEventListener('input', renderWarga);
-    $('wFilter').addEventListener('change', renderWarga);
+    let wSearchT = 0;
+    $('wSearch').addEventListener('input', () => { clearTimeout(wSearchT); wSearchT = setTimeout(loadWarga, 350); });
+    $('wFilter').addEventListener('change', loadWarga);
     document.addEventListener('click', async (e) => {
       const v = e.target.closest('[data-w-ver]'), u = e.target.closest('[data-w-unver]'), d = e.target.closest('[data-w-del]');
       const t = v || u || d; if (!t) return;
-      if (d && !confirm('Hapus warga ini? Username-nya bisa mendaftar lagi selama masih follow.')) return;
+      if (d && !confirm('Hapus warga ini beserta GMV dan perjalanannya? Username-nya bisa mendaftar lagi.')) return;
       const action = v ? 'verifikasi' : (u ? 'batal_verifikasi' : 'hapus');
       const id = Number(t.getAttribute(v ? 'data-w-ver' : (u ? 'data-w-unver' : 'data-w-del')));
       try { await apiW('POST', { action, id }); await loadWarga(); } catch (err) { alert(err.message); }

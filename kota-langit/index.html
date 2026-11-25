@@ -300,6 +300,30 @@ details p{margin:10px 0 0;color:var(--mut)}
 .bp-foot .btns{justify-content:flex-start;margin-top:12px}.bp-foot .btn{width:auto;margin:0;padding:9px 14px}
 .bp-foot .btn-ghost{background:transparent;color:#eaf7fb;border-color:rgba(156,192,204,.4)}
 .bp-ok{color:#4ade80;font-weight:600}
+.papan.sesi{background:var(--eco-soft);color:var(--fg)}
+.df-note{margin:14px 0 0;font-size:.9rem;background:var(--bg2);border-radius:10px;padding:8px 12px}
+.bp.temp .bp-top{background:#9cc0cc}
+.bp-warn{margin:0 0 10px;background:rgba(255,206,0,.1);border-left:3px solid #ffce00;padding:6px 10px;border-radius:6px;font-size:.88rem}
+.bp-note{margin:10px 0 0;font-size:.82rem;color:#9cc0cc}
+.kn-who b{color:var(--acc)}
+/* leaderboard */
+.lb{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.lb-head{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:flex-start}
+.lb-head h3{font-size:1.1rem;margin:0 0 2px}.lb-head p{margin:0;color:var(--mut);font-size:.9rem}
+.lb-tabs{display:flex;gap:4px;background:var(--bg2);padding:4px;border-radius:10px}
+.lb-tabs button{border:0;background:none;color:var(--mut);font:inherit;font-size:.85rem;font-weight:600;padding:6px 12px;border-radius:8px;cursor:pointer}
+.lb-tabs button[aria-pressed="true"]{background:var(--card);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.lb-wrap{overflow-x:auto;margin-top:12px}
+.lb-t{width:100%;border-collapse:collapse;font-size:.93rem}
+.lb-t th{text-align:left;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);padding:6px 8px;border-bottom:1px solid var(--line)}
+.lb-t td{padding:8px;border-bottom:1px solid var(--line)}
+.lb-t .lbn{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lb-t .rk{width:36px;font-weight:700}
+.lb-t .nm{font-weight:600;word-break:break-all}
+.lb-t .ok{color:var(--eco)}
+.lb-t tr.me td{background:rgba(255,206,0,.14)}
+.lb-t .empty{color:var(--mut);text-align:center;padding:18px 8px}
+.lb-note{margin:10px 0 0;font-size:.8rem;color:var(--mut)}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .ok-box{display:none;text-align:center}.ok-box.show{display:block}
 .ok-box b{font-family:Sora,sans-serif;font-size:1.3rem;display:block;margin:6px 0}
@@ -315,20 +339,21 @@ footer a{color:inherit}
     <header class="top">
       <a class="brand" href="/"><img src="/icon.svg" alt="" width="28" height="28"><span>Taksi Langit <small>· Kota Langit</small></span></a>
       <nav aria-label="Bagian halaman">
-        <a href="#driver">Jadi Driver</a>
-        <a href="#spklu" class="hide-s">SPKLU</a>
-        <a href="#coba">Coba Narik</a>
+        <a href="#driver" class="hide-s">Jadi Driver</a>
+        <a href="#coba">Main</a>
+        <a href="#lb">Leaderboard</a>
+        <a href="#daftar">Daftar</a>
       </nav>
     </header>
 
     <div class="hero-grid">
       <div>
-        <span class="pill"><i></i>Segera dibuka untuk follower @taksi.langit</span>
+        <span class="pill"><i></i>Sudah buka · daftar pakai username Instagram</span>
         <h1>Kota di atas awan. <em>Semua bisa terbang, semua bisa mengemudi.</em></h1>
         <p class="lead">Kota Langit adalah kota virtual isometrik untuk para follower Taksi Langit. Jelajahi pulau-pulau awan dengan taksi terbang listrik, coba menjadi Mitra Driver kapan saja, dan isi daya di SPKLU Langit. Langitnya 100% bebas polusi.</p>
         <div class="btns">
           <a class="btn btn-gold" href="https://instagram.com/taksi.langit" target="_blank" rel="noopener">Follow @taksi.langit untuk dijemput</a>
-          <a class="btn btn-ghost" href="#daftar">Cek status warga</a>
+          <a class="btn btn-ghost" href="#daftar">Daftar jadi warga</a>
         </div>
         <div class="facts"><span><b>Semua</b> warga bisa jadi driver</span><span><b>100%</b> taksi listrik</span><span><b>0 g</b> asap knalpot</span></div>
       </div>
@@ -453,13 +478,14 @@ footer a{color:inherit}
   <section id="coba" class="alt">
     <div class="wrap">
       <div class="eyebrow">Coba Narik · prototipe animasi</div>
-      <h2 class="sec-h">Rasakan jadi driver, langsung di sini</h2>
-      <p class="sec-p">Ambil order, jemput penumpang, antar ke tujuan, lalu isi daya di SPKLU. Ini cuplikan mode percobaan Akademi Pilot dengan taksi pinjaman.</p>
+      <h2 class="sec-h">Narik taksi terbang, kumpulkan GMV</h2>
+      <p class="sec-p">Ambil order, jemput penumpang, antar ke tujuan, lalu isi daya di SPKLU. Tanpa daftar, kamu main mode percobaan. Setelah <a href="#daftar">jadi warga</a>, setiap perjalanan dicatat sebagai GMV di leaderboard.</p>
       <div class="kn" id="kn">
         <div class="kn-hud">
           <div class="kn-batt"><span aria-hidden="true">🔋</span><div class="kn-bar" role="img" aria-label="Baterai"><i id="knBattFill"></i></div><b id="knBattTxt">100%</b></div>
           <span class="kn-pill" id="knCoinsBox">🪙 <b id="knCoins">0</b> <span class="kn-unit">Koin Awan</span></span>
           <span class="kn-pill">🚕 <b id="knTrips">0</b> <span class="kn-unit">antaran</span></span>
+          <span class="kn-pill kn-who" id="knWho" hidden></span>
           <button type="button" class="kn-snd" id="knSnd" aria-pressed="false">🔈 Suara</button>
         </div>
         <div class="kn-body">
@@ -473,7 +499,21 @@ footer a{color:inherit}
         </div>
         <div class="kn-sr" id="knLive" aria-live="polite"></div>
       </div>
-      <noscript><p class="sec-p">Prototipe animasi membutuhkan JavaScript.</p></noscript>
+      <noscript><p class="sec-p">Permainan membutuhkan JavaScript.</p></noscript>
+      <div class="lb" id="lb">
+        <div class="lb-head">
+          <div><h3>🏆 Leaderboard GMV Taksi Langit</h3><p>Warga tetap dengan total bayaran perjalanan tertinggi.</p></div>
+          <div class="lb-tabs" role="group" aria-label="Periode leaderboard">
+            <button type="button" data-lb="7" aria-pressed="true">7 hari</button>
+            <button type="button" data-lb="all" aria-pressed="false">Sepanjang masa</button>
+          </div>
+        </div>
+        <div class="lb-wrap"><table class="lb-t">
+          <thead><tr><th>#</th><th>Warga</th><th class="lbn">GMV</th><th class="lbn">Trip</th><th class="lbn">Rating</th></tr></thead>
+          <tbody id="lbBody"><tr><td colspan="5" class="empty">Memuat…</td></tr></tbody>
+        </table></div>
+        <p class="lb-note" id="lbNote"></p>
+      </div>
     </div>
   </section>
 
@@ -536,16 +576,19 @@ footer a{color:inherit}
       <details><summary>Apakah semua follower bisa jadi Mitra Driver?</summary><p>Bisa. Semua warga boleh mencoba lewat mode percobaan di Akademi Pilot, lalu mengurus SIM Langit kalau ingin menjadi driver resmi.</p></details>
       <details><summary>Kalau sudah jadi driver, apa masih bisa jadi penumpang?</summary><p>Bisa. Ubah status ke Off Duty dan kamu kembali menjelajah kota sebagai penumpang.</p></details>
       <details><summary>Apa yang terjadi kalau baterai habis?</summary><p>Taksi ditarik Derek Awan ke SPKLU terdekat, dan ada biaya dalam Koin Awan. Isi daya sebelum di bawah 20% supaya aman.</p></details>
-      <details><summary>Kapan kota dibuka?</summary><p>Kota sedang dibangun. Isi <a href="#daftar">daftar jemput</a> dan follow @taksi.langit supaya kamu dikabari saat dibuka.</p></details>
+      <details><summary>Bagaimana cara jadi warga?</summary><p>Cukup isi username Instagram di <a href="#daftar">bagian daftar</a>. Follower @taksi.langit langsung jadi <b>warga tetap</b>. Selain itu jadi <b>warga sementara</b>.</p></details>
+      <details><summary>Apa bedanya warga tetap dan warga sementara?</summary><p>Warga sementara bisa main, tapi hilang setelah 3 hari (beserta GMV-nya) dan namanya tidak tampil di Leaderboard GMV. Follow @taksi.langit, dan kamu dinaikkan jadi warga tetap saat daftar follower diperbarui, dengan GMV tetap utuh. Verifikasi lewat DM juga langsung membuatmu tetap.</p></details>
+      <details><summary>Apa itu GMV di leaderboard?</summary><p>Total bayaran dari perjalanan yang kamu selesaikan di Kota Langit, dalam Koin Awan virtual. Bukan uang dan tidak bisa ditukar. Order dan bayaran ditentukan server, jadi angkanya tidak bisa diubah dari browser.</p></details>
     </div>
   </section>
 
   <section class="final" id="daftar">
     <div class="wrap">
       <h2>Mau diantar, atau jadi yang mengantar?</h2>
-      <p class="sec-p" style="margin:0 auto">Masuk daftar jemput pertama. Kami kabari saat Kota Langit dibuka.</p>
+      <p class="sec-p" style="margin:0 auto">Isi username Instagram. Follower @taksi.langit jadi warga tetap; selain itu warga sementara selama 3 hari.</p>
       <div class="card wl">
         <p class="papan" id="papan" hidden>✈️ <span id="papanTxt"></span></p>
+        <p class="papan sesi" id="sesiNote" hidden></p>
         <form id="cekForm" novalidate hidden>
           <label class="f" for="cekIg">Username Instagram</label>
           <div class="cek-row"><input type="text" id="cekIg" placeholder="@username" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="60"><button class="btn btn-gold" type="submit" id="cekBtn">Cek</button></div>
@@ -554,6 +597,7 @@ footer a{color:inherit}
         </form>
         <div id="cekRes" class="cek-res" aria-live="polite"></div>
         <form id="dfForm" novalidate hidden>
+          <p class="df-note" id="dfNote"></p>
           <span class="f" style="display:block;font-weight:600;font-size:.92rem;margin:14px 0 6px" id="dfPathL">Mau mulai sebagai</span>
           <div class="seg" role="radiogroup" aria-labelledby="dfPathL">
             <label><input type="radio" name="path" value="Penumpang dulu" checked> 🧳 Penumpang dulu</label>
@@ -589,7 +633,7 @@ footer a{color:inherit}
 
 <footer>
   <div class="wrap">
-    <span>Kota Langit adalah konsep permainan virtual dari Taksi Langit. Bukan layanan transportasi sungguhan dan tidak berafiliasi dengan Green SM.</span>
+    <span>Kota Langit adalah konsep permainan virtual dari Taksi Langit. Bukan layanan transportasi sungguhan dan tidak berafiliasi dengan Green SM. GMV dan Koin Awan adalah nilai virtual permainan, bukan uang.</span>
     <span>© Taksi Langit · <a href="/">taksilangit.my.id</a></span>
   </div>
 </footer>
@@ -634,8 +678,8 @@ f.addEventListener('submit', async (e) => {
 </script>
 <script src="/video-kit/data.js?v=82" defer></script>
 <script src="/kota-langit/catatan-nyata.js?v=82" defer></script>
-<script type="module" src="/kota-langit/warga.js?v=82"></script>
-<script src="/kota-langit/coba-narik.js?v=81" defer></script>
+<script type="module" src="/kota-langit/warga.js?v=83"></script>
+<script type="module" src="/kota-langit/coba-narik.js?v=83"></script>
 <script src="/hit.js?v=80" defer></script>
 </body>
 </html>

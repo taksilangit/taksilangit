@@ -5,8 +5,8 @@
 // Jam Kota Langit (1 detik = 1 menit) mengatur siang-malam; cuaca berganti tiap 3 jam Kota Langit. Sama di semua perangkat.
 // Pengunjung melihat taksi warga lain yang sedang aktif secara realtime (/api/kota), lengkap dengan balon nama.
 // Parameter uji: ?cepat=1 (animasi 4x lebih cepat), ?jam=19&menit=30 (paksa jam Kota Langit), ?cuaca=hujan, ?baterai=5, ?antre=1|0.
-import { W2S, STOPS as STOPS0, KM as KM0, DRAIN as DRAIN0, CHARGE, SKIP_COST as SKIP0, SERVIS_COST, START, padKey, gameClock, GAME_RATE, weatherAt, WEATHER, TOLLS } from '/kota-langit/peta.js?v=89';
-import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-langit/kota.js?v=89';
+import { W2S, STOPS as STOPS0, KM as KM0, DRAIN as DRAIN0, CHARGE, SKIP_COST as SKIP0, SERVIS_COST, START, padKey, gameClock, GAME_RATE, weatherAt, WEATHER, TOLLS } from '/kota-langit/peta.js?v=91';
+import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-langit/kota.js?v=91';
 
 (function () {
   'use strict';

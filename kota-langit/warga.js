@@ -131,8 +131,17 @@ async function loadLb() {
     const d = await r.json();
     if (!d.ok) throw new Error(d.error);
     const me = wargaInfo && wargaInfo.warga ? wargaInfo.warga.nomor : null;
+    const head = document.querySelector('#lb thead');
+    if (d.depots) {
+      const myDepot = wargaInfo && wargaInfo.warga ? wargaInfo.warga.depot : '';
+      head.innerHTML = '<tr><th>#</th><th>Pool depot</th><th class="lbn">GMV</th><th class="lbn">Trip</th><th class="lbn">Driver</th></tr>';
+      lbBody.innerHTML = d.depots.map((x, i) => `<tr${x.depot === myDepot ? ' class="me"' : ''}><td class="rk">${x.gmv ? (i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1) : '–'}</td><td class="nm">🚖 ${esc(x.n.split(" (")[0])} <span class="tmp">${esc(x.kode)}</span></td><td class="lbn">${num(x.gmv)}</td><td class="lbn">${num(x.trips)}</td><td class="lbn">${num(x.drivers)}</td></tr>`).join('');
+      lbNote.textContent = 'Total 7 hari terakhir per pool depot. Pilih depotmu lewat tombol 🚖 Pool. Diperbarui ' + new Date(d.at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + '. GMV dalam Koin Awan virtual, bukan uang.';
+      return;
+    }
+    head.innerHTML = '<tr><th>#</th><th>Warga</th><th class="lbn">GMV</th><th class="lbn">Trip</th><th class="lbn">Rating</th></tr>';
     lbBody.innerHTML = d.rows.length
-      ? d.rows.map((x, i) => `<tr${x.id === me ? ' class="me"' : ''}><td class="rk">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</td><td class="nm">${esc(x.nama)}${x.asli ? ' <span class="ok" title="Warga asli terverifikasi">✓</span>' : ''}${x.sementara ? ' <span class="tmp" title="Warga sementara: hilang setelah 3 hari">⏳</span>' : ''}</td><td class="lbn">${num(x.gmv)}</td><td class="lbn">${num(x.trips)}</td><td class="lbn">${x.rating ? x.rating.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' ★' : '-'}</td></tr>`).join('')
+      ? d.rows.map((x, i) => `<tr${x.id === me ? ' class="me"' : ''}><td class="rk">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</td><td class="nm">${esc(x.nama)}${x.lambung ? ` <span class="tmp">${esc(x.lambung)}</span>` : ''}${x.asli ? ' <span class="ok" title="Warga asli terverifikasi">✓</span>' : ''}${x.sementara ? ' <span class="tmp" title="Warga sementara: hilang setelah 3 hari">⏳</span>' : ''}</td><td class="lbn">${num(x.gmv)}</td><td class="lbn">${num(x.trips)}</td><td class="lbn">${x.rating ? x.rating.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' ★' : '-'}</td></tr>`).join('')
       : `<tr><td colspan="5" class="empty">Belum ada perjalanan${lbPeriod === '7' ? ' minggu ini' : ''}. Jadilah yang pertama!</td></tr>`;
     lbNote.textContent = 'Diperbarui ' + new Date(d.at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' (maks. 1 menit sekali). ⏳ = warga sementara, ✓ = warga asli. Nama tidak pantas disamarkan. GMV dalam Koin Awan virtual, bukan uang.';
   } catch (e) {

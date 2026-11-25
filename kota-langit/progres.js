@@ -2,7 +2,7 @@
 // Misi harian sama untuk semua driver (dipilih dari tanggal WIB), hadiahnya Koin Awan (tidak menambah GMV).
 
 // Kawasan bandara (order bandara mendapat bonus).
-export const BANDARA = ['soetta', 't1', 't2', 't3', 'kabandara', 'endap', 'kosambi', 'poolangkasa'];
+export const BANDARA = ['soetta', 't1', 't2', 't3', 'kabandara', 'endap', 'kosambi', 'poolcengkareng'];
 export const isBandara = (k) => BANDARA.includes(k);
 // Jam sibuk Kota Langit: pagi 06.00–09.00 dan sore 16.00–20.00.
 export const jamSibuk = (h) => (h >= 6 && h < 9) || (h >= 16 && h < 20);

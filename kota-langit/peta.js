@@ -19,7 +19,7 @@ const INS = 18; // jarak jalan lingkar pulau dari tepi pulau
 // [kode, nama, a0, b0, lebar a, lebar b, tempat[]]. Tempat: [kunci, nama, ikon, opsi]. Opsi: at (posisi 0..1 di jalan lingkar), node.
 const ISLANDS = [
   ['JP', 'Jakarta Pusat', 260, 260, 240, 240, [
-    ['pool', 'Pool Depot Kemayoran', '🚖'], ['jiexpo', 'JIExpo Kemayoran', '🎪'], ['senen', 'Pasar Senen', '🛒'], ['istiqlal', 'Masjid Istiqlal', '🕌'],
+    ['pool', 'Pool Depot Kemayoran', '🚖'], ['poolangkasa', 'Pool Depot Angkasa', '🚖'], ['jiexpo', 'JIExpo Kemayoran', '🎪'], ['senen', 'Pasar Senen', '🛒'], ['istiqlal', 'Masjid Istiqlal', '🕌'],
     ['katedral', 'Gereja Katedral', '⛪'], ['galnas', 'Galeri Nasional', '🖼️'], ['rscm', 'RSCM', '🏥'], ['tim', 'Taman Ismail Marzuki', '🎭'],
     ['suropati', 'Taman Suropati', '🌳'], ['hi', 'Bundaran HI', '⛲'], ['sarinah', 'Sarinah', '🛍️'], ['tanahabang', 'Pasar Tanah Abang', '🧵'],
     ['monas', 'Monas', '🗼'], ['gambir', 'Stasiun Gambir', '🚉'], ['pasarbaru', 'Pasar Baru', '🧺']]],
@@ -50,7 +50,7 @@ const ISLANDS = [
     ['grogol', 'Terminal Grogol', '🚌'], ['trisakti', 'Kampus Trisakti', '🎓'], ['tamananggrek', 'Mal Taman Anggrek', '🛍️'], ['centralpark', 'Central Park', '🌳'],
     ['harapankita', 'RS Harapan Kita', '🏥'], ['roxy', 'Roxy Mas', '📱']]],
   ['AP', 'Bandara Soekarno-Hatta', -110, 150, 110, 180, [
-    ['soetta', 'Bandara Soekarno-Hatta', '✈️'], ['poolangkasa', 'Pool Depot Angkasa', '🚖'], ['t1', 'Terminal 1 Soetta', '🛫'], ['t2', 'Terminal 2 Soetta', '🛫'], ['t3', 'Terminal 3 Soetta', '🛬'],
+    ['soetta', 'Bandara Soekarno-Hatta', '✈️'], ['poolcengkareng', 'Pool Depot Cengkareng', '🚖'], ['t1', 'Terminal 1 Soetta', '🛫'], ['t2', 'Terminal 2 Soetta', '🛫'], ['t3', 'Terminal 3 Soetta', '🛬'],
     ['kabandara', 'Stasiun KA Bandara', '🚆'], ['endap', 'Pengendapan Taksi', '🅿️'], ['kosambi', 'Kosambi', '🏘️']]],
   ['TG', 'Kota Tangerang', -110, 420, 110, 200, [
     ['tangerang', 'Kota Tangerang', '🏙️'], ['tangcity', 'Tang City Mall', '🛍️'], ['cisadane', 'Sungai Cisadane', '🚣'], ['alazhom', 'Masjid Raya Al-Azhom', '🕌'],
@@ -252,7 +252,8 @@ export const DEPOTS = {
   kapuk: { n: 'Kapuk', pad: 'poolkapuk', kode: 'KP' },
   joglo: { n: 'Joglo', pad: 'pooljoglo', kode: 'JG' },
   bekasi: { n: 'Bekasi', pad: 'poolbekasi', kode: 'BK' },
-  angkasa: { n: 'Angkasa (Bandara)', pad: 'poolangkasa', kode: 'AG' }
+  angkasa: { n: 'Angkasa (sementara)', pad: 'poolangkasa', kode: 'CA', ket: 'Depot sementara di Jl. Angkasa, Kemayoran' },
+  cengkareng: { n: 'Cengkareng (Bandara)', pad: 'poolcengkareng', kode: 'CG', ket: 'Bandara Soekarno-Hatta' }
 };
 export const DEPOT_DEFAULT = 'kemayoran';
 // Nomor lambung: 2 huruf kode depot + 5 angka, misalnya KM 01234.

@@ -236,6 +236,15 @@ section.alt{background:var(--bg2)}
 .aqi b{display:block;font-family:Sora,sans-serif;font-size:2.6rem;color:var(--eco);line-height:1}
 .aqi span{font-size:.8rem;color:var(--mut)}
 
+/* catatan nyata */
+.real .kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.real .kpi b{display:block;font-family:Sora,sans-serif;font-size:clamp(1.6rem,4vw,2.1rem);line-height:1.1;color:var(--acc)}
+.real .kpi span{display:block;margin-top:4px;font-weight:600}
+.real .kpi small{display:block;color:var(--mut);font-size:.84rem;margin-top:2px}
+@media (max-width:860px){.real{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:420px){.real .kpi{padding:14px}}
+.note-real{font-size:.85rem;color:var(--mut);margin:14px 0 0}
+
 /* menu chips */
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:.93rem}
@@ -459,7 +468,17 @@ footer a{color:inherit}
     </div>
   </section>
 
-  <section id="fitur" class="alt">
+  <section id="nyata" class="alt">
+    <div class="wrap">
+      <div class="eyebrow">Terinspirasi dari jalanan sungguhan</div>
+      <h2 class="sec-h">Kota Langit lahir dari satu taksi listrik nyata</h2>
+      <p class="sec-p">Kotanya fiksi, semangatnya tidak. Angka di bawah adalah catatan terbuka satu taksi listrik yang dikemudikan pemilik Taksi Langit di Bandara Soekarno-Hatta, dengan sumber yang sama seperti beranda situs ini.</p>
+      <div class="grid g3 real" id="realStats" aria-live="polite"><p class="sec-p">Memuat catatan…</p></div>
+      <p class="note-real" id="realNote"><a href="/">Lihat data lengkap di beranda</a></p>
+    </div>
+  </section>
+
+  <section id="fitur">
     <div class="wrap">
       <div class="eyebrow">Hidup di Kota Langit</div>
       <h2 class="sec-h">Kota yang terasa hidup</h2>
@@ -483,7 +502,7 @@ footer a{color:inherit}
     </div>
   </section>
 
-  <section id="faq">
+  <section id="faq" class="alt">
     <div class="wrap" style="max-width:780px">
       <div class="eyebrow">Pertanyaan</div>
       <h2 class="sec-h" style="margin-bottom:18px">Yang sering ditanyakan</h2>
@@ -566,6 +585,8 @@ f.addEventListener('submit', async (e) => {
   }
 });
 </script>
+<script src="/video-kit/data.js?v=82" defer></script>
+<script src="/kota-langit/catatan-nyata.js?v=82" defer></script>
 <script src="/kota-langit/coba-narik.js?v=81" defer></script>
 <script src="/hit.js?v=80" defer></script>
 </body>

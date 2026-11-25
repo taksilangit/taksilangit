@@ -156,7 +156,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
   if (window.ResizeObserver) new ResizeObserver(measure).observe(panel);
   const fitZ = () => Math.min(vw / W, vh / H);
   const overZ = () => (narrow ? Math.max(fitZ(), 0.42) : fitZ() * 1.04);
-  const TRAVEL = () => (narrow ? 1.15 : 1.45);
+  const TRAVEL = () => (qs.has('promo') ? 1.7 : narrow ? 1.15 : 1.45);
   let lastTf = '';
   function clampAxis(c, half, size, extra = 0) { return half * 2 >= size + extra ? size / 2 + extra / 2 : clamp(c, half, size - half + extra); }
   function updateCamera(dt) {
@@ -987,6 +987,16 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
   requestAnimationFrame(loop);
   hud();
   KL.step(88, 'Menghubungi Menara Kendali…');
+  // Mode rekam video promosi (?promo=1): tombol & panel disembunyikan, kamera bisa diarahkan dari skrip perekam.
+  if (qs.has('promo')) {
+    root.classList.add('kn-promo');
+    window.__klPromo = {
+      cam: (a, b, z) => { const [x, y] = W2S(a, b); manual = { x, y, z }; },
+      free: () => { manual = null; },
+      pad: (k) => PADS[k],
+      act: (name, v) => { const fn = actions[name]; if (fn) fn(v, { checked: true }); }
+    };
+  }
   pollKota();
   startSesi().then((ok) => {
     KL.done();

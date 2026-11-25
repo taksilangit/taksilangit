@@ -17,7 +17,7 @@ export const WAITLIST_SOURCE = 'kota-langit-waitlist';
 export const SLOTS_WIB = [6, 12, 18]; // jadwal penerbangan kedatangan (jam WIB)
 export const TEMP_MS = 3 * 86400000; // umur warga sementara
 const WIB_MS = 7 * 3600 * 1000;
-const SCHEMA = '4';
+const SCHEMA = '5';
 
 const DDL = [
   `CREATE TABLE IF NOT EXISTS calon_warga (
@@ -75,13 +75,24 @@ const WARGA_V2 = [
   // v4: login Instagram/TikTok + PIN, jeda order
   ['platform', "TEXT NOT NULL DEFAULT 'ig'"],
   ['pin_hash', "TEXT NOT NULL DEFAULT ''"],
-  ['next_order_at', 'INTEGER NOT NULL DEFAULT 0']
+  ['next_order_at', 'INTEGER NOT NULL DEFAULT 0'],
+  // v5: kondisi taksi (bengkel), kehadiran realtime
+  ['kondisi', 'INTEGER NOT NULL DEFAULT 100'],
+  ['last_seen', 'INTEGER NOT NULL DEFAULT 0'],
+  ['state', "TEXT NOT NULL DEFAULT ''"]
+];
+// v5: order mencatat asal, pilihan tol, dan tarif tol
+const ORDER_V5 = [
+  ['src', "TEXT NOT NULL DEFAULT ''"],
+  ['tol', 'INTEGER NOT NULL DEFAULT 0'],
+  ['fee', 'INTEGER NOT NULL DEFAULT 0']
 ];
 const IDX_V2 = [
   'CREATE INDEX IF NOT EXISTS warga_lb ON warga(tipe, gmv)',
   'CREATE INDEX IF NOT EXISTS warga_exp ON warga(expires_at)',
   'CREATE INDEX IF NOT EXISTS warga_tok ON warga(token_hash)',
-  'CREATE INDEX IF NOT EXISTS warga_gmv ON warga(gmv)' // v3: leaderboard semua warga aktif
+  'CREATE INDEX IF NOT EXISTS warga_gmv ON warga(gmv)', // v3: leaderboard semua warga aktif
+  'CREATE INDEX IF NOT EXISTS warga_seen ON warga(last_seen)' // v5: kehadiran realtime
 ];
 
 let ready = false;
@@ -96,6 +107,13 @@ export async function ensureTables(db) {
     for (const [name, def] of WARGA_V2) {
       if (!have.has(name)) {
         try { await db.prepare(`ALTER TABLE warga ADD COLUMN ${name} ${def}`).run(); } catch (e) { /* sudah ada (isolat lain) */ }
+      }
+    }
+    const ocols = await db.prepare('PRAGMA table_info(kl_order)').all();
+    const ohave = new Set((ocols.results || []).map((c) => c.name));
+    for (const [name, def] of ORDER_V5) {
+      if (!ohave.has(name)) {
+        try { await db.prepare(`ALTER TABLE kl_order ADD COLUMN ${name} ${def}`).run(); } catch (e) { /* sudah ada */ }
       }
     }
     await db.batch(IDX_V2.map((s) => db.prepare(s)));
@@ -244,7 +262,8 @@ export function publicWarga(w, withKode) {
     trips: Number(w.trips || 0),
     koin: Number(w.gmv || 0) - Number(w.spent || 0),
     pos: w.pos || 'akademi',
-    platform: w.platform || 'ig'
+    platform: w.platform || 'ig',
+    kondisi: w.kondisi == null ? 100 : Number(w.kondisi)
   };
   if (withKode) o.kode = w.kode;
   return o;

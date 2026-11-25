@@ -3454,6 +3454,10 @@ function mountPublic() {
           </div>
           <div class="header-controls">${TL_SOCIAL_TOP}<button type="button" class="lang-toggle-btn" data-lang-toggle="1" title="Ganti Bahasa / Switch Language">${ui.lang === 'en' ? '🌐 EN' : '🌐 ID'}</button><button type="button" class="theme-toggle-btn" data-theme-toggle="1"></button></div>
         </div>
+        <nav class="kl-nav" aria-label="Kota Langit">
+          <a class="kl-menu" href="/kota-langit/tentang/">☁️ Kota Langit</a>
+          <a class="kl-cta" href="/kota-langit/"><span class="kl-cta-car" aria-hidden="true">🚖</span> Jelajahi Kota Langit<span class="kl-cta-new">BARU</span></a>
+        </nav>
       </header>
       <div class="view" id="home"></div>
       <p class="fineprint" id="pfoot"></p>

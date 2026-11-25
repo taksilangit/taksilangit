@@ -2,7 +2,7 @@ import { jsonRes } from './_utils.js';
 import { cleanText } from '../../validasi.js';
 import { ensureTables, getByToken, publicWarga, rankOf, allow, maybePurge } from './_warga-lib.js';
 import { displayName } from './_saring.js';
-import { makePads, STOPS, padRoute, padKey, KM, payFor, minTripMs, CHARGE, SKIP_COST, DEREK_COST } from '../../kota-langit/peta.js';
+import { makePads, STOPS, padRoute, padKey, KM, payFor, minTripMs, CHARGE, SKIP_COST, DEREK_COST, SERVIS_COST } from '../../kota-langit/peta.js';
 
 // Permainan Kota Langit untuk warga (token sesi dari pendaftaran).
 // Server yang menentukan order, bayaran, dan kapan perjalanan boleh selesai, sehingga GMV tidak bisa dipalsukan dari browser.
@@ -12,6 +12,8 @@ const ORDER_TTL = 15 * 60000; // order kedaluwarsa setelah 15 menit
 const MIN_ORDER_GAP = 3000; // jeda minimum antar order baru per warga
 const MAX_TRIPS_HOUR = 90; // batas perjalanan per jam per warga
 const LB_SIZE = 20;
+const STATES = ['online', 'isi', 'servis', 'jelajah', 'narik'];
+const MIN_KONDISI = 10; // di bawah ini taksi wajib servis di Bengkel Langit sebelum menerima order
 // Order tidak selalu langsung ada: jeda acak (ms) sebelum order berikutnya. Bisa diatur lewat env KL_ORDER_WAIT="min-max".
 function orderWait(env) {
   const m = /^(\d+)-(\d+)$/.exec(String((env && env.KL_ORDER_WAIT) || ''));
@@ -87,35 +89,51 @@ export async function onRequestPost(context) {
     const now = Date.now();
     const out = async (extra, ww) => {
       const cur = ww || (await db.prepare('SELECT * FROM warga WHERE id = ?').bind(w.id).first());
-      return jsonRes({ ok: true, warga: publicWarga(cur, false), rank: await rankOf(db, cur), ...extra });
+      return jsonRes({ ok: true, now: Date.now(), warga: publicWarga(cur, false), rank: await rankOf(db, cur), ...extra });
     };
+    const seen = (state) => db.prepare('UPDATE warga SET last_seen = ?, state = ? WHERE id = ?').bind(now, state, w.id).run();
 
     if (act === 'sesi') {
       if (context.waitUntil) context.waitUntil(maybePurge(db));
+      await seen('jelajah');
       return out({}, w);
     }
 
+    // detak kehadiran: dipakai peta realtime (pengunjung melihat taksi warga lain)
+    if (act === 'detak') {
+      const st = String(data.state || '');
+      await seen(STATES.includes(st) ? st : 'jelajah');
+      return jsonRes({ ok: true, now });
+    }
+    if (act === 'offline') {
+      await db.prepare("UPDATE warga SET last_seen = 0, state = '' WHERE id = ?").bind(w.id).run();
+      return jsonRes({ ok: true });
+    }
+
     if (act === 'order') {
+      if (Number(w.kondisi == null ? 100 : w.kondisi) < MIN_KONDISI) return jsonRes({ ok: false, code: 'servis', error: 'Taksi perlu servis di Bengkel Langit dulu.' }, 409);
       const last = await db.prepare('SELECT created_at FROM kl_order WHERE warga_id = ? ORDER BY created_at DESC LIMIT 1').bind(w.id).first();
       if (last && now - Number(last.created_at) < MIN_ORDER_GAP) return jsonRes({ ok: false, error: 'Tunggu sebentar sebelum mengambil order baru.' }, 429);
       // mencari penumpang: order baru muncul setelah jeda acak yang ditentukan server
       const due = Number(w.next_order_at || 0);
       if (!due || now - due > 120000) {
         const wt = orderWait(context.env);
-        await db.prepare('UPDATE warga SET next_order_at = ? WHERE id = ?').bind(now + wt, w.id).run();
+        await db.prepare("UPDATE warga SET next_order_at = ?, last_seen = ?, state = 'online' WHERE id = ?").bind(now + wt, now, w.id).run();
         return jsonRes({ ok: false, code: 'tunggu', retryMs: wt });
       }
       if (now < due) return jsonRes({ ok: false, code: 'tunggu', retryMs: due - now });
-      await db.prepare('UPDATE warga SET next_order_at = 0 WHERE id = ?').bind(w.id).run();
-      const from = PADS[padKey(w.pos)]; // posisi dari versi lama (pulau lama) dianggap di Pool Kemayoran
+      const from = PADS[padKey(w.pos)]; // posisi dari versi lama dianggap di Langit Residence
       const pickup = pick(STOPS.filter((k) => k !== from.k));
       const dest = pick(STOPS.filter((k) => k !== pickup));
-      // jarak = panjang rute jalan terpendek (sama dengan yang ditempuh mobil di game)
-      const d1 = padRoute(from.k, pickup).len, d2 = padRoute(pickup, dest).len;
-      const o = { id: orderId(), pickup, dest, pay: payFor(d2), km: Math.round((d1 + d2) / KM), minMs: minTripMs(d1, d2) };
+      const tol = data.tol ? 1 : 0;
+      // bayaran dari jarak jalan biasa (adil, tidak tergantung pilihan tol); waktu minimum dan tarif dari rute yang dipilih
+      const r1 = padRoute(from.k, pickup, !!tol), r2 = padRoute(pickup, dest, !!tol);
+      const d2 = padRoute(pickup, dest, false).len;
+      const o = { id: orderId(), pickup, dest, pay: payFor(d2), km: Math.round((r1.len + r2.len) / KM), minMs: minTripMs(r1, r2), tol, fee: r1.fee + r2.fee, tolls: [...new Set([...r1.tolls, ...r2.tolls])] };
       await db.batch([
+        db.prepare("UPDATE warga SET next_order_at = 0, last_seen = ?, state = 'narik' WHERE id = ?").bind(now, w.id),
         db.prepare("UPDATE kl_order SET status = 'batal' WHERE warga_id = ? AND status = 'buka'").bind(w.id),
-        db.prepare('INSERT INTO kl_order (id, warga_id, pickup, dest, pay, km, created_at, min_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(o.id, w.id, pickup, dest, o.pay, o.km, now, o.minMs)
+        db.prepare('INSERT INTO kl_order (id, warga_id, pickup, dest, pay, km, created_at, min_ms, src, tol, fee) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(o.id, w.id, pickup, dest, o.pay, o.km, now, o.minMs, from.k, tol, o.fee)
       ]);
       return jsonRes({ ok: true, order: { ...o, from: from.k } });
     }
@@ -134,14 +152,18 @@ export async function onRequestPost(context) {
       const hour = await db.prepare('SELECT COUNT(*) AS n FROM kl_trip WHERE warga_id = ? AND done_at > ?').bind(w.id, now - 3600000).first();
       if (Number(hour.n) >= MAX_TRIPS_HOUR) return jsonRes({ ok: false, error: 'Batas perjalanan per jam tercapai. Istirahat dulu, Kapten.' }, 429);
       const rating = randInt(10) < 8 ? 5 : 4;
+      // tarif tol dipotong dari Koin Awan (tidak pernah membuat saldo minus); GMV tetap penuh
+      const bal = Number(w.gmv) - Number(w.spent) + Number(o.pay);
+      const fee = Math.min(Number(o.fee || 0), Math.max(0, bal));
+      const wear = 2 + randInt(3); // keausan per perjalanan: 2-4%
       const res = await db.batch([
         db.prepare("UPDATE kl_order SET status = 'selesai' WHERE id = ? AND status = 'buka'").bind(o.id),
         db.prepare('INSERT INTO kl_trip (warga_id, pay, rating, done_at) VALUES (?, ?, ?, ?)').bind(w.id, o.pay, rating, now),
-        db.prepare('UPDATE warga SET gmv = gmv + ?, trips = trips + 1, rating_sum = rating_sum + ?, pos = ? WHERE id = ?').bind(o.pay, rating, o.dest, w.id)
+        db.prepare("UPDATE warga SET gmv = gmv + ?, trips = trips + 1, rating_sum = rating_sum + ?, spent = spent + ?, kondisi = MAX(0, kondisi - ?), pos = ?, last_seen = ?, state = 'online' WHERE id = ?").bind(o.pay, rating, fee, wear, o.dest, now, w.id)
       ]);
       // kiriman ganda bersamaan: hanya satu yang boleh mengubah status order
       if (!res[0] || !res[0].meta || res[0].meta.changes !== 1) return jsonRes({ ok: false, error: 'Order sudah selesai.' }, 409);
-      return out({ rating, pay: o.pay });
+      return out({ rating, pay: o.pay, fee, wear });
     }
 
     if (act === 'isi' || act === 'derek') {
@@ -151,7 +173,16 @@ export async function onRequestPost(context) {
       else if (data.skip) cost = SKIP_COST;
       else { const c = CHARGE[String(data.type || '')]; if (!c) return jsonRes({ ok: false, error: 'Jenis pengisian tidak dikenal.' }, 400); cost = c.cost; }
       if (cost > bal) return jsonRes({ ok: false, error: 'Koin Awan tidak cukup.' }, 400);
-      await db.prepare("UPDATE warga SET spent = spent + ?, pos = 'spklu' WHERE id = ?").bind(cost, w.id).run();
+      await db.prepare("UPDATE warga SET spent = spent + ?, pos = 'spklu', last_seen = ?, state = 'isi' WHERE id = ?").bind(cost, now, w.id).run();
+      return out({ cost });
+    }
+
+    // servis di Bengkel Langit: kondisi kembali 100%. Kalau koin kurang, servis darurat gratis (taksi tidak pernah terkunci).
+    if (act === 'servis') {
+      const bal = Number(w.gmv) - Number(w.spent);
+      const cost = bal >= SERVIS_COST ? SERVIS_COST : 0;
+      if (!cost && Number(w.kondisi) >= MIN_KONDISI * 3) return jsonRes({ ok: false, error: 'Koin Awan tidak cukup untuk servis.' }, 400);
+      await db.prepare("UPDATE warga SET spent = spent + ?, kondisi = 100, pos = 'bengkel', last_seen = ?, state = 'servis' WHERE id = ?").bind(cost, now, w.id).run();
       return out({ cost });
     }
 

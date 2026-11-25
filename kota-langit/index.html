@@ -437,6 +437,39 @@ h3 .kw{display:inline;margin-left:6px}
 .tint{mix-blend-mode:multiply;pointer-events:none}
 .hl{fill:#fff3b0;opacity:.5}
 .kn-night .kn-lbl{fill:#cfe6ec}
+
+/* ===== Kota Langit v87: tol layang, Langit Residence, bengkel, cuaca, balon nama, peta geser/zoom ===== */
+.tol-top{fill:#4b5963}.tol-l{fill:#c3d2d8}.tol-r{fill:#9fb2ba}
+.trail{stroke-width:2.2;stroke-linecap:round}.trail-td{stroke:#e5484d}.trail-jr{stroke:#7c66dc}.trail-j2{stroke:#f2994a}
+.tsign rect{stroke:#fff;stroke-width:1}.tsign text{font:700 8.5px Inter,system-ui,sans-serif;fill:#fff}
+.tsign-td rect{fill:#e5484d}.tsign-jr rect{fill:#7c66dc}.tsign-j2 rect{fill:#f2994a}
+.gate{font-size:9px}
+.isl-top{fill:#fff6dc}.isl-l{fill:#ead9a8}.isl-r{fill:#d6c28a}
+.lux-top{fill:#f3f8fa}.lux-l{fill:#1e3a5f}.lux-r{fill:#2b4f7a}
+.kn-night .lux-l,.kn-night .lux-r{fill:#ffd36b}
+.pk-top{fill:#c9d9de}.pk-l{fill:#9fb2ba}.pk-r{fill:#7f949c}.pk2-top{fill:#5b6b75}.pk2-l{fill:#2dccd3}.pk2-r{fill:#1a8a90}
+.bkl-top{fill:#f3f8fa}.bkl-l{fill:#d0dde2}.bkl-r{fill:#b3c5cc}.door{fill:#2b3a42}
+.overcast{fill:#47566a;pointer-events:none}
+.rain line{stroke:#cfe6f5;stroke-width:1.1;opacity:.55}
+.rain{animation:knRain .45s linear infinite}.rain.heavy line{stroke-width:1.5;opacity:.75}.rain.heavy{animation-duration:.3s}
+@keyframes knRain{from{transform:translate(0,-40px)}to{transform:translate(-14px,0)}}
+.clouds.grey .kn-cloud{fill:#8a98a6;opacity:.75}
+.kn-bal rect{fill:#0b2a36;stroke:#2dccd3;stroke-width:1.2}.kn-bal path{fill:#0b2a36}
+.kn-bal text{font:700 9px Inter,system-ui,sans-serif;fill:#fff}
+.kn-bal.mine rect{fill:#ffce00;stroke:#0b2a36}.kn-bal.mine path{fill:#ffce00}.kn-bal.mine text{fill:#1b1500}
+.kn-car.peer .car-top{fill:#6be3e8}
+.kn-bolt-line.sky{stroke-width:3}
+.kn-wrench{font-size:14px}
+.kn-opts{display:grid;gap:6px;margin-top:10px}.kn-opts .kn-auto{margin:0}
+.phase.clock{font-variant-numeric:tabular-nums;background:rgba(255,206,0,.9);color:#1b1500}
+.kn-pill.bad{background:#ffe1e1!important;color:#a3161b!important}
+.kn-zoom{position:absolute;z-index:6;left:12px;bottom:16px;display:grid;gap:6px}
+.kn-zoom .ibtn{font-size:1.1rem;font-weight:700}
+.kn-online{position:absolute;z-index:5;left:62px;bottom:20px;font-size:.78rem;font-weight:600;color:#fff;background:rgba(7,21,29,.55);border-radius:999px;padding:4px 10px}
+@media (max-width:720px){.kn-zoom{left:auto;right:10px;bottom:auto;top:120px}.kn-online{left:auto;right:10px;bottom:auto;top:96px}}
+.app #knSvg{touch-action:none;cursor:grab}.kn-panning #knSvg{cursor:grabbing}
+@media (max-width:560px){.phase:not(.clock){display:none}}
+@media (prefers-reduced-motion:reduce){.rain{animation:none}}
 </style>
 </head>
 <body>
@@ -459,14 +492,15 @@ return{step:step,done:fin};})();
 </script>
 
 <section class="app kn" id="kn" aria-label="Kota Langit: permainan taksi listrik">
-  <svg id="knSvg" viewBox="0 0 960 660" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Peta isometrik Kota Langit: enam pulau wilayah Jabodetabek (Jakarta Pusat, Jakarta Utara, Jakarta Selatan, Bekasi, Tangerang, Depok · Bogor) dihubungkan jalan dan jembatan layang, dengan 22 tempat bertanda ikon. Taksi listrik toska berjalan di antaranya."></svg>
+  <svg id="knSvg" viewBox="0 0 1180 740" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Peta isometrik Kota Langit: tujuh pulau (Jakarta Pusat, Jakarta Utara, Jakarta Selatan, Bekasi, Tangerang, Depok · Bogor, Langit Residence) dihubungkan jalan biasa, jembatan layang, dan tol layang Tol Dalam Kota, JORR, serta JORR 2, dengan 22 tempat bertanda ikon, SPKLU, dan Bengkel Langit."></svg>
   <div class="app-top">
     <a class="app-brand" href="/" title="Taksi Langit"><img src="/icon.svg" alt="" width="30" height="30"><span>Kota Langit<small>by Taksi Langit</small></span></a>
+    <span class="phase clock" id="knClock" aria-live="off">🕐 --.--</span>
     <span class="phase" id="phase" aria-live="off">…</span>
     <div class="app-btns">
       <button type="button" class="ibtn" id="lbBtn" title="Leaderboard GMV" aria-label="Leaderboard GMV">🏆</button>
       <button type="button" class="ibtn" id="knSnd" aria-pressed="true" aria-label="Suara">🔊</button>
-      <a class="ibtn" href="#cara" title="Tentang Kota Langit" aria-label="Tentang Kota Langit">ℹ️</a>
+      <a class="ibtn" href="/kota-langit/tentang/" title="Tentang & Syarat Ketentuan" aria-label="Tentang Kota Langit dan Syarat & Ketentuan">ℹ️</a>
       <button type="button" class="ibtn acc" id="accBtn" aria-haspopup="true" aria-expanded="false">Masuk</button>
     </div>
   </div>
@@ -478,10 +512,17 @@ return{step:step,done:fin};})();
     <div class="kn-batt"><span aria-hidden="true">🔋</span><div class="kn-bar" role="img" aria-label="Baterai"><i id="knBattFill"></i></div><b id="knBattTxt">100%</b></div>
     <span class="kn-pill" id="knCoinsBox">🪙 <b id="knCoins">0</b></span>
     <span class="kn-pill" title="Order selesai">🚕 <b id="knTrips">0</b></span>
+    <span class="kn-pill" id="knKond" title="Kondisi taksi">🔧 100%</span>
     <span class="kn-pill kn-who" id="knWho" hidden></span>
     <span class="kn-br" aria-hidden="true"></span>
     <div class="kn-stage" id="knStage">Memuat peta…</div>
   </div>
+  <div class="kn-zoom" role="group" aria-label="Kontrol peta">
+    <button type="button" class="ibtn" id="knZoomIn" aria-label="Perbesar peta">＋</button>
+    <button type="button" class="ibtn" id="knZoomOut" aria-label="Perkecil peta">－</button>
+    <button type="button" class="ibtn" id="knRecenter" aria-label="Kembali ke taksiku">🎯</button>
+  </div>
+  <span class="kn-online" id="knOnline" hidden></span>
   <div class="notif" id="orderNotif" role="alert" hidden></div>
   <div class="kn-toast" id="knToast" aria-hidden="true"></div>
   <div class="kn-flash" id="knFlash"></div>
@@ -529,163 +570,8 @@ return{step:step,done:fin};})();
     </div>
   </div>
 </section>
-
-<main>
-  <section id="cara">
-    <div class="wrap">
-      <div class="eyebrow">Cara bermain</div>
-      <h2 class="sec-h">Login, online, dengar “Taksi, Taksi, Taksi”</h2>
-      <p class="sec-p">Kota Langit adalah Jabodetabek di atas awan. Kamu jadi driver taksi listrik toska, mengantar penumpang lewat jalan dan jembatan layang.</p>
-      <div class="grid g4">
-        <div class="card"><span class="num">1</span><h3>Login</h3><p>Pakai username Instagram atau TikTok dan PIN 6 angka. <a href="#masuk">Masuk sekarang</a>.</p></div>
-        <div class="card"><span class="num">2</span><h3>Mulai narik</h3><p>Tekan <b>Mulai narik</b> untuk online. Penumpang tidak selalu langsung ada, kadang perlu menunggu.</p></div>
-        <div class="card"><span class="num">3</span><h3>Terima order</h3><p>Saat ada order, terdengar <b>“Taksi, Taksi, Taksi”</b>. Terima dalam 15 detik, jemput, lalu antar.</p></div>
-        <div class="card"><span class="num">4</span><h3>Kejar GMV</h3><p>Bayaran perjalanan jadi GMV-mu di Leaderboard. Setelah 100 order, <b>auto terima order</b> terbuka.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="driver" class="alt">
-    <div class="wrap">
-      <div class="eyebrow">Hidup sebagai driver</div>
-      <h2 class="sec-h">Online, isi daya, naik peringkat</h2>
-      <p class="sec-p">Siapa pun bisa jadi driver. Yang membedakan adalah seberapa rajin kamu narik dan seberapa pintar mengatur baterai.</p>
-      <div class="path">
-        <div class="card">
-          <span class="tag try">🟢 Online</span>
-          <h3>Mencari penumpang</h3>
-          <ul>
-            <li>Order datang setelah jeda acak, seperti di dunia nyata</li>
-            <li>Notifikasi suara “Taksi, Taksi, Taksi”, getar, dan pemberitahuan</li>
-            <li>15 detik untuk menerima; order yang dilewati tidak ada penalti</li>
-            <li>Order dan bayaran ditentukan server, jadi adil untuk semua</li>
-          </ul>
-        </div>
-        <div class="card">
-          <span class="tag pro">🤖 Setelah 100 order</span>
-          <h3>Auto terima order</h3>
-          <ul>
-            <li>Order diterima otomatis selama baterai cukup</li>
-            <li>Kalau baterai kurang, auto terima berhenti dan mengingatkan isi daya</li>
-            <li>Bisa dinyalakan dan dimatikan kapan saja</li>
-          </ul>
-          <div class="duty"><span><i class="dot" style="background:#22c55e"></i><b>Online</b> mencari penumpang</span><span><i class="dot" style="background:#9cc0cc"></i><b>Offline</b> istirahat</span></div>
-        </div>
-      </div>
-      <div class="ranks" aria-label="Jenjang pangkat driver">
-        <span class="rank">Driver Baru</span><span class="arrow">→</span><span class="rank">Driver Andal</span><span class="arrow">→</span><span class="rank">Kapten Awan</span><span class="arrow">→</span><span class="rank">Legenda Langit</span>
-      </div>
-    </div>
-  </section>
-
-  <section id="spklu">
-    <div class="wrap">
-      <div class="eyebrow">SPKLU Langit</div>
-      <h2 class="sec-h">Jantung energi kota</h2>
-      <p class="sec-p">Semua taksi diisi daya di SPKLU (Stasiun Pengisian Kendaraan Listrik Umum). Setiap perjalanan menguras baterai. Di bawah 20%, kamu diarahkan ke SPKLU terdekat. Kalau habis di tengah jalan, Derek Awan datang, dan ada biayanya.</p>
-      <div class="tbl-wrap">
-        <table class="tbl">
-          <thead><tr><th>Jenis pengisian</th><th>Waktu</th><th>Biaya</th><th>Kapan dipakai</th></tr></thead>
-          <tbody>
-            <tr><td><b>Reguler</b></td><td>Lambat</td><td>Murah</td><td>Saat driver istirahat</td></tr>
-            <tr><td><b>Fast Charging</b></td><td>Cepat</td><td>Sedang</td><td>Saat order sedang ramai</td></tr>
-            <tr><td><b>Ultra Petir</b></td><td>Instan</td><td>Mahal</td><td>Hanya saat event Badai Petir</td></tr>
-            <tr><td><b>Surya Gratis</b></td><td>Lambat</td><td>Gratis</td><td>Siang hari, di SPKLU Surya</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="grid g4" style="margin-top:14px">
-        <div class="card"><span class="ico">☀️</span><h3>SPKLU Surya</h3><p>Di pulau terbuka. Lebih cepat saat siang cerah.</p></div>
-        <div class="card"><span class="ico">🌬️</span><h3>SPKLU Angin</h3><p>Di pulau tinggi. Lebih cepat saat cuaca berangin.</p></div>
-        <div class="card"><span class="ico">🌩️</span><h3>SPKLU Petir</h3><p>Di Pulau Badai, hanya aktif saat event.</p></div>
-        <div class="card"><span class="ico">🏠</span><h3>SPKLU Rumah</h3><p>Upgrade garasi agar bisa isi daya di rumah sendiri.</p></div>
-      </div>
-      <p class="sec-p" style="margin:16px 0 0">Lokasi SPKLU berikutnya dipilih warga lewat voting.</p>
-    </div>
-  </section>
-
-
-  <section id="hijau">
-    <div class="wrap eco-band">
-      <div class="aqi" aria-label="Indeks Udara Bersih 100 dari 100"><div><b>100</b><span>Indeks Udara<br>Bersih</span></div></div>
-      <div>
-        <div class="eyebrow">Kota 100% bebas polusi</div>
-        <h2 class="sec-h">Tidak ada knalpot, tidak ada asap</h2>
-        <p class="sec-p" style="margin-bottom:16px">Semua taksi listrik. Semua energi dari matahari, angin, dan petir. Indeks Udara Bersih tampil di peta dan harus tetap di angka 100.</p>
-        <div class="grid g2">
-          <div class="card"><h3>🌱 Jejak Hijau</h3><p>Kartu Warga mencatat emisi yang kamu hemat dari setiap perjalanan.</p></div>
-          <div class="card"><h3>♻️ Misi Hijau</h3><p>Tanam pohon, pilah sampah, isi daya di SPKLU Surya.</p></div>
-          <div class="card"><h3>🏅 Driver Hijau</h3><p>Driver paling hemat energi tampil di Koran Langit.</p></div>
-          <div class="card"><h3>📅 Hari Langit Bersih</h3><p>Bonus Koin Awan untuk semua aksi hijau di hari itu.</p></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="nyata" class="alt">
-    <div class="wrap">
-      <div class="eyebrow">Terinspirasi dari jalanan sungguhan</div>
-      <h2 class="sec-h">Kota Langit lahir dari satu taksi listrik nyata</h2>
-      <p class="sec-p">Kotanya fiksi, semangatnya tidak. Angka di bawah adalah catatan terbuka satu taksi listrik yang dikemudikan pemilik Taksi Langit di Bandara Soekarno-Hatta, dengan sumber yang sama seperti beranda situs ini.</p>
-      <div class="grid g3 real" id="realStats" aria-live="polite"><p class="sec-p">Memuat catatan…</p></div>
-      <p class="note-real" id="realNote"><a href="/">Lihat data lengkap di beranda</a></p>
-    </div>
-  </section>
-
-  <section id="fitur">
-    <div class="wrap">
-      <div class="eyebrow">Hidup di Kota Langit</div>
-      <h2 class="sec-h">Kota yang terasa hidup</h2>
-      <p class="sec-p">Enam wilayah Jabodetabek di atas awan, dihubungkan jalan lingkar dan jembatan layang. Ada 22 tempat bertanda ikon: 🗼 Monas, 🕌 Istiqlal, ⛲ Bundaran HI, 🚉 Gambir, 🏛️ Kota Tua, 🎡 Ancol, ⚓ Tanjung Priok, 🏙️ Bekasi, 🏢 SCBD, 🏟️ GBK, 🛍️ Blok M, 🦒 Ragunan, ✈️ Bandara Soekarno-Hatta, 🎓 Kampus UI, 🌳 Kebun Raya Bogor, ⛰️ Puncak, dan lainnya.</p>
-      <div class="grid g3">
-        <div class="card"><h3>🪪 Kartu Warga Langit</h3><p>Rumah, total perjalanan, status driver (belum mencoba, percobaan, atau resmi), rating, pangkat, Jejak Hijau, dan lama tinggal.</p></div>
-        <div class="card"><h3>📻 Radio Taksi 99.9</h3><p>Musik dan siaran penyiar sepanjang perjalanan, ditambah Koran Langit, prakiraan cuaca, dan kalender kota.</p></div>
-        <div class="card"><h3>🗳️ Voting Warga</h3><p>Warga memilih pulau, rute, dan lokasi SPKLU berikutnya.</p></div>
-      </div>
-      <div class="chips" style="margin-top:18px">
-        <div class="chip"><b>🟢 Mulai narik</b><span>online cari penumpang</span></div>
-        <div class="chip"><b>🔔 Taksi, Taksi, Taksi</b><span>notifikasi order</span></div>
-        <div class="chip"><b>🤖 Auto terima</b><span>setelah 100 order</span></div>
-        <div class="chip"><b>⚡ SPKLU</b><span>stasiun terdekat</span></div>
-        <div class="chip"><b>🎯 Misi</b><span>penumpang, driver, hijau</span></div>
-        <div class="chip"><b>🛠️ Garasi</b><span>upgrade taksi</span></div>
-        <div class="chip"><b>👥 Klubku</b><span>komunitas</span></div>
-        <div class="chip"><b>💰 Dompet</b><span>Koin Awan</span></div>
-        <div class="chip"><b>✉️ Surat · Toa · Kabar</b><span>antarwarga</span></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="faq" class="alt">
-    <div class="wrap" style="max-width:780px">
-      <div class="eyebrow">Pertanyaan</div>
-      <h2 class="sec-h" style="margin-bottom:18px">Yang sering ditanyakan</h2>
-      <details><summary>Apakah Kota Langit layanan taksi sungguhan?</summary><p>Bukan. Kota Langit adalah permainan virtual. Taksi, Koin Awan, dan SIM Langit hanya ada di dalam kota ini dan tidak bisa ditukar dengan uang.</p></details>
-      <details><summary>Apakah wajib login untuk bermain?</summary><p>Ya. Semua pemain login dengan username Instagram atau TikTok supaya GMV-nya tercatat di Leaderboard. Kota tetap bisa dilihat tanpa login.</p></details>
-      <details><summary>Kenapa perlu PIN?</summary><p>Username tidak diverifikasi, jadi PIN 6 angka mencegah orang lain masuk memakai namamu dan mengambil GMV-mu. PIN dibuat saat login pertama dan disimpan teracak di server.</p></details>
-      <details><summary>Kenapa order tidak langsung datang?</summary><p>Seperti di dunia nyata, penumpang tidak selalu ada. Server menentukan jeda acak sebelum order berikutnya. Tetap online dan dengarkan “Taksi, Taksi, Taksi”.</p></details>
-      <details><summary>Bagaimana membuka auto terima order?</summary><p>Selesaikan 100 order. Setelah itu tombol <b>🤖 Auto terima order</b> muncul di panel driver.</p></details>
-      <details><summary>Kenapa namaku tampil sebagai “Warga #…”?</summary><p>Username yang mengandung kata tidak pantas disamarkan di leaderboard. Kamu tetap bisa bermain dan GMV-mu tetap dihitung.</p></details>
-      <details><summary>Apa yang terjadi kalau baterai habis?</summary><p>Taksi ditarik Derek Awan ke SPKLU terdekat, dan ada biaya dalam Koin Awan. Isi daya sebelum di bawah 20% supaya aman.</p></details>
-      <details><summary>Bagaimana cara jadi warga?</summary><p><a href="#masuk">Login</a> dengan username Instagram atau TikTok. Follower Instagram @taksi.langit langsung jadi <b>warga tetap</b>. Selain itu jadi <b>warga sementara</b>.</p></details>
-      <details><summary>Apa bedanya warga tetap dan warga sementara?</summary><p>Warga sementara bisa main dan masuk Leaderboard GMV (dengan tanda ⏳), tapi hilang setelah 3 hari beserta GMV-nya. Follow @taksi.langit, dan kamu dinaikkan jadi warga tetap saat daftar follower diperbarui, dengan GMV tetap utuh. Verifikasi lewat DM juga langsung membuatmu tetap.</p></details>
-      <details><summary>Apa itu GMV di leaderboard?</summary><p>Total bayaran dari perjalanan yang kamu selesaikan di Kota Langit, dalam Koin Awan virtual. Bukan uang dan tidak bisa ditukar. Order dan bayaran ditentukan server, jadi angkanya tidak bisa diubah dari browser.</p></details>
-    </div>
-  </section>
-
-</main>
-
-<footer>
-  <div class="wrap">
-    <span>Kota Langit adalah konsep permainan virtual dari Taksi Langit. Bukan layanan transportasi sungguhan dan tidak berafiliasi dengan Green SM. GMV dan Koin Awan adalah nilai virtual permainan, bukan uang. Suara notifikasi dibuat dengan AI (ElevenLabs).</span>
-    <span>© Taksi Langit · <a href="/">taksilangit.my.id</a></span>
-  </div>
-</footer>
-
-<script src="/video-kit/data.js?v=82" defer></script>
-<script src="/kota-langit/catatan-nyata.js?v=82" defer></script>
-<script type="module" src="/kota-langit/warga.js?v=86"></script>
-<script type="module" src="/kota-langit/coba-narik.js?v=86"></script>
+<script type="module" src="/kota-langit/warga.js?v=87"></script>
+<script type="module" src="/kota-langit/coba-narik.js?v=87"></script>
 <script src="/hit.js?v=80" defer></script>
 </body>
 </html>

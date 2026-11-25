@@ -98,6 +98,40 @@
       </section>
       <section class="card"><div class="grid4" id="stats"></div></section>
       <section class="card"><strong style="font-size:.98rem">👁️ Kunjungan 30 hari</strong><div class="grid4" id="vis" style="margin-top:8px"></div><div class="sub" id="visDetail" style="margin-top:8px;line-height:1.6"></div></section>
+      <section class="card" id="wargaCard">
+        <div class="row" style="justify-content:space-between">
+          <strong style="font-size:.98rem">☁️ Kota Langit · Warga</strong>
+          <span class="sub" id="wLast"></span>
+        </div>
+        <div class="grid4" id="wStats" style="margin-top:8px"></div>
+        <details style="margin-top:12px" id="wImport">
+          <summary style="cursor:pointer;font-weight:600">⬆️ Unggah daftar follower Instagram</summary>
+          <ol class="sub" style="line-height:1.7;margin:8px 0 10px;padding-left:18px">
+            <li>Instagram → Pusat Akun → Informasi Anda → <b>Unduh informasi Anda</b> → pilih <b>Pengikut dan yang diikuti</b>, format <b>JSON</b>.</li>
+            <li>Ekstrak ZIP, lalu pilih file <code>followers_1.json</code> (dan <code>followers_2.json</code> dst. jika ada).</li>
+            <li>File dibaca di browser ini. Yang dikirim ke server hanya username dan tanggal follow; server menyimpan <b>hash</b>-nya saja.</li>
+          </ol>
+          <div class="row">
+            <input type="file" id="wFile" accept=".json,application/json" multiple style="flex:1;min-width:200px" />
+            <select id="wMode">
+              <option value="tambah">Tambah (pertahankan daftar lama)</option>
+              <option value="ganti">Ganti total (hapus yang berhenti follow)</option>
+            </select>
+            <button type="button" id="wUpload" class="btn-primary">Unggah</button>
+          </div>
+          <div class="sub" id="wProg" style="margin-top:8px"></div>
+        </details>
+        <div class="row" style="margin-top:12px">
+          <input id="wSearch" type="search" placeholder="Cari username atau kode (TL-1234)" style="flex:1;min-width:180px" />
+          <select id="wFilter">
+            <option value="all">Semua warga</option>
+            <option value="terdaftar">Terdaftar (belum verifikasi)</option>
+            <option value="asli">Warga asli</option>
+          </select>
+        </div>
+        <p class="sub" style="margin:8px 0 0">Verifikasi: cocokkan DM yang masuk ke @taksi.langit. <b>Pengirim DM harus akun yang sama</b> dengan username warga, dan isi pesannya kode warga itu.</p>
+        <div id="wList" style="margin-top:8px"></div>
+      </section>
       <div class="row" style="justify-content:space-between;margin-bottom:10px">
         <select id="filterStatus">
           <option value="pending">Menunggu</option>
@@ -209,7 +243,90 @@
       $('visDetail').innerHTML = 'Halaman: ' + list(v.pages, 'path') + '<br>Sumber: ' + list(v.srcs, 'src');
     }
 
+    // ---------- Kota Langit · warga ----------
+    let warga = [], wStats = null;
+    async function apiW(method, body) {
+      const res = await fetch('/api/admin-warga', { method, headers: { 'Content-Type': 'application/json', 'X-Admin-Pin': adminPin }, body: body ? JSON.stringify(body) : undefined });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.ok === false) throw new Error(data.error || 'Terjadi kesalahan.');
+      return data;
+    }
+    const tgl = (iso) => (iso ? new Date(iso).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-');
+    function renderWarga() {
+      if (!wStats) return;
+      const cell = (l, x) => `<div class="stat"><span>${l}</span><b>${x}</b></div>`;
+      $('wStats').innerHTML = cell('Calon warga (follower)', wStats.calon) + cell('Warga terdaftar', wStats.warga) + cell('Warga asli', wStats.asli) + cell('Belum verifikasi', wStats.warga - wStats.asli);
+      $('wLast').textContent = wStats.lastImport ? 'Daftar follower diunggah ' + tgl(wStats.lastImport) : 'Daftar follower belum pernah diunggah · formulir publik masih daftar tunggu';
+      const q = $('wSearch').value.trim().toLowerCase().replace(/^@/, ''), f = $('wFilter').value;
+      const list = warga.filter((w) => (f === 'all' || w.status === f) && (!q || w.username.includes(q) || w.kode.toLowerCase() === q));
+      $('wList').innerHTML = list.slice(0, 100).map((w) => `<div class="item">
+          <div class="item-top"><div><b>@${esc(w.username)}</b> · kode <b>${esc(w.kode)}</b></div><span class="badge ${w.status === 'asli' ? 'b-approved' : 'b-waitlist'}">${w.status === 'asli' ? 'asli' : 'terdaftar'}</span></div>
+          <div class="meta">${esc(w.peran)} · ${esc(w.flight)} tiba ${tgl(w.arrival_at)} · daftar ${tgl(w.registered_at)} · sumber: ${esc(w.sumber)}${w.kontak ? ' · kontak: ' + esc(w.kontak) : ''}${w.verified_at ? ' · diverifikasi ' + tgl(w.verified_at) : ''}</div>
+          <div class="row">
+            <a class="btn-ghost" target="_blank" rel="noopener" href="https://instagram.com/${encodeURIComponent(w.username)}">Profil IG</a>
+            ${w.status === 'asli' ? `<button type="button" class="btn-ghost" data-w-unver="${w.id}">Batalkan verifikasi</button>` : `<button type="button" class="btn-ok" data-w-ver="${w.id}">✓ Verifikasi (DM cocok)</button>`}
+            <button type="button" class="btn-ghost" data-w-del="${w.id}">Hapus</button>
+          </div></div>`).join('') || '<p class="sub">Belum ada warga pada filter ini.</p>';
+    }
+    async function loadWarga() {
+      try { const d = await apiW('GET'); warga = d.warga || []; wStats = d.stats; renderWarga(); }
+      catch (e) { $('wLast').textContent = 'Data warga belum bisa dimuat: ' + e.message; }
+    }
+    // Ekspor Instagram: array objek dengan string_list_data[0].value/href/timestamp (format lama) atau title (format baru).
+    function extractFollowers(json) {
+      if (json && !Array.isArray(json) && (json.relationships_following || json.relationships_close_friends)) throw new Error('File ini daftar akun yang ANDA ikuti, bukan pengikut. Pilih followers_1.json.');
+      const arr = Array.isArray(json) ? json : (Object.values(json || {}).find(Array.isArray) || []);
+      const out = [];
+      for (const it of arr) {
+        const sd = ((it && it.string_list_data) || [])[0] || {};
+        let u = sd.value || (it && it.title) || '';
+        if (!u && sd.href) { const m = /instagram\.com\/(?:_u\/)?([A-Za-z0-9._]+)/.exec(sd.href); if (m) u = m[1]; }
+        u = String(u).trim().replace(/^@/, '').toLowerCase();
+        if (/^[a-z0-9._]{1,30}$/.test(u)) out.push({ u, t: Number(sd.timestamp || 0) });
+      }
+      return out;
+    }
+    $('wUpload').addEventListener('click', async () => {
+      const files = [...$('wFile').files];
+      const prog = (t) => { $('wProg').textContent = t; };
+      if (!files.length) return prog('Pilih file followers_1.json dulu.');
+      const mode = $('wMode').value;
+      if (mode === 'ganti' && !confirm('Mode "Ganti total" menghapus calon warga yang tidak ada di file ini (berhenti follow). Pastikan SEMUA file followers_N.json dipilih. Lanjutkan?')) return;
+      const btn = $('wUpload'); btn.disabled = true;
+      try {
+        const map = new Map();
+        for (const f of files) {
+          if (!/\.json$/i.test(f.name)) throw new Error(f.name + ' bukan file JSON. Saat mengunduh dari Instagram, pilih format JSON.');
+          let j; try { j = JSON.parse(await f.text()); } catch (e) { throw new Error(f.name + ' tidak bisa dibaca sebagai JSON.'); }
+          for (const it of extractFollowers(j)) if (!map.has(it.u)) map.set(it.u, it);
+        }
+        const items = [...map.values()];
+        if (!items.length) throw new Error('Tidak ada username follower yang ditemukan di file ini.');
+        const importId = new Date().toISOString(), size = 500;
+        let r = null;
+        for (let i = 0; i < items.length; i += size) {
+          prog(`Mengirim ${Math.min(i + size, items.length).toLocaleString('id-ID')} dari ${items.length.toLocaleString('id-ID')} follower…`);
+          r = await apiW('POST', { action: 'impor', importId, mode, items: items.slice(i, i + size), final: i + size >= items.length });
+        }
+        prog(`Selesai: ${items.length.toLocaleString('id-ID')} follower diproses. Calon warga sekarang ${r.stats.calon.toLocaleString('id-ID')}` + (r.dihapus ? `, ${r.dihapus} dihapus (berhenti follow)` : '') + (r.dipindah ? `, ${r.dipindah} pendaftar daftar tunggu otomatis jadi warga` : '') + '.');
+        $('wFile').value = '';
+        await loadWarga(); await load();
+      } catch (e) { prog('❌ ' + e.message); }
+      finally { btn.disabled = false; }
+    });
+    $('wSearch').addEventListener('input', renderWarga);
+    $('wFilter').addEventListener('change', renderWarga);
+    document.addEventListener('click', async (e) => {
+      const v = e.target.closest('[data-w-ver]'), u = e.target.closest('[data-w-unver]'), d = e.target.closest('[data-w-del]');
+      const t = v || u || d; if (!t) return;
+      if (d && !confirm('Hapus warga ini? Username-nya bisa mendaftar lagi selama masih follow.')) return;
+      const action = v ? 'verifikasi' : (u ? 'batal_verifikasi' : 'hapus');
+      const id = Number(t.getAttribute(v ? 'data-w-ver' : (u ? 'data-w-unver' : 'data-w-del')));
+      try { await apiW('POST', { action, id }); await loadWarga(); } catch (err) { alert(err.message); }
+    });
+
     async function load() {
+      loadWarga();
       const d = await api('GET');
       apps = d.applications || [];
       renderVisits(d.visits);

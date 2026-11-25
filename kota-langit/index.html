@@ -274,6 +274,32 @@ details p{margin:10px 0 0;color:var(--mut)}
 .wl .btn{width:100%;justify-content:center;margin-top:16px}
 .wl .err{color:#c2272d;font-size:.88rem;margin-top:10px;min-height:1.2em}
 .wl .fine{font-size:.8rem;color:var(--mut);margin-top:10px}
+.papan{margin:0 0 4px;font-size:.88rem;color:var(--mut);background:var(--bg2);border-radius:10px;padding:8px 12px}
+.papan b{color:var(--fg)}
+.cek-row{display:flex;gap:8px}.cek-row input{flex:1;min-width:0}.cek-row .btn{width:auto!important;margin:0!important;padding:12px 18px}
+.cek-res:empty{display:none}
+.cek-res{margin-top:14px;border-radius:12px;padding:12px 14px;background:var(--bg2);font-size:.94rem}
+.cek-res.ok{background:var(--eco-soft)}
+.cek-res p{margin:0 0 8px}.cek-res p:last-child{margin:0}
+.cek-res .btns{justify-content:flex-start;margin-top:10px}.cek-res .btn{width:auto;margin:0;padding:9px 14px}
+.bp{margin-top:16px;border-radius:16px;overflow:hidden;background:#0b1f29;color:#eaf7fb;box-shadow:0 10px 30px rgba(11,31,41,.25);text-align:left}
+.bp-top{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#ffce00;color:#1b1500;padding:8px 16px;font:700 .78rem Sora,sans-serif;letter-spacing:.06em}
+.bp-main{padding:16px 16px 10px}
+.bp p{color:inherit}
+.bp .bp-user{font:700 1.5rem Sora,sans-serif;word-break:break-all;margin:0 0 12px;color:#fff!important}
+.bp-top span:last-child{white-space:nowrap}
+@media (max-width:420px){.bp-top{font-size:.7rem;padding:8px 12px}}
+.bp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.bp-grid span{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:#9cc0cc}
+.bp-grid b{font-size:.98rem}
+.bp-cut{border-top:2px dashed rgba(156,192,204,.35);margin:6px 0 0;position:relative}
+.bp-cut::before,.bp-cut::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--card)}
+.bp-cut::before{left:-10px}.bp-cut::after{right:-10px}
+.bp-foot{padding:12px 16px 16px;font-size:.92rem;color:#cfe6ec}
+.bp-code{display:inline-block;font:700 1.15rem Sora,sans-serif;color:#ffce00;letter-spacing:.06em;background:rgba(255,206,0,.12);border-radius:8px;padding:2px 10px;margin:0 2px}
+.bp-foot .btns{justify-content:flex-start;margin-top:12px}.bp-foot .btn{width:auto;margin:0;padding:9px 14px}
+.bp-foot .btn-ghost{background:transparent;color:#eaf7fb;border-color:rgba(156,192,204,.4)}
+.bp-ok{color:#4ade80;font-weight:600}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .ok-box{display:none;text-align:center}.ok-box.show{display:block}
 .ok-box b{font-family:Sora,sans-serif;font-size:1.3rem;display:block;margin:6px 0}
@@ -302,7 +328,7 @@ footer a{color:inherit}
         <p class="lead">Kota Langit adalah kota virtual isometrik untuk para follower Taksi Langit. Jelajahi pulau-pulau awan dengan taksi terbang listrik, coba menjadi Mitra Driver kapan saja, dan isi daya di SPKLU Langit. Langitnya 100% bebas polusi.</p>
         <div class="btns">
           <a class="btn btn-gold" href="https://instagram.com/taksi.langit" target="_blank" rel="noopener">Follow @taksi.langit untuk dijemput</a>
-          <a class="btn btn-ghost" href="#daftar">Daftar tunggu</a>
+          <a class="btn btn-ghost" href="#daftar">Cek status warga</a>
         </div>
         <div class="facts"><span><b>Semua</b> warga bisa jadi driver</span><span><b>100%</b> taksi listrik</span><span><b>0 g</b> asap knalpot</span></div>
       </div>
@@ -519,6 +545,27 @@ footer a{color:inherit}
       <h2>Mau diantar, atau jadi yang mengantar?</h2>
       <p class="sec-p" style="margin:0 auto">Masuk daftar jemput pertama. Kami kabari saat Kota Langit dibuka.</p>
       <div class="card wl">
+        <p class="papan" id="papan" hidden>✈️ <span id="papanTxt"></span></p>
+        <form id="cekForm" novalidate hidden>
+          <label class="f" for="cekIg">Username Instagram</label>
+          <div class="cek-row"><input type="text" id="cekIg" placeholder="@username" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="60"><button class="btn btn-gold" type="submit" id="cekBtn">Cek</button></div>
+          <div class="err" id="cekErr" role="alert"></div>
+          <p class="fine">Kami cek apakah username ini ada di daftar follower <a href="https://instagram.com/taksi.langit" target="_blank" rel="noopener">@taksi.langit</a>. Daftar follower tidak pernah ditampilkan.</p>
+        </form>
+        <div id="cekRes" class="cek-res" aria-live="polite"></div>
+        <form id="dfForm" novalidate hidden>
+          <span class="f" style="display:block;font-weight:600;font-size:.92rem;margin:14px 0 6px" id="dfPathL">Mau mulai sebagai</span>
+          <div class="seg" role="radiogroup" aria-labelledby="dfPathL">
+            <label><input type="radio" name="path" value="Penumpang dulu" checked> 🧳 Penumpang dulu</label>
+            <label><input type="radio" name="path" value="Langsung coba jadi driver"> 🧑‍✈️ Langsung coba driver</label>
+          </div>
+          <label class="f" for="dfC">WhatsApp atau email <small>(opsional)</small></label>
+          <input type="text" id="dfC" name="contact" placeholder="0812xxxxxxxx atau nama@email.com" autocomplete="off" maxlength="100">
+          <div class="hp" aria-hidden="true"><label>Jangan diisi <input type="text" name="hp" tabindex="-1" autocomplete="off"></label></div>
+          <button class="btn btn-gold" type="submit" id="dfBtn">Daftar jadi warga</button>
+          <div class="err" id="dfErr" role="alert"></div>
+        </form>
+        <div id="pass" hidden></div>
         <form id="wlForm" novalidate>
           <label class="f" for="wlIg">Username Instagram</label>
           <input type="text" id="wlIg" name="instagram" placeholder="@username" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="60">
@@ -587,6 +634,7 @@ f.addEventListener('submit', async (e) => {
 </script>
 <script src="/video-kit/data.js?v=82" defer></script>
 <script src="/kota-langit/catatan-nyata.js?v=82" defer></script>
+<script type="module" src="/kota-langit/warga.js?v=82"></script>
 <script src="/kota-langit/coba-narik.js?v=81" defer></script>
 <script src="/hit.js?v=80" defer></script>
 </body>

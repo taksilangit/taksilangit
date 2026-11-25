@@ -84,15 +84,21 @@ export async function serveFile(db, request, nama) {
     status = 206;
   }
   const p0 = Math.floor(start / CHUNK), p1 = Math.floor(end / CHUNK);
-  const rows = await db.prepare('SELECT part, data FROM kl_reel_file WHERE nama = ? AND part >= ? AND part <= ? ORDER BY part').bind(nama, p0, p1).all();
-  const out = new Uint8Array(end - start + 1);
-  let o = 0;
-  for (const r of rows.results || []) {
-    const d = toU8(r.data), base = Number(r.part) * CHUNK;
-    const s = Math.max(start, base) - base, e = Math.min(end + 1, base + d.length) - base;
-    if (e > s) { out.set(d.subarray(s, e), o); o += e - s; }
-  }
-  const h = { 'Content-Type': meta.type, 'Content-Length': String(out.length), 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=86400' };
+  const h = { 'Content-Type': meta.type, 'Content-Length': String(end - start + 1), 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=86400' };
   if (status === 206) h['Content-Range'] = `bytes ${start}-${end}/${size}`;
-  return new Response(request.method === 'HEAD' ? null : out, { status, headers: h });
+  if (request.method === 'HEAD') return new Response(null, { status, headers: h });
+  // dialirkan per potongan: satu baca D1 per 1,5 MB supaya hemat memori dan tidak melewati batas hasil query
+  let part = p0;
+  const body = new ReadableStream({
+    async pull(ctrl) {
+      if (part > p1) { ctrl.close(); return; }
+      const r = await db.prepare('SELECT data FROM kl_reel_file WHERE nama = ? AND part = ?').bind(nama, part).first();
+      if (!r) { ctrl.error(new Error('potongan hilang')); return; }
+      const d = toU8(r.data), base = part * CHUNK;
+      const s = Math.max(start, base) - base, e = Math.min(end + 1, base + d.length) - base;
+      if (e > s) ctrl.enqueue(s === 0 && e === d.length ? d : d.subarray(s, e));
+      part++;
+    }
+  });
+  return new Response(body, { status, headers: h });
 }

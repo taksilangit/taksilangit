@@ -26,7 +26,8 @@ if (!r.ok) { console.error('GAGAL unggah', JSON.stringify(r)); process.exit(1); 
 // pastikan URL publik bisa dibaca utuh sebelum diberikan ke Instagram
 const head = execFileSync('curl', ['-sS', '--max-time', '60', '-D', '-', '-o', '/dev/null', '-H', 'Range: bytes=0-0', r.url]).toString();
 const len = Number((/content-range:\s*bytes \d+-\d+\/(\d+)/i.exec(head) || [])[1] || 0);
-if (!/ 206/.test(head.split('\n')[0]) || len !== meta.bytes) { console.error('GAGAL verifikasi URL', head.split('\n')[0], len, meta.bytes); process.exit(1); }
+const status = (head.match(/^HTTP\/[\d.]+ (\d+)/gm) || []).pop() || ''; // abaikan baris 'Connection Established' dari proxy
+if (!/ 206$/.test(status) || len !== meta.bytes) { console.error('GAGAL verifikasi URL', status, len, meta.bytes); process.exit(1); }
 meta.video_url = r.url;
 fs.writeFileSync(path.join(DIR, 'meta.json'), JSON.stringify(meta, null, 2));
 console.log(JSON.stringify({ ok: true, video_url: r.url, bytes: len, tema: meta.tema }));

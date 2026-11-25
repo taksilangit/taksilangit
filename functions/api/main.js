@@ -1,6 +1,7 @@
 import { jsonRes } from './_utils.js';
 import { cleanText } from '../../validasi.js';
 import { ensureTables, getByToken, publicWarga, rankOf, allow, maybePurge } from './_warga-lib.js';
+import { displayName } from './_saring.js';
 import { makePads, STOPS, padRoute, padKey, KM, payFor, minTripMs, CHARGE, SKIP_COST, DEREK_COST } from '../../kota-langit/peta.js';
 
 // Permainan Kota Langit untuk warga (token sesi dari pendaftaran).
@@ -11,6 +12,12 @@ const ORDER_TTL = 15 * 60000; // order kedaluwarsa setelah 15 menit
 const MIN_ORDER_GAP = 3000; // jeda minimum antar order baru per warga
 const MAX_TRIPS_HOUR = 90; // batas perjalanan per jam per warga
 const LB_SIZE = 20;
+// Order tidak selalu langsung ada: jeda acak (ms) sebelum order berikutnya. Bisa diatur lewat env KL_ORDER_WAIT="min-max".
+function orderWait(env) {
+  const m = /^(\d+)-(\d+)$/.exec(String((env && env.KL_ORDER_WAIT) || ''));
+  const [lo, hi] = m ? [Number(m[1]), Number(m[2])] : [3000, 20000];
+  return lo + randInt(Math.max(1, hi - lo + 1));
+}
 
 function randInt(n) {
   const a = new Uint32Array(1);
@@ -25,7 +32,7 @@ async function leaderboard(db, period) {
   if (period === '7') {
     const r = await db
       .prepare(
-        `SELECT w.username, w.status, w.tipe, SUM(t.pay) AS gmv, COUNT(*) AS trips, ROUND(AVG(t.rating), 2) AS rating
+        `SELECT w.id, w.username, w.status, w.tipe, SUM(t.pay) AS gmv, COUNT(*) AS trips, ROUND(AVG(t.rating), 2) AS rating
          FROM kl_trip t JOIN warga w ON w.id = t.warga_id
          WHERE t.done_at > ? AND (w.expires_at = 0 OR w.expires_at > ?)
          GROUP BY t.warga_id ORDER BY gmv DESC, trips DESC LIMIT ?`
@@ -36,7 +43,7 @@ async function leaderboard(db, period) {
   }
   const r = await db
     .prepare(
-      `SELECT username, status, tipe, gmv, trips, CASE WHEN trips > 0 THEN ROUND(1.0 * rating_sum / trips, 2) ELSE 0 END AS rating
+      `SELECT id, username, status, tipe, gmv, trips, CASE WHEN trips > 0 THEN ROUND(1.0 * rating_sum / trips, 2) ELSE 0 END AS rating
        FROM warga WHERE gmv > 0 AND (expires_at = 0 OR expires_at > ?) ORDER BY gmv DESC, trips DESC LIMIT ?`
     )
     .bind(now, LB_SIZE)
@@ -57,7 +64,7 @@ export async function onRequestGet(context) {
     const db = context.env.DB;
     await ensureTables(db);
     const rows = await leaderboard(db, period);
-    const res = new Response(JSON.stringify({ ok: true, period, at: new Date().toISOString(), rows: rows.map((r) => ({ username: r.username, asli: r.status === 'asli', sementara: r.tipe === 'sementara', gmv: Number(r.gmv), trips: Number(r.trips), rating: Number(r.rating) })) }), {
+    const res = new Response(JSON.stringify({ ok: true, period, at: new Date().toISOString(), rows: rows.map((r) => ({ nama: displayName(r), id: r.id, asli: r.status === 'asli', sementara: r.tipe === 'sementara', gmv: Number(r.gmv), trips: Number(r.trips), rating: Number(r.rating) })) }), {
       headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=60' }
     });
     if (cache && context.waitUntil) context.waitUntil(cache.put(key, res.clone()));
@@ -91,6 +98,15 @@ export async function onRequestPost(context) {
     if (act === 'order') {
       const last = await db.prepare('SELECT created_at FROM kl_order WHERE warga_id = ? ORDER BY created_at DESC LIMIT 1').bind(w.id).first();
       if (last && now - Number(last.created_at) < MIN_ORDER_GAP) return jsonRes({ ok: false, error: 'Tunggu sebentar sebelum mengambil order baru.' }, 429);
+      // mencari penumpang: order baru muncul setelah jeda acak yang ditentukan server
+      const due = Number(w.next_order_at || 0);
+      if (!due || now - due > 120000) {
+        const wt = orderWait(context.env);
+        await db.prepare('UPDATE warga SET next_order_at = ? WHERE id = ?').bind(now + wt, w.id).run();
+        return jsonRes({ ok: false, code: 'tunggu', retryMs: wt });
+      }
+      if (now < due) return jsonRes({ ok: false, code: 'tunggu', retryMs: due - now });
+      await db.prepare('UPDATE warga SET next_order_at = 0 WHERE id = ?').bind(w.id).run();
       const from = PADS[padKey(w.pos)]; // posisi dari versi lama (pulau lama) dianggap di Pool Kemayoran
       const pickup = pick(STOPS.filter((k) => k !== from.k));
       const dest = pick(STOPS.filter((k) => k !== pickup));

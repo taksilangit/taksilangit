@@ -17,7 +17,7 @@ export const WAITLIST_SOURCE = 'kota-langit-waitlist';
 export const SLOTS_WIB = [6, 12, 18]; // jadwal penerbangan kedatangan (jam WIB)
 export const TEMP_MS = 3 * 86400000; // umur warga sementara
 const WIB_MS = 7 * 3600 * 1000;
-const SCHEMA = '3';
+const SCHEMA = '4';
 
 const DDL = [
   `CREATE TABLE IF NOT EXISTS calon_warga (
@@ -71,7 +71,11 @@ const WARGA_V2 = [
   ['trips', 'INTEGER NOT NULL DEFAULT 0'],
   ['spent', 'INTEGER NOT NULL DEFAULT 0'],
   ['rating_sum', 'INTEGER NOT NULL DEFAULT 0'],
-  ['pos', "TEXT NOT NULL DEFAULT 'akademi'"]
+  ['pos', "TEXT NOT NULL DEFAULT 'akademi'"],
+  // v4: login Instagram/TikTok + PIN, jeda order
+  ['platform', "TEXT NOT NULL DEFAULT 'ig'"],
+  ['pin_hash', "TEXT NOT NULL DEFAULT ''"],
+  ['next_order_at', 'INTEGER NOT NULL DEFAULT 0']
 ];
 const IDX_V2 = [
   'CREATE INDEX IF NOT EXISTS warga_lb ON warga(tipe, gmv)',
@@ -141,6 +145,8 @@ export function newKode() {
 }
 export const newToken = () => randHex(24);
 export const tokenHash = (t) => sha256Hex('tok:' + String(t || ''));
+// PIN 6 angka disimpan sebagai hash (dengan pepper + id warga), tidak pernah teks aslinya.
+export const pinHash = (env, id, pin) => sha256Hex(pepper(env) + '|pin|' + id + '|' + String(pin));
 
 export async function getMeta(db, k) {
   const r = await db.prepare('SELECT v FROM warga_meta WHERE k = ?').bind(k).first();
@@ -206,7 +212,8 @@ export async function getByToken(db, token) {
 }
 // Warga sementara yang ternyata follower dinaikkan jadi tetap.
 export async function upgradeIfFollower(env, db, w) {
-  if (!w || w.tipe !== 'sementara') return w;
+  // hanya akun Instagram yang dicocokkan dengan daftar follower Instagram
+  if (!w || w.tipe !== 'sementara' || (w.platform || 'ig') !== 'ig') return w;
   const c = await isFollower(env, db, w.username);
   if (!c) return w;
   await db.prepare("UPDATE warga SET tipe = 'tetap', expires_at = 0, followed_at = ? WHERE id = ?").bind(c.followed_at || '', w.id).run();
@@ -236,25 +243,26 @@ export function publicWarga(w, withKode) {
     gmv: Number(w.gmv || 0),
     trips: Number(w.trips || 0),
     koin: Number(w.gmv || 0) - Number(w.spent || 0),
-    pos: w.pos || 'akademi'
+    pos: w.pos || 'akademi',
+    platform: w.platform || 'ig'
   };
   if (withKode) o.kode = w.kode;
   return o;
 }
 
-export async function insertWarga(db, { username, peran, kontak, followedAt, sumber, tipe, token, now }) {
+export async function insertWarga(db, { username, peran, kontak, followedAt, sumber, tipe, token, now, platform }) {
   const t = now || Date.now();
   const f = nextFlight(t);
   const kode = newKode();
   const temp = tipe === 'sementara';
   await db
     .prepare(
-      `INSERT INTO warga (username, peran, kontak, status, kode, followed_at, registered_at, arrival_at, sumber, tipe, expires_at, token_hash)
-       VALUES (?, ?, ?, 'terdaftar', ?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO warga (username, peran, kontak, status, kode, followed_at, registered_at, arrival_at, sumber, tipe, expires_at, token_hash, platform)
+       VALUES (?, ?, ?, 'terdaftar', ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .bind(
       normUser(username), peran, kontak || '', kode, followedAt || '', new Date(t).toISOString(), f.at, sumber || 'formulir',
-      temp ? 'sementara' : 'tetap', temp ? t + TEMP_MS : 0, token ? await tokenHash(token) : ''
+      temp ? 'sementara' : 'tetap', temp ? t + TEMP_MS : 0, token ? await tokenHash(token) : '', platform === 'tt' ? 'tt' : 'ig'
     )
     .run();
   return db.prepare('SELECT * FROM warga WHERE username = ?').bind(normUser(username)).first();
@@ -286,7 +294,7 @@ export async function promoteWaitlist(env, db) {
 // Setelah impor: warga sementara yang ternyata follower dinaikkan jadi tetap.
 // Dicek per 100 (satu query IN per kelompok) supaya tetap cepat walau warga sementara sangat banyak.
 export async function upgradeTemps(env, db) {
-  const rows = await db.prepare("SELECT id, username FROM warga WHERE tipe = 'sementara' AND expires_at > ?").bind(Date.now()).all();
+  const rows = await db.prepare("SELECT id, username FROM warga WHERE tipe = 'sementara' AND platform = 'ig' AND expires_at > ?").bind(Date.now()).all();
   const list = rows.results || [];
   let n = 0;
   for (let i = 0; i < list.length; i += 100) {

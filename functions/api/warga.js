@@ -1,15 +1,19 @@
 import { jsonRes } from './_utils.js';
-import { cleanText, validateWaitlist, checkInstagram } from '../../validasi.js';
+import { cleanText, checkInstagram, checkUsername, checkPin, PLATFORMS } from '../../validasi.js';
 import {
   ensureTables, isFollower, nextFlight, getMeta, allow, publicWarga, insertWarga, counts, flightOf,
-  getWarga, upgradeIfFollower, newToken, tokenHash, maybePurge
+  getWarga, upgradeIfFollower, newToken, tokenHash, pinHash, maybePurge, getByToken, rankOf
 } from './_warga-lib.js';
+import { sha256Hex } from './_utils.js';
 
-// Publik: papan kedatangan (GET), cek status username dan daftar jadi warga (POST).
-// Siapa pun bisa jadi warga dengan username Instagram: follower -> warga tetap; lainnya -> warga sementara (3 hari).
+// Publik: papan kedatangan (GET), cek status username, login, dan logout (POST).
+// Semua pemain wajib login dengan username Instagram atau TikTok + PIN 6 angka (dibuat saat login pertama).
+// Satu username = satu akun di semua platform, sehingga tidak ada nama kembar di leaderboard.
+// Follower Instagram @taksi.langit -> warga tetap; lainnya -> warga sementara (3 hari).
 const CEK_MAX = 30; // pengecekan per 10 menit per IP
 const DAFTAR_MAX = 8; // pendaftaran per 10 menit per IP
-const MIN_FILL_MS = 2000;
+const MIN_FILL_MS = 1500;
+const PIN_FAIL_MAX = 5; // salah PIN per 15 menit per username
 
 // Papan publik di-cache 60 detik (hitungan tabel besar tidak dijalankan di setiap kunjungan).
 export async function onRequestGet(context) {
@@ -62,48 +66,66 @@ export async function onRequestPost(context) {
       return jsonRes({ ok: true, status: 'tidak', lastImport });
     }
 
-    if (act === 'daftar') {
-      if (cleanText(data.hp, 40)) return jsonRes({ ok: true, warga: null }); // jebakan bot
+    if (act === 'login') {
+      if (cleanText(data.hp, 40)) return jsonRes({ ok: false, error: 'Gagal masuk.' }, 400); // jebakan bot
       const fillMs = Number(data.fillMs);
-      if (!Number.isFinite(fillMs) || fillMs < MIN_FILL_MS) return jsonRes({ ok: false, error: 'Formulir terkirim terlalu cepat. Coba kirim ulang.' }, 400);
-      const { errors, clean } = validateWaitlist(data);
-      if (errors.length) return jsonRes({ ok: false, error: errors.join(' '), errors }, 400);
-      if (!(await allow(context, 'daftar', DAFTAR_MAX, 10))) return jsonRes({ ok: false, error: 'Terlalu banyak pendaftaran. Coba lagi beberapa menit lagi.' }, 429);
-      context.waitUntil && context.waitUntil(maybePurge(db, 0.2));
+      if (!Number.isFinite(fillMs) || fillMs < MIN_FILL_MS) return jsonRes({ ok: false, error: 'Terlalu cepat. Coba lagi.' }, 400);
+      const platform = PLATFORMS.includes(data.platform) ? data.platform : '';
+      const u = checkUsername(data.username, platform);
+      if (u.error) return jsonRes({ ok: false, error: u.error }, 400);
+      const pin = checkPin(data.pin);
+      if (pin.error) return jsonRes({ ok: false, field: 'pin', error: pin.error }, 400);
+      if (!(await allow(context, 'login', 20, 10))) return jsonRes({ ok: false, error: 'Terlalu banyak percobaan masuk. Coba lagi beberapa menit lagi.' }, 429);
+      context.waitUntil && context.waitUntil(maybePurge(db, 0.1));
 
-      let existing = await getWarga(db, clean.instagram);
-      if (existing) {
-        existing = await upgradeIfFollower(context.env, db, existing);
-        // Token permainan hanya diberikan sekali (warga lama dari versi sebelumnya boleh mengklaim sekali).
-        let token = '';
-        if (!existing.token_hash) {
-          token = newToken();
-          await db.prepare("UPDATE warga SET token_hash = ? WHERE id = ? AND token_hash = ''").bind(await tokenHash(token), existing.id).run();
+      let w = await getWarga(db, u.value);
+      if (w) {
+        // batas salah PIN per username (tidak bergantung IP), mencegah tebak PIN
+        const fk = 'pinfail:' + (await sha256Hex(u.value)).slice(0, 20) + ':' + Math.floor(Date.now() / 900000);
+        const f = await db.prepare('SELECT n FROM warga_cek WHERE k = ?').bind(fk).first();
+        if (f && Number(f.n) >= PIN_FAIL_MAX) return jsonRes({ ok: false, field: 'pin', error: 'PIN salah terlalu sering. Tunggu 15 menit.' }, 429);
+        if (!w.pin_hash) {
+          // akun dari versi sebelumnya (belum ber-PIN): login pertama menetapkan PIN
+          await db.prepare("UPDATE warga SET pin_hash = ? WHERE id = ? AND pin_hash = ''").bind(await pinHash(context.env, w.id, pin.value), w.id).run();
+        } else if (w.pin_hash !== (await pinHash(context.env, w.id, pin.value))) {
+          await db.prepare('INSERT INTO warga_cek (k, n, t) VALUES (?, 1, ?) ON CONFLICT(k) DO UPDATE SET n = n + 1').bind(fk, Date.now()).run();
+          return jsonRes({ ok: false, field: 'pin', error: '@' + u.value + ' sudah terdaftar dan PIN-nya tidak cocok. Kalau ini bukan akunmu, pakai username lain.' }, 401);
         }
-        return jsonRes({ ok: true, already: true, token, warga: publicWarga(existing, existing.status !== 'asli') });
+        // pemilik akun (PIN benar) boleh berganti platform login; platform terakhir yang dipakai
+        if ((w.platform || 'ig') !== platform) { await db.prepare('UPDATE warga SET platform = ? WHERE id = ?').bind(platform, w.id).run(); w = { ...w, platform }; }
+        w = await upgradeIfFollower(context.env, db, w);
+        const token = newToken();
+        await db.prepare('UPDATE warga SET token_hash = ? WHERE id = ?').bind(await tokenHash(token), w.id).run();
+        return jsonRes({ ok: true, baru: false, token, warga: publicWarga(w, w.status !== 'asli'), rank: await rankOf(db, w) });
       }
-      const c = await isFollower(context.env, db, clean.instagram);
+
+      // akun baru
+      if (!(await allow(context, 'daftar', DAFTAR_MAX, 10))) return jsonRes({ ok: false, error: 'Terlalu banyak akun baru dari jaringan ini. Coba lagi beberapa menit lagi.' }, 429);
+      const c = platform === 'ig' ? await isFollower(context.env, db, u.value) : null;
       const tipe = c ? 'tetap' : 'sementara';
       const token = newToken();
-      let w;
       try {
-        w = await insertWarga(db, { username: clean.instagram, peran: clean.path, kontak: clean.contact, followedAt: c ? c.followed_at : '', tipe, token });
+        w = await insertWarga(db, { username: u.value, peran: 'Langsung coba jadi driver', followedAt: c ? c.followed_at : '', tipe, token, platform, sumber: platform === 'tt' ? 'login tiktok' : 'login instagram' });
       } catch (e) {
-        // dua kiriman bersamaan untuk username yang sama: ambil yang sudah tersimpan
-        w = await getWarga(db, clean.instagram);
-        if (!w) throw e;
-        return jsonRes({ ok: true, already: true, token: '', warga: publicWarga(w, w.status !== 'asli') });
+        return jsonRes({ ok: false, error: 'Username ini baru saja dipakai. Coba masuk lagi.' }, 409);
       }
+      await db.prepare('UPDATE warga SET pin_hash = ? WHERE id = ?').bind(await pinHash(context.env, w.id, pin.value), w.id).run();
       const env = context.env || {};
       if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {
         const send = fetch('https://api.telegram.org/bot' + env.TELEGRAM_BOT_TOKEN + '/sendMessage', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text: '☁️ Warga ' + tipe + ' Kota Langit\n@' + w.username + '\n' + w.peran + '\nKode: ' + w.kode + '\nPenerbangan ' + flightOf(w.arrival_at) })
+          body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text: '☁️ Warga ' + tipe + ' Kota Langit (' + (platform === 'tt' ? 'TikTok' : 'Instagram') + ')\n@' + w.username + '\nKode: ' + w.kode })
         }).catch(() => {});
         if (typeof context.waitUntil === 'function') context.waitUntil(send);
       }
-      return jsonRes({ ok: true, token, warga: publicWarga(w, true) });
+      return jsonRes({ ok: true, baru: true, token, warga: publicWarga(w, true), rank: await rankOf(db, w) });
+    }
+
+    if (act === 'logout') {
+      const w = await getByToken(db, data.token);
+      if (w) await db.prepare("UPDATE warga SET token_hash = '' WHERE id = ?").bind(w.id).run();
+      return jsonRes({ ok: true });
     }
 
     return jsonRes({ ok: false, error: 'Aksi tidak dikenali.' }, 400);

@@ -148,6 +148,28 @@ export function checkInstagram(raw) {
   return { value: u };
 }
 
+// Username login Kota Langit (Instagram atau TikTok). Boleh ditempel sebagai @nama atau tautan profil.
+// Huruf kecil, angka, titik, garis bawah; 2-30 karakter; tanpa titik di awal/akhir atau berurutan.
+export const PLATFORMS = ['ig', 'tt'];
+export function checkUsername(raw, platform) {
+  if (!PLATFORMS.includes(platform)) return { error: 'Pilih Instagram atau TikTok.' };
+  const u = cleanText(raw, 80)
+    .replace(/^(https?:\/\/)?(www\.|m\.)?(instagram\.com|tiktok\.com)\//i, '')
+    .replace(/^@+/, '')
+    .replace(/[/?#].*$/, '')
+    .toLowerCase();
+  if (!u) return { error: 'Isi username ' + (platform === 'tt' ? 'TikTok' : 'Instagram') + ' kamu.' };
+  if (!/^[a-z0-9._]{2,30}$/.test(u)) return { error: 'Username hanya boleh huruf, angka, titik, dan garis bawah (2-30 karakter).' };
+  if (/^\.|\.$|\.\./.test(u)) return { error: 'Username tidak valid (periksa posisi titik).' };
+  return { value: u };
+}
+export function checkPin(raw) {
+  const p = String(raw == null ? '' : raw).replace(/\s/g, '');
+  if (!/^\d{6}$/.test(p)) return { error: 'PIN harus 6 angka.' };
+  if (/^(\d)\1{5}$/.test(p) || '0123456789'.includes(p) || '9876543210'.includes(p)) return { error: 'PIN terlalu mudah ditebak. Hindari angka berulang atau berurutan.' };
+  return { value: p };
+}
+
 export const WAITLIST_PATHS = ['Penumpang dulu', 'Langsung coba jadi driver'];
 
 // Daftar tunggu Kota Langit: username Instagram wajib, jalur awal wajib, kontak opsional.

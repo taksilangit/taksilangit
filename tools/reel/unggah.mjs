@@ -24,10 +24,8 @@ if (mediaId) {
 const r = curl(['-X', 'POST', `${BASE}/api/reel?nama=${encodeURIComponent(meta.nama_file)}`, '-H', 'Content-Type: application/octet-stream', '--data-binary', '@' + path.join(DIR, 'reel.mp4')]);
 if (!r.ok) { console.error('GAGAL unggah', JSON.stringify(r)); process.exit(1); }
 // pastikan URL publik bisa dibaca utuh sebelum diberikan ke Instagram
-const head = execFileSync('curl', ['-sS', '--max-time', '60', '-D', '-', '-o', '/dev/null', '-H', 'Range: bytes=0-0', r.url]).toString();
-const len = Number((/content-range:\s*bytes \d+-\d+\/(\d+)/i.exec(head) || [])[1] || 0);
-const status = (head.match(/^HTTP\/[\d.]+ (\d+)/gm) || []).pop() || ''; // abaikan baris 'Connection Established' dari proxy
-if (!/ 206$/.test(status) || len !== meta.bytes) { console.error('GAGAL verifikasi URL', status, len, meta.bytes); process.exit(1); }
-meta.video_url = r.url;
+const chk = execFileSync('curl', ['-sS', '--max-time', '180', '-o', '/dev/null', '-w', '%{http_code} %{size_download} %{content_type}', r.url + '?cek=' + Date.now()]).toString().trim().split(' ');
+if (chk[0] !== '200' || Number(chk[1]) !== meta.bytes || chk[2] !== 'video/mp4') { console.error('GAGAL verifikasi URL', chk.join(' '), meta.bytes); process.exit(1); }
+meta.video_url = r.url + '?v=' + Date.now(); // URL unik: Instagram selalu mengambil versi terbaru, bukan salinan cache lama
 fs.writeFileSync(path.join(DIR, 'meta.json'), JSON.stringify(meta, null, 2));
-console.log(JSON.stringify({ ok: true, video_url: r.url, bytes: len, tema: meta.tema }));
+console.log(JSON.stringify({ ok: true, video_url: meta.video_url, bytes: meta.bytes, tema: meta.tema }));

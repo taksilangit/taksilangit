@@ -100,5 +100,11 @@ export async function serveFile(db, request, nama) {
       part++;
     }
   });
+  // FixedLengthStream (Workers) menjaga Content-Length tetap terkirim walau isi dialirkan
+  if (typeof FixedLengthStream !== 'undefined') {
+    const fl = new FixedLengthStream(end - start + 1);
+    body.pipeTo(fl.writable).catch(() => {});
+    return new Response(fl.readable, { status, headers: h });
+  }
   return new Response(body, { status, headers: h });
 }

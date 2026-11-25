@@ -47,6 +47,28 @@ export function authed(request, env) {
   return safeEq(tok, secret);
 }
 
+// Unggah bertahap: satu potongan per permintaan (hemat CPU/memori Worker). Potongan terakhir menulis metadata.
+export async function putPart(db, nama, type, part, parts, size, buf) {
+  if (part === 0) {
+    await db.prepare('DELETE FROM kl_reel_meta WHERE nama = ?').bind(nama).run();
+    await db.prepare('DELETE FROM kl_reel_file WHERE nama = ?').bind(nama).run();
+  }
+  await db.prepare('INSERT OR REPLACE INTO kl_reel_file (nama, part, data) VALUES (?, ?, ?)').bind(nama, part, new Uint8Array(buf)).run();
+  if (part !== parts - 1) return { nama, part, parts, done: false };
+  const n = await db.prepare('SELECT COUNT(*) AS n FROM kl_reel_file WHERE nama = ?').bind(nama).first();
+  if (Number(n.n) !== parts) return { nama, part, parts, done: false, error: 'potongan belum lengkap' };
+  await db.prepare('INSERT INTO kl_reel_meta (nama, type, size, parts, at) VALUES (?, ?, ?, ?, ?)').bind(nama, type, size, parts, Date.now()).run();
+  await prune(db);
+  return { nama, size, parts, done: true };
+}
+async function prune(db) {
+  const old = await db.prepare('SELECT nama FROM kl_reel_meta ORDER BY at DESC LIMIT -1 OFFSET ?').bind(KEEP).all();
+  for (const r of old.results || []) {
+    await db.prepare('DELETE FROM kl_reel_file WHERE nama = ?').bind(r.nama).run();
+    await db.prepare('DELETE FROM kl_reel_meta WHERE nama = ?').bind(r.nama).run();
+  }
+}
+
 export async function putFile(db, nama, type, buf) {
   const bytes = new Uint8Array(buf);
   const parts = Math.max(1, Math.ceil(bytes.length / CHUNK));
@@ -54,7 +76,7 @@ export async function putFile(db, nama, type, buf) {
   await db.prepare('DELETE FROM kl_reel_meta WHERE nama = ?').bind(nama).run();
   await db.prepare('DELETE FROM kl_reel_file WHERE nama = ?').bind(nama).run();
   for (let i = 0; i < parts; i++) {
-    await db.prepare('INSERT INTO kl_reel_file (nama, part, data) VALUES (?, ?, ?)').bind(nama, i, bytes.slice(i * CHUNK, (i + 1) * CHUNK)).run();
+    await db.prepare('INSERT INTO kl_reel_file (nama, part, data) VALUES (?, ?, ?)').bind(nama, i, bytes.subarray(i * CHUNK, (i + 1) * CHUNK)).run();
   }
   await db.prepare('INSERT INTO kl_reel_meta (nama, type, size, parts, at) VALUES (?, ?, ?, ?, ?)').bind(nama, type, bytes.length, parts, Date.now()).run();
   // buang file lama

@@ -21,8 +21,20 @@ if (mediaId) {
   console.log(JSON.stringify(r));
   process.exit(r.ok ? 0 : 1);
 }
-const r = curl(['-X', 'POST', `${BASE}/api/reel?nama=${encodeURIComponent(meta.nama_file)}`, '-H', 'Content-Type: application/octet-stream', '--data-binary', '@' + path.join(DIR, 'reel.mp4')]);
-if (!r.ok) { console.error('GAGAL unggah', JSON.stringify(r)); process.exit(1); }
+// dikirim per potongan 1,5 MB (batas sumber daya Worker per permintaan)
+const CHUNK = 1500000, file = fs.readFileSync(path.join(DIR, 'reel.mp4')), parts = Math.ceil(file.length / CHUNK);
+const tmp = path.join(DIR, 'potongan.bin');
+let r = null;
+for (let i = 0; i < parts; i++) {
+  fs.writeFileSync(tmp, file.subarray(i * CHUNK, (i + 1) * CHUNK));
+  for (let coba = 1; coba <= 3; coba++) {
+    try { r = curl(['-X', 'POST', `${BASE}/api/reel?nama=${encodeURIComponent(meta.nama_file)}&part=${i}&parts=${parts}&size=${file.length}`, '-H', 'Content-Type: application/octet-stream', '--data-binary', '@' + tmp]); } catch (e) { r = { ok: false, error: String(e.message || e).slice(0, 200) }; }
+    if (r.ok) break;
+  }
+  if (!r.ok) { console.error('GAGAL unggah potongan', i, JSON.stringify(r)); process.exit(1); }
+}
+fs.rmSync(tmp, { force: true });
+if (!r.done) { console.error('GAGAL: file belum lengkap', JSON.stringify(r)); process.exit(1); }
 // pastikan URL publik bisa dibaca utuh sebelum diberikan ke Instagram
 const chk = execFileSync('curl', ['-sS', '--max-time', '180', '-o', '/dev/null', '-w', '%{http_code} %{size_download} %{content_type}', r.url + '?cek=' + Date.now()]).toString().trim().split(' ');
 if (chk[0] !== '200' || Number(chk[1]) !== meta.bytes || chk[2] !== 'video/mp4') { console.error('GAGAL verifikasi URL', chk.join(' '), meta.bytes); process.exit(1); }

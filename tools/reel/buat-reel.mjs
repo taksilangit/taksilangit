@@ -166,7 +166,7 @@ async function rekam(browser, sc, i, dur) {
   const fc = []; let prev = '0:v';
   for (let k = 1; k < S.length; k++) { fc.push(`[${prev}][${k}:v]xfade=transition=fade:duration=${X}:offset=${T[k].toFixed(3)}[v${k}]`); prev = `v${k}`; }
   fc.push(`[${prev}]format=yuv420p[vout]`);
-  sh('ffmpeg', ['-loglevel', 'error', '-y', ...vin, '-filter_complex', fc.join(';'), '-map', '[vout]', '-c:v', 'libx264', '-crf', '22', '-preset', 'medium', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-r', String(FPS), path.join(OUT, 'video.mp4')]);
+  sh('ffmpeg', ['-loglevel', 'error', '-y', ...vin, '-filter_complex', fc.join(';'), '-map', '[vout]', '-c:v', 'libx264', '-crf', '22', '-maxrate', '4M', '-bufsize', '8M', '-preset', 'medium', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-r', String(FPS), path.join(OUT, 'video.mp4')]);
 
   const SFX = path.join(ROOT, 'video-kit/sfx/');
   const ev = [];

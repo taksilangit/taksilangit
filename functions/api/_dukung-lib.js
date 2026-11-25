@@ -2,12 +2,14 @@
 // Nama pendukung hanya tampil di awan bila tidak anonim dan lolos saringan kata tidak pantas.
 // Nominal tidak pernah tampil dalam rupiah: diringkas menjadi koin (1 koin = Rp1.000).
 import { isClean } from './_saring.js';
+import { GAME_RATE } from '../../kota-langit/peta.js';
 
 export const RP_PER_KOIN = 1000;
-export const RP_PER_HARI = 5000; // lama tayang awan: 1 hari per Rp5.000
-export const MAX_HARI = 30;
+export const KOIN_PER_HARI = 5; // lama tayang awan: 1 hari Kota Langit per 5 koin (Rp5.000)
+export const MAX_HARI = 365; // ±6 hari nyata
 export const AWAN_MAX = 40; // nama aktif yang dikirim ke game (bergantian 5 sekaligus)
-const DAY = 86400000;
+// 1 hari Kota Langit = 1440 menit game; GAME_RATE menit game per detik nyata (1 -> 24 menit nyata)
+export const GAME_DAY_MS = (1440 * 1000) / GAME_RATE;
 
 let ready = false;
 export async function ensureDukung(db) {
@@ -53,7 +55,7 @@ export function fmtKoin(k) {
   if (k >= 1e3) return f(k / 1e3) + 'rb';
   return String(k);
 }
-export const hariOf = (rp) => Math.max(1, Math.min(MAX_HARI, Math.floor(Number(rp || 0) / RP_PER_HARI) || 1));
+export const hariOf = (rp) => Math.max(1, Math.min(MAX_HARI, Math.floor(koinOf(rp) / KOIN_PER_HARI)));
 
 // Simpan satu dukungan. Lama tayang ditambahkan ke sisa tayang nama yang sama (nama sama = diperpanjang).
 // Mengembalikan { ok, dup, id }.
@@ -69,7 +71,7 @@ export async function addDukung(db, d) {
       .prepare('SELECT MAX(tayang_until) AS u FROM kl_dukung WHERE anon = 0 AND hidden = 0 AND lower(nama) = lower(?)')
       .bind(nama)
       .first();
-    until = Math.max(now, Number((prev && prev.u) || 0)) + hariOf(rp) * DAY;
+    until = Math.max(now, Number((prev && prev.u) || 0)) + hariOf(rp) * GAME_DAY_MS;
   }
   const trx = d.trx ? String(d.trx).slice(0, 80) : null;
   if (trx) {

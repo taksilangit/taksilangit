@@ -2,11 +2,11 @@
 // dan tol layang (Tol Dalam Kota, JORR, JORR 2). Semua driver tinggal di Langit Residence (SPKLU + gedung parkir).
 // Wajib login (Instagram/TikTok + PIN). Driver "online" mencari penumpang; order datang setelah jeda acak dari server,
 // dengan notifikasi "Taksi, Taksi, Taksi", dan diterima otomatis. Isi daya dan servis di Bengkel Langit tetap manual.
-// Jam Kota Langit (1 detik = 4 menit) mengatur siang-malam; cuaca berganti tiap 3 jam Kota Langit. Sama di semua perangkat.
+// Jam Kota Langit (1 detik = 1 menit) mengatur siang-malam; cuaca berganti tiap 3 jam Kota Langit. Sama di semua perangkat.
 // Pengunjung melihat taksi warga lain yang sedang aktif secara realtime (/api/kota), lengkap dengan balon nama.
 // Parameter uji: ?cepat=1 (animasi 4x lebih cepat), ?jam=19&menit=30 (paksa jam Kota Langit), ?cuaca=hujan, ?baterai=5, ?antre=1|0.
-import { W2S, STOPS as STOPS0, KM as KM0, DRAIN as DRAIN0, CHARGE, SKIP_COST as SKIP0, SERVIS_COST, START, padKey, gameClock, weatherAt, WEATHER, TOLLS } from '/kota-langit/peta.js?v=88';
-import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-langit/kota.js?v=88';
+import { W2S, STOPS as STOPS0, KM as KM0, DRAIN as DRAIN0, CHARGE, SKIP_COST as SKIP0, SERVIS_COST, START, padKey, gameClock, GAME_RATE, weatherAt, WEATHER, TOLLS } from '/kota-langit/peta.js?v=89';
+import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-langit/kota.js?v=89';
 
 (function () {
   'use strict';
@@ -79,7 +79,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     }
     if (wx.k !== WX.k || !root.dataset.cuaca) { WX = wx; city.setWeather(WX); root.dataset.cuaca = WX.k; }
     phaseEl.textContent = `${PH.ico} ${PH.n} · ${WX.ico} ${WX.n}`;
-    if (clockEl) { clockEl.textContent = `🕐 ${pad2(g.h)}.${pad2(g.m)}`; clockEl.title = `Jam Kota Langit · hari ke-${g.day} (1 detik nyata = 4 menit)`; }
+    if (clockEl) { clockEl.textContent = `🕐 ${pad2(g.h)}.${pad2(g.m)}`; clockEl.title = `Jam Kota Langit · hari ke-${g.day} (1 detik nyata = 1 menit)`; }
   }
   applyPhase();
   setInterval(applyPhase, 250);
@@ -157,6 +157,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
   const fitZ = () => Math.min(vw / W, vh / H);
   const overZ = () => (narrow ? Math.max(fitZ(), 0.42) : fitZ() * 1.04);
   const TRAVEL = () => (narrow ? 1.15 : 1.45);
+  let lastTf = '';
   function clampAxis(c, half, size, extra = 0) { return half * 2 >= size + extra ? size / 2 + extra / 2 : clamp(c, half, size - half + extra); }
   function updateCamera(dt) {
     let tz = overZ(), tx = W / 2, ty = H / 2;
@@ -166,12 +167,13 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
       if (focus instanceof Taxi) { tx = focus.x; ty = focus.y - focus.z - 10; } else { tx = focus.x; ty = focus.y; }
       ty += sheetH / 2 / scale / cam.z; // di ponsel panel bawah menutupi sebagian layar
     }
-    const k = reduce ? 1 : 1 - Math.pow(0.002, dt);
+    const k = reduce ? 1 : 1 - Math.pow(0.03, dt); // kamera mengikuti dengan lembut
     cam.z += (tz - cam.z) * k; cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k;
     const hw = vw / 2 / cam.z, hh = vh / 2 / cam.z, ex = sheetH / scale / cam.z;
     if (manual) { manual.x = clampAxis(manual.x, hw, W); manual.y = clampAxis(manual.y, hh, H, ex); }
     const cx = clampAxis(cam.x, hw, W), cy = clampAxis(cam.y, hh, H, ex);
-    camG.setAttribute('transform', `translate(${VBW / 2} ${VBH / 2}) scale(${cam.z.toFixed(3)}) translate(${f1(-cx)} ${f1(-cy)})`);
+    const tf = `translate(${VBW / 2} ${VBH / 2}) scale(${cam.z.toFixed(4)}) translate(${(-cx).toFixed(2)} ${(-cy).toFixed(2)})`;
+    if (tf !== lastTf) { lastTf = tf; camG.setAttribute('transform', tf); } // hanya gambar ulang bila kamera bergerak
     const far = cam.z < 0.85;
     if (far !== root.classList.contains('kn-far')) root.classList.toggle('kn-far', far);
   }
@@ -492,7 +494,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     // 3. menuju penjemputan
     setStage('Jemput', 3, 7, 'Menuju penjemputan');
     let b0 = st.batt;
-    await fly(player, P1, { onStep: (t, dur) => { st.batt = b0 - o.need1 * t; hud(); r1.consume(t); bar.style.width = t * 100 + '%'; player.tag('Tiba ±' + Math.max(1, Math.ceil(((1 - t) * dur) / 500)) + ' mnt'); } });
+    await fly(player, P1, { onStep: (t, dur) => { st.batt = b0 - o.need1 * t; hud(); r1.consume(t); bar.style.width = t * 100 + '%'; player.tag('Tiba ±' + Math.max(1, Math.ceil(((1 - t) * dur * GAME_RATE) / 1000 / SP)) + ' mnt'); } });
     player.tag(''); r1.remove();
     // 4. menjemput
     setStage('Jemput', 4, 7, 'Menjemput');
@@ -514,7 +516,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     let leafT = 0;
     await fly(player, P2, { onStep: (t, dur) => {
       st.batt = b0 - o.need2 * t; hud(); r2.consume(t); bar.style.width = t * 100 + '%';
-      player.tag('Tiba ±' + Math.max(1, Math.ceil(((1 - t) * dur) / 500)) + ' mnt');
+      player.tag('Tiba ±' + Math.max(1, Math.ceil(((1 - t) * dur * GAME_RATE) / 1000 / SP)) + ' mnt');
       if (t - leafT > 0.12) { leafT = t; leaf(player); }
     } });
     player.tag(''); r2.remove(); flag.remove();

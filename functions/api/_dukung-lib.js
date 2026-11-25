@@ -1,11 +1,11 @@
 // Dukungan (donasi) Taksi Langit: riwayat, awan nama di Kota Langit, dan tampilan koin.
 // Nama pendukung hanya tampil di awan bila tidak anonim dan lolos saringan kata tidak pantas.
-// Nominal tidak pernah tampil dalam rupiah: diringkas menjadi koin (1 koin = Rp1.000).
+// Nominal tidak pernah tampil dalam rupiah: diringkas menjadi koin (1 koin = 1 Kopi Awan = Rp15.000).
 import { isClean } from './_saring.js';
 import { GAME_RATE } from '../../kota-langit/peta.js';
 
-export const RP_PER_KOIN = 1000;
-export const KOIN_PER_HARI = 5; // lama tayang awan: 1 hari Kota Langit per 5 koin (Rp5.000)
+export const RP_PER_KOIN = 15000; // 1 Kopi Awan di Trakteer
+export const HARI_PER_KOIN = 2; // lama tayang awan: 2 hari Kota Langit per koin (Rp15.000)
 export const MAX_HARI = 365; // ±6 hari nyata
 export const AWAN_MAX = 40; // nama aktif yang dikirim ke game (bergantian 5 sekaligus)
 // 1 hari Kota Langit = 1440 menit game; GAME_RATE menit game per detik nyata (1 -> 24 menit nyata)
@@ -55,7 +55,7 @@ export function fmtKoin(k) {
   if (k >= 1e3) return f(k / 1e3) + 'rb';
   return String(k);
 }
-export const hariOf = (rp) => Math.max(1, Math.min(MAX_HARI, Math.floor(koinOf(rp) / KOIN_PER_HARI)));
+export const hariOf = (rp) => Math.max(1, Math.min(MAX_HARI, Math.floor((Number(rp || 0) * HARI_PER_KOIN) / RP_PER_KOIN)));
 
 // Simpan satu dukungan. Lama tayang ditambahkan ke sisa tayang nama yang sama (nama sama = diperpanjang).
 // Mengembalikan { ok, dup, id }.

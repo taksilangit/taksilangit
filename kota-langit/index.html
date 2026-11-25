@@ -21,6 +21,12 @@
 <meta name="twitter:image" content="https://taksilangit.my.id/kota-langit/og.jpg?v=85">
 <meta name="theme-color" content="#0b1f29">
 <link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="manifest" href="/kota-langit/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/kota-langit/pwa/apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kota Langit">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap"></noscript>
@@ -562,6 +568,16 @@ h3 .kw{display:inline;margin-left:6px}
 }
 @media (max-height:500px) and (min-width:721px){.app .kn-sheet{width:340px;max-height:calc(100% - 72px - env(safe-area-inset-top));bottom:calc(8px + env(safe-area-inset-bottom));right:calc(8px + env(safe-area-inset-right))}.app .kn-sheet .kn-panel{padding:12px 14px}}
 @media (max-height:500px){.app .kn-sheet .kn-panel > .kn-acts:not(.kn-acts ~ .kn-acts):not(:has(.kn-opt)){position:sticky;bottom:-16px;z-index:1;background:var(--card);margin-bottom:-16px;padding:8px 0 16px;box-shadow:0 -10px 12px -12px rgba(0,0,0,.35)}}
+.kn-acts.three{grid-template-columns:1fr 1fr 1fr}.kn-acts.three .btn{font-size:.84rem;padding:9px 6px}
+.kn-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.kn-chips i{font-style:normal;font-size:.75rem;font-weight:600;background:#fff3c4;color:#7a5a00;border-radius:6px;padding:1px 6px}
+.kn-rank{display:grid;gap:4px;background:linear-gradient(135deg,#0b1f29,#12405a);color:#fff;border-radius:12px;padding:10px 12px;margin:6px 0 10px}.kn-rank b{font:700 1.05rem Sora,sans-serif}.kn-rank small{color:#9cc0cc;font-size:.78rem}
+.kn-rank .kn-mini{background:rgba(255,255,255,.15)}
+.kn-misi li{gap:4px}.kn-misi .kn-mini{margin-top:2px}
+.kn-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;margin-bottom:8px}
+.kn-badge{display:grid;justify-items:center;gap:2px;text-align:center;background:var(--bg2);border-radius:10px;padding:8px 4px;filter:grayscale(1);opacity:.45}
+.kn-badge.on{filter:none;opacity:1;background:#fff6d6;box-shadow:inset 0 0 0 1px #ffce00}.kn-badge i{font-style:normal;font-size:1.5rem}.kn-badge small{font-size:.68rem;line-height:1.2;color:var(--fg)}
+.kn-mini{display:block;height:6px;border-radius:4px;background:var(--line);overflow:hidden}.kn-mini i{display:block;height:100%;background:#2dccd3}
+.ios-tip{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;background:#0b1f29;color:#eaf7fb;border-radius:14px;padding:12px 14px;font-size:.88rem;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 /* mode rekam promosi */
 .kn-promo .app-top,.kn-promo .kn-hud,.kn-promo .kn-sheet,.kn-promo .kn-panel,.kn-promo .kn-zoom,.kn-promo .kn-online,.kn-promo .kn-toast,.kn-promo .modal{display:none!important}
 .kn-promo .notif{top:290px;transition:transform .35s,opacity .3s}.kn-promo .notif:not(.show){opacity:0}
@@ -607,6 +623,7 @@ return{step:step,done:fin};})();
   </div>
   <div class="menu" id="accMenu" hidden>
     <p class="acc-info" id="accInfo"></p>
+    <button type="button" class="btn btn-ghost" id="installBtn" hidden>📲 Pasang aplikasi</button>
     <button type="button" class="btn btn-ghost" id="hematBtn">🔋 Mode hemat: …</button>
     <button type="button" class="btn btn-ghost" id="logoutBtn">🚪 Keluar</button>
   </div>
@@ -677,8 +694,9 @@ return{step:step,done:fin};})();
     </div>
   </div>
 </section>
-<script type="module" src="/kota-langit/warga.js?v=94"></script>
-<script type="module" src="/kota-langit/coba-narik.js?v=94"></script>
+<script type="module" src="/kota-langit/warga.js?v=95"></script>
+<script type="module" src="/kota-langit/coba-narik.js?v=95"></script>
 <script src="/hit.js?v=80" defer></script>
+<script>if('serviceWorker' in navigator&&!/promo=1/.test(location.search))addEventListener('load',function(){navigator.serviceWorker.register('/kota-langit/sw.js',{scope:'/kota-langit/'}).catch(function(){});});</script>
 </body>
 </html>

@@ -11,13 +11,14 @@
 // - Follower yang belum mendaftar hanya disimpan sebagai hash SHA-256 (username + WARGA_PEPPER).
 // - Pengecekan publik hanya menjawab ya/tidak untuk username yang diketik persis, dengan batas laju per IP (IP di-hash).
 // - Token sesi permainan hanya disimpan sebagai hash.
+import { pangkatOf } from '../../kota-langit/progres.js';
 import { sha256Hex } from './_utils.js';
 
 export const WAITLIST_SOURCE = 'kota-langit-waitlist';
 export const SLOTS_WIB = [6, 12, 18]; // jadwal penerbangan kedatangan (jam WIB)
 export const TEMP_MS = 3 * 86400000; // umur warga sementara
 const WIB_MS = 7 * 3600 * 1000;
-const SCHEMA = '7';
+const SCHEMA = '8';
 
 const DDL = [
   `CREATE TABLE IF NOT EXISTS calon_warga (
@@ -60,7 +61,10 @@ const DDL = [
     done_at INTEGER NOT NULL
   )`,
   `CREATE INDEX IF NOT EXISTS kl_trip_done ON kl_trip(done_at)`,
-  `CREATE INDEX IF NOT EXISTS kl_trip_w ON kl_trip(warga_id, done_at)`
+  `CREATE INDEX IF NOT EXISTS kl_trip_w ON kl_trip(warga_id, done_at)`,
+  // v8: misi harian & lencana
+  `CREATE TABLE IF NOT EXISTS kl_misi (warga_id INTEGER NOT NULL, day TEXT NOT NULL, k TEXT NOT NULL, prog INTEGER NOT NULL DEFAULT 0, done INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (warga_id, day, k))`,
+  `CREATE TABLE IF NOT EXISTS kl_lencana (warga_id INTEGER NOT NULL, k TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (warga_id, k))`
 ];
 // Kolom versi 2 untuk tabel warga (permainan + warga sementara).
 const WARGA_V2 = [
@@ -100,6 +104,7 @@ const WARGA_V2 = [
 ];
 // v5: order mencatat asal, pilihan tol, dan tarif tol
 const ORDER_V5 = [
+  ['jenis', "TEXT NOT NULL DEFAULT ''"], // v8: bonus order (bandara, sibuk, hujan, badai)
   ['src', "TEXT NOT NULL DEFAULT ''"],
   ['tol', 'INTEGER NOT NULL DEFAULT 0'],
   ['fee', 'INTEGER NOT NULL DEFAULT 0']
@@ -213,6 +218,8 @@ export async function deleteWarga(db, ids) {
   for (const id of ids) {
     stmts.push(db.prepare('DELETE FROM kl_trip WHERE warga_id = ?').bind(id));
     stmts.push(db.prepare('DELETE FROM kl_order WHERE warga_id = ?').bind(id));
+    stmts.push(db.prepare('DELETE FROM kl_misi WHERE warga_id = ?').bind(id));
+    stmts.push(db.prepare('DELETE FROM kl_lencana WHERE warga_id = ?').bind(id));
     stmts.push(db.prepare('DELETE FROM warga WHERE id = ?').bind(id));
   }
   await db.batch(stmts);
@@ -226,7 +233,8 @@ export async function purgeExpired(db, now = Date.now()) {
   // tersimpan di warga.gmv), jadi yang lebih tua dari 8 hari dibuang supaya tabel tidak terus membesar.
   await db.batch([
     db.prepare('DELETE FROM kl_trip WHERE id IN (SELECT id FROM kl_trip WHERE done_at < ? LIMIT 5000)').bind(now - 8 * 86400000),
-    db.prepare("DELETE FROM kl_order WHERE id IN (SELECT id FROM kl_order WHERE created_at < ? LIMIT 5000)").bind(now - 86400000)
+    db.prepare("DELETE FROM kl_order WHERE id IN (SELECT id FROM kl_order WHERE created_at < ? LIMIT 5000)").bind(now - 86400000),
+    db.prepare('DELETE FROM kl_misi WHERE day < ?').bind(new Date(now - 8 * 86400000 + 7 * 3600000).toISOString().slice(0, 10))
   ]);
   return n;
 }
@@ -295,6 +303,8 @@ export function publicWarga(w, withKode) {
     lambung: w.lambung || '',
     rating: Number(w.trips) > 0 ? Math.round((10 * Number(w.rating_sum || 0)) / Number(w.trips)) / 10 : 0
   };
+  const pk = pangkatOf(o.trips, o.rating);
+  o.pangkat = { k: pk.k, n: pk.n, ico: pk.ico, next: pk.next ? { n: pk.next.n, trips: pk.next.trips, rating: pk.next.rating } : null, prog: pk.prog };
   if (withKode) o.kode = w.kode;
   return o;
 }

@@ -18,7 +18,7 @@ export const WAITLIST_SOURCE = 'kota-langit-waitlist';
 export const SLOTS_WIB = [6, 12, 18]; // jadwal penerbangan kedatangan (jam WIB)
 export const TEMP_MS = 3 * 86400000; // umur warga sementara
 const WIB_MS = 7 * 3600 * 1000;
-const SCHEMA = '8';
+const SCHEMA = '9';
 
 const DDL = [
   `CREATE TABLE IF NOT EXISTS calon_warga (
@@ -139,6 +139,13 @@ export async function ensureTables(db) {
       }
     }
     await db.batch(IDX_V2.map((s) => db.prepare(s)));
+    // v9: depot bandara pindah ke kode CG (Cengkareng); Angkasa (CA) kini depot sementara di Jl. Angkasa, Kemayoran.
+    if (v && Number(v.v) < 9) {
+      await db.batch([
+        db.prepare("UPDATE warga SET depot = 'cengkareng' WHERE depot = 'angkasa'"),
+        db.prepare("UPDATE warga SET pos = 'poolcengkareng' WHERE pos = 'poolangkasa'")
+      ]);
+    }
     await db.prepare("INSERT INTO warga_meta (k, v) VALUES ('schema', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(SCHEMA).run();
   }
   ready = true;

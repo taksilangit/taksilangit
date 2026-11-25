@@ -2,7 +2,7 @@ import { jsonRes } from './_utils.js';
 import { cleanText } from '../../validasi.js';
 import { ensureTables, getByToken, publicWarga, rankOf, allow, maybePurge } from './_warga-lib.js';
 import { displayName } from './_saring.js';
-import { makePads, STOPS, manhattan, padRoute, padKey, KM, payFor, minTripMs, CHARGE, SKIP_COST, DEREK_COST, SERVIS_COST, gameClock, weatherAt, PLACES, DEPOTS, DEPOT_DEFAULT, LAMBUNG_DIGITS } from '../../kota-langit/peta.js';
+import { makePads, STOPS, manhattan, padRoute, padKey, KM, payFor, minTripMs, CHARGE, SKIP_COST, DEREK_COST, SERVIS_COST, gameClock, weatherAt, PLACES, DEPOTS, DEPOT_DEFAULT, LAMBUNG_DIGITS, lambungOf } from '../../kota-langit/peta.js';
 import { BANDARA, isBandara, jamSibuk, isMalam, BONUS, misiHari, MISI, hariWIB, lencanaBaru, LENCANA } from '../../kota-langit/progres.js';
 import { KERJA_MAX, STREAK_MAX, ISTIRAHAT, SEHAT_STREAK, SEHAT_HARI, SEHAT_CEPAT, gameMinMs, msToGameMin, SOAL, soalHariIni, LULUS_MIN, TD_RUTE } from '../../kota-langit/aturan.js';
 
@@ -57,12 +57,29 @@ async function beriLencana(db, wid, keys, now) {
 }
 const orderId = () => { const a = new Uint8Array(12); crypto.getRandomValues(a); return [...a].map((b) => b.toString(16).padStart(2, '0')).join(''); };
 
+// Leaderboard per pool depot (7 hari): total GMV, perjalanan, dan jumlah driver aktif.
+async function leaderboardDepot(db) {
+  const now = Date.now();
+  const r = await db
+    .prepare(
+      `SELECT w.depot AS depot, SUM(t.pay) AS gmv, COUNT(*) AS trips, COUNT(DISTINCT t.warga_id) AS drivers
+       FROM kl_trip t JOIN warga w ON w.id = t.warga_id
+       WHERE t.done_at > ? AND w.depot != '' AND (w.expires_at = 0 OR w.expires_at > ?)
+       GROUP BY w.depot`
+    )
+    .bind(now - 7 * 86400000, now)
+    .all();
+  const by = Object.fromEntries((r.results || []).map((x) => [x.depot, x]));
+  return Object.entries(DEPOTS)
+    .map(([k, d]) => ({ depot: k, n: d.n, kode: d.kode, gmv: Number((by[k] || {}).gmv || 0), trips: Number((by[k] || {}).trips || 0), drivers: Number((by[k] || {}).drivers || 0) }))
+    .sort((a, b) => b.gmv - a.gmv || b.trips - a.trips);
+}
 async function leaderboard(db, period) {
   const now = Date.now();
   if (period === '7') {
     const r = await db
       .prepare(
-        `SELECT w.id, w.username, w.status, w.tipe, SUM(t.pay) AS gmv, COUNT(*) AS trips, ROUND(AVG(t.rating), 2) AS rating
+        `SELECT w.id, w.username, w.status, w.tipe, w.depot, w.lambung, SUM(t.pay) AS gmv, COUNT(*) AS trips, ROUND(AVG(t.rating), 2) AS rating
          FROM kl_trip t JOIN warga w ON w.id = t.warga_id
          WHERE t.done_at > ? AND (w.expires_at = 0 OR w.expires_at > ?)
          GROUP BY t.warga_id ORDER BY gmv DESC, trips DESC LIMIT ?`
@@ -73,7 +90,7 @@ async function leaderboard(db, period) {
   }
   const r = await db
     .prepare(
-      `SELECT id, username, status, tipe, gmv, trips, CASE WHEN trips > 0 THEN ROUND(1.0 * rating_sum / trips, 2) ELSE 0 END AS rating
+      `SELECT id, username, status, tipe, depot, lambung, gmv, trips, CASE WHEN trips > 0 THEN ROUND(1.0 * rating_sum / trips, 2) ELSE 0 END AS rating
        FROM warga WHERE gmv > 0 AND (expires_at = 0 OR expires_at > ?) ORDER BY gmv DESC, trips DESC LIMIT ?`
     )
     .bind(now, LB_SIZE)
@@ -84,7 +101,8 @@ async function leaderboard(db, period) {
 export async function onRequestGet(context) {
   try {
     const url = new URL(context.request.url);
-    const period = url.searchParams.get('lb') === '7' ? '7' : 'all';
+    const lb = url.searchParams.get('lb');
+    const period = lb === '7' ? '7' : lb === 'depot' ? 'depot' : 'all';
     const cache = typeof caches !== 'undefined' ? caches.default : null;
     const key = new Request(url.origin + '/api/main?lb=' + period);
     if (cache) {
@@ -93,8 +111,10 @@ export async function onRequestGet(context) {
     }
     const db = context.env.DB;
     await ensureTables(db);
-    const rows = await leaderboard(db, period);
-    const res = new Response(JSON.stringify({ ok: true, period, at: new Date().toISOString(), rows: rows.map((r) => ({ nama: displayName(r), id: r.id, asli: r.status === 'asli', sementara: r.tipe === 'sementara', gmv: Number(r.gmv), trips: Number(r.trips), rating: Number(r.rating) })) }), {
+    const body = period === 'depot'
+      ? { ok: true, period, at: new Date().toISOString(), depots: await leaderboardDepot(db) }
+      : { ok: true, period, at: new Date().toISOString(), rows: (await leaderboard(db, period)).map((r) => ({ nama: displayName(r), id: r.id, asli: r.status === 'asli', sementara: r.tipe === 'sementara', gmv: Number(r.gmv), trips: Number(r.trips), rating: Number(r.rating), lambung: lambungOf(r.depot, r.lambung) })) };
+    const res = new Response(JSON.stringify(body), {
       headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=60' }
     });
     if (cache && context.waitUntil) context.waitUntil(cache.put(key, res.clone()));

@@ -5,11 +5,11 @@
 // Jam Kota Langit (1 detik = 1 menit) mengatur siang-malam; cuaca berganti tiap 3 jam Kota Langit. Sama di semua perangkat.
 // Pengunjung melihat taksi warga lain yang sedang aktif secara realtime (/api/kota), lengkap dengan balon nama.
 // Parameter uji: ?cepat=1 (animasi 4x lebih cepat), ?jam=19&menit=30 (paksa jam Kota Langit), ?cuaca=hujan, ?baterai=5, ?antre=1|0.
-import { W2S, STOPS as STOPS0, KM as KM0, DRAIN as DRAIN0, CHARGE, SKIP_COST as SKIP0, SERVIS_COST, START, padKey, gameClock, GAME_RATE, weatherAt, WEATHER, TOLLS, DEPOTS, DEPOT_DEFAULT, lambungOf, ISL } from '/kota-langit/peta.js?v=95';
-import { openShare } from '/kota-langit/bagikan.js?v=95';
-import { LENCANA, PANGKAT } from '/kota-langit/progres.js?v=95';
-import { KERJA_MAX, STREAK_MAX, ISTIRAHAT, TIPS, TD_RUTE, msToGameMin } from '/kota-langit/aturan.js?v=95';
-import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-langit/kota.js?v=95';
+import { W2S, STOPS as STOPS0, KM as KM0, DRAIN as DRAIN0, CHARGE, SKIP_COST as SKIP0, SERVIS_COST, START, padKey, gameClock, GAME_RATE, weatherAt, WEATHER, TOLLS, DEPOTS, DEPOT_DEFAULT, lambungOf, ISL } from '/kota-langit/peta.js?v=96';
+import { openShare } from '/kota-langit/bagikan.js?v=96';
+import { LENCANA, PANGKAT } from '/kota-langit/progres.js?v=96';
+import { KERJA_MAX, STREAK_MAX, ISTIRAHAT, TIPS, TD_RUTE, msToGameMin } from '/kota-langit/aturan.js?v=96';
+import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-langit/kota.js?v=96';
 
 (function () {
   'use strict';
@@ -51,7 +51,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
   const hematPref = (() => { try { return localStorage.getItem('kl_hemat'); } catch (e) { return null; } })();
   const hemat = qs.has('hemat') || hematPref === '1' || (hematPref !== '0' && !!((navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (navigator.connection && navigator.connection.saveData)));
   if (hemat) root.classList.add('kn-hemat');
-  const city = createCity(svg, { phase: PH, weather: WX, reduce, SP, hemat });
+  const city = createCity(svg, { phase: PH, weather: WX, reduce, SP, hemat, raster: false });
   KL.step(70, 'Menghidupkan taksi…');
   const { el, tween, PADS, PANEL, POLE } = city;
   const W = city.W, H = city.H, camG = city.camG;
@@ -147,12 +147,18 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
   // ---------- kamera (peta mengisi layar; ikuti taksi bila tidak seluruh peta terlihat) ----------
   // Dunia (W x H) lebih besar dari bingkai SVG (viewBox VBW x VBH): kamera menggeser & memperbesar.
   const VBW = svg.viewBox.baseVal.width || 1180, VBH = svg.viewBox.baseVal.height || 740;
+  // Peta digerakkan dengan transform CSS (lapisan GPU), bukan atribut SVG: geser/ikuti taksi tanpa menggambar ulang kota.
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.removeAttribute('preserveAspectRatio');
+  Object.assign(svg.style, { position: 'absolute', left: '0', top: '0', right: 'auto', bottom: 'auto', width: W + 'px', height: H + 'px', transformOrigin: '0 0', willChange: 'transform' });
+  let appW = 0, appH = 0, rasterZ = 0;
   const cam = { x: W / 2, y: H / 2, z: 0.6 };
   let boost = 1, focus = null, vw = VBW, vh = VBH, scale = 1, sheetH = 0, narrow = false;
   let manual = null; // { x, y, z } saat peta digeser/di-zoom pengguna (hanya ketika tidak sedang narik)
   function measure() {
-    const r = svg.getBoundingClientRect();
+    const r = root.getBoundingClientRect();
     if (!r.width) return;
+    appW = r.width; appH = r.height;
     scale = Math.max(r.width / VBW, r.height / VBH); // preserveAspectRatio slice
     vw = r.width / scale; vh = r.height / scale;
     narrow = r.width < 720;
@@ -201,8 +207,11 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     const hw = vw / 2 / cam.z, hh = vh / 2 / cam.z, ex = sheetH / scale / cam.z;
     if (manual) { manual.x = clampAxis(manual.x, hw, W); manual.y = clampAxis(manual.y, hh, H, ex); }
     const cx = clampAxis(cam.x, hw, W), cy = clampAxis(cam.y, hh, H, ex);
-    const tf = `translate(${VBW / 2} ${VBH / 2}) scale(${cam.z.toFixed(4)}) translate(${(-cx).toFixed(2)} ${(-cy).toFixed(2)})`;
-    if (tf !== lastTf) { lastTf = tf; camG.setAttribute('transform', tf); } // hanya gambar ulang bila kamera bergerak
+    const sc = cam.z * scale;
+    const tf = `translate3d(${(appW / 2 - cx * sc).toFixed(1)}px,${(appH / 2 - cy * sc).toFixed(1)}px,0) scale(${sc.toFixed(4)})`;
+    if (tf !== lastTf) { lastTf = tf; svg.style.transform = tf; }
+    // setelah zoom berhenti, minta browser menggambar ulang lapisan pada skala baru supaya tetap tajam
+    if (Math.abs(tz - cam.z) < 0.003 && Math.abs(cam.z / (rasterZ || 1) - 1) > 0.12) { rasterZ = cam.z; svg.style.willChange = 'auto'; requestAnimationFrame(() => { svg.style.willChange = 'transform'; }); }
     const far = cam.z < 0.85;
     if (far !== root.classList.contains('kn-far')) root.classList.toggle('kn-far', far);
   }
@@ -874,7 +883,16 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     if (!canPan()) { toast('Peta mengikuti taksi selama narik'); return; }
     startManual(); manual.z = clamp(manual.z * f, fitZ() * 0.95, 3.2);
   }
+  // ketuk taksi warga lain: profil singkat
+  const STATE_N = { online: 'mencari penumpang', narik: 'sedang mengantar', isi: 'mengisi daya', servis: 'di Bengkel Langit', jelajah: 'menjelajah kota' };
+  function showPeer(id) {
+    const rc = others.get(Number(id)); if (!rc || !rc.data) return;
+    const c = rc.data, tujuan = c.order && PADS[c.order.dest] ? ' ke ' + PADS[c.order.dest].n : '';
+    toast(`${c.pangkat ? c.pangkat + ' ' : ''}${c.nama}${c.lambung ? ' · ' + c.lambung : ''} · ${STATE_N[c.state] || 'aktif'}${c.state === 'narik' ? tujuan : ''}`);
+  }
   svg.addEventListener('pointerdown', (e) => {
+    const peer = e.target.closest && e.target.closest('[data-peer]');
+    if (peer) { showPeer(peer.dataset.peer); return; }
     if (!canPan()) return;
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try { svg.setPointerCapture(e.pointerId); } catch (er) {}
@@ -951,13 +969,14 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
           seen.add(c.id);
           let rc = others.get(c.id);
           const firstPad = PADS[(c.order && c.order.src) || c.pos] || PADS[START];
-          if (!rc) { rc = { car: new Taxi(true) }; rc.car.g.classList.add('peer'); rc.car.at(firstPad); others.set(c.id, rc); }
+          if (!rc) { rc = { car: new Taxi(true) }; rc.car.g.classList.add('peer'); rc.car.g.dataset.peer = c.id; rc.car.at(firstPad); others.set(c.id, rc); }
           const key = c.order ? (c.order.pickup + c.order.dest + c.order.src) : '';
           if (key !== rc.key) { rc.plans = c.order ? remotePlans(c.order) : null; rc.key = key; }
           rc.at = kotaAt;
           const sk = c.order ? '' : c.state + c.pos;
           rc.slot = sk ? (slots[sk] = (slots[sk] || 0) + 1) - 1 : 0;
           rc.car.balloon((c.pangkat ? c.pangkat + ' ' : '') + c.nama + (c.lambung ? ' · ' + c.lambung : ''), false);
+          if (rc.car.bal) rc.car.bal.dataset.peer = c.id;
           rc.car.tag(c.order ? '' : c.state === 'isi' ? '⚡' : c.state === 'servis' ? '🔧' : c.state === 'online' ? '🟢' : '');
         }
         for (const [id, rc] of others) if (!seen.has(id)) { rc.car.remove(); others.delete(id); }
@@ -1128,7 +1147,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     const w = st.w || {}, cur = w.depot || DEPOT_DEFAULT;
     focus = player; boost = 1;
     setStage('Profil', 1, 1, 'Pool depot & nomor lambung');
-    const opts = Object.entries(DEPOTS).map(([k, d]) => `<label class="kn-depot"><input type="radio" name="depot" value="${k}"${k === cur ? ' checked' : ''}><span><b>🚖 Pool ${escH(d.n)}</b><small>${escH(ISL[PADS[d.pad].isl].n)} · kode ${d.kode}</small></span></label>`).join('');
+    const opts = Object.entries(DEPOTS).map(([k, d]) => `<label class="kn-depot"><input type="radio" name="depot" value="${k}"${k === cur ? ' checked' : ''}><span><b>🚖 Pool ${escH(d.n)}</b><small>${escH(d.ket || ISL[PADS[d.pad].isl].n)} · kode ${d.kode}</small></span></label>`).join('');
     panel.innerHTML = `${MODE()}<h3>🚖 Pool depot & nomor lambung</h3>
       <p>${msg ? msg + ' ' : ''}Pilih pool tempat taksimu diambil, dan nomor lambung di bodi taksi. Nomor lambung unik per depot.</p>
       <div class="kn-depots">${opts}</div>

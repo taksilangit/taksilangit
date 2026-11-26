@@ -8,7 +8,7 @@
 import { W2S, STOPS as STOPS0, KM as KM0, DRAIN as DRAIN0, CHARGE, SKIP_COST as SKIP0, SERVIS_COST, START, padKey, gameClock, GAME_RATE, weatherAt, WEATHER, TOLLS, DEPOTS, DEPOT_DEFAULT, lambungOf, ISL, POI, SPKLU_UMUM, STOCKYARD, tarifIsi, antreanSpklu, SPKLU_GRATIS, BONUS_DAFTAR } from '/kota-langit/peta.js?v=99';
 import { openShare } from '/kota-langit/bagikan.js?v=98';
 import { LENCANA, PANGKAT, EVENT, eventAktif, AJAK_KOIN } from '/kota-langit/progres.js?v=99';
-import { KERJA_MAX, STREAK_MAX, ISTIRAHAT, TIPS, TD_RUTE, msToGameMin } from '/kota-langit/aturan.js?v=98';
+import { KERJA_MAX, STREAK_MAX, ISTIRAHAT, TIPS, TD_RUTE, msToGameMin, hitungKerja } from '/kota-langit/aturan.js?v=103';
 import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-langit/kota.js?v=98';
 
 (function () {
@@ -87,6 +87,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     if (wx.k !== WX.k || !root.dataset.cuaca) { WX = wx; city.setWeather(WX); root.dataset.cuaca = WX.k; }
     phaseEl.textContent = `${PH.ico} ${PH.n} · ${WX.ico} ${WX.n}`;
     if (clockEl) { clockEl.textContent = `🕐 ${pad2(g.h)}.${pad2(g.m)}`; clockEl.title = `Jam Kota Langit · hari ke-${g.day} (1 detik nyata = 1 menit)`; }
+    try { if (st.w) kerjaHud(); } catch (e) {} // st belum ada saat panggilan pertama
   }
   applyPhase();
   setInterval(applyPhase, 250);
@@ -263,14 +264,18 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     root.classList.toggle('kn-low', b < 20);
     coinsEl.textContent = Math.round(st.coinsShown);
     tripsEl.textContent = st.trips;
+    kerjaHud();
+    if (kondEl) { kondEl.textContent = '🔧 ' + Math.round(st.kondisi) + '%'; kondEl.classList.toggle('bad', st.kondisi < 30); kondEl.title = 'Kondisi taksi. Servis di Bengkel Langit bila di bawah 30%.'; }
+  }
+  // jam kerja di HUD berjalan bersama jam Kota Langit selama bertugas (dipanggil juga tiap 250 ms dari applyPhase)
+  function kerjaHud() {
     if (kerjaEl) {
-      const m = kerjaHariIni(), sm = st.w ? Number(st.w.streakMin || 0) : 0;
+      const k = kerjaLive(), m = k.kerja, sm = k.streak;
       kerjaEl.hidden = !sesi;
       kerjaEl.textContent = narrow ? `⏱️ ${Math.floor(m / 60)}:${String(Math.round(m % 60)).padStart(2, '0')}/8j` : `⏱️ ${Math.floor(m / 60)}j ${String(Math.round(m % 60)).padStart(2, '0')}m / 8j`;
       kerjaEl.classList.toggle('bad', m >= KERJA_MAX - 60 || sm >= STREAK_MAX - 30);
-      kerjaEl.title = `Jam kerja hari ini (maks 8 jam). Mengemudi tanpa jeda: ${Math.round(sm)} menit (wajib istirahat 30 menit tiap 4 jam).`;
+      kerjaEl.title = `Jam kerja hari ini (maks 8 jam), dihitung selama online, mangkal, dan narik; isi daya & offline = istirahat. Bertugas tanpa jeda: ${Math.floor(sm / 60)} jam ${Math.round(sm % 60)} menit (wajib istirahat 30 menit tiap 4 jam).`;
     }
-    if (kondEl) { kondEl.textContent = '🔧 ' + Math.round(st.kondisi) + '%'; kondEl.classList.toggle('bad', st.kondisi < 30); kondEl.title = 'Kondisi taksi. Servis di Bengkel Langit bila di bawah 30%.'; }
   }
   function addCoins(d) {
     const a = st.coinsShown; st.coins = Math.max(0, st.coins + d); const b = st.coins;
@@ -296,7 +301,9 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     return d;
   }
   // jam kerja hari ini (menit Kota Langit); 0 bila hari sudah berganti
-  function kerjaHariIni() { const w = st.w; if (!w) return 0; return Number(w.kerjaDay) === gameNow().day ? Number(w.kerjaMin || 0) : 0; }
+  // dihitung langsung dari titik hitung server (dutyAt) supaya sinkron dengan jam permainan
+  function kerjaLive() { return st.w ? hitungKerja(st.w, srvNow(), gameClock) : { kerja: 0, streak: 0 }; }
+  function kerjaHariIni() { return kerjaLive().kerja; }
   const fmtGM = (ms) => { const m = Math.max(1, Math.ceil(msToGameMin(ms))); return m >= 60 ? `${Math.floor(m / 60)} jam ${m % 60} menit` : `${m} menit`; };
   function applyWarga(w, rank) {
     if (!sesi) return;
@@ -1036,7 +1043,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     clearTimeout(beatT);
     if (!sesi) return;
     const state = st.doing || (order || st.busy ? 'narik' : st.online ? 'online' : 'jelajah');
-    mainApi({ act: 'detak', state });
+    mainApi({ act: 'detak', state }).then((d) => { if (d && d.kerja && st.w) { Object.assign(st.w, d.kerja); kerjaHud(); } });
     beatT = setTimeout(beat, 25000);
   }
   window.addEventListener('pagehide', () => {

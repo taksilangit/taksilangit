@@ -21,7 +21,7 @@ export const TEMP_EVENT_MS = 14 * 86400000; // selama Pekan Pembukaan
 export const AKUN_IG = ['taksi.langit', 'kota.taksilangit']; // follower salah satu akun ini = warga tetap
 export const tempMs = (t) => (eventAktif(t) ? TEMP_EVENT_MS : TEMP_MS);
 const WIB_MS = 7 * 3600 * 1000;
-const SCHEMA = '12';
+const SCHEMA = '13';
 
 const DDL = [
   // v11: daftar follower per akun Instagram (@taksi.langit dan @kota.taksilangit)
@@ -121,7 +121,9 @@ const WARGA_V2 = [
   ['ajak_oleh', 'INTEGER NOT NULL DEFAULT 0'],
   ['ajak_ok', 'INTEGER NOT NULL DEFAULT 0'],
   ['ajak_n', 'INTEGER NOT NULL DEFAULT 0'],
-  ['asal', "TEXT NOT NULL DEFAULT ''"]
+  ['asal', "TEXT NOT NULL DEFAULT ''"],
+  // v13: jam kerja berjalan langsung (titik hitung terakhir saat bertugas; 0 = istirahat/offline)
+  ['duty_at', 'INTEGER NOT NULL DEFAULT 0']
 ];
 // v5: order mencatat asal, pilihan tol, dan tarif tol
 const ORDER_V5 = [
@@ -358,6 +360,7 @@ export function publicWarga(w, withKode) {
     streakMin: Number(w.streak_min || 0),
     lastDone: Number(w.last_done || 0),
     restUntil: Number(w.rest_until || 0),
+    dutyAt: Number(w.duty_at || 0),
     sehatDue: Number(w.sehat_due || 0) > 0,
     depot: w.depot || '',
     lambung: w.lambung || '',

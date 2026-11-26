@@ -4,6 +4,7 @@ export const MITRA_SUBTABS = [
   { id: 'baterai', ico: '🔋', lbl: 'Baterai EV' },
   { id: 'ritme', ico: '✈️', lbl: 'Ritme Terminal' },
   { id: 'antrean', ico: '⏱️', lbl: 'Antrean Bandara' },
+  { id: 'perbantuan', ico: '🛬', lbl: 'Perbantuan Bandara' },
   { id: 'inggris', ico: '🗣️', lbl: 'Inggris Bandara' },
   { id: 'target', ico: '🎯', lbl: 'Target & Shift' },
   { id: 'rawat', ico: '🔧', lbl: 'Rawat VF e34' },

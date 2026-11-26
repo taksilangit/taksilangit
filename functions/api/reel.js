@@ -1,11 +1,13 @@
 import { jsonRes } from './_utils.js';
-import { ensureReel, cleanNama, authed, putFile, putPart, MAX_BYTES, CHUNK } from './_reel-lib.js';
+import { ensureReel, cleanNama, authed, putFile, putPart, MAX_BYTES, CHUNK, cleanRencana, upsertRencana } from './_reel-lib.js';
 
 // /api/reel (semua butuh Authorization: Bearer <REEL_TOKEN>)
 // POST ?nama=2026-11-26-laporan.mp4  body: isi file mentah (kecil) -> disimpan, tersaji di /reel/<nama>
 // POST ?nama=...&part=i&parts=n&size=bytes  body: potongan ke-i (≤ 1,5 MB); potongan terakhir menyelesaikan file
 // POST {act:'log', id, tema, media_id, caption}  -> catat Reel yang sudah diposting
 // POST {act:'balas', ids:[comment_id...], aksi}  -> tandai komentar sudah ditangani
+// POST {act:'agen', id, status: bekerja|selesai|gagal, catatan}  -> status agen untuk Kantor Visual admin
+// POST {act:'rencana', items:[{id, akun, waktu, judul, status, link}]}  -> sinkron kalender Instagram (mis. antrean @taksi.langit)
 // GET  ?act=log                                  -> 30 posting terakhir
 // GET  ?act=statistik                            -> ringkasan pertumbuhan pemain
 // GET  ?act=balas&ids=a,b,c                      -> komentar mana yang sudah ditangani
@@ -77,6 +79,18 @@ export async function onRequestPost(context) {
       await db.prepare('INSERT INTO kl_reel_log (id, tema, media_id, caption, at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET tema = excluded.tema, media_id = excluded.media_id, caption = excluded.caption, at = excluded.at')
         .bind(id, String(body.tema || '').slice(0, 40), String(body.media_id || '').slice(0, 80), String(body.caption || '').slice(0, 2200), Date.now()).run();
       return jsonRes({ ok: true });
+    }
+    if (body.act === 'agen') {
+      const id = String(body.id || '').replace(/[^\w-]/g, '').slice(0, 40);
+      const st = ['bekerja', 'selesai', 'gagal'].includes(body.status) ? body.status : '';
+      if (!id || !st) return jsonRes({ ok: false, error: 'id dan status (bekerja/selesai/gagal) wajib.' }, 400);
+      await db.prepare('INSERT INTO kl_agen (id, status, catatan, at) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET status = excluded.status, catatan = excluded.catatan, at = excluded.at')
+        .bind(id, st, String(body.catatan || '').replace(/[<>]/g, '').slice(0, 200), Date.now()).run();
+      return jsonRes({ ok: true });
+    }
+    if (body.act === 'rencana') {
+      const rows = (Array.isArray(body.items) ? body.items : []).slice(0, 200).map((x) => cleanRencana(x, 'agen')).filter(Boolean);
+      return jsonRes({ ok: true, n: await upsertRencana(db, rows) });
     }
     if (body.act === 'balas') {
       const ids = (Array.isArray(body.ids) ? body.ids : []).map((s) => String(s).slice(0, 80)).filter(Boolean).slice(0, 200);

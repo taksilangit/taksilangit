@@ -10,7 +10,9 @@ untuk host itu (disuntik proxy), dan network secret ElevenLabs. Playwright, Chro
 ## A. Reel harian
 
 1. `node tools/reel/buat-reel.mjs` → `tools/reel/out/<tanggal>/reel.mp4` + `meta.json`
-   (tema bergilir otomatis: laporan, timelapse, tur, cuaca, awan). Gagal? Ulangi sekali; masih gagal → berhenti dan laporkan.
+   (slot dari jam WIB: pagi 07.52 = Kenali Kawasan / Kabar Kota, siang 12.52 = POI Taksi / Fitur / Pool Depot,
+   malam 18.52 = Cerita: Sehari di Kota Langit, Kisah Penumpang, Cerita Horor; urutan di `rotasi.mjs`, naskah cerita di
+   `cerita.mjs`; GMV tidak lagi jadi tema utama). Gagal? Ulangi sekali; masih gagal → berhenti dan laporkan.
 2. Periksa hasil: ambil 4 bingkai (`ffmpeg -ss <t> -i reel.mp4 -frames:v 1`) dan lihat. Jangan posting bila layar
    hitam, peta tidak termuat, teks terpotong, atau durasi < 8 dtk.
 3. Cek belum ada posting untuk slot ini: `curl -s https://taksilangit.my.id/api/reel?act=log` → bila ada `id` sama dengan
@@ -22,7 +24,7 @@ untuk host itu (disuntik proxy), dan network secret ElevenLabs. Playwright, Chro
 6. `node tools/reel/unggah.mjs --log <media_id>` untuk mencatat.
 7. Laporkan singkat: tema, durasi, link posting.
 
-Aturan: maksimal 2 Reel per hari (slot pagi & malam, dipilih otomatis dari jam WIB). Tidak ada musik berhak cipta. Jangan menyebut afiliasi resmi dengan Green SM.
+Aturan: maksimal 3 Reel per hari (slot pagi, siang, malam; dipilih otomatis dari jam WIB). Status kerja dilaporkan ke Kantor Visual admin lewat `POST /api/reel {act:'agen', id:'reel-kota', status:'bekerja|selesai|gagal', catatan}`. Tidak ada musik berhak cipta. Jangan menyebut afiliasi resmi dengan Green SM.
 
 ## B. Balas komentar
 

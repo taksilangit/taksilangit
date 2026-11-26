@@ -2,7 +2,8 @@
 // Merekam Kota Langit yang sedang berjalan di taksilangit.my.id (mode promo), menambah teks, suara AI
 // (ElevenLabs, suara dari video-kit/suara.json), efek suara, lalu menyusun video 1080x1920.
 //
-//   node tools/reel/buat-reel.mjs [--tema laporan|timelapse|tur|cuaca|awan] [--base URL] [--out DIR] [--tanggal YYYY-MM-DD] [--tanpa-suara]
+//   node tools/reel/buat-reel.mjs [--slot pagi|siang|malam] [--tema <tema>] [--idx N] [--base URL] [--out DIR] [--tanggal YYYY-MM-DD] [--tanpa-suara]
+// Tema & isi per slot mengikuti tools/reel/rotasi.mjs (3 Reel per hari).
 //
 // Hasil di DIR (bawaan tools/reel/out/<tanggal>): reel.mp4, meta.json (tema, caption, durasi, thumb_offset).
 // Semua permintaan HTTP memakai curl supaya mengikuti proxy lingkungan (kunci API disuntikkan proxy).
@@ -11,7 +12,9 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ISL, WEATHER, weatherAt, gameClock } from '../../kota-langit/peta.js';
+import { ISL, WEATHER, weatherAt, gameClock, PLACES, POI, DEPOTS } from '../../kota-langit/peta.js';
+import { SEHARI, PENUMPANG, HOROR, FITUR } from './cerita.mjs';
+import { rencana, slotDariJam, KAWASAN, POI_KEYS, DEPOT_KEYS, NAMA_TEMA } from './rotasi.mjs';
 import { EVENT, eventAktif, AJAK_KOIN } from '../../kota-langit/progres.js';
 
 const require = createRequire(import.meta.url);
@@ -47,11 +50,19 @@ const awanNama = (dukung.awan || []).map((a) => a.n).slice(0, 5);
 const juara = (lb.rows || [])[0];
 const nDriver = (kota.cars || []).length;
 
-// dua Reel per hari: slot pagi & malam (bawaan dari jam WIB saat dijalankan)
-const SLOT = arg('slot', new Date(Date.now() + 7 * 3600000).getUTCHours() < 12 ? 'pagi' : 'malam');
-const TEMA = ['laporan', 'timelapse', 'tur', 'cuaca', ...(eventAktif(now) ? ['pembukaan', 'ajak'] : []), ...(awanNama.length ? ['awan'] : [])];
-const giliran = hariKe * 2 + (SLOT === 'malam' ? 1 : 0);
-const tema = arg('tema', TEMA[((giliran % TEMA.length) + TEMA.length) % TEMA.length]);
+// tiga Reel per hari: slot pagi, siang, malam (bawaan dari jam WIB saat dijalankan)
+const SLOT = arg('slot', slotDariJam(new Date(Date.now() + 7 * 3600000).getUTCHours()));
+const RC = rencana(TGL, SLOT);
+let tema = arg('tema', RC.tema);
+if (tema === 'awan' && !awanNama.length) tema = 'laporan'; // belum ada pendukung: ganti laporan
+const IDX = Number(arg('idx', RC.idx));
+const mod = (n, m) => ((n % m) + m) % m;
+const BANK = { sehari: SEHARI, penumpang: PENUMPANG, horor: HOROR, fitur: FITUR };
+const cerita = BANK[tema] ? BANK[tema][mod(IDX, BANK[tema].length)] : null;
+const JUDUL = tema === RC.tema && IDX === RC.idx ? RC.judul : (cerita ? NAMA_TEMA[tema] + ': ' + cerita.judul : NAMA_TEMA[tema] || tema);
+// kamera menuju sebuah tempat (kunci PLACES), sedikit bergeser & mendekat
+const camAt = (k, z0 = 1.35, z1 = 1.6) => { const p = PLACES[k]; return [[p.a - 30, p.b - 20, z0], [p.a + 8, p.b + 6, z1]]; };
+const bersih = (n) => String(n).replace('·', 'dan');
 const angka = (n) => Number(n).toLocaleString('id-ID');
 const tanpaAt = (s) => String(s || '').replace(/^@/, '');
 const WIDE = [390, 370, 0.66]; // seluruh kota memenuhi layar 9:16
@@ -73,7 +84,29 @@ function naskah() {
       { jam: 18, cuaca: 'cerah', cam: [[390, 370, 0.8], [390, 370, 0.66]], lab: 'GRATIS', l1: 'Main & follow', l2: '@kota.taksilangit', sub: 'taksilangit.my.id/kota-langit · link di bio', vo: 'Main gratis lewat link di bio, dan follow kota taksi langit buat kabar kota setiap hari.', min: 4.4 }
     ];
   }
-  if (tema === 'pembukaan' || tema === 'ajak') {
+  if (cerita) {
+    const malam = tema === 'horor';
+    cerita.s.forEach((c) => S.push({ jam: c.jam, cuaca: c.cuaca, cam: camAt(c.at, c.z || 1.35, (c.z || 1.35) + 0.25), lab: c.lab, l1: c.l1, l2: c.l2, sub: c.sub, vo: c.vo, min: 3.6 }));
+    S.push({ jam: malam ? 23 : 17, cuaca: 'cerah', cam: [[390, 370, 0.8], [390, 370, 0.68]], lab: malam ? 'BERANI NARIK MALAM?' : 'MAIN GRATIS', l1: cerita.tanya, l2: '', sub: 'Main gratis: taksilangit.my.id/kota-langit · link di bio', vo: cerita.tanya.replace(/[👇👀🎂]/gu, '').trim() + ' Tulis di komentar.', min: 3.8, akhir: true });
+    return S;
+  }
+  if (tema === 'kawasan') {
+    const i = ISL[KAWASAN[mod(IDX, KAWASAN.length)]], [a, b] = ctr(i);
+    const tempat = Object.entries(PLACES).filter(([, v]) => v.isl === i.k);
+    const utama = tempat.filter(([k]) => !/^pool|^spklu|^antre$|^endap$/.test(k));
+    const pilih = [0, 1, 2].map((n) => utama[Math.floor((n * utama.length) / 3)]).filter(Boolean);
+    S.push({ jam: TERANG, cuaca: 'cerah', cam: [[a - 50, b - 30, 0.95], [a, b, 1.15]], lab: 'KENALI KAWASAN', l1: i.n, l2: '', sub: `${tempat.length} tempat di kawasan ini`, vo: `Kenali kawasan ${bersih(i.n)} di Kota Langit. Ada ${tempat.length} tempat di sini.`, min: 4 });
+    pilih.forEach(([k, v], n) => S.push({ jam: [11, 14, 17][n], cuaca: 'cerah', cam: camAt(k), lab: n === 0 ? 'ADA APA SAJA?' : '', l1: v.i + ' ' + v.n, l2: '', sub: n === pilih.length - 1 ? 'Juga ada: ' + tempat.filter(([kk]) => !pilih.some(([pk]) => pk === kk)).slice(0, 4).map(([, x]) => x.n).join(', ') : '', vo: (n === 0 ? 'Ada ' : n === pilih.length - 1 ? 'Dan ' : '') + v.n + '.', min: 3 }));
+  } else if (tema === 'poi') {
+    const ks = [0, 1, 2].map((n) => POI_KEYS[mod(IDX + n, POI_KEYS.length)]);
+    S.push({ jam: TERANG, cuaca: 'cerah', cam: camAt(ks[0], 1.0, 1.25), lab: 'KENALI POI TAKSI', l1: 'Tempat mangkal', l2: 'saat sepi order', sub: 'Order datang lebih cepat di POI', vo: 'Sepi order? Mangkal di POI Taksi, order datang lebih cepat.', min: 4 });
+    ks.forEach((k, n) => S.push({ jam: [11, 15, 18][n], cuaca: 'cerah', cam: camAt(k), lab: `POI ${n + 1}/3`, l1: POI[k], l2: '', sub: ISL[PLACES[k].isl].n, vo: `POI ${POI[k]}.`, min: 3 }));
+  } else if (tema === 'pool') {
+    const ks = [0, 1].map((n) => DEPOT_KEYS[mod(IDX + n, DEPOT_KEYS.length)]);
+    S.push({ jam: 7, cuaca: 'cerah', cam: camAt(DEPOTS[ks[0]].pad, 1.0, 1.25), lab: 'KENALI POOL DEPOT', l1: 'Rumah', l2: 'taksi langit', sub: 'Tempat taksi diambil & dikembalikan', vo: 'Kenalan dengan pool depot, rumah para taksi.', min: 4 });
+    ks.forEach((k, n) => { const d = DEPOTS[k]; S.push({ jam: [8, 20][n], cuaca: 'cerah', cam: camAt(d.pad), lab: 'POOL DEPOT', l1: d.n, l2: `kode lambung ${d.kode}`, sub: d.ket || ISL[PLACES[d.pad].isl].n, vo: `Pool Depot ${d.n.replace(/\s*\(.*\)/, '')}. Nomor lambungnya diawali ${d.kode.split('').join(' ')}.`, min: 3.6 }); });
+    S.push({ jam: 9, cuaca: 'cerah', cam: camAt('stockyard'), lab: 'DRIVER BARU?', l1: 'Ambil unit di', l2: 'Stockyard Gunung Sindur', sub: 'Bonus 45 Koin Awan setelah daftar', vo: 'Driver baru ambil unitnya di Stockyard Gunung Sindur, plus bonus empat puluh lima koin.', min: 4 });
+  } else if (tema === 'pembukaan' || tema === 'ajak') {
     const sampai = new Date(EVENT.selesai - 1).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', timeZone: 'Asia/Jakarta' });
     const S2 = tema === 'pembukaan'
       ? [
@@ -91,7 +124,7 @@ function naskah() {
     S.push({ jam: jamSekarang, cuaca: cuacaK, cam: [WIDE, [380, 380, 0.8]], lab: 'LAPORAN KOTA LANGIT', l1: `Hari ke-${g.day}`, l2: `${wx.ico} ${wx.n}`, sub: `Pukul ${String(g.h).padStart(2, '0')}.${String(g.m).padStart(2, '0')} waktu Kota Langit`, vo: `Laporan Kota Langit hari ini. Cuaca ${wx.n.toLowerCase()}, taksi listrik terus berkeliling.`, min: 4.2 });
     const i = isl[0], [a, b] = ctr(i);
     S.push({ jam: TERANG, cuaca: 'cerah', cam: [[a - 40, b - 30, 1.0], [a + 20, b + 20, 1.3]], lab: 'KAWASAN HARI INI', l1: i.n, l2: '', sub: '', vo: `Hari ini kita mampir ke ${i.n.replace('·', 'dan')}.`, min: 3.6 });
-    if (juara) S.push({ jam: TERANG + 3, cuaca: 'cerah', cam: [[560, 300, 0.9], [520, 330, 1.05]], lab: 'DRIVER TERATAS PEKAN INI', l1: juara.nama, l2: `${angka(juara.gmv)} GMV`, sub: `${juara.trips} perjalanan · rating ${String(juara.rating).replace('.', ',')}`, vo: `Driver teratas pekan ini: ${tanpaAt(juara.nama).replace(/[._]/g, ' ')}, dengan ${angka(juara.gmv)} GMV.`, min: 4 });
+    S.push({ jam: 21, cuaca: 'cerah', cam: [[560, 300, 0.9], [520, 330, 1.05]], lab: 'MALAM INI', l1: 'Kota tetap hidup', l2: 'sampai subuh', sub: 'SPKLU Taksi Langit gratis 23.00–06.00', vo: 'Malam nanti, isi daya di SPKLU Taksi Langit gratis mulai jam sebelas.', min: 4 });
   } else if (tema === 'timelapse') {
     const J = [[5, 'Subuh', 'Lampu kota masih menyala'], [9, 'Pagi', 'Jam sibuk dimulai'], [13, 'Siang', 'Panel surya bekerja penuh'], [18, 'Senja', 'Langit berubah jingga'], [21, 'Malam', 'Kota tetap hidup']];
     J.forEach(([j, n, sub], k) => S.push({ jam: j, cuaca: 'cerah', cam: [[390 + k * 10, 370 - k * 6, 0.68 + k * 0.04], [398 + k * 10, 364 - k * 6, 0.72 + k * 0.04]], lab: k === 0 ? 'SATU HARI DI KOTA LANGIT' : '', l1: `${String(j).padStart(2, '0')}.00`, l2: n, sub, vo: k === 0 ? 'Satu hari di Kota Langit cuma dua puluh empat menit.' : '', min: 2.6 }));
@@ -202,16 +235,23 @@ async function rekam(browser, sc, i, dur) {
   for (const f of fs.readdirSync(OUT)) if (/^(s\d+\.(mp4|txt)|video\.mp4|audio\.wav)$/.test(f)) fs.rmSync(path.join(OUT, f));
   sh('ffmpeg', ['-loglevel', 'error', '-y', '-ss', '1.4', '-i', path.join(OUT, 'reel.mp4'), '-frames:v', '1', '-q:v', '3', path.join(OUT, 'sampul.jpg')]);
 
-  const meta = { id: `${TGL}-${SLOT}`, slot: SLOT, tema, durasi: +total.toFixed(2), thumb_offset: 1400, caption: caption(S), adegan: S.map((s) => ({ l1: s.l1, l2: s.l2, vo: s.vo })), nama_file: `${TGL}-${SLOT}-${tema}.mp4`, bytes: fs.statSync(path.join(OUT, 'reel.mp4')).size };
+  const meta = { id: `${TGL}-${SLOT}`, slot: SLOT, tema, idx: IDX, judul: JUDUL, durasi: +total.toFixed(2), thumb_offset: 1400, caption: caption(S), adegan: S.map((s) => ({ l1: s.l1, l2: s.l2, vo: s.vo })), nama_file: `${TGL}-${SLOT}-${tema}.mp4`, bytes: fs.statSync(path.join(OUT, 'reel.mp4')).size };
   fs.writeFileSync(path.join(OUT, 'meta.json'), JSON.stringify(meta, null, 2));
   console.log(JSON.stringify({ out: OUT, tema, durasi: meta.durasi, bytes: meta.bytes }));
 })().catch((e) => { console.error('GAGAL', e); process.exit(1); });
 
 function caption(S) {
-  const tag = '#kotalangit #taksilangit #taksilistrik #mobillistrik #jabodetabek #gamesimulasi #gameindonesia #ev';
+  const tag = '#kotalangit #taksilangit #taksilistrik #mobillistrik #jabodetabek #gamesimulasi #gameindonesia #ev' + ({ horor: ' #ceritahoror #horor', penumpang: ' #ceritasopir #kisahpenumpang', sehari: ' #ceritasopir #sopirtaksi' }[tema] || '');
   const H = {
     perkenalan: ['☁️ Kenalan yuk! Ini Kota Langit: Jabodetabek yang melayang di atas awan, dan kamu driver taksi listriknya.', '', '🚖 Jemput penumpang dari Bandara Soekarno-Hatta sampai Bogor', '🛣️ Lewat Tol Dalam Kota, JORR, sampai JORR 2', '⚡ Isi daya di SPKLU, servis di Bengkel Langit', '🌧️ Siang, malam, hujan, badai: berjalan langsung bersama pemain lain', '🏆 Misi harian, pangkat, dan Leaderboard GMV', '', 'Follow @kota.taksilangit untuk laporan kota setiap hari, dan ajak temanmu narik bareng 👇', '💬 Kawasan mana yang mau kamu datangi pertama?'],
-    laporan: [`☁️ Laporan Kota Langit, hari ke-${g.day}: ${wx.ico} ${wx.n.toLowerCase()}.`, ...(juara ? [`🏆 Driver teratas pekan ini: ${juara.nama} (${angka(juara.gmv)} GMV).`] : [])],
+    laporan: [`☁️ Laporan Kota Langit, hari ke-${g.day}: ${wx.ico} ${wx.n.toLowerCase()}.`, '⚡ Malam nanti isi daya gratis di SPKLU Taksi Langit mulai 23.00.', '💬 Kamu narik pagi atau malam?'],
+    kawasan: [`🗺️ Kenali kawasan ${S[0].l1} di Kota Langit!`, '', ...S.slice(1).filter((x) => !x.akhir && x.lab !== 'MAIN GRATIS').map((x) => '📍 ' + x.l1), '', '💬 Tempat mana yang paling sering kamu datangi?'],
+    poi: ['🚖 Sepi order? Mangkal di POI Taksi, order datang lebih cepat.', '', ...S.slice(1).filter((x) => x.lab && x.lab.startsWith('POI ')).map((x) => `📍 ${x.l1} (${x.sub})`), '', '💬 POI mana yang paling dekat rumahmu?'],
+    pool: ['🏠 Kenali pool depot Kota Langit: tempat taksi diambil dan dikembalikan.', '', ...S.filter((x) => x.lab === 'POOL DEPOT').map((x) => `🚖 ${x.l1}: ${x.l2}`), '🚗 Driver baru ambil unit di Stockyard Gunung Sindur (+45 Koin Awan)', '', '💬 Kamu pilih pool mana?'],
+    fitur: cerita ? [`✨ Fitur Kota Langit: ${cerita.judul}.`, '', ...cerita.s.map((x) => `• ${x.l1} ${x.l2}`.trim()), '', '💬 ' + cerita.tanya] : [],
+    sehari: cerita ? [`🎬 Sehari di Kota Langit · Episode ${mod(IDX, SEHARI.length) + 1}: ${cerita.judul}`, '', cerita.s.map((x) => x.vo).slice(0, 2).join(' '), '', '💬 ' + cerita.tanya, '', 'Cerita fiksi. Follow biar nggak ketinggalan episode berikutnya.'] : [],
+    penumpang: cerita ? [`🚖 Kisah Penumpang: ${cerita.judul}`, '', cerita.s[0].vo, '', '💬 ' + cerita.tanya, '', 'Cerita fiksi, terinspirasi keseharian driver taksi.'] : [],
+    horor: cerita ? [`👻 Cerita Horor Kota Langit: ${cerita.judul}`, '', cerita.s[0].vo + '…', '', '💬 ' + cerita.tanya, '', 'Cerita fiksi. Tetap utamakan keselamatan saat narik malam.'] : [],
     timelapse: ['🕐 Satu hari di Kota Langit cuma 24 menit. Dari subuh sampai malam, taksi listrik nggak berhenti narik.', '💬 Kamu biasanya narik jam berapa? Tulis di komentar!'],
     tur: [`🗺️ Tur Kota Langit: ${S.filter((s) => s.l1 && s.lab !== 'MAIN GRATIS').map((s) => s.l1).join(', ')}.`, '💬 Kawasan mana yang paling sering kamu lewati?'],
     cuaca: ['🌧️ Hujan dan badai di Kota Langit = bonus order. Tapi keselamatan tetap nomor satu.', '💬 Kamu tetap narik pas hujan?'],

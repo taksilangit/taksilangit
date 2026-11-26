@@ -30,7 +30,38 @@ export async function ensureReel(db) {
     `CREATE TABLE IF NOT EXISTS kl_ig_balas (
       comment_id TEXT PRIMARY KEY, aksi TEXT NOT NULL DEFAULT 'balas', at INTEGER NOT NULL)`
   ).run();
+  // kalender rencana Instagram (antrean @taksi.langit & slot manual) dan status agen untuk Kantor Visual admin
+  await db.prepare(
+    `CREATE TABLE IF NOT EXISTS kl_ig_rencana (
+      id TEXT PRIMARY KEY, akun TEXT NOT NULL, waktu INTEGER NOT NULL, judul TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'rencana', link TEXT NOT NULL DEFAULT '', sumber TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL)`
+  ).run();
+  await db.prepare('CREATE INDEX IF NOT EXISTS kl_ig_rencana_waktu ON kl_ig_rencana (waktu)').run();
+  await db.prepare(
+    `CREATE TABLE IF NOT EXISTS kl_agen (
+      id TEXT PRIMARY KEY, status TEXT NOT NULL, catatan TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL)`
+  ).run();
   ready = true;
+}
+
+export const AKUN_IG_KAL = ['kota.taksilangit', 'taksi.langit'];
+const STATUS_RENCANA = ['rencana', 'menunggu', 'perlu cek', 'terposting', 'gagal', 'batal'];
+// satu baris rencana dari agen/admin -> nilai bersih (atau null)
+export function cleanRencana(x, sumber) {
+  const akun = String(x.akun || '').replace(/^@/, '');
+  const waktu = typeof x.waktu === 'number' ? x.waktu : Date.parse(String(x.waktu || ''));
+  if (!AKUN_IG_KAL.includes(akun) || !Number.isFinite(waktu)) return null;
+  const id = String(x.id || `${akun}-${waktu}`).replace(/[^\w.:-]/g, '').slice(0, 80);
+  const st = String(x.status || 'rencana').toLowerCase();
+  const link = /^https:\/\/(www\.)?instagram\.com\//.test(String(x.link || '')) ? String(x.link).slice(0, 200) : '';
+  return { id, akun, waktu, judul: String(x.judul || '').replace(/[<>]/g, '').slice(0, 160), status: STATUS_RENCANA.includes(st) ? st : 'rencana', link, sumber: String(sumber || '').slice(0, 20) };
+}
+export async function upsertRencana(db, rows) {
+  if (!rows.length) return 0;
+  const now = Date.now();
+  await db.batch(rows.map((r) => db.prepare('INSERT INTO kl_ig_rencana (id, akun, waktu, judul, status, link, sumber, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET akun = excluded.akun, waktu = excluded.waktu, judul = excluded.judul, status = excluded.status, link = excluded.link, sumber = excluded.sumber, at = excluded.at')
+    .bind(r.id, r.akun, r.waktu, r.judul, r.status, r.link, r.sumber, now)));
+  return rows.length;
 }
 
 // nama file: huruf kecil, angka, tanda hubung; berakhiran .mp4 atau .jpg

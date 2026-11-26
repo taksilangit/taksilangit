@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ISL, WEATHER, weatherAt, gameClock } from '../../kota-langit/peta.js';
+import { EVENT, eventAktif, AJAK_KOIN } from '../../kota-langit/progres.js';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -46,8 +47,11 @@ const awanNama = (dukung.awan || []).map((a) => a.n).slice(0, 5);
 const juara = (lb.rows || [])[0];
 const nDriver = (kota.cars || []).length;
 
-const TEMA = ['laporan', 'timelapse', 'tur', 'cuaca', ...(awanNama.length ? ['awan'] : [])];
-const tema = arg('tema', TEMA[((hariKe % TEMA.length) + TEMA.length) % TEMA.length]);
+// dua Reel per hari: slot pagi & malam (bawaan dari jam WIB saat dijalankan)
+const SLOT = arg('slot', new Date(Date.now() + 7 * 3600000).getUTCHours() < 12 ? 'pagi' : 'malam');
+const TEMA = ['laporan', 'timelapse', 'tur', 'cuaca', ...(eventAktif(now) ? ['pembukaan', 'ajak'] : []), ...(awanNama.length ? ['awan'] : [])];
+const giliran = hariKe * 2 + (SLOT === 'malam' ? 1 : 0);
+const tema = arg('tema', TEMA[((giliran % TEMA.length) + TEMA.length) % TEMA.length]);
 const angka = (n) => Number(n).toLocaleString('id-ID');
 const tanpaAt = (s) => String(s || '').replace(/^@/, '');
 const WIDE = [390, 370, 0.66]; // seluruh kota memenuhi layar 9:16
@@ -69,7 +73,21 @@ function naskah() {
       { jam: 18, cuaca: 'cerah', cam: [[390, 370, 0.8], [390, 370, 0.66]], lab: 'GRATIS', l1: 'Main & follow', l2: '@kota.taksilangit', sub: 'taksilangit.my.id/kota-langit · link di bio', vo: 'Main gratis lewat link di bio, dan follow kota taksi langit buat kabar kota setiap hari.', min: 4.4 }
     ];
   }
-  if (tema === 'laporan') {
+  if (tema === 'pembukaan' || tema === 'ajak') {
+    const sampai = new Date(EVENT.selesai - 1).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', timeZone: 'Asia/Jakarta' });
+    const S2 = tema === 'pembukaan'
+      ? [
+          { jam: 9, cuaca: 'cerah', cam: [WIDE, [390, 370, 0.8]], lab: 'PEKAN PEMBUKAAN', l1: 'Kota Langit', l2: 'resmi dibuka!', sub: `Sampai ${sampai}`, vo: 'Pekan Pembukaan Kota Langit sudah dimulai!', min: 3.8 },
+          { jam: 11, cuaca: 'cerah', cam: [[-20, 250, 1.05], [60, 300, 1.2]], lab: 'LENCANA PIONIR', l1: 'Narik 1 kali', l2: 'dapat lencana 🎉', sub: 'Hanya selama Pekan Pembukaan', vo: 'Narik satu kali saja, kamu dapat lencana Pionir. Cuma minggu ini.', min: 4 },
+          { jam: 16, cuaca: 'cerah', cam: [[600, 600, 1.0], [560, 560, 1.1]], lab: '10 BESAR', l1: 'Leaderboard', l2: 'Pekan Pembukaan', sub: '10 besar GMV dapat lencana 🏅', vo: 'Sepuluh driver dengan GMV tertinggi dapat lencana khusus.', min: 3.8 }
+        ]
+      : [
+          { jam: 10, cuaca: 'cerah', cam: [[380, 380, 1.0], [400, 360, 1.15]], lab: 'AJAK TEMAN', l1: 'Narik bareng', l2: 'lebih seru', sub: 'Menu akun → 🤝 Ajak teman', vo: 'Narik bareng teman lebih seru. Kirim link undanganmu dari menu akun.', min: 4.2 },
+          { jam: 15, cuaca: 'cerah', cam: [[620, 180, 1.2], [540, 210, 1.25]], lab: 'BONUS UNDANGAN', l1: `+${AJAK_KOIN} Koin Awan`, l2: 'untuk kalian berdua', sub: 'Setelah temanmu selesai 1 perjalanan', vo: `Begitu temanmu selesai satu perjalanan, kalian berdua dapat ${AJAK_KOIN} Koin Awan.`, min: 4.2 },
+          { jam: 18, cuaca: 'cerah', cam: [[330, 300, 1.2], [370, 330, 1.3]], lab: 'LENCANA PERINTIS', l1: 'Jadi Perintis', l2: 'Kota Langit 🤝', sub: 'Tag teman yang cocok jadi driver 👇', vo: 'Dan kamu dapat lencana Perintis Kota. Tag temanmu di komentar!', min: 4 }
+        ];
+    S.push(...S2);
+  } else if (tema === 'laporan') {
     S.push({ jam: jamSekarang, cuaca: cuacaK, cam: [WIDE, [380, 380, 0.8]], lab: 'LAPORAN KOTA LANGIT', l1: `Hari ke-${g.day}`, l2: `${wx.ico} ${wx.n}`, sub: `Pukul ${String(g.h).padStart(2, '0')}.${String(g.m).padStart(2, '0')} waktu Kota Langit`, vo: `Laporan Kota Langit hari ini. Cuaca ${wx.n.toLowerCase()}, taksi listrik terus berkeliling.`, min: 4.2 });
     const i = isl[0], [a, b] = ctr(i);
     S.push({ jam: TERANG, cuaca: 'cerah', cam: [[a - 40, b - 30, 1.0], [a + 20, b + 20, 1.3]], lab: 'KAWASAN HARI INI', l1: i.n, l2: '', sub: '', vo: `Hari ini kita mampir ke ${i.n.replace('·', 'dan')}.`, min: 3.6 });
@@ -184,7 +202,7 @@ async function rekam(browser, sc, i, dur) {
   for (const f of fs.readdirSync(OUT)) if (/^(s\d+\.(mp4|txt)|video\.mp4|audio\.wav)$/.test(f)) fs.rmSync(path.join(OUT, f));
   sh('ffmpeg', ['-loglevel', 'error', '-y', '-ss', '1.4', '-i', path.join(OUT, 'reel.mp4'), '-frames:v', '1', '-q:v', '3', path.join(OUT, 'sampul.jpg')]);
 
-  const meta = { id: TGL, tema, durasi: +total.toFixed(2), thumb_offset: 1400, caption: caption(S), adegan: S.map((s) => ({ l1: s.l1, l2: s.l2, vo: s.vo })), nama_file: `${TGL}-${tema}.mp4`, bytes: fs.statSync(path.join(OUT, 'reel.mp4')).size };
+  const meta = { id: `${TGL}-${SLOT}`, slot: SLOT, tema, durasi: +total.toFixed(2), thumb_offset: 1400, caption: caption(S), adegan: S.map((s) => ({ l1: s.l1, l2: s.l2, vo: s.vo })), nama_file: `${TGL}-${SLOT}-${tema}.mp4`, bytes: fs.statSync(path.join(OUT, 'reel.mp4')).size };
   fs.writeFileSync(path.join(OUT, 'meta.json'), JSON.stringify(meta, null, 2));
   console.log(JSON.stringify({ out: OUT, tema, durasi: meta.durasi, bytes: meta.bytes }));
 })().catch((e) => { console.error('GAGAL', e); process.exit(1); });
@@ -197,6 +215,8 @@ function caption(S) {
     timelapse: ['🕐 Satu hari di Kota Langit cuma 24 menit. Dari subuh sampai malam, taksi listrik nggak berhenti narik.', '💬 Kamu biasanya narik jam berapa? Tulis di komentar!'],
     tur: [`🗺️ Tur Kota Langit: ${S.filter((s) => s.l1 && s.lab !== 'MAIN GRATIS').map((s) => s.l1).join(', ')}.`, '💬 Kawasan mana yang paling sering kamu lewati?'],
     cuaca: ['🌧️ Hujan dan badai di Kota Langit = bonus order. Tapi keselamatan tetap nomor satu.', '💬 Kamu tetap narik pas hujan?'],
+    pembukaan: [`🎉 Pekan Pembukaan Kota Langit sudah dimulai, sampai ${new Date(EVENT.selesai - 1).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', timeZone: 'Asia/Jakarta' })}!`, '', '🎉 Narik 1 kali = lencana Pionir', '🏅 10 besar GMV = lencana 10 Besar', `🤝 Ajak teman = +${AJAK_KOIN} Koin Awan untuk kalian berdua`, '', 'Hadiahnya lencana di dalam game (bukan uang, bukan undian).'],
+    ajak: [`🤝 Narik bareng teman lebih seru! Kirim link undanganmu dari menu akun Kota Langit.`, `Begitu temanmu selesai 1 perjalanan, kalian berdua dapat +${AJAK_KOIN} Koin Awan, dan kamu dapat lencana Perintis Kota.`, '', '💬 Tag teman yang cocok jadi driver taksi listrik 👇'],
     awan: [`☕ Terima kasih ${awanNama.join(', ')}! Nama kalian melayang di awan Kota Langit.`, 'Mau namamu juga di awan? Traktir lewat halaman Dukung di taksilangit.my.id/dukung']
   }[tema] || [];
   return [...H, '', '🚖 Main gratis jadi driver taksi listrik di Jabodetabek di atas awan: link di bio.', '', tag].join('\n');

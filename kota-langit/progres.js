@@ -63,8 +63,19 @@ export const LENCANA = {
   jorr2: { n: 'Lingkar JORR 2', ico: '🌀' },
   misi: { n: 'Semua misi harian', ico: '🎯' },
   sehat: { n: 'Lulus tes kesehatan', ico: '🩺' },
-  sim: { n: 'Pemegang SIM Langit', ico: '🪪' }
+  sim: { n: 'Pemegang SIM Langit', ico: '🪪' },
+  perintis: { n: 'Perintis Kota (ajak teman)', ico: '🤝' },
+  pionir: { n: 'Pionir Pekan Pembukaan', ico: '🎉' },
+  juarabuka: { n: '10 Besar Pekan Pembukaan', ico: '🏅' }
 };
+
+// Ajak teman: teman yang diundang menyelesaikan perjalanan pertamanya -> keduanya dapat Koin Awan (bukan uang).
+export const AJAK_KOIN = 25;
+export const AJAK_MAX = 20; // batas bonus koin pengundang (lencana tetap)
+// Event Pekan Pembukaan: 26 Nov 00.00 WIB s.d. 3 Des 00.00 WIB. Semua yang narik dapat lencana Pionir,
+// 10 besar GMV selama event dapat lencana 10 Besar. Hadiahnya hanya lencana (tanpa uang/hadiah fisik).
+export const EVENT = { k: 'pembukaan', n: 'Pekan Pembukaan Kota Langit', mulai: Date.UTC(2026, 10, 25, 17), selesai: Date.UTC(2026, 11, 2, 17), top: 10 };
+export const eventAktif = (now) => now >= EVENT.mulai && now < EVENT.selesai;
 export function lencanaBaru(c) {
   const out = [];
   if (c.trips === 1) out.push('pertama');

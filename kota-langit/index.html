@@ -227,6 +227,7 @@ section.alt{background:var(--bg2)}
 .pin-n{font:600 8.5px Inter,system-ui,sans-serif;fill:#0b2a36;paint-order:stroke;stroke:#fff;stroke-width:2.6px;stroke-linejoin:round}
 .kn-night .pin-n{fill:#eaf7fb;stroke:#07151d}
 .kn-cloud{fill:var(--card);opacity:.6}.kn-night .kn-cloud{fill:#fff;opacity:.07}
+.lg-ajak{margin:4px 0 8px;padding:8px 10px;border-radius:10px;background:rgba(255,206,0,.14);border:1px solid rgba(255,206,0,.45);font-size:.88rem;line-height:1.45}
 .kn-dukung{pointer-events:none}.kn-awan{transition:opacity .9s ease}.kn-awan>g{opacity:.88}
 .kn-awan-b{fill:#fff}.kn-awan-t{font:700 15px Inter,system-ui,-apple-system,sans-serif;fill:#0b2a36;letter-spacing:.01em}
 .kn-night .kn-awan>g{opacity:.8}.kn-night .kn-awan-b{fill:#d7e4ea}
@@ -640,6 +641,7 @@ return{step:step,done:fin};})();
   </div>
   <div class="menu" id="accMenu" hidden>
     <p class="acc-info" id="accInfo"></p>
+    <button type="button" class="btn btn-gold" id="ajakBtn">🤝 Ajak teman (+25 koin)</button>
     <button type="button" class="btn btn-ghost" id="installBtn" hidden>📲 Pasang aplikasi</button>
     <a class="btn btn-ghost" href="/dukung/?utm_source=kota-langit" target="_blank" rel="noopener">☕ Dukung Taksi Langit</a>
     <button type="button" class="btn btn-ghost" id="hematBtn">🔋 Mode hemat: …</button>
@@ -678,6 +680,7 @@ return{step:step,done:fin};})();
       <img src="/icon.svg" alt="" width="44" height="44">
       <h2 id="loginT">Masuk untuk bermain</h2>
       <p class="mut">Login dengan username Instagram atau TikTok. Setiap perjalanan dihitung sebagai GMV di Leaderboard.</p>
+      <p class="lg-ajak" id="lgAjak" hidden></p>
       <div class="seg plat" role="radiogroup" aria-label="Platform">
         <label><input type="radio" name="platform" value="ig" checked> 📸 Instagram</label>
         <label><input type="radio" name="platform" value="tt"> 🎵 TikTok</label>
@@ -701,7 +704,8 @@ return{step:step,done:fin};})();
         <button type="button" class="x" id="lbClose" aria-label="Tutup">✕</button>
       </div>
       <div class="lb-tabs" role="group" aria-label="Periode leaderboard">
-        <button type="button" data-lb="7" aria-pressed="true">7 hari</button>
+        <button type="button" data-lb="event" aria-pressed="true">🎉 Pembukaan</button>
+        <button type="button" data-lb="7" aria-pressed="false">7 hari</button>
         <button type="button" data-lb="all" aria-pressed="false">Sepanjang masa</button>
         <button type="button" data-lb="depot" aria-pressed="false">Pool depot</button>
       </div>
@@ -713,8 +717,8 @@ return{step:step,done:fin};})();
     </div>
   </div>
 </section>
-<script type="module" src="/kota-langit/warga.js?v=98"></script>
-<script type="module" src="/kota-langit/coba-narik.js?v=99"></script>
+<script type="module" src="/kota-langit/warga.js?v=99"></script>
+<script type="module" src="/kota-langit/coba-narik.js?v=100"></script>
 <script src="/hit.js?v=80" defer></script>
 <script>if('serviceWorker' in navigator&&!/promo=1/.test(location.search))addEventListener('load',function(){navigator.serviceWorker.register('/kota-langit/sw.js',{scope:'/kota-langit/'}).catch(function(){});});</script>
 </body>

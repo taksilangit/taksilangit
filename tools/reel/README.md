@@ -13,16 +13,16 @@ untuk host itu (disuntik proxy), dan network secret ElevenLabs. Playwright, Chro
    (tema bergilir otomatis: laporan, timelapse, tur, cuaca, awan). Gagal? Ulangi sekali; masih gagal → berhenti dan laporkan.
 2. Periksa hasil: ambil 4 bingkai (`ffmpeg -ss <t> -i reel.mp4 -frames:v 1`) dan lihat. Jangan posting bila layar
    hitam, peta tidak termuat, teks terpotong, atau durasi < 8 dtk.
-3. Cek belum ada posting hari ini: `curl -s https://taksilangit.my.id/api/reel?act=log` → bila `id` = tanggal hari ini
-   sudah punya `media_id`, berhenti (jangan dobel).
+3. Cek belum ada posting untuk slot ini: `curl -s https://taksilangit.my.id/api/reel?act=log` → bila ada `id` sama dengan
+   `meta.json` → `id` (format `<tanggal>-pagi` atau `<tanggal>-malam`) yang sudah punya `media_id`, berhenti (jangan dobel).
 4. `node tools/reel/unggah.mjs` → mencetak `video_url` (sudah diverifikasi bisa diunduh utuh).
 5. Posting dengan Windsor `execute_action` konektor `instagram`, akun `17841437250194151`, aksi `create_video_post`:
    `video_url`, `caption` dari meta.json (boleh dipoles, tetap ≤ 2200 karakter),
-   `thumb_offset` dari meta.json, `share_to_feed: true`. Satu kali saja. **Jika panggilan timeout atau hasilnya tidak jelas, JANGAN langsung ulangi**: cek dulu `get_data` field `username, media_count, data_fetched_at` (akun 17841437250194151) dan bandingkan dengan sebelum posting; posting baru ulangi jika jumlahnya tidak bertambah setelah ±3 menit. Ambil `media_id` lewat field `media_id, media_permalink, media_caption, data_fetched_at` (kombinasi field berbeda menghindari data cache).
+   `thumb_offset` dari meta.json, `share_to_feed: true`, `collaborators: ["taksi.langit"]` (undangan kolaborasi; pemilik menerima di aplikasi). Satu kali saja. **Jika panggilan timeout atau hasilnya tidak jelas, JANGAN langsung ulangi**: cek dulu `get_data` field `username, media_count, data_fetched_at` (akun 17841437250194151) dan bandingkan dengan sebelum posting; posting baru ulangi jika jumlahnya tidak bertambah setelah ±3 menit. Ambil `media_id` lewat field `media_id, media_permalink, media_caption, data_fetched_at` (kombinasi field berbeda menghindari data cache).
 6. `node tools/reel/unggah.mjs --log <media_id>` untuk mencatat.
 7. Laporkan singkat: tema, durasi, link posting.
 
-Aturan: maksimal 1 Reel per hari. Tidak ada musik berhak cipta. Jangan menyebut afiliasi resmi dengan Green SM.
+Aturan: maksimal 2 Reel per hari (slot pagi & malam, dipilih otomatis dari jam WIB). Tidak ada musik berhak cipta. Jangan menyebut afiliasi resmi dengan Green SM.
 
 ## B. Balas komentar
 
@@ -45,3 +45,11 @@ Aturan: maksimal 1 Reel per hari. Tidak ada musik berhak cipta. Jangan menyebut 
 
 Larangan: jangan menjanjikan hadiah, uang, atau Koin Awan; jangan meminta data pribadi; jangan membalas DM pada
 putaran ini; jangan follow/unfollow/like otomatis; jangan berdebat. Dukungan hanya untuk pengembangan (bukan hadiah).
+
+## C. Laporan harian (putaran komentar pukul 08.23)
+
+Setelah bagian B, tambahkan laporan pertumbuhan:
+- Followers & jumlah posting: Windsor `get_data` field `account_name, followers_count, media_count, data_fetched_at` (tanpa filter akun).
+- Kinerja Reel 3 hari: field `media_id, media_permalink, media_views, media_reach, media_reel_avg_watch_time, media_reel_skip_rate, media_shares, media_saved, data_fetched_at` akun 17841437250194151 (`date_preset: last_3dT`).
+- Pemain: `curl -s https://taksilangit.my.id/api/reel?act=statistik`.
+- Tulis ringkas: angka hari ini vs target minggu ini (followers, pemain aktif 24 jam), Reel terbaik dan kenapa, 1–3 saran konkret.

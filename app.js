@@ -9,7 +9,7 @@ import {
   SAFETY_CATEGORIES,
   SAFETY_ARTICLES,
   SAFETY_QUIZ
-} from './content-data.js?v=80';
+} from './content-data.js?v=81';
 import {
   getSavedLang,
   saveLang,
@@ -2865,6 +2865,24 @@ function renderHome(m, el, banner) {
 
       // Direktori Titik SPKLU Strategis
       h += renderSpkluDirectoryHtml(ui.spkluZone);
+    }
+
+    if (mSub === 'antrean' || mSub === 'perbantuan') {
+      h += `<section class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <div><h2>🛬 Perbantuan Bandara untuk Unit Non-Stiker</h2>
+          <p class="fineprint" style="margin:3px 0 0">Animasi alur dari Semanggi sampai penumpang naik, bergaya Kota Langit: tol, putar balik Perimeter Utara, pengendapan Parkir 1, pos keluar LTA, lalu hub atau lobby Terminal 1, 2, 3.</p></div>
+          <span class="hud-tag">VFe34 · tiba maks. 15.00</span>
+        </div>
+        ${mSub === 'perbantuan' ? `<div class="step-list">
+          <div class="step-item"><span class="step-num">1</span><div class="step-body"><b>Menuju pengendapan</b><p>Tol Dalam Kota, keluar Kapuk/Sedyatmo, Tol Sedyatmo, lalu di Simpang Susun Bandara ke Perimeter Utara dan putar balik di bundaran. Lewat Perimeter Selatan memutari pengendapan.</p></div></div>
+          <div class="step-item"><span class="step-num">2</span><div class="step-body"><b>Parkir 1 &amp; antre</b><p>Masuk palang, bayar Rp10.000 (ditanggung driver), simpan karcis. Antre sesuai arahan petugas Green SM.</p></div></div>
+          <div class="step-item"><span class="step-num">3</span><div class="step-body"><b>Pos keluar</b><p>Tunjukkan karcis ke LTA (kemeja kuning). LTA menentukan tujuan: langsung ke lobby atau ke hub dulu.</p></div></div>
+          <div class="step-item"><span class="step-num">4</span><div class="step-body"><b>Terminal</b><p>T1: belok kiri ke hub, lalu lobby B dan C. T2: tidak belok ke T1, putar balik dan masuk pintu Parkir T2, Buffer Taksi, lalu lobby D dan F. T3: lewati T2, putar balik di ujung Jl. P2, masuk antrean taksi.</p></div></div>
+        </div>` : ''}
+        <a class="interest-cta-btn" href="/perbantuan-bandara/" style="display:inline-block;margin-top:10px;text-decoration:none">▶ Buka animasi alur perbantuan</a>
+        <p class="fineprint" style="margin:8px 0 0">Gambaran untuk sesama driver, bukan dokumen resmi Green SM atau pengelola bandara. Syarat bisa berbeda per pengumuman, selalu ikuti arahan petugas.</p>
+      </section>`;
     }
 
     if (mSub === 'antrean') {

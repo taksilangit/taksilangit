@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Perbantuan Bandara Non-Stiker · Taksi Langit</title>
+<meta name="description" content="Animasi alur perbantuan Bandara Soekarno-Hatta untuk unit VFe34 non-stiker: tol, putar balik Perimeter Utara, pengendapan Parkir 1, pos keluar LTA, hub, lobby Terminal 1, 2, 3.">
+<link rel="canonical" href="https://taksilangit.my.id/perbantuan-bandara/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Taksi Langit">
+<meta property="og:locale" content="id_ID">
+<meta property="og:url" content="https://taksilangit.my.id/perbantuan-bandara/">
+<meta property="og:title" content="Perbantuan Bandara Soekarno-Hatta untuk Unit Non-Stiker">
+<meta property="og:description" content="Animasi alur perbantuan Bandara Soekarno-Hatta untuk unit VFe34 non-stiker: tol, putar balik Perimeter Utara, pengendapan Parkir 1, pos keluar LTA, hub, lobby Terminal 1, 2, 3.">
+<meta property="og:image" content="https://taksilangit.my.id/og-banner.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b1f29">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+[hidden]{display:none!important}
+.site{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.site a.brand{font:800 1.05rem var(--f-d);color:var(--ink);text-decoration:none}.site nav{display:flex;flex-wrap:wrap;gap:6px 12px}.site nav a{color:var(--teal);font-size:.88rem;font-weight:600}
+/* Layout: peta isometrik "kota di atas awan" sebagai panggung, panel tahap di sampingnya (bertumpuk di HP), lalu aturan & biaya. */
+:root{
+  --sky:#d9f1f6; --sky2:#f2fbfd; --ink:#0b2a36; --mut:#4a6b78; --card:#ffffff; --line:#cfe4ea;
+  --teal:#0e8f98; --teal-b:#2dccd3; --gold:#ffce00; --gold-ink:#1b1500; --green:#15803d; --lta:#f5c400;
+  --isl-top:#eef6f1; --isl-l:#c9dad3; --isl-r:#b3c8c0; --road:#55666b; --road-l:#f3f6f7; --toll:#3f4d52;
+  --cloud:#ffffff; --shadow:rgba(11,42,54,.14);
+  --f-d:'Sora','Inter',system-ui,sans-serif; --f-b:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --sky:#0b1f29; --sky2:#10303d; --ink:#eaf7fb; --mut:#9cc0cc; --card:#0f2732; --line:#1f4352;
+  --teal:#37d0d8; --isl-top:#1c3a44; --isl-l:#142c35; --isl-r:#10242c; --road:#7b8f95; --road-l:#d6e2e5; --toll:#93a6ab;
+  --cloud:#2a4b58; --shadow:rgba(0,0,0,.35); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --sky:#0b1f29; --sky2:#10303d; --ink:#eaf7fb; --mut:#9cc0cc; --card:#0f2732; --line:#1f4352;
+  --teal:#37d0d8; --isl-top:#1c3a44; --isl-l:#142c35; --isl-r:#10242c; --road:#7b8f95; --road-l:#d6e2e5; --toll:#93a6ab;
+  --cloud:#2a4b58; --shadow:rgba(0,0,0,.35); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:linear-gradient(180deg,var(--sky) 0,var(--sky2) 70%);color:var(--ink);font:15px/1.6 var(--f-b);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 40px;min-height:100%}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:18px}
+header h1{font:800 clamp(1.5rem,3.6vw,2.3rem)/1.15 var(--f-d);margin:0;text-wrap:balance;letter-spacing:-.01em}
+header p{margin:6px 0 0;color:var(--mut);max-width:62ch}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{font:600 .76rem var(--f-b);padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--mut)}
+.tag b{color:var(--ink)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+@media (max-width:900px){.stage{grid-template-columns:1fr}}
+.map{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(180deg,var(--sky) 0,var(--sky2) 100%);box-shadow:0 10px 30px var(--shadow)}
+.map svg{display:block;width:100%;height:auto}
+@media (max-width:700px){.map{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}.map svg{width:780px;max-width:none}.map::-webkit-scrollbar{display:none}.maphint{display:block!important}}
+.maphint{display:none;font-size:.78rem;color:var(--mut);margin:-8px 0 0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:12px;min-width:0}
+.steps{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:700 .82rem var(--f-d);width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer}
+.chip[aria-current="step"]{background:var(--gold);color:var(--gold-ink);border-color:transparent}
+.chip.done{color:var(--teal);border-color:var(--teal)}
+.chip.skip{opacity:.4;text-decoration:line-through}
+.eyebrow{font:700 .72rem var(--f-b);letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+.panel h2{font:700 1.2rem/1.25 var(--f-d);margin:2px 0 0;text-wrap:balance}
+.panel ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.panel li::marker{color:var(--teal)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:700 .9rem var(--f-b);padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;min-height:42px}
+.btn.main{background:var(--gold);color:var(--gold-ink);border-color:transparent;flex:1}
+.btn:focus-visible,.chip:focus-visible,.seg button:focus-visible{outline:3px solid var(--teal-b);outline-offset:2px}
+.choose{display:grid;gap:8px;padding:10px;border-radius:14px;background:color-mix(in srgb,var(--gold) 14%,transparent);border:1px dashed color-mix(in srgb,var(--gold) 60%,var(--line))}
+.choose span{font:600 .8rem var(--f-b);color:var(--mut)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{font:600 .85rem var(--f-b);padding:7px 11px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--teal);color:#fff;border-color:transparent}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+.note{font-size:.8rem;color:var(--mut)}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 .84rem var(--f-b)}
+.chain i{font-style:normal;color:var(--mut)}
+.chain span{padding:5px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+section h3{font:700 1.15rem var(--f-d);margin:0 0 10px}
+.rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:980px){.rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.rules{grid-template-columns:1fr}}
+.rule{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
+.rule h4{margin:0 0 8px;font:700 .98rem var(--f-d)}
+.rule label{display:flex;gap:8px;align-items:flex-start;font-size:.9rem;padding:3px 0;cursor:pointer}
+.rule input{margin-top:4px;accent-color:var(--teal)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media (max-width:720px){.two{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.box table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.box td{padding:6px 0;border-bottom:1px solid var(--line)}.box td:last-child{text-align:right;font-weight:700}
+.box tr:last-child td{border-bottom:0}
+.legend{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.86rem}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:4px;display:inline-block}
+footer{font-size:.8rem;color:var(--mut)}
+/* SVG */
+.lbl{font:700 13px var(--f-d);fill:var(--ink)}
+.lbl-s{font:600 10.5px var(--f-b);fill:var(--mut)}
+.plate{fill:var(--card);stroke:var(--line)}
+.cloud{fill:var(--cloud);opacity:.85}
+@media (prefers-reduced-motion:no-preference){.drift{animation:drift 40s ease-in-out infinite alternate}.drift.b{animation-duration:55s}}
+@keyframes drift{to{transform:translateX(60px)}}
+.pop{transition:opacity .35s ease, transform .35s ease}
+</style>
+</head>
+<body>
+<div class="wrap" style="margin-bottom:14px"><div class="site"><a class="brand" href="/">Taksi Langit</a><nav aria-label="Halaman"><a href="/#panduan-mitra/antrean">Mitra Pengemudi</a><a href="/antrean-bandara/">Antrean Bandara</a><a href="/kota-langit/">☁️ Kota Langit</a><a href="/dukung/">☕ Dukung</a></nav></div></div>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Panduan driver · versi animasi</div>
+    <h1>Perbantuan Bandara Soekarno-Hatta untuk Unit Non-Stiker</h1>
+    <p>Alur dari Semanggi sampai penumpang naik dan kembali ke arah Semanggi, digambarkan seperti Kota Langit. Tekan <b>Putar</b>, atau pilih tahap 1–7. Arahan di pos keluar bisa kamu ganti untuk melihat rute ke lobby atau ke Hub.</p>
+    <div class="tags"><span class="tag"><b>Unit:</b> VFe34 saja</span><span class="tag"><b>Tiba maks.:</b> 15.00 WIB</span><span class="tag"><b>Parkir 1:</b> Rp10.000</span><span class="tag">Syarat bisa beda per pengumuman, cek yang terbaru</span></div>
+  </header>
+
+  <div class="stage">
+    <div class="map" id="map">
+      <svg id="svg" viewBox="120 40 900 560" role="img" aria-label="Peta alur perbantuan bandara: Semanggi, Tol Dalam Kota dan Tol Sedyatmo, Simpang Susun Bandara, Jl. Perimeter Utara dan bundaran putar balik, Jl. Perimeter Selatan, Pengendapan Taksi dengan palang masuk, parkir antrean, dan pos keluar, Jl. Raya Bandara, Jl. P1, Terminal 1 dengan hub, lobby B dan C, Jl. P2, Terminal 2 dengan Buffer Taksi, lobby D dan F, Terminal 3 antrean taksi"></svg>
+    </div>
+    <p class="maphint">Geser peta ke kiri atau kanan. Kamera mengikuti taksimu saat diputar.</p>
+    <aside class="panel" aria-live="polite">
+      <div class="steps" id="chips" role="group" aria-label="Pilih tahap"></div>
+      <div><div class="eyebrow" id="sEye">Tahap 1 dari 7</div><h2 id="sTitle"></h2></div>
+      <ul id="sList"></ul>
+      <div class="choose" id="choose">
+        <span>Arahan petugas LTA di pos keluar (contoh):</span>
+        <div class="seg" role="group" aria-label="Tujuan setelah pos keluar">
+          <button type="button" id="optLobby" aria-pressed="true">Langsung ke lobby</button>
+          <button type="button" id="optHub" aria-pressed="false">Ke Hub dulu</button>
+        </div>
+        <div class="seg" role="group" aria-label="Terminal">
+          <button type="button" id="optT1" aria-pressed="true">Terminal 1</button>
+          <button type="button" id="optT2" aria-pressed="false">Terminal 2</button>
+          <button type="button" id="optT3" aria-pressed="false">Terminal 3</button>
+        </div>
+        <span class="note" id="optNote">Hub ada di Terminal 1 (tempat parkir) dan Terminal 2 (Buffer Taksi). Ke Terminal 2 dan 3 tidak belok ke Terminal 1.</span>
+      </div>
+      <div class="ctl">
+        <button type="button" class="btn" id="prev" aria-label="Tahap sebelumnya">◀</button>
+        <button type="button" class="btn main" id="play">▶ Putar tahap ini</button>
+        <button type="button" class="btn" id="next" aria-label="Tahap berikutnya">▶▶</button>
+      </div>
+      <button type="button" class="btn" id="all">⏯ Putar semua dari awal</button>
+      <div class="legend">
+        <span><i class="dot" style="background:#0e8f98"></i>Unitmu (non-stiker)</span>
+        <span><i class="dot" style="background:#ffce00"></i>Unit stiker bandara</span>
+        <span><i class="dot" style="background:#f5c400;border-radius:50%"></i>LTA</span>
+        <span><i class="dot" style="background:#15803d;border-radius:50%"></i>Petugas / dispatcher Green SM</span>
+      </div>
+    </aside>
+  </div>
+
+  <div class="chain" aria-label="Ringkasan alur">
+    <span>Tol Dalam Kota → Tol Sedyatmo</span><i>→</i><span>Putar balik di bundaran Perimeter Utara</span><i>→</i><span>Jl. Perimeter Selatan ke Pengendapan</span><i>→</i><span>Parkir 1 (bayar, simpan karcis)</span><i>→</i><span>Antre sesuai petugas Green SM</span><i>→</i><span>Pos keluar (karcis ke LTA)</span><i>→</i><span>Lobby, atau Hub dulu</span><i>→</i><span>Dispatcher mengarahkan</span><i>→</i><span>Penumpang naik</span><i>→</i><span>Kembali ke arah Semanggi</span>
+  </div>
+
+  <section>
+    <h3>Sebelum berangkat</h3>
+    <div class="rules" id="rules"></div>
+  </section>
+
+  <section class="two">
+    <div class="box">
+      <h3>Biaya</h3>
+      <table>
+        <tr><td>Parkir 1 (ditanggung driver)</td><td>Rp10.000</td></tr>
+        <tr><td>Parkir tambahan Terminal 1 & 2</td><td>menyusul</td></tr>
+      </table>
+      <p class="note">Nominal parkir Terminal 1 dan 2 belum tersedia, jadi belum dicantumkan.</p>
+    </div>
+    <div class="box">
+      <h3>Istilah</h3>
+      <p style="margin:0"><b>Stiker:</b> VFe34 berizin operasional bandara, stiker kuning melintang di atas kaca depan ("TAKSI JABODETABEK" hitam, "BANDARA SOEKARNO HATTA" merah).<br><b>Non-stiker:</b> VFe34 tanpa izin operasional bandara.<br><b>Perbantuan:</b> operator memanggil unit non-stiker ke bandara untuk menghindari penumpukan armada.<br><b>LTA:</b> Land Transportation Assistant, kemeja kuning, mengatur seluruh area bandara.</p>
+    </div>
+  </section>
+
+  <footer>Dibuat oleh Taksi Langit sebagai gambaran alur untuk sesama driver. Bukan dokumen resmi Green SM atau pengelola bandara; selalu ikuti pengumuman dan arahan petugas terbaru.</footer>
+</div>
+
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg', svg=document.getElementById('svg');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;};
+const L={};['sky','ground','road','obj','car','ui','fx'].forEach(k=>L[k]=el('g',{}));
+
+// ---------- proyeksi isometrik (seperti Kota Langit) ----------
+// Denah (x ke kanan, y ke bawah) mengikuti peta overview, lalu diputar 45° dan dimiringkan.
+const PC=[520,400];
+const ISO=([x,y])=>{const dx=x-PC[0],dy=y-PC[1];return [+(540+(dx-dy)*.6).toFixed(1),+(318+(dx+dy)*.34).toFixed(1)];};
+const isoPts=(pts)=>pts.map(ISO);
+const ptsStr=(pts)=>pts.map(p=>p.join(',')).join(' ');
+// tikungan sempurna: setiap sudut dibulatkan dengan busur
+function smooth(pts,r){
+  r=r||22; if(pts.length<3)return pts.slice();
+  const out=[pts[0]];
+  for(let i=1;i<pts.length-1;i++){
+    const a=pts[i-1],b=pts[i],c=pts[i+1];
+    const l1=Math.hypot(b[0]-a[0],b[1]-a[1]),l2=Math.hypot(c[0]-b[0],c[1]-b[1]);
+    if(l1<1||l2<1){out.push(b);continue;}
+    const rr=Math.min(r,l1/2,l2/2);
+    const p1=[b[0]+(a[0]-b[0])*rr/l1,b[1]+(a[1]-b[1])*rr/l1],p2=[b[0]+(c[0]-b[0])*rr/l2,b[1]+(c[1]-b[1])*rr/l2];
+    for(let k=0;k<=8;k++){const t=k/8,u=1-t;out.push([u*u*p1[0]+2*u*t*b[0]+t*t*p2[0],u*u*p1[1]+2*u*t*b[1]+t*t*p2[1]]);}
+  }
+  out.push(pts[pts.length-1]);return out;
+}
+const arc=(c,r,a0,a1,n)=>{n=n||Math.max(8,Math.round(Math.abs(a1-a0)/8));const o=[];for(let k=0;k<=n;k++){const a=(a0+(a1-a0)*k/n)*Math.PI/180;o.push([c[0]+r*Math.cos(a),c[1]+r*Math.sin(a)]);}return o;};
+const at=(c,r,a)=>[c[0]+r*Math.cos(a*Math.PI/180),c[1]+r*Math.sin(a*Math.PI/180)];
+
+// ---------- denah ----------
+const P={
+  smg:[870,732], J:[500,600], R:[828,600],
+  q1:[395,552], q2:[360,552], q3:[325,552], q4:[290,552], gate:[430,537], pos:[418,620],
+  e1:[500,300], hub1:[448,300], C1:[330,215], C2:[692,212], at3:[598,430]
+};
+const T1R=80, T2R=80;
+const lbB=at(P.C1,T1R,110), lbC=at(P.C1,T1R,198), x1=at(P.C1,T1R,300), in1=at(P.C1,T1R,40);
+const buf=at(P.C2,T2R,150), lbD=at(P.C2,T2R,250), lbF=at(P.C2,T2R,340), x2=at(P.C2,T2R,60);
+const U=(c,r,dir)=>arc(c,r,dir==='bawah'?180:0,dir==='bawah'?0:180,10); // putar balik setengah lingkaran
+// jalur (denah, sudah dibulatkan)
+const R_TOL_IN = smooth([[870,722],[510,722],[510,600]],30);              // tol arah bandara
+const R_TOL_OUT= smooth([[490,600],[490,742],[870,742]],30);              // tol arah Jakarta
+const R_PU     = [[510,600],[810,600]];                                    // Jl. Perimeter Utara
+const R_BUND   = arc(P.R,18,180,540,24);                                   // putar balik di bundaran
+const R_PS     = smooth([[490,600],[472,600],[472,662],[225,662],[225,495],[430,495],P.gate],24); // memutari pengendapan
+const R_LOT    = smooth([P.gate,[430,552],P.q1,P.q2,P.q3,P.q4,[256,552],[256,620],P.pos],16);
+const R_EXIT   = smooth([P.pos,[456,620],[456,446],[500,446]],18);
+const R_RAYA   = [[500,600],[500,446]];                                    // Jl. Raya Bandara
+const R_P1     = smooth([[500,446],[500,112],[580,112],[580,600]],34);     // Jl. P1 -> Jl. P2
+const R_T1in   = smooth([P.e1,P.hub1,[420,300]],16).concat(arc(P.C1,T1R,62,40,4).slice(1)); // pintu masuk -> hub -> lingkar
+const R_T1ring = arc(P.C1,T1R,40,300,40);                                   // hub -> lobby B -> lobby C -> keluar
+const R_T1out  = smooth([x1,[372,112],[500,112]],20);
+const R_T2in   = U([589,332],9,'bawah').concat(smooth([[598,332],[598,256],buf],16).slice(1));
+const R_T2ring = arc(P.C2,T2R,150,420,42);                                  // Buffer -> lobby D -> lobby F -> keluar
+const R_T2out  = smooth([x2,[732,362],[580,362]],20);
+const R_T3in   = U([589,520],9,'bawah').concat([[598,520],P.at3].slice(1));
+const R_T3out  = [P.at3,[598,384]].concat(arc([589,384],9,0,-180,10).slice(1));
+const R_P2low  = [[580,384],[580,600]];
+
+// ---------- gambar ----------
+// awan
+[[200,70,70,18,''],[1000,180,80,18,'b'],[960,470,70,16,''],[170,520,80,16,'b'],[700,60,60,14,'']].forEach(([x,y,rx,ry,c])=>{
+  const g=el('g',{class:'drift '+c},L.sky);el('ellipse',{cx:x,cy:y,rx,ry,class:'cloud'},g);el('ellipse',{cx:x+rx*.35,cy:y-ry*.6,rx:rx*.55,ry:ry*.9,class:'cloud'},g);});
+function slab(x0,y0,x1,y1,d,fillTop){
+  const [a,b,c,e]=isoPts([[x0,y0],[x1,y0],[x1,y1],[x0,y1]]);
+  el('ellipse',{cx:c[0],cy:c[1]+d+20,rx:Math.abs(b[0]-e[0])*.42,ry:14,fill:'var(--shadow)'},L.ground);
+  el('polygon',{points:ptsStr([e,c,[c[0],c[1]+d],[e[0],e[1]+d]]),fill:'var(--isl-l)'},L.ground);
+  el('polygon',{points:ptsStr([c,b,[b[0],b[1]+d],[c[0],c[1]+d]]),fill:'var(--isl-r)'},L.ground);
+  el('polygon',{points:ptsStr([a,b,c,e]),fill:fillTop||'var(--isl-top)'},L.ground);
+}
+slab(110,20,930,690,28);          // kawasan bandara
+slab(800,700,930,780,18);         // Semanggi
+const area=(pts,fill,op)=>el('polygon',{points:ptsStr(isoPts(pts)),fill,opacity:op||1},L.ground);
+const circleArea=(c,r,fill,op)=>area(arc(c,r,0,360,36),fill,op);
+// landasan pacu (utara-selatan di kiri & kanan, seperti peta)
+for(const x of [150,890]){area([[x-14,40],[x+14,40],[x+14,600],[x-14,600]],'var(--road)',.85);
+  for(let y=60;y<590;y+=34){const a=ISO([x,y]),b=ISO([x,y+16]);el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'#fff','stroke-width':1.4,opacity:.8},L.ground);}}
+// apron & parkir
+circleArea(P.C1,T1R-14,'var(--line)',.6); circleArea(P.C2,T2R-14,'var(--line)',.6);
+area([[236,508],[414,508],[414,634],[236,634]],'var(--line)',.6);
+area([[426,284],[470,284],[470,316],[426,316]],'var(--line)',.8);
+area([[612,380],[790,380],[790,452],[612,452]],'var(--line)',.4);
+// jalan
+function road(pts,w,cls){
+  const d='M'+ptsStr(isoPts(pts)).replace(/ /g,' L');
+  el('path',{d,fill:'none',stroke:cls==='tol'?'var(--toll)':'var(--road)','stroke-width':w||11,'stroke-linecap':'round','stroke-linejoin':'round'},L.road);
+  el('path',{d,fill:'none',stroke:'var(--road-l)','stroke-width':1.1,'stroke-dasharray':'6 7',opacity:.85},L.road);
+}
+road(R_TOL_IN,14,'tol'); road(R_TOL_OUT,14,'tol');
+road(R_PU); road(R_PS); road(R_LOT,9); road(R_EXIT,9); road(R_RAYA); road(R_P1);
+road(R_T1in,9); road(R_T1ring,10); road(R_T1out,9);
+road([[598,250],[598,520]],8); road(R_T2in,8); road(R_T2ring,10); road(R_T2out,9); road(R_T3in,8); road(R_T3out,8); road(R_P2low);
+road(arc(P.R,18,0,360,28),9);
+el('polygon',{points:ptsStr(isoPts(arc(P.R,8,0,360,20))),fill:'#7cc47e'},L.road);
+// simpang susun: dua ramp melingkar di sisi bandara
+road(arc([470,575],18,0,360,24),6); road(arc([470,625],18,0,360,24),6);
+// bangunan
+function box(p,w,d,h,c1,c2,c3,g){const [x,y]=ISO(p);g=g||L.obj;
+  el('polygon',{points:`${x-w},${y} ${x},${y+d} ${x},${y+d-h} ${x-w},${y-h}`,fill:c2},g);
+  el('polygon',{points:`${x+w},${y} ${x},${y+d} ${x},${y+d-h} ${x+w},${y-h}`,fill:c3},g);
+  el('polygon',{points:`${x},${y-h-d} ${x+w},${y-h} ${x},${y+d-h} ${x-w},${y-h}`,fill:c1},g);}
+function joglo(p){const [x,y]=ISO(p);const g=el('g',{},L.obj);   // paviliun beratap joglo khas Terminal 1 & 2
+  el('polygon',{points:`${x-9},${y} ${x},${y+5} ${x},${y-3} ${x-9},${y-8}`,fill:'#d9c7a7'},g);
+  el('polygon',{points:`${x+9},${y} ${x},${y+5} ${x},${y-3} ${x+9},${y-8}`,fill:'#c4ae8a'},g);
+  el('polygon',{points:`${x-12},${y-8} ${x},${y-1} ${x+12},${y-8} ${x},${y-20}`,fill:'#a2492f'},g);
+  el('polygon',{points:`${x-12},${y-8} ${x},${y-20} ${x},${y-1}`,fill:'#b65a3c'},g);}
+function plane(p,rot){const [x,y]=ISO(p);const g=el('g',{transform:`translate(${x},${y}) rotate(${rot}) scale(.9)`},L.obj);
+  el('ellipse',{cx:0,cy:0,rx:15,ry:3,fill:'#f8fafc',stroke:'#94a3b8','stroke-width':.6},g);
+  el('polygon',{points:'-3,0 4,-12 7,-12 3,0 7,12 4,12',fill:'#e2e8f0',stroke:'#94a3b8','stroke-width':.5},g);
+  el('polygon',{points:'-13,0 -15,-5 -12,-5 -10,0 -12,5 -15,5',fill:'#e2e8f0'},g);}
+// Terminal 1: paviliun 1A-1B-1C melingkar di sisi barat, pesawat di apron
+for(let a=96;a<=264;a+=14){joglo(at(P.C1,T1R+24,a)); if(a%28===12) plane(at(P.C1,T1R+58,a),0);}
+// Terminal 2: paviliun 2D-2E-2F melingkar di sisi timur
+for(let a=-84;a<=84;a+=14){joglo(at(P.C2,T2R+24,a)); if((a+84)%28===14) plane(at(P.C2,T2R+58,a),0);}
+// Terminal 3: gedung panjang beratap kaca + pier
+box([700,410],62,30,22,'#dbeef5','#9cc2cc','#86b0bb');
+box([700,410],40,20,30,'#eef8fb','#b3d3dc','#9cc2cc');
+area([[760,396],[860,396],[860,410],[760,410]],'#b3d3dc',1);
+plane([812,380],0); plane([840,428],0);
+// Semanggi
+box([860,740],16,9,26,'#cfe7ee','#8fb8c4','#7aa6b3'); box([892,756],12,7,18,'#d9ecf1','#9cc2cc','#86b0bb');
+box([420,640],7,4,12,'#ffe27a','#d8b000','#c39f00');     // pos keluar
+// palang masuk
+const G=ISO(P.gate);
+const arm=el('line',{x1:G[0]+2,y1:G[1]-9,x2:G[0]+24,y2:G[1]-3,stroke:'#e11d48','stroke-width':3.5,'stroke-linecap':'round'},L.obj);
+el('rect',{x:G[0]-6,y:G[1]-20,width:8,height:16,rx:2,fill:'#334155'},L.obj);
+const ARM_OPEN=()=>{arm.setAttribute('x2',G[0]+6);arm.setAttribute('y2',G[1]-30);}, ARM_CLOSE=()=>{arm.setAttribute('x2',G[0]+24);arm.setAttribute('y2',G[1]-3);};
+// label (nama asli)
+function plate(p,t,s,anchor){
+  const [x,y]=ISO(p);const g=el('g',{},L.ui);
+  const tw=Math.max(t.length*7.2, s? s.length*5.7:0)+16, th=s?34:21;
+  const x0=anchor==='end'?x-tw:anchor==='start'?x:x-tw/2;
+  el('rect',{x:x0,y:y-th/2,width:tw,height:th,rx:7,class:'plate'},g);
+  el('text',{x:x0+tw/2,y:s?y-3:y+4.5,'text-anchor':'middle',class:'lbl'},g).textContent=t;
+  if(s) el('text',{x:x0+tw/2,y:y+11,'text-anchor':'middle',class:'lbl-s'},g).textContent=s;
+}
+plate([870,800],'Semanggi','Jakarta');
+plate([680,770],'Tol Dalam Kota · Tol Sedyatmo','pergi & pulang','end');
+plate([500,690],'Simpang Susun Bandara','','start');
+plate([700,580],'Jl. Perimeter Utara','');
+plate([860,600],'Bundaran','putar balik','start');
+plate([330,690],'Jl. Perimeter Selatan','');
+plate([300,470],'Pengendapan Taksi','Parkir 1 · Rp10.000');
+plate([440,525],'Palang masuk','','start');
+plate([310,585],'Parkir antrean','');
+plate([430,665],'Pos keluar','karcis ke LTA','start');
+plate([515,520],'Jl. Raya Bandara','','start');
+plate([500,420],'Jl. P1','','end');
+plate([600,300],'Jl. P2','','start');
+plate([250,110],'Terminal 1','1A · 1B · 1C');
+plate([455,330],'Hub Terminal 1','','start');
+plate([790,90],'Terminal 2','2D · 2E · 2F');
+plate([610,240],'Buffer Taksi','','end');
+plate([730,470],'Terminal 3','antrean taksi','start');
+plate([150,620],'Landasan pacu','');
+const lob=(p,t)=>{const [x,y]=ISO(p);const g=el('g',{},L.ui);el('circle',{cx:x,cy:y,r:9,fill:'var(--gold)',stroke:'var(--card)','stroke-width':2},g);el('text',{x,y:y+3.6,'text-anchor':'middle',class:'lbl',style:'font-size:10px;fill:#1b1500'},g).textContent=t;};
+lob(lbB,'B');lob(lbC,'C');lob(lbD,'D');lob(lbF,'F');
+
+// ---------- orang & mobil ----------
+function person(p,color,g,raw){const [x,y]=raw?p:ISO(p);g=el('g',{transform:`translate(${x},${y})`},g||L.obj);
+  el('ellipse',{cx:0,cy:1,rx:5,ry:2,fill:'var(--shadow)'},g);
+  el('rect',{x:-4,y:-13,width:8,height:11,rx:3.5,fill:color},g);
+  el('circle',{cx:0,cy:-16.5,r:3.6,fill:'#f1c9a5'},g);return g;}
+person([418,604],'#f5c400');                 // LTA di pos keluar
+person([340,530],'#15803d');                              // petugas Green SM di antrean
+person(at(P.C1,T1R-14,110),'#15803d'); person(at(P.C2,T2R-14,250),'#15803d'); person([612,430],'#15803d'); // dispatcher
+person([448,286],'#f5c400'); person(at(P.C2,T2R-16,150),'#f5c400');           // LTA di hub
+const ang=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
+function car(color,sticker,g){
+  const o=el('g',{},g||L.car), r=el('g',{},o);
+  el('ellipse',{cx:0,cy:2.5,rx:12,ry:5,fill:'var(--shadow)'},o);
+  el('rect',{x:-11,y:-5.5,width:22,height:11,rx:4,fill:color,stroke:'rgba(0,0,0,.25)','stroke-width':.7},r);
+  el('rect',{x:-2,y:-4.5,width:8,height:9,rx:2.5,fill:'#0b2a36',opacity:.8},r);
+  if(sticker) el('rect',{x:5,y:-4.5,width:2,height:9,fill:'#ffce00'},r);
+  return {o,r,x:0,y:0,set(x,y,a){this.x=x;this.y=y;o.setAttribute('transform',`translate(${x},${y})`);if(a!=null)r.setAttribute('transform',`rotate(${a})`);}};
+}
+// unit lain di antrean (sebagian stiker)
+const queue=[car('#ffffff',true),car('#0e8f98',false),car('#ffffff',true)];
+const qSpots=[P.q4,P.q3,P.q2].map(ISO);
+const qAng=ang(ISO(P.q1),ISO(P.q4));
+function resetQueue(){queue.forEach((c,i)=>{c.o.style.opacity=1;c.set(qSpots[i][0],qSpots[i][1],qAng);});}
+resetQueue();
+const amb=[car('#ffffff',true),car('#0e8f98',false)];
+const me=car('#0e8f98',false);
+const mapBox=document.getElementById('map');let lastScroll=0;
+const VB=svg.viewBox.baseVal;
+const follow=(x)=>{if(mapBox.scrollWidth<=mapBox.clientWidth+4)return;const now=performance.now();if(now-lastScroll<120)return;lastScroll=now;const k=svg.clientWidth/VB.width;mapBox.scrollTo({left:Math.max(0,(x-VB.x)*k-mapBox.clientWidth/2),behavior:reduce?'auto':'smooth'});};
+const _set=me.set.bind(me);me.set=function(x,y,a){_set(x,y,a);follow(x);};
+function bubble(x,y,text,color){
+  const g=el('g',{class:'pop',opacity:0},L.fx);
+  const w=text.length*6.6+20;
+  el('rect',{x:x-w/2,y:y-34,width:w,height:24,rx:8,fill:color||'var(--card)',stroke:'var(--line)'},g);
+  el('polygon',{points:`${x-6},${y-10} ${x+6},${y-10} ${x},${y-3}`,fill:color||'var(--card)'},g);
+  el('text',{x,y:y-17.5,'text-anchor':'middle',class:'lbl',style:'font-size:12px'+(color?';fill:#1b1500':'')},g).textContent=text;
+  requestAnimationFrame(()=>g.setAttribute('opacity',1));
+  return g;
+}
+let bubbles=[];
+const clearBubbles=()=>{bubbles.forEach(b=>b.remove());bubbles=[];};
+const say=(p,t,c,dy)=>{const [x,y]=ISO(p);const b=bubble(x,y-(dy||8),t,c);bubbles.push(b);return b;};
+
+// ---------- tahap ----------
+const opt={hub:false,t:1};
+const lobbyName={1:'Terminal 1 · lobby B atau C',2:'Terminal 2 · lobby D atau F',3:'Terminal 3 · antrean taksi'};
+const cat=(...a)=>a.reduce((o,x)=>o.concat(o.length?x.slice(1):x),[]);
+const near=(arr,q)=>{let bi=0,bd=1e9;arr.forEach((p,i)=>{const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d<bd){bd=d;bi=i;}});return bi;};
+const seg=(arr,from,to)=>{const i=near(arr,from),j=near(arr,to);return arr.slice(i,j+1);};
+const P1_to_e1=[[500,446],P.e1];
+const P1_full=R_P1;
+// sepanjang Jl. P1 sampai titik tertentu
+const p1Upto=(y)=>[[500,446],[500,y]];
+const keT1=()=>cat(R_EXIT,p1Upto(300),R_T1in);                                       // belok kiri ke Terminal 1 -> hub
+const P2to=(y)=>smooth([[500,446],[500,112],[580,112],[580,y]],34);
+const keT2=()=>cat(R_EXIT,P2to(332),R_T2in);                                         // lurus ke Jl. P2, putar balik, Buffer Taksi
+const keT3=()=>cat(R_EXIT,P2to(520),R_T3in);                                         // lewati Terminal 2, putar balik, antrean T3
+const ringUpto=(ring,c,r,a0,aEnd)=>arc(c,r,a0,aEnd,Math.max(6,Math.round(Math.abs(aEnd-a0)/8)));
+const lobbyPath=()=>opt.t===1?cat(keT1(),ringUpto(0,P.C1,T1R,40,110)):opt.t===2?cat(keT2(),ringUpto(0,P.C2,T2R,150,250)):keT3();
+const hubPath=()=>opt.t===1?keT1():keT2();
+const hubToLobby=()=>opt.t===1?ringUpto(0,P.C1,T1R,40,110):ringUpto(0,P.C2,T2R,150,250);
+const pulang=()=>{
+  const back=cat(R_P2low,[[580,600],[500,600]],R_TOL_OUT);
+  if(opt.t===1) return cat(ringUpto(0,P.C1,T1R,110,300),R_T1out,smooth([[500,112],[580,112],[580,384]],34),back);
+  if(opt.t===2) return cat(ringUpto(0,P.C2,T2R,250,420),R_T2out,[[580,362],[580,384]],back);
+  return cat(R_T3out,back);
+};
+const L1=cat(R_TOL_IN,R_PU,R_BUND,[[810,600],[490,600]],R_PS);
+const STEPS=[
+  {t:'Menuju pengendapan',l:['Dari Semanggi masuk Tol Dalam Kota, ambil keluar Kapuk / Sedyatmo, lalu ikuti Tol Prof. Sedyatmo ke bandara.','Di Simpang Susun Bandara ambil arah Jl. Perimeter Utara.','Putar balik di bundaran Perimeter Utara, kembali ke simpang susun.','Ambil Jl. Perimeter Selatan, memutari kawasan pengendapan sampai palang masuk.'],
+   path:()=>L1.slice(0,-1),labels:[[R_TOL_IN.length-1,'Simpang Susun Bandara'],[R_TOL_IN.length+1,'Jl. Perimeter Utara'],[R_TOL_IN.length+12,'Putar balik'],[R_TOL_IN.length+R_BUND.length+3,'Jl. Perimeter Selatan']]},
+  {t:'Masuk Parkir 1',l:['Masuk lewat palang pintu masuk pengendapan.','Bayar tiket masuk Rp10.000, ditanggung driver.','Simpan karcisnya untuk ditunjukkan di pos keluar.'],
+   path:()=>cat([L1[L1.length-2],P.gate],seg(R_LOT,P.gate,P.q1)),gate:true},
+  {t:'Antre di parkir antrean',l:['Ikuti arahan petugas Green SM untuk antre.','Tunggu giliran. Antrean bergerak sesuai arahan petugas, bukan keinginan driver.'],
+   path:()=>[P.q2],queue:true},
+  {t:'Pos pintu keluar',l:['Setelah giliranmu, maju ke pos pintu keluar.','Tunjukkan karcis ke petugas LTA (kemeja kuning).','Petugas mengarahkan tujuanmu berikutnya.','Petugas pengendapan dan pos adalah tim yang sama, orangnya berbeda.'],
+   path:()=>seg(R_LOT,P.q1,P.pos),pos:true},
+  {t:'Tujuan setelah pos keluar',l:()=>{
+     const awal='Dari pos keluar ke Jl. Raya Bandara, lalu naik Jl. P1.';
+     if(opt.t===1) return [awal,'Belok kiri di pintu masuk Terminal 1.',opt.hub?'Masuk ke hub tempat parkir Terminal 1, standby di sana.':'Lewat hub, lalu Jl. P7 ke lobby kedatangan B, lanjut lobby C. Pintu keluar setelah lobby C.'];
+     if(opt.t===2) return [awal,'Jangan belok ke Terminal 1, lurus terus ke Jl. P2.','Jangan masuk lewat jalur kedatangan atau keberangkatan. Putar balik, lalu masuk pintu arah Parkir Terminal 2.',opt.hub?'Standby di Buffer Taksi.':'Lewat Buffer Taksi ke lobby kedatangan D, lanjut lobby F, lalu keluar kembali ke Jl. P2.'];
+     return [awal,'Jangan belok ke Terminal 1, lurus ke Jl. P2 dan lewati Terminal 2.','Putar balik di ujung Jl. P2, lalu masuk antrean taksi Terminal 3.'];},
+   path:()=>opt.hub?hubPath():lobbyPath(),dest:true},
+  {t:'Di Hub',l:()=>opt.hub?[opt.t===1?'Standby di hub tempat parkir Terminal 1, ikuti petugas LTA.':'Standby di Buffer Taksi Terminal 2, ikuti petugas LTA.','Saat unitmu dibutuhkan, LTA mengarahkan ke lobby.']:['Dilewati: petugas mengarahkan langsung ke lobby.'],
+   path:()=>opt.hub?hubToLobby():null,hub:true},
+  {t:'Di lobby, penumpang naik',l:()=>[`${lobbyName[opt.t]}.`,'Dispatcher Green SM di lobby mengarahkan penumpang sesuai kebutuhan.','Penumpang naik ke unitmu, perjalanan dimulai.','Keluar bandara lewat Jl. P2 dan Simpang Susun, lalu Tol Sedyatmo arah Jakarta, kembali ke Semanggi.'],
+   path:()=>null,lobby:true}
+];
+const endPoint=(i)=>{for(let k=i;k>=0;k--){const p=STEPS[k].path();if(p&&p.length)return p[p.length-1];}return P.smg;};
+
+// ---------- UI ----------
+const chips=document.getElementById('chips'),sEye=document.getElementById('sEye'),sTitle=document.getElementById('sTitle'),sList=document.getElementById('sList'),playB=document.getElementById('play');
+STEPS.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=i+1;b.title=s.t;b.addEventListener('click',()=>go(i,false));chips.appendChild(b);});
+let cur=0,running=false,auto=false,token=0;
+function render(){
+  [...chips.children].forEach((b,i)=>{if(i===cur)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');b.classList.toggle('done',i<cur);b.classList.toggle('skip',i===5&&!opt.hub);});
+  const s=STEPS[cur];sEye.textContent=`Tahap ${cur+1} dari ${STEPS.length}`;sTitle.textContent=s.t;
+  const items=typeof s.l==='function'?s.l():s.l;sList.innerHTML=items.map(x=>`<li>${x}</li>`).join('');
+  playB.textContent=running?'⏸ Jeda':'▶ Putar tahap ini';
+  ['optLobby','optHub'].forEach(id=>document.getElementById(id).setAttribute('aria-pressed',String((id==='optHub')===opt.hub)));
+  [1,2,3].forEach(n=>{const b=document.getElementById('optT'+n);b.setAttribute('aria-pressed',String(opt.t===n));b.disabled=opt.hub&&n===3;});
+}
+function place(i){
+  clearBubbles();
+  const p=ISO(i===0?R_TOL_IN[0]:endPoint(i-1));
+  me.set(p[0],p[1],i===0?ang(ISO(R_TOL_IN[0]),ISO(R_TOL_IN[1])):null);
+  if(i<=2)resetQueue();
+  else if(i===3){queue.forEach(c=>c.o.style.opacity=0);[queue[1],queue[2]].forEach((c,k)=>{c.o.style.opacity=1;c.set(qSpots[k][0],qSpots[k][1],qAng);});}
+  else queue.forEach(c=>c.o.style.opacity=0);
+  ARM_CLOSE();
+}
+function go(i,play){token++;running=false;cur=Math.max(0,Math.min(STEPS.length-1,i));place(cur);render();if(play)run();}
+const sleep=(ms,tk)=>new Promise(r=>setTimeout(()=>r(tk===token),reduce?0:ms));
+function drive(planPts,tk,speed,labels,car_){
+  car_=car_||me;speed=speed||120;
+  const pts=isoPts(planPts);
+  return new Promise(res=>{
+    if(!pts||pts.length<2){res(tk===token);return;}
+    if(reduce){const p=pts[pts.length-1];car_.set(p[0],p[1],ang(pts[pts.length-2],p));res(tk===token);return;}
+    const lab=new Map(labels||[]);
+    let seg=0,t0=null;
+    const f=(now)=>{if(tk!==token){res(false);return;}
+      if(t0==null)t0=now;
+      let a=pts[seg],b=pts[seg+1],d=Math.hypot(b[0]-a[0],b[1]-a[1])||.001,u=Math.min(1,(now-t0)/1000*speed/d);
+      while(u>=1){seg++;t0=now;if(lab.has(seg)){const q=planPts[seg];clearBubbles();say(q,lab.get(seg));}
+        if(seg>=pts.length-1){car_.set(b[0],b[1],ang(a,b));res(true);return;}
+        a=pts[seg];b=pts[seg+1];d=Math.hypot(b[0]-a[0],b[1]-a[1])||.001;u=0;}
+      car_.set(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,ang(a,b));
+      requestAnimationFrame(f);};
+    requestAnimationFrame(f);});
+}
+async function run(){
+  const tk=++token;running=true;render();
+  const s=STEPS[cur];place(cur);
+  let ok=true;
+  if(s.gate){const pth=s.path();ok=await drive(pth.slice(0,2),tk);if(!ok)return;
+    say(P.gate,'🎫 Karcis Parkir 1 · Rp10.000','#ffce00',24);
+    if(!(await sleep(900,tk)))return; ARM_OPEN();
+    if(!(await sleep(500,tk)))return; ok=await drive(pth.slice(1),tk);}
+  else if(s.queue){
+    say([340,530],'Petugas Green SM: antre ya','',24);
+    if(!(await sleep(900,tk)))return;
+    const c=queue[0];if(!(await drive(cat([P.q4],seg(R_LOT,P.q4,P.pos),R_EXIT),tk,170,null,c)))return;c.o.style.opacity=0;
+    queue.push(queue.shift());
+    const shown=queue.filter(q=>q.o.style.opacity!=='0');
+    for(let j=0;j<shown.length;j++){const tgt=[P.q4,P.q3][j];if(!(await drive([[...invISO(shown[j])],tgt],tk,140,null,shown[j])))return;}
+    ok=await drive([P.q1,P.q2],tk,90);if(!ok)return;
+    say(P.q2,'Giliranmu berikutnya');
+  }
+  else if(s.pos){
+    for(const c of [queue[1],queue[2]]){if(c.o.style.opacity==='0')continue;if(!(await drive(cat([invISO(c)],seg(R_LOT,invISO(c),P.pos),R_EXIT.slice(0,3)),tk,200,null,c)))return;c.o.style.opacity=0;}
+    ok=await drive(cat([P.q2],seg(R_LOT,P.q3,P.pos)),tk,100);if(!ok)return;
+    say(P.pos,'🎫 Karcis ditunjukkan','#ffce00',18);
+    if(!(await sleep(1100,tk)))return;
+    say([470,600],opt.hub?(opt.t===1?'LTA: ke hub Terminal 1':'LTA: ke Buffer Taksi T2'):`LTA: ke Terminal ${opt.t}`,'#ffce00',30);}
+  else if(s.dest){ok=await drive(s.path(),tk,130);if(ok){const p=s.path().slice(-1)[0];say(p,opt.hub?(opt.t===1?'Hub Terminal 1':'Buffer Taksi Terminal 2'):lobbyName[opt.t],'',14);}}
+  else if(s.hub){if(opt.hub){const h=hubPath().slice(-1)[0];say(h,'Standby, tunggu arahan LTA','',14);if(!(await sleep(1500,tk)))return;clearBubbles();say(h,'LTA: unit dibutuhkan, ke lobby','#ffce00',14);if(!(await sleep(700,tk)))return;ok=await drive(s.path(),tk,110);}else{if(!(await sleep(400,tk)))return;}}
+  else if(s.lobby){const LB=opt.t===1?lbB:opt.t===2?lbD:P.at3;
+    say(LB,'Dispatcher: silakan, Pak/Bu','',16);
+    if(!(await sleep(1300,tk)))return; clearBubbles();
+    say(LB,'✅ Penumpang naik, perjalanan dimulai','#ffce00',16);
+    if(!(await sleep(1400,tk)))return; clearBubbles();
+    say(LB,'Keluar bandara, arah Jakarta','',16);
+    ok=await drive(pulang(),tk,150);if(!ok)return;clearBubbles();
+    say([840,742],'Kembali ke Semanggi','#ffce00',12);}
+  else {ok=await drive(s.path(),tk,150,s.labels);}
+  if(tk!==token)return;
+  running=false;render();
+  if(auto&&cur<STEPS.length-1){if(!(await sleep(900,tk)))return;cur++;if(cur===5&&!opt.hub)cur++;render();run();}
+  else auto=false;
+}
+// posisi denah dari mobil (untuk melanjutkan gerak dari posisi layar)
+const invISO=(c)=>{const X=(c.x-540)/.6,Y=(c.y-318)/.34;return [PC[0]+(X+Y)/2,PC[1]+(Y-X)/2];};
+playB.addEventListener('click',()=>{if(running){token++;running=false;auto=false;render();}else{auto=false;run();}});
+document.getElementById('next').addEventListener('click',()=>{auto=false;let n=cur+1;if(n===5&&!opt.hub)n++;go(n,true);});
+document.getElementById('prev').addEventListener('click',()=>{auto=false;let n=cur-1;if(n===5&&!opt.hub)n--;go(n,false);});
+document.getElementById('all').addEventListener('click',()=>{auto=true;go(0,false);run();});
+document.getElementById('optLobby').addEventListener('click',()=>{opt.hub=false;go(Math.min(cur,4),false);});
+document.getElementById('optHub').addEventListener('click',()=>{opt.hub=true;if(opt.t===3)opt.t=1;go(Math.min(cur,4),false);});
+[1,2,3].forEach(n=>document.getElementById('optT'+n).addEventListener('click',()=>{opt.t=n;go(Math.min(cur,4),false);}));
+// suasana: taksi lain di tol (pergi & pulang)
+const ambLoop=(c,line,delay)=>{const pts=isoPts(line);if(reduce){const p=pts[Math.floor(pts.length/2)];c.set(p[0],p[1]);return;}
+  let sg=0,t0=null,start=performance.now()+delay;c.set(pts[0][0],pts[0][1],ang(pts[0],pts[1]));
+  const f=(now)=>{if(now<start){requestAnimationFrame(f);return;}if(t0==null)t0=now;let a=pts[sg],b=pts[sg+1],d=Math.hypot(b[0]-a[0],b[1]-a[1])||.001,u=(now-t0)/1000*90/d;
+    if(u>=1){sg++;t0=now;if(sg>=pts.length-1)sg=0;a=pts[sg];b=pts[sg+1];u=0;}
+    c.set(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,ang(a,b));requestAnimationFrame(f);};
+  requestAnimationFrame(f);};
+ambLoop(amb[0],R_TOL_IN,0);ambLoop(amb[1],R_TOL_OUT,1800);
+
+// ---------- aturan (checklist, diingat di perangkat ini) ----------
+const RULES=[
+  ['🧼 Kebersihan',['Unit dan diri bersih','Tidak merokok di dalam mobil','Mobil & seragam tidak berbau','Pewangi & deodorant secukupnya']],
+  ['🧾 Siap standby',['Saldo e-wallet min. Rp125.000','Saldo e-toll cukup','Penampilan rapi','Tanpa aksesori tambahan (kecuali phone holder)','Barang pribadi maks. 1 tas 45 × 30 × 15 cm']],
+  ['🚯 Tertib di bandara',['Buang sampah pada tempatnya','Pakai toilet dengan benar','Tidak merokok di area terlarang','Patuhi petugas']],
+  ['🤝 Profesional',['Layanan terbaik','Sopan & bertanggung jawab','Disiplin','Hormati orang lain']]
+];
+let saved={};try{saved=JSON.parse(localStorage.getItem('perbantuan_cek')||'{}')}catch(e){}
+document.getElementById('rules').innerHTML=RULES.map(([h,items],i)=>`<div class="rule"><h4>${h}</h4>${items.map((x,j)=>`<label><input type="checkbox" id="r${i}_${j}" ${saved['r'+i+'_'+j]?'checked':''}> <span>${x}</span></label>`).join('')}</div>`).join('');
+document.getElementById('rules').addEventListener('change',(e)=>{if(e.target.id){saved[e.target.id]=e.target.checked;try{localStorage.setItem('perbantuan_cek',JSON.stringify(saved))}catch(x){}}});
+
+go(0,false);
+})();
+</script>
+<script src="/hit.js?v=80" defer></script>
+</body>
+</html>

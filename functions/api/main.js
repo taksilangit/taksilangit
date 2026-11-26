@@ -2,7 +2,7 @@ import { jsonRes } from './_utils.js';
 import { cleanText } from '../../validasi.js';
 import { ensureTables, getByToken, publicWarga, rankOf, allow, maybePurge } from './_warga-lib.js';
 import { displayName } from './_saring.js';
-import { makePads, STOPS, manhattan, padRoute, padKey, KM, payFor, minTripMs, CHARGE, SKIP_COST, DEREK_COST, SERVIS_COST, gameClock, weatherAt, PLACES, DEPOTS, DEPOT_DEFAULT, LAMBUNG_DIGITS, lambungOf } from '../../kota-langit/peta.js';
+import { makePads, STOPS, manhattan, padRoute, padKey, KM, payFor, minTripMs, CHARGE, SKIP_COST, DEREK_COST, SERVIS_COST, gameClock, weatherAt, PLACES, DEPOTS, DEPOT_DEFAULT, LAMBUNG_DIGITS, lambungOf, POI, POI_WAIT, SPKLU_UMUM, STOCKYARD, tarifIsi, BONUS_DAFTAR } from '../../kota-langit/peta.js';
 import { BANDARA, isBandara, jamSibuk, isMalam, BONUS, misiHari, MISI, hariWIB, lencanaBaru, LENCANA, AJAK_KOIN, AJAK_MAX, EVENT, eventAktif } from '../../kota-langit/progres.js';
 import { KERJA_MAX, STREAK_MAX, ISTIRAHAT, SEHAT_STREAK, SEHAT_HARI, SEHAT_CEPAT, gameMinMs, msToGameMin, SOAL, soalHariIni, LULUS_MIN, TD_RUTE } from '../../kota-langit/aturan.js';
 
@@ -29,6 +29,8 @@ function randInt(n) {
   return a[0] % n;
 }
 const pick = (arr) => arr[randInt(arr.length)];
+// Buku koin: setiap perubahan saldo Koin Awan dicatat (riwayat saldo driver, 30 hari).
+const koin = (db, wid, delta, jenis, ket, now) => db.prepare('INSERT INTO kl_koin (warga_id, at, delta, jenis, ket) VALUES (?, ?, ?, ?, ?)').bind(wid, now, delta, jenis, String(ket || '').slice(0, 80));
 // Misi harian: tambah progres, kembalikan pernyataan SQL, misi yang baru selesai, dan total hadiah.
 async function majuMisi(db, wid, now, ctx) {
   const day = hariWIB(now), list = misiHari(day);
@@ -45,7 +47,7 @@ async function majuMisi(db, wid, now, ctx) {
     if (done) { selesai.push({ k: m.k, n: m.n, ico: m.ico, r: m.r }); reward += m.r; doneCount++; }
     stmts.push(db.prepare('INSERT INTO kl_misi (warga_id, day, k, prog, done) VALUES (?, ?, ?, ?, ?) ON CONFLICT(warga_id, day, k) DO UPDATE SET prog = excluded.prog, done = excluded.done').bind(wid, day, m.k, prog, done));
   }
-  if (reward) stmts.push(db.prepare('UPDATE warga SET spent = spent - ? WHERE id = ?').bind(reward, wid));
+  if (reward) stmts.push(db.prepare('UPDATE warga SET spent = spent - ? WHERE id = ?').bind(reward, wid), koin(db, wid, reward, 'misi', selesai.map((x) => x.n).join(', '), now));
   return { stmts, selesai, reward, semua: selesai.length > 0 && doneCount === list.length };
 }
 // Lencana: simpan yang belum dimiliki, kembalikan yang baru.
@@ -208,9 +210,12 @@ export async function onRequestPost(context) {
       const r1 = padRoute(TD_RUTE[0], TD_RUTE[1], false), r2 = padRoute(TD_RUTE[1], TD_RUTE[2], false), need = minTripMs(r1, r2);
       if (now - st < need) return jsonRes({ ok: false, code: 'cepat', retryMs: need - (now - st), error: 'Test drive belum selesai.' }, 425);
       const simNo = w.sim_no || 'SL-' + String(100000 + randInt(900000)) + '-' + String(w.id).padStart(4, '0');
-      await db.prepare("UPDATE warga SET td_at = ?, td_start = 0, sim_no = ?, sim_at = CASE WHEN sim_at = 0 THEN ? ELSE sim_at END, pos = 'residence' WHERE id = ?").bind(now, simNo, now, w.id).run();
-      const le = await beriLencana(db, w.id, ['sim'], now); if (le.stmts.length) await db.batch(le.stmts);
-      return out({ sim: simNo, lencanaBaru: le.baru });
+      // pendaftaran selesai (SIM pertama): bonus koin dan unit taksi diambil di Stockyard Gunung Sindur
+      const baru = !w.sim_no;
+      await db.prepare("UPDATE warga SET td_at = ?, td_start = 0, sim_no = ?, sim_at = CASE WHEN sim_at = 0 THEN ? ELSE sim_at END, pos = ?, spent = spent - ? WHERE id = ?").bind(now, simNo, now, baru ? STOCKYARD : 'residence', baru ? BONUS_DAFTAR : 0, w.id).run();
+      const le = await beriLencana(db, w.id, ['sim'], now);
+      await db.batch([...le.stmts, ...(baru ? [koin(db, w.id, BONUS_DAFTAR, 'bonus', 'Bonus mitra driver baru', now)] : [])]);
+      return out({ sim: simNo, lencanaBaru: le.baru, bonusDaftar: baru ? BONUS_DAFTAR : 0, stockyard: baru });
     }
 
     // ---------- misi harian, pangkat, lencana ----------
@@ -283,7 +288,7 @@ export async function onRequestPost(context) {
       // mencari penumpang: order baru muncul setelah jeda acak yang ditentukan server
       const due = Number(w.next_order_at || 0);
       if (!due || now - due > 120000) {
-        const wt = Math.round(orderWait(context.env) * (jamSibuk(gameClock(now).h) ? 0.5 : 1)); // jam sibuk: penumpang lebih cepat datang
+        const wt = Math.round(orderWait(context.env) * (jamSibuk(gameClock(now).h) ? 0.5 : 1) * (POI[padKey(w.pos)] ? POI_WAIT : 1)); // jam sibuk & mangkal di POI: penumpang lebih cepat datang
         await db.prepare("UPDATE warga SET next_order_at = ?, last_seen = ?, state = 'online' WHERE id = ?").bind(now + wt, now, w.id).run();
         return jsonRes({ ok: false, code: 'tunggu', retryMs: wt });
       }
@@ -340,7 +345,9 @@ export async function onRequestPost(context) {
       const sehat = (streak0 < SEHAT_STREAK && streak1 >= SEHAT_STREAK) || (kerja0 < SEHAT_HARI && kerja1 >= SEHAT_HARI) || Number(cepat.n) + 1 >= SEHAT_CEPAT ? 1 : 0;
       const res = await db.batch([
         db.prepare("UPDATE kl_order SET status = 'selesai' WHERE id = ? AND status = 'buka'").bind(o.id),
-        db.prepare('INSERT INTO kl_trip (warga_id, pay, rating, done_at) VALUES (?, ?, ?, ?)').bind(w.id, o.pay, rating, now),
+        db.prepare('INSERT INTO kl_trip (warga_id, pay, rating, done_at, pickup, dest, km, fee, jenis) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(w.id, o.pay, rating, now, o.pickup, o.dest, Number(o.km || 0), fee, String(o.jenis || '')),
+        koin(db, w.id, Number(o.pay), 'order', o.pickup + '>' + o.dest, now),
+        ...(fee ? [koin(db, w.id, -fee, 'tol', 'Tarif tol', now)] : []),
         db.prepare("UPDATE warga SET gmv = gmv + ?, trips = trips + 1, rating_sum = rating_sum + ?, spent = spent + ?, kondisi = MAX(0, kondisi - ?), pos = ?, last_seen = ?, state = 'online', kerja_day = ?, kerja_min = ?, streak_min = ?, last_done = ?, sehat_due = MAX(sehat_due, ?) WHERE id = ?").bind(o.pay, rating, fee, wear, o.dest, now, g.day, kerja1, streak1, now, sehat, w.id)
       ]);
       // kiriman ganda bersamaan: hanya satu yang boleh mengubah status order
@@ -360,7 +367,9 @@ export async function onRequestPost(context) {
         ajak.push(
           db.prepare('UPDATE warga SET ajak_ok = 1, spent = spent - ? WHERE id = ? AND ajak_ok = 0').bind(AJAK_KOIN, w.id),
           db.prepare('UPDATE warga SET spent = spent - CASE WHEN ajak_n < ? THEN ? ELSE 0 END, ajak_n = ajak_n + 1 WHERE id = ?').bind(AJAK_MAX, AJAK_KOIN, Number(w.ajak_oleh)),
-          db.prepare("INSERT OR IGNORE INTO kl_lencana (warga_id, k, at) VALUES (?, 'perintis', ?)").bind(Number(w.ajak_oleh), now)
+          db.prepare("INSERT OR IGNORE INTO kl_lencana (warga_id, k, at) VALUES (?, 'perintis', ?)").bind(Number(w.ajak_oleh), now),
+          koin(db, w.id, AJAK_KOIN, 'ajak', 'Bonus diajak teman', now),
+          koin(db, Number(w.ajak_oleh), AJAK_KOIN, 'ajak', 'Bonus mengajak @' + w.username, now)
         );
       }
       if (mi.stmts.length + le.stmts.length + ajak.length) await db.batch([...mi.stmts, ...le.stmts, ...ajak]);
@@ -369,15 +378,24 @@ export async function onRequestPost(context) {
 
     if (act === 'isi' || act === 'derek') {
       const bal = Number(w.gmv) - Number(w.spent);
-      let cost;
-      if (act === 'derek') cost = Math.min(DEREK_COST, Math.max(0, bal));
-      else if (data.skip) cost = SKIP_COST;
-      else { const c = CHARGE[String(data.type || '')]; if (!c) return jsonRes({ ok: false, error: 'Jenis pengisian tidak dikenal.' }, 400); cost = c.cost; }
+      let cost, ket;
+      const umum = SPKLU_UMUM.includes(String(data.spklu || '')), lokasi = umum ? String(data.spklu) : 'spklu';
+      if (act === 'derek') { cost = Math.min(DEREK_COST, Math.max(0, bal)); ket = 'Derek Awan'; }
+      else if (data.skip) { cost = SKIP_COST; ket = 'Lewati waktu isi daya'; }
+      else {
+        // tarif mengikuti jam Kota Langit: SPKLU Taksi Langit diskon 50% (06–23) / gratis (23–06); SPKLU umum ×2
+        cost = tarifIsi(String(data.type || ''), gameClock(now).h, umum);
+        if (cost == null) return jsonRes({ ok: false, error: 'Jenis pengisian tidak tersedia di SPKLU ini.' }, 400);
+        ket = (umum ? PLACES[lokasi].n : 'SPKLU Taksi Langit') + ' · ' + String(data.type);
+      }
       if (cost > bal) return jsonRes({ ok: false, error: 'Koin Awan tidak cukup.' }, 400);
-      await db.prepare("UPDATE warga SET spent = spent + ?, pos = 'spklu', last_seen = ?, state = 'isi' WHERE id = ?").bind(cost, now, w.id).run();
+      await db.batch([
+        db.prepare("UPDATE warga SET spent = spent + ?, pos = ?, last_seen = ?, state = 'isi' WHERE id = ?").bind(cost, lokasi, now, w.id),
+        ...(cost ? [koin(db, w.id, -cost, act === 'derek' ? 'derek' : 'isi', ket, now)] : [])
+      ]);
       let misiSelesai = [];
       if (act === 'isi' && data.type === 'sun' && !data.skip) { const mi = await majuMisi(db, w.id, now, { surya: true }); if (mi.stmts.length) await db.batch(mi.stmts); misiSelesai = mi.selesai; }
-      return out({ cost, misiSelesai });
+      return out({ cost, misiSelesai, spklu: lokasi });
     }
 
     // servis di Bengkel Langit: kondisi kembali 100%. Kalau koin kurang, servis darurat gratis (taksi tidak pernah terkunci).
@@ -385,8 +403,44 @@ export async function onRequestPost(context) {
       const bal = Number(w.gmv) - Number(w.spent);
       const cost = bal >= SERVIS_COST ? SERVIS_COST : 0;
       if (!cost && Number(w.kondisi) >= MIN_KONDISI * 3) return jsonRes({ ok: false, error: 'Koin Awan tidak cukup untuk servis.' }, 400);
-      await db.prepare("UPDATE warga SET spent = spent + ?, kondisi = 100, pos = 'bengkel', last_seen = ?, state = 'servis' WHERE id = ?").bind(cost, now, w.id).run();
+      await db.batch([
+        db.prepare("UPDATE warga SET spent = spent + ?, kondisi = 100, pos = 'bengkel', last_seen = ?, state = 'servis' WHERE id = ?").bind(cost, now, w.id),
+        ...(cost ? [koin(db, w.id, -cost, 'servis', 'Servis Bengkel Langit', now)] : [])
+      ]);
       return out({ cost });
+    }
+
+    // mangkal di POI Taksi saat belum ada penumpang
+    if (act === 'poi') {
+      const k = String(data.pad || '');
+      if (!POI[k]) return jsonRes({ ok: false, error: 'POI tidak dikenal.' }, 400);
+      const open = await db.prepare("SELECT id FROM kl_order WHERE warga_id = ? AND status = 'buka' AND created_at > ?").bind(w.id, now - ORDER_TTL).first();
+      if (open) return jsonRes({ ok: false, error: 'Selesaikan order dulu.' }, 409);
+      await db.prepare("UPDATE warga SET pos = ?, last_seen = ?, state = 'online' WHERE id = ?").bind(k, now, w.id).run();
+      return jsonRes({ ok: true, pos: k });
+    }
+
+    // riwayat driver: order, pendapatan harian, saldo koin (30 hari)
+    if (act === 'riwayat') {
+      const tab = String(data.tab || 'order');
+      const since = now - 30 * 86400000;
+      if (tab === 'order') {
+        const r = await db.prepare('SELECT pickup, dest, km, pay, fee, rating, jenis, done_at FROM kl_trip WHERE warga_id = ? AND done_at > ? ORDER BY done_at DESC LIMIT 60').bind(w.id, since).all();
+        return jsonRes({ ok: true, tab, rows: r.results || [] });
+      }
+      if (tab === 'pendapatan') {
+        const day = "strftime('%Y-%m-%d', (at + 25200000) / 1000, 'unixepoch')";
+        const r = await db.prepare(
+          `SELECT ${day} AS hari, SUM(CASE WHEN delta > 0 AND jenis = 'order' THEN delta ELSE 0 END) AS gmv,
+                  SUM(CASE WHEN jenis = 'order' THEN 1 ELSE 0 END) AS trips,
+                  SUM(CASE WHEN delta > 0 AND jenis != 'order' THEN delta ELSE 0 END) AS bonus,
+                  SUM(CASE WHEN delta < 0 THEN -delta ELSE 0 END) AS biaya, SUM(delta) AS bersih
+           FROM kl_koin WHERE warga_id = ? AND at > ? GROUP BY hari ORDER BY hari DESC`
+        ).bind(w.id, since).all();
+        return jsonRes({ ok: true, tab, rows: r.results || [] });
+      }
+      const r = await db.prepare('SELECT at, delta, jenis, ket FROM kl_koin WHERE warga_id = ? AND at > ? ORDER BY at DESC, id DESC LIMIT 80').bind(w.id, since).all();
+      return jsonRes({ ok: true, tab: 'koin', saldo: Number(w.gmv) - Number(w.spent), rows: r.results || [] });
     }
 
     return jsonRes({ ok: false, error: 'Aksi tidak dikenali.' }, 400);

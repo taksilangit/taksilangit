@@ -228,6 +228,8 @@ section.alt{background:var(--bg2)}
 .kn-night .pin-n{fill:#eaf7fb;stroke:#07151d}
 .kn-cloud{fill:var(--card);opacity:.6}.kn-night .kn-cloud{fill:#fff;opacity:.07}
 .lg-ajak{margin:4px 0 8px;padding:8px 10px;border-radius:10px;background:rgba(255,206,0,.14);border:1px solid rgba(255,206,0,.45);font-size:.88rem;line-height:1.45}
+.rw-t th,.rw-t td{padding-left:5px;padding-right:5px}.rw-t th{font-size:.68rem}.rw-t td{font-size:.86rem}
+.rw-t td small{display:block;color:var(--mut,#64748b);font-size:.76rem;font-weight:500}.rw-t .rw-w{white-space:nowrap;font-size:.8rem}.rw-plus{color:#15803d;font-weight:700}.rw-min{color:#b42318;font-weight:700}.rw-saldo{margin:4px 0 10px;font-size:1rem}#rwBody .empty{text-align:center;padding:18px 8px;color:var(--mut,#64748b)}
 .kn-dukung{pointer-events:none}.kn-awan{transition:opacity .9s ease}.kn-awan>g{opacity:.88}
 .kn-awan-b{fill:#fff}.kn-awan-t{font:700 15px Inter,system-ui,-apple-system,sans-serif;fill:#0b2a36;letter-spacing:.01em}
 .kn-night .kn-awan>g{opacity:.8}.kn-night .kn-awan-b{fill:#d7e4ea}
@@ -641,6 +643,7 @@ return{step:step,done:fin};})();
   </div>
   <div class="menu" id="accMenu" hidden>
     <p class="acc-info" id="accInfo"></p>
+    <button type="button" class="btn btn-ghost" id="rwBtn">📒 Riwayat order, pendapatan & koin</button>
     <button type="button" class="btn btn-gold" id="ajakBtn">🤝 Ajak teman (+25 koin)</button>
     <button type="button" class="btn btn-ghost" id="installBtn" hidden>📲 Pasang aplikasi</button>
     <a class="btn btn-ghost" href="/dukung/?utm_source=kota-langit" target="_blank" rel="noopener">☕ Dukung Taksi Langit</a>
@@ -717,8 +720,23 @@ return{step:step,done:fin};})();
     </div>
   </div>
 </section>
+<div class="drawer" id="rwDrawer" role="dialog" aria-modal="true" aria-labelledby="rwT" hidden>
+    <div class="drawer-card lb">
+      <div class="lb-head">
+        <div><h3 id="rwT">📒 Riwayat driver</h3><p>Order, pendapatan harian, dan mutasi saldo Koin Awan.</p></div>
+        <button type="button" class="x" id="rwClose" aria-label="Tutup">✕</button>
+      </div>
+      <div class="lb-tabs" role="group" aria-label="Jenis riwayat">
+        <button type="button" data-rw="order" aria-pressed="true">🚕 Order</button>
+        <button type="button" data-rw="pendapatan" aria-pressed="false">📈 Pendapatan</button>
+        <button type="button" data-rw="koin" aria-pressed="false">🪙 Saldo koin</button>
+      </div>
+      <div class="lb-wrap" id="rwBody"></div>
+      <p class="lb-note" id="rwNote"></p>
+    </div>
+  </div>
 <script type="module" src="/kota-langit/warga.js?v=100"></script>
-<script type="module" src="/kota-langit/coba-narik.js?v=101"></script>
+<script type="module" src="/kota-langit/coba-narik.js?v=102"></script>
 <script src="/hit.js?v=80" defer></script>
 <script>if('serviceWorker' in navigator&&!/promo=1/.test(location.search))addEventListener('load',function(){navigator.serviceWorker.register('/kota-langit/sw.js',{scope:'/kota-langit/'}).catch(function(){});});</script>
 </body>

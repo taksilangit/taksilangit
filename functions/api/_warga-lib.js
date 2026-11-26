@@ -21,7 +21,7 @@ export const TEMP_EVENT_MS = 14 * 86400000; // selama Pekan Pembukaan
 export const AKUN_IG = ['taksi.langit', 'kota.taksilangit']; // follower salah satu akun ini = warga tetap
 export const tempMs = (t) => (eventAktif(t) ? TEMP_EVENT_MS : TEMP_MS);
 const WIB_MS = 7 * 3600 * 1000;
-const SCHEMA = '11';
+const SCHEMA = '12';
 
 const DDL = [
   // v11: daftar follower per akun Instagram (@taksi.langit dan @kota.taksilangit)
@@ -67,6 +67,16 @@ const DDL = [
     done_at INTEGER NOT NULL
   )`,
   `CREATE INDEX IF NOT EXISTS kl_trip_done ON kl_trip(done_at)`,
+  // v12: buku koin (riwayat saldo Koin Awan), disimpan 30 hari
+  `CREATE TABLE IF NOT EXISTS kl_koin (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    warga_id INTEGER NOT NULL,
+    at INTEGER NOT NULL,
+    delta INTEGER NOT NULL,
+    jenis TEXT NOT NULL,
+    ket TEXT NOT NULL DEFAULT ''
+  )`,
+  `CREATE INDEX IF NOT EXISTS kl_koin_w ON kl_koin(warga_id, at)`,
   `CREATE INDEX IF NOT EXISTS kl_trip_w ON kl_trip(warga_id, done_at)`,
   // v8: misi harian & lencana
   `CREATE TABLE IF NOT EXISTS kl_misi (warga_id INTEGER NOT NULL, day TEXT NOT NULL, k TEXT NOT NULL, prog INTEGER NOT NULL DEFAULT 0, done INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (warga_id, day, k))`,
@@ -120,6 +130,14 @@ const ORDER_V5 = [
   ['tol', 'INTEGER NOT NULL DEFAULT 0'],
   ['fee', 'INTEGER NOT NULL DEFAULT 0']
 ];
+// v12: riwayat order lengkap (asal, tujuan, km, tarif tol)
+const TRIP_V12 = [
+  ['pickup', "TEXT NOT NULL DEFAULT ''"],
+  ['dest', "TEXT NOT NULL DEFAULT ''"],
+  ['km', 'INTEGER NOT NULL DEFAULT 0'],
+  ['fee', 'INTEGER NOT NULL DEFAULT 0'],
+  ['jenis', "TEXT NOT NULL DEFAULT ''"]
+];
 const IDX_V2 = [
   'CREATE INDEX IF NOT EXISTS warga_lb ON warga(tipe, gmv)',
   'CREATE INDEX IF NOT EXISTS warga_exp ON warga(expires_at)',
@@ -147,6 +165,13 @@ export async function ensureTables(db) {
     for (const [name, def] of ORDER_V5) {
       if (!ohave.has(name)) {
         try { await db.prepare(`ALTER TABLE kl_order ADD COLUMN ${name} ${def}`).run(); } catch (e) { /* sudah ada */ }
+      }
+    }
+    const tcols = await db.prepare('PRAGMA table_info(kl_trip)').all();
+    const thave = new Set((tcols.results || []).map((c) => c.name));
+    for (const [name, def] of TRIP_V12) {
+      if (!thave.has(name)) {
+        try { await db.prepare(`ALTER TABLE kl_trip ADD COLUMN ${name} ${def}`).run(); } catch (e) { /* sudah ada */ }
       }
     }
     await db.batch(IDX_V2.map((s) => db.prepare(s)));
@@ -254,6 +279,7 @@ export async function deleteWarga(db, ids) {
     stmts.push(db.prepare('DELETE FROM kl_order WHERE warga_id = ?').bind(id));
     stmts.push(db.prepare('DELETE FROM kl_misi WHERE warga_id = ?').bind(id));
     stmts.push(db.prepare('DELETE FROM kl_lencana WHERE warga_id = ?').bind(id));
+    stmts.push(db.prepare('DELETE FROM kl_koin WHERE warga_id = ?').bind(id));
     stmts.push(db.prepare('DELETE FROM warga WHERE id = ?').bind(id));
   }
   await db.batch(stmts);
@@ -263,10 +289,10 @@ export async function deleteWarga(db, ids) {
 export async function purgeExpired(db, now = Date.now()) {
   const r = await db.prepare("SELECT id FROM warga WHERE tipe = 'sementara' AND expires_at > 0 AND expires_at <= ? LIMIT 200").bind(now).all();
   const n = await deleteWarga(db, (r.results || []).map((x) => x.id));
-  // Riwayat perjalanan hanya dipakai untuk leaderboard 7 hari dan batas per jam (total sepanjang masa
-  // tersimpan di warga.gmv), jadi yang lebih tua dari 8 hari dibuang supaya tabel tidak terus membesar.
+  // Riwayat perjalanan & buku koin disimpan 30 hari (riwayat driver); total sepanjang masa tersimpan di warga.gmv.
   await db.batch([
-    db.prepare('DELETE FROM kl_trip WHERE id IN (SELECT id FROM kl_trip WHERE done_at < ? LIMIT 5000)').bind(now - 8 * 86400000),
+    db.prepare('DELETE FROM kl_trip WHERE id IN (SELECT id FROM kl_trip WHERE done_at < ? LIMIT 5000)').bind(now - 30 * 86400000),
+    db.prepare('DELETE FROM kl_koin WHERE id IN (SELECT id FROM kl_koin WHERE at < ? LIMIT 5000)').bind(now - 30 * 86400000),
     db.prepare("DELETE FROM kl_order WHERE id IN (SELECT id FROM kl_order WHERE created_at < ? LIMIT 5000)").bind(now - 86400000),
     db.prepare('DELETE FROM kl_misi WHERE day < ?').bind(new Date(now - 8 * 86400000 + 7 * 3600000).toISOString().slice(0, 10))
   ]);

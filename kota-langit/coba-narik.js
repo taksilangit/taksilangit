@@ -7,7 +7,7 @@
 // Parameter uji: ?cepat=1 (animasi 4x lebih cepat), ?jam=19&menit=30 (paksa jam Kota Langit), ?cuaca=hujan, ?baterai=5, ?antre=1|0.
 import { W2S, STOPS as STOPS0, KM as KM0, DRAIN as DRAIN0, CHARGE, SKIP_COST as SKIP0, SERVIS_COST, START, padKey, gameClock, GAME_RATE, weatherAt, WEATHER, TOLLS, DEPOTS, DEPOT_DEFAULT, lambungOf, ISL } from '/kota-langit/peta.js?v=98';
 import { openShare } from '/kota-langit/bagikan.js?v=98';
-import { LENCANA, PANGKAT } from '/kota-langit/progres.js?v=98';
+import { LENCANA, PANGKAT, EVENT, eventAktif, AJAK_KOIN } from '/kota-langit/progres.js?v=99';
 import { KERJA_MAX, STREAK_MAX, ISTIRAHAT, TIPS, TD_RUTE, msToGameMin } from '/kota-langit/aturan.js?v=98';
 import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-langit/kota.js?v=98';
 
@@ -1191,6 +1191,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     let delay = 0;
     for (const x of m) { setTimeout(() => { toast(`🎯 Misi selesai: ${x.n} (+${x.r} koin)`); sfx('sound_logo', 0.4); }, delay); delay += 2200; }
     for (const k of l) if (LENCANA[k]) { setTimeout(() => { toast(`${LENCANA[k].ico} Lencana baru: ${LENCANA[k].n}`); sfx('pop', 0.5); }, delay); delay += 2200; }
+    if (d.bonusAjak) setTimeout(() => { toast(`🤝 Bonus ajak teman +${d.bonusAjak} Koin Awan`); sfx('sound_logo', 0.4); }, delay);
   }
   function hadiahHtml(d) {
     const m = (d.misiSelesai || []).map((x) => `<li>🎯 Misi selesai: ${escH(x.n)} <b>+${x.r} koin</b></li>`).join('');
@@ -1297,6 +1298,11 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
   }
   requestAnimationFrame(loop);
   hud();
+  // ---------- Pekan Pembukaan: pengingat sekali sehari ----------
+  if (eventAktif(Date.now()) && !qs.has('promo')) {
+    const kunci = 'kl_event_' + EVENT.k + '_' + new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
+    if (!lsGet(kunci)) { lsSet(kunci, '1'); setTimeout(() => toast(`🎉 ${EVENT.n}! Narik 1 kali = lencana Pionir. Ajak teman: +${AJAK_KOIN} koin`), 6500); }
+  }
   // ---------- awan pendukung: nama saja, 5 sekaligus, bergantian tiap 30 detik bila lebih dari 5 ----------
   (function awanDukung() {
     let list = [], idx = 0;

@@ -3,7 +3,7 @@ import { cleanText } from '../../validasi.js';
 import { ensureTables, getByToken, publicWarga, rankOf, allow, maybePurge } from './_warga-lib.js';
 import { displayName } from './_saring.js';
 import { makePads, STOPS, manhattan, padRoute, padKey, KM, payFor, minTripMs, CHARGE, SKIP_COST, DEREK_COST, SERVIS_COST, gameClock, weatherAt, PLACES, DEPOTS, DEPOT_DEFAULT, LAMBUNG_DIGITS, lambungOf } from '../../kota-langit/peta.js';
-import { BANDARA, isBandara, jamSibuk, isMalam, BONUS, misiHari, MISI, hariWIB, lencanaBaru, LENCANA } from '../../kota-langit/progres.js';
+import { BANDARA, isBandara, jamSibuk, isMalam, BONUS, misiHari, MISI, hariWIB, lencanaBaru, LENCANA, AJAK_KOIN, AJAK_MAX, EVENT, eventAktif } from '../../kota-langit/progres.js';
 import { KERJA_MAX, STREAK_MAX, ISTIRAHAT, SEHAT_STREAK, SEHAT_HARI, SEHAT_CEPAT, gameMinMs, msToGameMin, SOAL, soalHariIni, LULUS_MIN, TD_RUTE } from '../../kota-langit/aturan.js';
 
 // Permainan Kota Langit untuk warga (token sesi dari pendaftaran).
@@ -76,6 +76,29 @@ async function leaderboardDepot(db) {
 }
 async function leaderboard(db, period) {
   const now = Date.now();
+  if (period === 'event') {
+    // Pekan Pembukaan: GMV dari perjalanan selama event. Setelah event selesai, 10 besar mendapat lencana (sekali).
+    const r = await db
+      .prepare(
+        `SELECT w.id, w.username, w.status, w.tipe, w.depot, w.lambung, SUM(t.pay) AS gmv, COUNT(*) AS trips, ROUND(AVG(t.rating), 2) AS rating
+         FROM kl_trip t JOIN warga w ON w.id = t.warga_id
+         WHERE t.done_at >= ? AND t.done_at < ? AND (w.expires_at = 0 OR w.expires_at > ?)
+         GROUP BY t.warga_id ORDER BY gmv DESC, trips DESC LIMIT ?`
+      )
+      .bind(EVENT.mulai, EVENT.selesai, now, LB_SIZE)
+      .all();
+    const rows = r.results || [];
+    if (now >= EVENT.selesai && rows.length) {
+      const done = await db.prepare("SELECT v FROM warga_meta WHERE k = 'event_juara'").first();
+      if (!done) {
+        await db.batch([
+          ...rows.slice(0, EVENT.top).map((x) => db.prepare("INSERT OR IGNORE INTO kl_lencana (warga_id, k, at) VALUES (?, 'juarabuka', ?)").bind(x.id, now)),
+          db.prepare("INSERT INTO warga_meta (k, v) VALUES ('event_juara', ?) ON CONFLICT(k) DO NOTHING").bind(String(now))
+        ]);
+      }
+    }
+    return rows;
+  }
   if (period === '7') {
     const r = await db
       .prepare(
@@ -102,7 +125,7 @@ export async function onRequestGet(context) {
   try {
     const url = new URL(context.request.url);
     const lb = url.searchParams.get('lb');
-    const period = lb === '7' ? '7' : lb === 'depot' ? 'depot' : 'all';
+    const period = lb === '7' ? '7' : lb === 'depot' ? 'depot' : lb === 'event' ? 'event' : 'all';
     const cache = typeof caches !== 'undefined' ? caches.default : null;
     const key = new Request(url.origin + '/api/main?lb=' + period);
     if (cache) {
@@ -113,7 +136,7 @@ export async function onRequestGet(context) {
     await ensureTables(db);
     const body = period === 'depot'
       ? { ok: true, period, at: new Date().toISOString(), depots: await leaderboardDepot(db) }
-      : { ok: true, period, at: new Date().toISOString(), rows: (await leaderboard(db, period)).map((r) => ({ nama: displayName(r), id: r.id, asli: r.status === 'asli', sementara: r.tipe === 'sementara', gmv: Number(r.gmv), trips: Number(r.trips), rating: Number(r.rating), lambung: lambungOf(r.depot, r.lambung) })) };
+      : { ok: true, period, at: new Date().toISOString(), ...(period === 'event' ? { event: { n: EVENT.n, mulai: EVENT.mulai, selesai: EVENT.selesai, top: EVENT.top } } : {}), rows: (await leaderboard(db, period)).map((r) => ({ nama: displayName(r), id: r.id, asli: r.status === 'asli', sementara: r.tipe === 'sementara', gmv: Number(r.gmv), trips: Number(r.trips), rating: Number(r.rating), lambung: lambungOf(r.depot, r.lambung) })) };
     const res = new Response(JSON.stringify(body), {
       headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=60' }
     });
@@ -328,9 +351,20 @@ export async function onRequestPost(context) {
       const tolls = [...(r1 ? r1.tolls : []), ...(r2 ? r2.tolls : [])];
       const ctx = { pay: Number(o.pay), tol: tolls.length > 0, tolls, bandara: jenis.includes('bandara'), malam: isMalam(g.h), cuaca: weatherAt(now).k, sibuk: jenis.includes('sibuk'), destIsl: PLACES[o.dest] ? PLACES[o.dest].isl : '' };
       const mi = await majuMisi(db, w.id, now, ctx);
-      const le = await beriLencana(db, w.id, [...lencanaBaru({ ...ctx, trips: Number(w.trips) + 1 }), ...(mi.semua ? ['misi'] : [])], now);
-      if (mi.stmts.length + le.stmts.length) await db.batch([...mi.stmts, ...le.stmts]);
-      return out({ rating, pay: o.pay, fee, wear, worked, misiSelesai: mi.selesai, hadiah: mi.reward, lencanaBaru: le.baru });
+      const le = await beriLencana(db, w.id, [...lencanaBaru({ ...ctx, trips: Number(w.trips) + 1 }), ...(mi.semua ? ['misi'] : []), ...(eventAktif(now) ? ['pionir'] : [])], now);
+      // ajak teman: perjalanan pertama teman yang diundang -> bonus Koin Awan untuk keduanya + lencana Perintis untuk pengundang
+      const ajak = [];
+      let bonusAjak = 0;
+      if (Number(w.trips) === 0 && Number(w.ajak_oleh) > 0 && !Number(w.ajak_ok)) {
+        bonusAjak = AJAK_KOIN;
+        ajak.push(
+          db.prepare('UPDATE warga SET ajak_ok = 1, spent = spent - ? WHERE id = ? AND ajak_ok = 0').bind(AJAK_KOIN, w.id),
+          db.prepare('UPDATE warga SET spent = spent - CASE WHEN ajak_n < ? THEN ? ELSE 0 END, ajak_n = ajak_n + 1 WHERE id = ?').bind(AJAK_MAX, AJAK_KOIN, Number(w.ajak_oleh)),
+          db.prepare("INSERT OR IGNORE INTO kl_lencana (warga_id, k, at) VALUES (?, 'perintis', ?)").bind(Number(w.ajak_oleh), now)
+        );
+      }
+      if (mi.stmts.length + le.stmts.length + ajak.length) await db.batch([...mi.stmts, ...le.stmts, ...ajak]);
+      return out({ rating, pay: o.pay, fee, wear, worked, misiSelesai: mi.selesai, hadiah: mi.reward, lencanaBaru: le.baru, bonusAjak });
     }
 
     if (act === 'isi' || act === 'derek') {

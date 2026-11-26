@@ -2,7 +2,7 @@ import { jsonRes } from './_utils.js';
 import { cleanText, checkInstagram, checkUsername, checkPin, PLATFORMS } from '../../validasi.js';
 import {
   ensureTables, isFollower, nextFlight, getMeta, allow, publicWarga, insertWarga, counts, flightOf,
-  getWarga, upgradeIfFollower, newToken, tokenHash, pinHash, maybePurge, getByToken, rankOf
+  getWarga, upgradeIfFollower, newToken, tokenHash, pinHash, maybePurge, getByToken, rankOf, normUser
 } from './_warga-lib.js';
 import { sha256Hex } from './_utils.js';
 
@@ -110,6 +110,12 @@ export async function onRequestPost(context) {
         return jsonRes({ ok: false, error: 'Username ini baru saja dipakai. Coba masuk lagi.' }, 409);
       }
       await db.prepare('UPDATE warga SET pin_hash = ? WHERE id = ?').bind(await pinHash(context.env, w.id, pin.value), w.id).run();
+      // ajak teman & asal (utm): hanya dicatat saat akun dibuat
+      const asal = String(data.asal || '').toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 30);
+      const ajak = normUser(String(data.ajak || '')).replace(/[^a-z0-9._]/g, '').slice(0, 30);
+      let ajakId = 0;
+      if (ajak && ajak !== w.username) { const p = await getWarga(db, ajak); if (p && p.id !== w.id) ajakId = p.id; }
+      if (asal || ajakId) await db.prepare('UPDATE warga SET asal = ?, ajak_oleh = ? WHERE id = ?').bind(asal, ajakId, w.id).run();
       const env = context.env || {};
       if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {
         const send = fetch('https://api.telegram.org/bot' + env.TELEGRAM_BOT_TOKEN + '/sendMessage', {

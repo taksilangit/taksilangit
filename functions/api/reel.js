@@ -7,6 +7,7 @@ import { ensureReel, cleanNama, authed, putFile, putPart, MAX_BYTES, CHUNK } fro
 // POST {act:'log', id, tema, media_id, caption}  -> catat Reel yang sudah diposting
 // POST {act:'balas', ids:[comment_id...], aksi}  -> tandai komentar sudah ditangani
 // GET  ?act=log                                  -> 30 posting terakhir
+// GET  ?act=statistik                            -> ringkasan pertumbuhan pemain
 // GET  ?act=balas&ids=a,b,c                      -> komentar mana yang sudah ditangani
 // GET                                            -> daftar file tersimpan
 export async function onRequestGet(context) {
@@ -19,6 +20,22 @@ export async function onRequestGet(context) {
   if (act === 'log') {
     const r = await db.prepare('SELECT * FROM kl_reel_log ORDER BY at DESC LIMIT 30').all();
     return jsonRes({ ok: true, log: r.results || [] });
+  }
+  if (act === 'statistik') {
+    // ringkasan pertumbuhan untuk laporan harian (tanpa data pribadi)
+    const now = Date.now(), d1 = now - 86400000, d7 = now - 7 * 86400000;
+    const q = (sql, ...a) => db.prepare(sql).bind(...a).first().catch(() => null);
+    const qa = (sql, ...a) => db.prepare(sql).bind(...a).all().then((r) => r.results || []).catch(() => []);
+    const [tot, baru, aktif, aktif7, trip, asal, ajak] = await Promise.all([
+      q('SELECT COUNT(*) AS n FROM warga WHERE expires_at = 0 OR expires_at > ?', now),
+      q('SELECT COUNT(*) AS n FROM warga WHERE registered_at > ?', new Date(d1).toISOString()),
+      q('SELECT COUNT(*) AS n FROM warga WHERE last_seen > ?', d1),
+      q('SELECT COUNT(*) AS n FROM warga WHERE last_seen > ?', d7),
+      q('SELECT COUNT(*) AS n, COUNT(DISTINCT warga_id) AS drivers FROM kl_trip WHERE done_at > ?', d1),
+      qa("SELECT CASE WHEN asal = '' THEN '(langsung)' ELSE asal END AS asal, COUNT(*) AS n FROM warga WHERE registered_at > ? GROUP BY 1 ORDER BY n DESC LIMIT 10", new Date(d7).toISOString()),
+      q('SELECT COUNT(*) AS diajak, SUM(ajak_ok) AS berhasil FROM warga WHERE ajak_oleh > 0')
+    ]);
+    return jsonRes({ ok: true, pemain_total: tot && tot.n, pemain_baru_24j: baru && baru.n, aktif_24j: aktif && aktif.n, aktif_7h: aktif7 && aktif7.n, perjalanan_24j: trip && trip.n, driver_narik_24j: trip && trip.drivers, asal_7h: asal, undangan: ajak });
   }
   if (act === 'balas') {
     const ids = String(url.searchParams.get('ids') || '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, 200);

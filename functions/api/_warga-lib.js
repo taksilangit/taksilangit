@@ -18,7 +18,7 @@ export const WAITLIST_SOURCE = 'kota-langit-waitlist';
 export const SLOTS_WIB = [6, 12, 18]; // jadwal penerbangan kedatangan (jam WIB)
 export const TEMP_MS = 3 * 86400000; // umur warga sementara
 const WIB_MS = 7 * 3600 * 1000;
-const SCHEMA = '9';
+const SCHEMA = '10';
 
 const DDL = [
   `CREATE TABLE IF NOT EXISTS calon_warga (
@@ -100,7 +100,12 @@ const WARGA_V2 = [
   ['sehat_t', 'INTEGER NOT NULL DEFAULT 0'],
   // v7: pool depot & nomor lambung
   ['depot', "TEXT NOT NULL DEFAULT ''"],
-  ['lambung', "TEXT NOT NULL DEFAULT ''"]
+  ['lambung', "TEXT NOT NULL DEFAULT ''"],
+  // v10: ajak teman & asal pemain (utm)
+  ['ajak_oleh', 'INTEGER NOT NULL DEFAULT 0'],
+  ['ajak_ok', 'INTEGER NOT NULL DEFAULT 0'],
+  ['ajak_n', 'INTEGER NOT NULL DEFAULT 0'],
+  ['asal', "TEXT NOT NULL DEFAULT ''"]
 ];
 // v5: order mencatat asal, pilihan tol, dan tarif tol
 const ORDER_V5 = [
@@ -308,6 +313,7 @@ export function publicWarga(w, withKode) {
     sehatDue: Number(w.sehat_due || 0) > 0,
     depot: w.depot || '',
     lambung: w.lambung || '',
+    ajakN: Number(w.ajak_n || 0),
     rating: Number(w.trips) > 0 ? Math.round((10 * Number(w.rating_sum || 0)) / Number(w.trips)) / 10 : 0
   };
   const pk = pangkatOf(o.trips, o.rating);

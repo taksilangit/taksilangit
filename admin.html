@@ -113,6 +113,10 @@
           </ol>
           <div class="row">
             <input type="file" id="wFile" accept=".json,application/json" multiple style="flex:1;min-width:200px" />
+            <select id="wAkun" title="Akun Instagram pemilik daftar follower">
+              <option value="taksi.langit">Follower @taksi.langit</option>
+              <option value="kota.taksilangit">Follower @kota.taksilangit</option>
+            </select>
             <select id="wMode">
               <option value="tambah">Tambah (pertahankan daftar lama)</option>
               <option value="ganti">Ganti total (hapus yang berhenti follow)</option>
@@ -312,7 +316,7 @@
       const prog = (t) => { $('wProg').textContent = t; };
       if (!files.length) return prog('Pilih file followers_1.json dulu.');
       const mode = $('wMode').value;
-      if (mode === 'ganti' && !confirm('Mode "Ganti total" menghapus calon warga yang tidak ada di file ini (berhenti follow). Pastikan SEMUA file followers_N.json dipilih. Lanjutkan?')) return;
+      if (mode === 'ganti' && !confirm('Mode "Ganti total" menghapus follower @' + $('wAkun').value + ' yang tidak ada di file ini (berhenti follow). Daftar akun lain tidak tersentuh. Pastikan SEMUA file followers_N.json dipilih. Lanjutkan?')) return;
       const btn = $('wUpload'); btn.disabled = true;
       try {
         const map = new Map();
@@ -327,7 +331,7 @@
         let r = null;
         for (let i = 0; i < items.length; i += size) {
           prog(`Mengirim ${Math.min(i + size, items.length).toLocaleString('id-ID')} dari ${items.length.toLocaleString('id-ID')} follower…`);
-          r = await apiW('POST', { action: 'impor', importId, mode, items: items.slice(i, i + size), final: i + size >= items.length });
+          r = await apiW('POST', { action: 'impor', importId, mode, akun: $('wAkun').value, items: items.slice(i, i + size), final: i + size >= items.length });
         }
         prog(`Selesai: ${items.length.toLocaleString('id-ID')} follower diproses. Calon warga sekarang ${r.stats.calon.toLocaleString('id-ID')}` + (r.dihapus ? `, ${r.dihapus} dihapus (berhenti follow)` : '') + (r.dipindah ? `, ${r.dipindah} pendaftar daftar tunggu otomatis jadi warga` : '') + (r.ditetapkan ? `, ${r.ditetapkan} warga sementara naik jadi tetap` : '') + '.');
         $('wFile').value = '';

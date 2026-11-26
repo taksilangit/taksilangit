@@ -13,6 +13,23 @@ export const gameMinMs = (m) => (m * 1000 * 60) / (GAME_RATE * 60); // menit Kot
 export const msToGameMin = (ms) => (ms / 1000) * GAME_RATE;
 export const LULUS_MIN = 5; // jawaban benar minimum dari 6 soal
 
+// Jam kerja = waktu BERTUGAS (online mencari penumpang, mangkal di POI, narik), berjalan sesuai jam Kota Langit.
+// Isi daya, servis, dan offline = istirahat. Server menyimpan titik hitung terakhir (dutyAt); di antara dua detak
+// (±25 dtk) waktu dihitung langsung. Lebih dari DUTY_CAP tanpa detak dianggap tab tertutup (tidak dihitung).
+export const DUTY_CAP = 60000;
+// w: { kerjaDay, kerjaMin, streakMin, dutyAt, lastDone } -> { day, kerja, streak } (menit Kota Langit) pada waktu `now`
+export function hitungKerja(w, now, gameClock) {
+  const g = gameClock(now);
+  let kerja = Number(w.kerjaDay) === g.day ? Number(w.kerjaMin || 0) : 0, streak = Number(w.streakMin || 0);
+  const duty = Number(w.dutyAt || 0);
+  if (duty > 0 && now > duty) {
+    const gm = msToGameMin(Math.min(now - duty, DUTY_CAP));
+    kerja += Number(w.kerjaDay) === g.day ? gm : Math.min(gm, g.minutes); // lewat tengah malam: hitung dari 00.00
+    streak += gm;
+  } else if (duty <= 0 && now - Number(w.lastDone || 0) >= gameMinMs(ISTIRAHAT)) streak = 0; // sudah cukup istirahat
+  return { day: g.day, kerja, streak };
+}
+
 // Pelatihan keselamatan (materi mengacu aturan lalu lintas Indonesia). Jawaban benar = indeks `a`.
 export const SOAL = [
   { q: 'Berapa batas kecepatan di jalan tol?', o: ['Minimal 60, maksimal 100 km/jam', 'Bebas, asal jalan kosong', 'Maksimal 60 km/jam', 'Minimal 100 km/jam'], a: 0 },

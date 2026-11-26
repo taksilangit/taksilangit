@@ -342,7 +342,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     applyWarga(d.warga, d.rank);
     const temp = d.warga.tipe === 'sementara';
     const hello = info && info.baru
-      ? `Selamat datang, <b>@${escH(sesi.username)}</b>! Taksimu menunggu di <b>Langit Residence</b>.` + (temp ? ' Kamu <b>warga sementara</b> 3 hari; follow @taksi.langit supaya jadi tetap.' : '')
+      ? `Selamat datang, <b>@${escH(sesi.username)}</b>! Taksimu menunggu di <b>Langit Residence</b>.` + (temp ? ` Kamu <b>warga sementara</b> sampai ${escH(new Date(d.warga.expiresAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }))}; follow <b>@kota.taksilangit</b> atau @taksi.langit supaya jadi tetap.` : '')
       : `Selamat datang kembali, <b>@${escH(sesi.username)}</b>. Taksimu di ${escH(PADS[padKey(d.warga.pos)].n)}.`;
     idle(hello + (d.warga.sim ? ' Tekan <b>Mulai narik</b> untuk mencari penumpang.' : ''));
     beat(); pollKota();
@@ -616,7 +616,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
       : st.kondisi < 10 ? 'Kondisi taksi di bawah 10%. Servis dulu di Bengkel Langit.'
       : st.kondisi < 30 ? 'Kondisi taksi mulai menurun. Mampir Bengkel Langit untuk servis.'
       : st.batt < 20 ? 'Baterai di bawah 20%. Mampir SPKLU dulu sebelum mencari penumpang lagi.'
-      : sesi.tipe === 'tetap' ? 'GMV-mu tercatat di Leaderboard GMV Taksi Langit.' : 'GMV-mu masuk leaderboard, tapi hilang setelah 3 hari. Follow @taksi.langit supaya jadi warga tetap.';
+      : sesi.tipe === 'tetap' ? 'GMV-mu tercatat di Leaderboard GMV Taksi Langit.' : 'GMV-mu masuk leaderboard, tapi hilang saat masa warga sementara habis. Follow @kota.taksilangit atau @taksi.langit supaya jadi warga tetap.';
     const goOn = st.online && st.batt >= 20 && st.kondisi >= 10 && !confErr;
     panel.innerHTML = `${MODE()}<h3>Perjalanan selesai</h3>
       <div class="kn-stars on-all">${'<span class="on">★</span>'.repeat(conf ? stars : 0)}${'<span>★</span>'.repeat(5 - (conf ? stars : 0))}</div>

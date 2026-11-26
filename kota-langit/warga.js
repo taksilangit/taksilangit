@@ -112,7 +112,7 @@ accBtn.addEventListener('click', () => {
   accInfo.innerHTML = `<b>@${esc(s.username)}</b><span>${s.platform === 'tt' ? 'TikTok' : 'Instagram'}${w ? ' · warga ' + (w.status === 'asli' ? 'asli ✓' : w.tipe) : ''}</span>`
     + (w ? `<span>GMV ${num(w.gmv)} · ${num(w.trips)} order${wargaInfo.rank ? ' · peringkat #' + wargaInfo.rank : ''}</span>` : '')
     + (w ? `<span>🤝 ${num(w.ajakN || 0)} teman berhasil diajak</span>` : '')
-    + (w && w.tipe === 'sementara' && w.expiresAt ? `<span class="warn">⏳ Hilang ${esc(fmtWaktu(w.expiresAt))}. Follow @taksi.langit supaya jadi warga tetap.</span>` : '');
+    + (w && w.tipe === 'sementara' && w.expiresAt ? `<span class="warn">⏳ Hilang ${esc(fmtWaktu(w.expiresAt))}. Follow @kota.taksilangit atau @taksi.langit supaya jadi warga tetap.</span>` : '');
   accMenu.hidden = !accMenu.hidden;
   accBtn.setAttribute('aria-expanded', String(!accMenu.hidden));
 });
@@ -164,7 +164,7 @@ async function loadLb() {
     }
     head.innerHTML = '<tr><th>#</th><th>Warga</th><th class="lbn">GMV</th><th class="lbn">Trip</th><th class="lbn">Rating</th></tr>';
     lbBody.innerHTML = d.rows.length
-      ? d.rows.map((x, i) => `<tr${x.id === me ? ' class="me"' : ''}><td class="rk">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</td><td class="nm">${esc(x.nama)}${x.lambung ? ` <span class="tmp">${esc(x.lambung)}</span>` : ''}${x.asli ? ' <span class="ok" title="Warga asli terverifikasi">✓</span>' : ''}${x.sementara ? ' <span class="tmp" title="Warga sementara: hilang setelah 3 hari">⏳</span>' : ''}</td><td class="lbn">${num(x.gmv)}</td><td class="lbn">${num(x.trips)}</td><td class="lbn">${x.rating ? x.rating.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' ★' : '-'}</td></tr>`).join('')
+      ? d.rows.map((x, i) => `<tr${x.id === me ? ' class="me"' : ''}><td class="rk">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</td><td class="nm">${esc(x.nama)}${x.lambung ? ` <span class="tmp">${esc(x.lambung)}</span>` : ''}${x.asli ? ' <span class="ok" title="Warga asli terverifikasi">✓</span>' : ''}${x.sementara ? ' <span class="tmp" title="Warga sementara: hilang saat masa berlakunya habis">⏳</span>' : ''}</td><td class="lbn">${num(x.gmv)}</td><td class="lbn">${num(x.trips)}</td><td class="lbn">${x.rating ? x.rating.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' ★' : '-'}</td></tr>`).join('')
       : `<tr><td colspan="5" class="empty">Belum ada perjalanan${lbPeriod === '7' ? ' minggu ini' : lbPeriod === 'event' ? ' di Pekan Pembukaan' : ''}. Jadilah yang pertama!</td></tr>`;
     lbNote.textContent = (d.event ? `🎉 ${d.event.n}: ${new Date(d.event.mulai).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', timeZone: 'Asia/Jakarta' })} – ${new Date(d.event.selesai - 1).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', timeZone: 'Asia/Jakarta' })}. Semua yang narik dapat lencana Pionir 🎉, ${d.event.top} besar dapat lencana 🏅. Hadiahnya lencana, bukan uang. ` : '') + 'Diperbarui ' + new Date(d.at).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' (maks. 1 menit sekali). ⏳ = warga sementara, ✓ = warga asli. Nama tidak pantas disamarkan. GMV dalam Koin Awan virtual, bukan uang.';
   } catch (e) {

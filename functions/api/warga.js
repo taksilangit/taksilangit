@@ -9,7 +9,7 @@ import { sha256Hex } from './_utils.js';
 // Publik: papan kedatangan (GET), cek status username, login, dan logout (POST).
 // Semua pemain wajib login dengan username Instagram atau TikTok + PIN 6 angka (dibuat saat login pertama).
 // Satu username = satu akun di semua platform, sehingga tidak ada nama kembar di leaderboard.
-// Follower Instagram @taksi.langit -> warga tetap; lainnya -> warga sementara (3 hari).
+// Follower Instagram @taksi.langit atau @kota.taksilangit -> warga tetap; lainnya -> warga sementara (3 hari; 14 hari selama Pekan Pembukaan).
 const CEK_MAX = 30; // pengecekan per 10 menit per IP
 const DAFTAR_MAX = 8; // pendaftaran per 10 menit per IP
 const MIN_FILL_MS = 1500;

@@ -11,20 +11,26 @@
 // - Follower yang belum mendaftar hanya disimpan sebagai hash SHA-256 (username + WARGA_PEPPER).
 // - Pengecekan publik hanya menjawab ya/tidak untuk username yang diketik persis, dengan batas laju per IP (IP di-hash).
 // - Token sesi permainan hanya disimpan sebagai hash.
-import { pangkatOf } from '../../kota-langit/progres.js';
+import { pangkatOf, eventAktif } from '../../kota-langit/progres.js';
 import { sha256Hex } from './_utils.js';
 
 export const WAITLIST_SOURCE = 'kota-langit-waitlist';
 export const SLOTS_WIB = [6, 12, 18]; // jadwal penerbangan kedatangan (jam WIB)
 export const TEMP_MS = 3 * 86400000; // umur warga sementara
+export const TEMP_EVENT_MS = 14 * 86400000; // selama Pekan Pembukaan
+export const AKUN_IG = ['taksi.langit', 'kota.taksilangit']; // follower salah satu akun ini = warga tetap
+export const tempMs = (t) => (eventAktif(t) ? TEMP_EVENT_MS : TEMP_MS);
 const WIB_MS = 7 * 3600 * 1000;
-const SCHEMA = '10';
+const SCHEMA = '11';
 
 const DDL = [
+  // v11: daftar follower per akun Instagram (@taksi.langit dan @kota.taksilangit)
   `CREATE TABLE IF NOT EXISTS calon_warga (
-    h TEXT PRIMARY KEY,
+    h TEXT NOT NULL,
+    akun TEXT NOT NULL DEFAULT 'taksi.langit',
     followed_at TEXT NOT NULL DEFAULT '',
-    imported_at TEXT NOT NULL
+    imported_at TEXT NOT NULL,
+    PRIMARY KEY (h, akun)
   )`,
   `CREATE TABLE IF NOT EXISTS warga (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -144,6 +150,22 @@ export async function ensureTables(db) {
       }
     }
     await db.batch(IDX_V2.map((s) => db.prepare(s)));
+    // v11: calon_warga per akun (tabel lama tanpa kolom akun dibangun ulang; isinya follower @taksi.langit)
+    const ccols = await db.prepare('PRAGMA table_info(calon_warga)').all();
+    if (!(ccols.results || []).some((c) => c.name === 'akun')) {
+      try {
+        await db.batch([
+          db.prepare("CREATE TABLE calon_warga_v11 (h TEXT NOT NULL, akun TEXT NOT NULL DEFAULT 'taksi.langit', followed_at TEXT NOT NULL DEFAULT '', imported_at TEXT NOT NULL, PRIMARY KEY (h, akun))"),
+          db.prepare("INSERT OR IGNORE INTO calon_warga_v11 (h, akun, followed_at, imported_at) SELECT h, 'taksi.langit', followed_at, imported_at FROM calon_warga"),
+          db.prepare('DROP TABLE calon_warga'),
+          db.prepare('ALTER TABLE calon_warga_v11 RENAME TO calon_warga')
+        ]);
+      } catch (e) { /* isolat lain sudah memigrasi */ }
+    }
+    // v11: Pekan Pembukaan, warga sementara yang masih ada diperpanjang jadi 14 hari sejak dibuat
+    if (v && Number(v.v) < 11 && eventAktif(Date.now())) {
+      await db.prepare("UPDATE warga SET expires_at = expires_at + ? WHERE tipe = 'sementara' AND expires_at > ?").bind(TEMP_EVENT_MS - TEMP_MS, Date.now()).run();
+    }
     // v9: depot bandara pindah ke kode CG (Cengkareng); Angkasa (CA) kini depot sementara di Jl. Angkasa, Kemayoran.
     if (v && Number(v.v) < 9) {
       await db.batch([
@@ -166,7 +188,7 @@ export async function userHash(env, u) {
   return sha256Hex(pepper(env) + ':' + normUser(u));
 }
 export async function isFollower(env, db, u) {
-  return db.prepare('SELECT followed_at FROM calon_warga WHERE h = ?').bind(await userHash(env, u)).first();
+  return db.prepare('SELECT followed_at FROM calon_warga WHERE h = ? ORDER BY followed_at DESC LIMIT 1').bind(await userHash(env, u)).first();
 }
 
 // Penerbangan berikutnya setelah waktu t (ms). Mengembalikan { at: ISO UTC, flight: 'TL-1800' }.
@@ -334,7 +356,7 @@ export async function insertWarga(db, { username, peran, kontak, followedAt, sum
     )
     .bind(
       normUser(username), peran, kontak || '', kode, followedAt || '', new Date(t).toISOString(), f.at, sumber || 'formulir',
-      temp ? 'sementara' : 'tetap', temp ? t + TEMP_MS : 0, token ? await tokenHash(token) : '', platform === 'tt' ? 'tt' : 'ig'
+      temp ? 'sementara' : 'tetap', temp ? t + tempMs(t) : 0, token ? await tokenHash(token) : '', platform === 'tt' ? 'tt' : 'ig'
     )
     .run();
   return db.prepare('SELECT * FROM warga WHERE username = ?').bind(normUser(username)).first();
@@ -388,7 +410,7 @@ export async function counts(db) {
   const now = Date.now();
   const r = await db
     .prepare(
-      `SELECT (SELECT COUNT(*) FROM calon_warga) AS calon,
+      `SELECT (SELECT COUNT(DISTINCT h) FROM calon_warga) AS calon,
               (SELECT COUNT(*) FROM warga WHERE tipe = 'tetap') AS tetap,
               (SELECT COUNT(*) FROM warga WHERE tipe = 'sementara' AND expires_at > ?) AS sementara,
               (SELECT COUNT(*) FROM warga WHERE status = 'asli') AS asli`

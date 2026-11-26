@@ -5,7 +5,7 @@
 // Jam Kota Langit (1 detik = 1 menit) mengatur siang-malam; cuaca berganti tiap 3 jam Kota Langit. Sama di semua perangkat.
 // Pengunjung melihat taksi warga lain yang sedang aktif secara realtime (/api/kota), lengkap dengan balon nama.
 // Parameter uji: ?cepat=1 (animasi 4x lebih cepat), ?jam=19&menit=30 (paksa jam Kota Langit), ?cuaca=hujan, ?baterai=5, ?antre=1|0.
-import { W2S, STOPS as STOPS0, KM as KM0, DRAIN as DRAIN0, CHARGE, SKIP_COST as SKIP0, SERVIS_COST, START, padKey, gameClock, GAME_RATE, weatherAt, WEATHER, TOLLS, DEPOTS, DEPOT_DEFAULT, lambungOf, ISL } from '/kota-langit/peta.js?v=98';
+import { W2S, STOPS as STOPS0, KM as KM0, DRAIN as DRAIN0, CHARGE, SKIP_COST as SKIP0, SERVIS_COST, START, padKey, gameClock, GAME_RATE, weatherAt, WEATHER, TOLLS, DEPOTS, DEPOT_DEFAULT, lambungOf, ISL, POI, SPKLU_UMUM, STOCKYARD, tarifIsi, antreanSpklu, SPKLU_GRATIS, BONUS_DAFTAR } from '/kota-langit/peta.js?v=99';
 import { openShare } from '/kota-langit/bagikan.js?v=98';
 import { LENCANA, PANGKAT, EVENT, eventAktif, AJAK_KOIN } from '/kota-langit/progres.js?v=99';
 import { KERJA_MAX, STREAK_MAX, ISTIRAHAT, TIPS, TD_RUTE, msToGameMin } from '/kota-langit/aturan.js?v=98';
@@ -379,7 +379,8 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     if (reduce) return;
     for (;;) {
       await new Promise((r) => setTimeout(r, rand(1800, 4200) * SPT));
-      const k = pick(STOPS.filter((s2) => s2 !== tx.atKey && !busyNow().includes(s2)));
+      const pool = Math.random() < 0.5 ? Object.keys(POI).filter((k2) => PADS[k2]) : STOPS; // NPC sering mangkal di POI Taksi
+      const k = pick(pool.filter((s2) => s2 !== tx.atKey && !busyNow().includes(s2)));
       await fly(tx, PADS[k]);
     }
   }
@@ -456,6 +457,28 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
       ${autoHtml()}
       <div class="kn-acts">${btn('offline', '⏸️ Berhenti narik')}${btn('charge', '⚡ Isi daya', 'btn-ghost', st.batt >= 100)}${btn('servis', '🔧 Servis', 'btn-ghost', st.kondisi >= 100)}</div>`;
   }
+  // Belum ada penumpang: menuju POI Taksi terdekat dan mangkal di sana (order datang lebih cepat di POI).
+  let poiCoba = false;
+  async function kePoi() {
+    if (st.busy || order || !sesi || !PADS[player.atKey]) return false;
+    const opsi = Object.keys(POI).filter((k) => PADS[k] && k !== player.atKey).map((k) => ({ k, need: needTo(player, PADS[k]) })).sort((a, b) => a.need - b.need);
+    const t = opsi[0];
+    if (!t || st.batt - t.need < 25) return false; // jaga baterai
+    const d = await mainApi({ act: 'poi', pad: t.k });
+    if (!d.ok) return false;
+    st.busy = true; st.doing = 'poi';
+    const P = PADS[t.k];
+    progress('Menuju POI Taksi', `Belum ada penumpang. Mangkal di <b>${escH(POI[t.k])}</b>, penumpang lebih cepat datang.`);
+    player.tag('🅿️ POI');
+    const r = route(player, P); await r.grow();
+    const b0 = st.batt;
+    await fly(player, P, { onStep: (x) => { st.batt = Math.max(0, b0 - t.need * x); hud(); r.consume(x); } });
+    r.remove(); player.tag(''); player.atKey = t.k;
+    st.busy = false; st.doing = ''; saveBatt();
+    toast(`🅿️ Mangkal di POI ${POI[t.k]}`);
+    if (st.online && !order) showSearching();
+    return true;
+  }
   async function searchLoop() {
     clearTimeout(searchTimer);
     if (!st.online || st.busy || order || !sesi) return;
@@ -463,7 +486,10 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     const d = await mainApi({ act: 'order', tol: tolOn() });
     if (!st.online || !sesi || st.busy || order) return;
     if (d.ok) { radar.style.display = 'none'; presentOrder(d.order); return; }
-    if (d.code === 'tunggu') { searchTimer = setTimeout(searchLoop, Math.min(25000, (d.retryMs || 3000) + 150)); return; }
+    if (d.code === 'tunggu') {
+      if (!POI[player.atKey] && !poiCoba) { poiCoba = true; await kePoi(); if (!st.online || !sesi || order) return; }
+      searchTimer = setTimeout(searchLoop, Math.min(25000, (d.retryMs || 3000) + 150)); return;
+    }
     if (d.code === 'servis') { st.kondisi = 0; hud(); goOffline('<span class="kn-bad">Taksi perlu servis di Bengkel Langit dulu.</span>'); return; }
     if (d.code === 'sim') { st.online = false; radar.style.display = 'none'; beat(); onboard(); return; }
     if (d.code === 'sehat') { st.online = false; radar.style.display = 'none'; beat(); sehatTest(); return; }
@@ -495,6 +521,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
   // ---------- A. alur jemput order ----------
   const ORDER_SECS = 15;
   function presentOrder(srv) {
+    poiCoba = false;
     if (srv.from !== player.atKey && PADS[srv.from]) player.at(PADS[srv.from]);
     const P1 = PADS[srv.pickup], P2 = PADS[srv.dest];
     const km1 = kmBetween(player.node, P1.node), km2 = kmBetween(P1.node, P2.node);
@@ -672,39 +699,50 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     resumeOnline = resumeOnline || st.online;
     st.online = false; clearTimeout(searchTimer); radar.style.display = 'none';
     focus = PADS.spklu; boost = 1.08;
-    setStage('Isi daya', 2, 6, 'Pilih jenis pengisian');
+    setStage('Isi daya', 2, 6, 'Pilih SPKLU & jenis pengisian');
+    const h = gameNow().h, gratis = SPKLU_GRATIS(h);
     const need = player.atKey === 'spklu' ? 0 : needTo(player, PADS.spklu);
-    const arrive = Math.max(0, st.batt - need);
-    const rows = Object.keys(CH).map((k) => {
-      const c = CH[k];
-      const dis = (c.day && !PH.sunlit) ? `${PH.n.toLowerCase()}: panel surya tidak menyala` : (c.day && WX.k !== 'cerah' && WX.k !== 'berawan') ? `${WX.n.toLowerCase()}: panel surya redup` : st.coins < c.cost ? `koin kurang (${c.cost})` : '';
-      return `<button type="button" class="btn btn-ghost kn-opt" data-act="go" data-v="${k}"${dis ? ' disabled' : ''}><span>${c.ico} ${c.n}<small class="kw">${c.kw}</small></span><small>${dis || (c.cost ? c.cost + ' koin' : 'gratis') + ' · ≈ ' + fmtDtk(chargeMs(k, arrive) * SPT)}</small></button>`;
-    }).join('');
-    panel.innerHTML = `${MODE()}<h3>Isi daya di SPKLU Langit Residence</h3>
-      <p>${need > st.batt ? `<span class="kn-bad">Baterai tidak cukup untuk sampai ke SPKLU (butuh ${need}%). Derek Awan akan menjemput, biaya 10 koin.</span>` : `Perjalanan ke SPKLU memakai ±${need}% baterai. Lama mengisi tergantung kecepatan charger.`}</p>
-      <div class="kn-acts">${rows}${btn('cancel', 'Batal')}</div>`;
+    // SPKLU umum terdekat (lebih mahal, tanpa antrean panjang)
+    const um = SPKLU_UMUM.filter((k) => PADS[k]).map((k) => ({ k, need: player.atKey === k ? 0 : needTo(player, PADS[k]) })).sort((a, b) => a.need - b.need)[0];
+    const row = (k, spklu, nd) => {
+      const c = CH[k], cost = tarifIsi(k, h, !!spklu);
+      if (cost == null) return '';
+      const arrive = Math.max(0, st.batt - nd);
+      const dis = (c.day && !PH.sunlit) ? `${PH.n.toLowerCase()}: panel surya tidak menyala` : (c.day && WX.k !== 'cerah' && WX.k !== 'berawan') ? `${WX.n.toLowerCase()}: panel surya redup` : (k === 'petir' && WX.k !== 'badai') ? 'hanya saat badai' : st.coins < cost ? `koin kurang (${cost})` : '';
+      return `<button type="button" class="btn btn-ghost kn-opt" data-act="go" data-v="${k}" data-s="${spklu || ''}"${dis ? ' disabled' : ''}><span>${c.ico} ${c.n}<small class="kw">${c.kw}</small></span><small>${dis || (cost ? cost + ' koin' : 'gratis') + ' · ≈ ' + fmtDtk(chargeMs(k, arrive) * SPT) + ' + antre'}</small></button>`.replace(' + antre', spklu ? '' : ' + antre');
+    };
+    const rowsL = Object.keys(CH).map((k) => row(k, '', need)).join('');
+    const rowsU = um ? ['reg', 'fast'].map((k) => row(k, um.k, um.need)).join('') : '';
+    panel.innerHTML = `${MODE()}<h3>⚡ Isi daya</h3>
+      <p><b>SPKLU Taksi Langit</b> (Langit Residence): ${gratis ? '<b>GRATIS</b> pukul 23.00–06.00' : '<b>diskon 50%</b> pukul 06.00–23.00, gratis 23.00–06.00'}. Antreannya panjang${gratis ? ', apalagi malam ini' : ''}. ${need > st.batt ? `<span class="kn-bad">Baterai tidak cukup ke sana (butuh ${need}%), Derek Awan menjemput (10 koin).</span>` : `Ke sana ±${need}% baterai.`}</p>
+      <div class="kn-acts">${rowsL}</div>
+      ${um ? `<p><b>${escH(PADS[um.k].n)}</b> (terdekat): tarif umum lebih mahal, tanpa antrean panjang. Ke sana ±${um.need}% baterai.</p><div class="kn-acts">${um.need > st.batt ? '<span class="kn-bad">Baterai tidak cukup ke SPKLU umum.</span>' : rowsU}</div>` : ''}
+      <div class="kn-acts">${btn('cancel', 'Batal')}</div>`;
   }
-  async function startCharge(type) {
+  async function startCharge(type, spklu) {
     if (st.busy || !sesi) return;
     st.busy = true; sfx('klik'); manual = null; st.doing = 'isi';
-    const T = CH[type], target = PADS.spklu;
+    const umum = SPKLU_UMUM.includes(spklu || '') && PADS[spklu];
+    const T = CH[type], target = umum ? PADS[spklu] : PADS.spklu, here = umum ? spklu : 'spklu';
     focus = player; boost = TRAVEL();
     let srvLast = null;
     progress('Menghubungi SPKLU…', 'Memesan slot pengisian.');
-    const needD = player.atKey !== 'spklu' && needTo(player, target) > st.batt;
+    const needD = !umum && player.atKey !== 'spklu' && needTo(player, target) > st.batt;
     if (needD) { const d = await mainApi({ act: 'derek' }); if (!d.ok) { st.busy = false; st.doing = ''; if (sesi) idle('<span class="kn-bad">' + escH(d.error) + '</span>'); return; } srvLast = d; }
-    const d = await mainApi({ act: 'isi', type });
+    const d = await mainApi({ act: 'isi', type, spklu: umum ? spklu : '' });
     if (!d.ok) { st.busy = false; st.doing = ''; if (srvLast) applyWarga(srvLast.warga, srvLast.rank); if (sesi) idle('<span class="kn-bad">' + escH(d.error) + '</span>'); return; }
     srvLast = d;
-    if (player.atKey !== 'spklu') {
+    // SPKLU Taksi Langit murah/gratis tapi antreannya panjang (malam lebih panjang); SPKLU umum tanpa antrean
+    const nAntre = umum ? 0 : qs.has('antre') ? Number(qs.get('antre')) || 0 : antreanSpklu(gameNow().h, Math.random());
+    if (player.atKey !== here) {
       const need = needTo(player, target);
       if (need > st.batt) {
         await derek(target);
       } else {
-        const queue = qs.has('antre') ? qs.get('antre') === '1' : Math.random() < 0.5;
+        const queue = nAntre > 0;
         if (queue) npcAtCharger();
-        setStage('Isi daya', 2, 6, 'Menuju SPKLU');
-        progress('Menuju SPKLU', queue ? 'SPKLU sedang dipakai taksi lain.' : 'Parkir di depan tiang pengisian.');
+        setStage('Isi daya', 2, 6, umum ? 'Menuju SPKLU umum' : 'Menuju SPKLU Taksi Langit');
+        progress(umum ? 'Menuju ' + target.n : 'Menuju SPKLU Taksi Langit', queue ? `Antrean ${nAntre} taksi di depanmu.` : 'Parkir di depan tiang pengisian.');
         const dst = queue ? PADS.antre : target;
         const r = route(player, dst); await r.grow(); sfx('whoosh');
         const b0 = st.batt;
@@ -712,34 +750,38 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
         r.remove();
         if (queue) {
           setStage('Isi daya', 3, 6, 'Antre');
-          progress('Antre di SPKLU', 'Satu taksi sedang mengisi daya. Kamu di urutan pertama.');
-          player.tag('Antrean 1'); toast('⏳ SPKLU sedang dipakai, antre dulu');
-          await waitT(2600);
+          toast(`⏳ Antrean SPKLU Taksi Langit: ${nAntre} taksi`);
+          for (let q = nAntre; q >= 1; q--) {
+            progress('Antre di SPKLU Taksi Langit', `${q} taksi lagi di depanmu. ${SPKLU_GRATIS(gameNow().h) ? 'Malam gratis, antreannya panjang.' : 'Tarif diskon 50%, banyak yang ikut antre.'}`);
+            player.tag('Antrean ' + q);
+            await waitT(2600);
+          }
           await npcLeave();
           player.tag('');
           await fly(player, target);
         }
       }
     }
-    player.atKey = 'spklu';
+    player.atKey = here;
     // 4. parkir & colok
     setStage('Isi daya', 4, 6, 'Parkir & colok');
     boost = 1.2; focus = player;
     const plug = [player.x - 6, player.y - 8];
-    const cc = [(POLE[0] + plug[0]) / 2, Math.max(POLE[1], plug[1]) + 14];
+    const pole = umum ? [player.x + 16, player.y - 26] : POLE; // SPKLU umum: tiang di samping taksi
+    const cc = [(pole[0] + plug[0]) / 2, Math.max(pole[1], plug[1]) + 14];
     const cable = el('path', { class: 'kn-cable' }, Lground);
-    await tween(600, (t) => cable.setAttribute('d', head(POLE, cc, plug, Math.max(0.001, t))), easeOut);
+    await tween(600, (t) => cable.setAttribute('d', head(pole, cc, plug, Math.max(0.001, t))), easeOut);
     ring(plug[0], plug[1], '#ffce00'); sfx('klik');
     await wait(250);
     // 5. mengisi
     setStage('Isi daya', 5, 6, 'Mengisi · ' + T.n);
-    if (T.cost) await addCoins(-T.cost);
-    await chargeAnim(type, { p0: POLE, c: cc, p1: plug });
+    if (srvLast && srvLast.cost) await addCoins(-srvLast.cost);
+    await chargeAnim(type, { p0: pole, c: cc, p1: plug });
     // 6. selesai
     setStage('Isi daya', 6, 6, 'Selesai');
     root.classList.add('kn-spark'); setTimeout(() => root.classList.remove('kn-spark'), 900);
     sfx('sound_logo', 0.5);
-    await tween(450, (t) => cable.setAttribute('d', head(POLE, cc, plug, Math.max(0.001, 1 - t))), easeInOut);
+    await tween(450, (t) => cable.setAttribute('d', head(pole, cc, plug, Math.max(0.001, 1 - t))), easeInOut);
     cable.remove();
     await tween(500, (t) => { player.z = Math.sin(Math.PI * t) * 6; player.draw(); });
     boost = 1;
@@ -1095,9 +1137,14 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     if (!res) { onboard('<span class="kn-bad">Test drive belum tercatat. Coba lagi.</span>'); return; }
     applyWarga(res.warga, res.rank); rayakan(res);
     sfx('sound_logo', 0.5); flash();
+    if (res.stockyard && PADS[STOCKYARD]) {
+      // mitra driver baru: unit taksi diambil di Stockyard Gunung Sindur
+      player.at(PADS[STOCKYARD]); player.atKey = STOCKYARD; focus = player; boost = 1.15; dust(player);
+      setTimeout(() => toast(`🚗 Unit taksimu siap di Stockyard Gunung Sindur · Bonus mitra baru +${res.bonusDaftar || BONUS_DAFTAR} koin`), 600);
+    }
     setStage('SIM', 3, 3, 'SIM Langit terbit');
     panel.innerHTML = `${MODE()}<h3>🪪 SIM Langit terbit!</h3>${simCard(res.warga)}
-      <p>Selamat, kamu resmi jadi driver Kota Langit. Utamakan keselamatan: maksimal 8 jam kerja sehari, istirahat 30 menit tiap 4 jam.</p>
+      <p>Selamat, kamu resmi jadi driver Kota Langit.${res.stockyard ? ` Unit taksimu sudah diambil di <b>Stockyard Gunung Sindur</b>, tempat ratusan unit menunggu mitra driver baru, dan kamu dapat <b>bonus ${res.bonusDaftar || BONUS_DAFTAR} Koin Awan</b>.` : ''} Utamakan keselamatan: maksimal 8 jam kerja sehari, istirahat 30 menit tiap 4 jam.</p>
       <div class="kn-acts">${btn('profil', '🚖 Pilih pool depot & nomor lambung', 'btn-gold')}</div>`;
   }
 
@@ -1262,7 +1309,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     tol: (v, elx) => { lsSet('kl_tol', elx.checked ? '1' : '0'); toast(elx.checked ? '🛣️ Lewat tol: lebih cepat, ada tarif' : '🚗 Jalan biasa: tanpa tarif tol'); },
     toCharge: () => { clearTimeout(orderTimer); clearTimeout(autoTimer); hideNotif(); if (order && order.id) mainApi({ act: 'batal', orderId: order.id }); clearOrderVisuals(); order = null; chargeMenu(); },
     charge: chargeMenu,
-    go: (v) => startCharge(v),
+    go: (v, b) => startCharge(v, b && b.dataset ? b.dataset.s : ''),
     cancel: () => { if (resumeOnline) { resumeOnline = false; st.online = true; searchLoop(); } else idle(); },
     skip: null
   };
@@ -1298,6 +1345,47 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
   }
   requestAnimationFrame(loop);
   hud();
+  // ---------- riwayat driver: order, pendapatan, saldo koin (30 hari) ----------
+  const rwDrawer = $('rwDrawer');
+  const angkaRw = (n) => Number(n || 0).toLocaleString('id-ID');
+  let rwTab = 'order';
+  const tglRw = (t) => new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' });
+  const nmRw = (k) => (PADS[k] ? PADS[k].n : k || '–');
+  const JENIS_RW = { order: '🚕 Order', tol: '🛣️ Tarif tol', isi: '⚡ Isi daya', derek: '🎈 Derek Awan', servis: '🔧 Servis', misi: '🎯 Misi harian', ajak: '🤝 Ajak teman', bonus: '🎁 Bonus' };
+  async function rwLoad() {
+    const body = $('rwBody'), note = $('rwNote');
+    body.innerHTML = '<p class="empty">Memuat…</p>'; note.textContent = '';
+    const d = await mainApi({ act: 'riwayat', tab: rwTab });
+    if (!d.ok) { body.innerHTML = `<p class="empty">${escH(d.error || 'Riwayat belum bisa dimuat.')}</p>`; return; }
+    const rows = d.rows || [];
+    if (rwTab === 'order') {
+      body.innerHTML = rows.length ? `<table class="lb-t rw-t"><thead><tr><th>Waktu</th><th>Rute</th><th class="lbn">Bayar</th></tr></thead><tbody>${rows.map((x) => `<tr><td class="rw-w">${tglRw(x.done_at)}</td><td class="nm">${x.pickup ? `${escH(nmRw(x.pickup))} → ${escH(nmRw(x.dest))}` : 'Order (sebelum riwayat lengkap)'}<small>${x.km ? x.km + ' km · ' : ''}${x.fee ? 'tol −' + x.fee + ' · ' : ''}${'★'.repeat(Number(x.rating) || 0)}</small></td><td class="lbn">+${angkaRw(x.pay)}</td></tr>`).join('')}</tbody></table>` : '<p class="empty">Belum ada order dalam 30 hari terakhir.</p>';
+      note.textContent = 'Order selesai 30 hari terakhir (maks. 60). Bayaran dalam Koin Awan virtual.';
+    } else if (rwTab === 'pendapatan') {
+      body.innerHTML = rows.length ? `<table class="lb-t rw-t"><thead><tr><th>Hari</th><th class="lbn">Order</th><th class="lbn">GMV</th><th class="lbn">Bonus</th><th class="lbn">Biaya</th><th class="lbn">Bersih</th></tr></thead><tbody>${rows.map((x) => `<tr><td class="rw-w">${new Date(x.hari + 'T00:00:00Z').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' })}</td><td class="lbn">${angkaRw(x.trips)}</td><td class="lbn">${angkaRw(x.gmv)}</td><td class="lbn">${angkaRw(x.bonus)}</td><td class="lbn">−${angkaRw(x.biaya)}</td><td class="lbn"><b>${Number(x.bersih) >= 0 ? '+' : ''}${angkaRw(x.bersih)}</b></td></tr>`).join('')}</tbody></table>` : '<p class="empty">Belum ada pendapatan tercatat.</p>';
+      note.textContent = 'Per hari (WIB). GMV = bayaran order; bonus = misi, ajak teman, bonus mitra baru; biaya = isi daya, tol, servis, derek. Riwayat mulai tercatat sejak fitur ini aktif.';
+    } else {
+      body.innerHTML = `<p class="rw-saldo">🪙 Saldo sekarang <b>${angkaRw(d.saldo)}</b> Koin Awan</p>` + (rows.length ? `<table class="lb-t rw-t"><thead><tr><th>Waktu</th><th>Keterangan</th><th class="lbn">Koin</th></tr></thead><tbody>${rows.map((x) => { const od = x.jenis === 'order' && x.ket.includes('>') ? x.ket.split('>') : null; return `<tr><td class="rw-w">${tglRw(x.at)}</td><td class="nm">${JENIS_RW[x.jenis] || escH(x.jenis)}<small>${od ? escH(nmRw(od[0])) + ' → ' + escH(nmRw(od[1])) : escH(x.ket)}</small></td><td class="lbn ${x.delta < 0 ? 'rw-min' : 'rw-plus'}">${x.delta > 0 ? '+' : ''}${angkaRw(x.delta)}</td></tr>`; }).join('')}</tbody></table>` : '<p class="empty">Belum ada mutasi koin.</p>');
+      note.textContent = 'Mutasi Koin Awan 30 hari terakhir (maks. 80). Koin Awan adalah nilai permainan, bukan uang.';
+    }
+  }
+  function rwOpen() {
+    if (!sesi) return openLogin();
+    const m = $('accMenu'); if (m) m.hidden = true;
+    rwDrawer.hidden = false; requestAnimationFrame(() => rwDrawer.classList.add('show'));
+    rwLoad();
+  }
+  function rwClose() { rwDrawer.classList.remove('show'); setTimeout(() => { rwDrawer.hidden = true; }, 220); }
+  $('rwBtn').addEventListener('click', rwOpen);
+  $('rwClose').addEventListener('click', rwClose);
+  rwDrawer.addEventListener('click', (e) => { if (e.target === rwDrawer) rwClose(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !rwDrawer.hidden) rwClose(); });
+  document.querySelectorAll('[data-rw]').forEach((b) => b.addEventListener('click', () => {
+    rwTab = b.dataset.rw;
+    document.querySelectorAll('[data-rw]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    rwLoad();
+  }));
+
   // ---------- Pekan Pembukaan: pengingat sekali sehari ----------
   if (eventAktif(Date.now()) && !qs.has('promo')) {
     const kunci = 'kl_event_' + EVENT.k + '_' + new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);

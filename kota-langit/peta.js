@@ -24,13 +24,13 @@ const ISLANDS = [
     ['suropati', 'Taman Suropati', '🌳'], ['hi', 'Bundaran HI', '⛲'], ['sarinah', 'Sarinah', '🛍️'], ['tanahabang', 'Pasar Tanah Abang', '🧵'],
     ['monas', 'Monas', '🗼'], ['gambir', 'Stasiun Gambir', '🚉'], ['pasarbaru', 'Pasar Baru', '🧺']]],
   ['JU', 'Jakarta Utara', 100, 100, 110, 110, [
-    ['pik', 'Pantai Indah Kapuk', '🏖️'], ['poolkapuk', 'Pool Depot Kapuk', '🚖'], ['muaraangke', 'Muara Angke', '🐟'], ['pluit', 'Waduk Pluit', '💧'], ['sundakelapa', 'Pelabuhan Sunda Kelapa', '⛵'],
+    ['pik', 'Pantai Indah Kapuk', '🏖️'], ['pikave', 'PIK Avenue', '🛍️'], ['poolkapuk', 'Pool Depot Kapuk', '🚖'], ['muaraangke', 'Muara Angke', '🐟'], ['pluit', 'Waduk Pluit', '💧'], ['sundakelapa', 'Pelabuhan Sunda Kelapa', '⛵'],
     ['ancol', 'Ancol', '🎡'], ['seaworld', 'Sea World Ancol', '🐠'], ['priok', 'Tanjung Priok', '⚓'], ['manggadua', 'Mangga Dua', '🏬'], ['kotatua', 'Kota Tua', '🏛️']]],
   ['LR', 'Langit Residence', 260, 100, 110, 110, [
     ['residence', 'Langit Residence', '🏢', { at: 0.12 }], ['spklu', 'SPKLU Langit Residence', '⚡', { at: 0.55, node: 'sp', noBadge: true }],
     ['antre', 'Antrean SPKLU', '', { at: 0.63, node: 'ant' }]]],
   ['KG', 'Kelapa Gading', 390, 100, 110, 110, [
-    ['jis', 'Jakarta International Stadium', '🏟️'], ['sunter', 'Danau Sunter', '🛶'], ['kelapagading', 'Mall Kelapa Gading', '🛍️'], ['moi', 'Mall of Indonesia', '🏬']]],
+    ['jis', 'Jakarta International Stadium', '🏟️'], ['jgc', 'AEON Mall Jakarta Garden City', '🛍️'], ['sunter', 'Danau Sunter', '🛶'], ['kelapagading', 'Mall Kelapa Gading', '🛍️'], ['moi', 'Mall of Indonesia', '🏬']]],
   ['JT', 'Jakarta Timur', 550, 100, 110, 110, [
     ['pulogebang', 'Terminal Pulo Gebang', '🚌'], ['pulogadung', 'Kawasan Industri Pulogadung', '🏭'], ['rawamangun', 'Velodrome Rawamangun', '🚴'],
     ['jatinegara', 'Stasiun Jatinegara', '🚉'], ['kpmelayu', 'Terminal Kampung Melayu', '🚌']]],
@@ -38,10 +38,10 @@ const ISLANDS = [
     ['halim', 'Bandara Halim', '✈️'], ['kcic', 'Stasiun Kereta Cepat Halim', '🚄'], ['tmii', 'TMII', '🏯'], ['pgc', 'PGC Cililitan', '🛒'],
     ['kalibata', 'Kalibata City', '🏢'], ['cawang', 'UKI Cawang', '🏫']]],
   ['JS', 'Jakarta Selatan', 550, 550, 110, 110, [
-    ['blokm', 'Blok M', '🛍️'], ['kemang', 'Kemang', '🍴'], ['ragunan', 'Ragunan', '🦒'], ['citos', 'Cilandak Town Square', '🎬'],
+    ['blokm', 'Blok M', '🛍️'], ['lippokemang', 'Lippo Mall Kemang', '🛍️'], ['spklujs', 'SPKLU Umum Blok M', '⚡'], ['kemang', 'Kemang', '🍴'], ['ragunan', 'Ragunan', '🦒'], ['citos', 'Cilandak Town Square', '🎬'],
     ['fatmawati', 'RS Fatmawati', '🏥'], ['lebakbulus', 'MRT Lebak Bulus', '🚇'], ['pim', 'Pondok Indah Mall', '🛍️']]],
   ['SS', 'Sudirman · Senayan', 260, 550, 240, 110, [
-    ['dukuhatas', 'Stasiun Dukuh Atas', '🚉'], ['kuningan', 'Kuningan', '🏙️'], ['kokas', 'Kota Kasablanka', '🛍️'], ['manggarai', 'Stasiun Manggarai', '🚉'],
+    ['dukuhatas', 'Stasiun Dukuh Atas', '🚉'], ['kuningan', 'Kuningan', '🏙️'], ['itckuningan', 'ITC Kuningan', '🛍️'], ['lotteave', 'Lotte Avenue', '🛍️'], ['ciputraworld', 'Ciputra World 2', '🏙️'], ['ashta', 'Ashta District 8', '🏙️'], ['lmn', 'Lippo Mall Nusantara', '🛍️'], ['kokas', 'Kota Kasablanka', '🛍️'], ['manggarai', 'Stasiun Manggarai', '🚉'],
     ['scbd', 'SCBD', '🏢'], ['gbk', 'GBK Senayan', '🏟️'], ['plazasenayan', 'Plaza Senayan', '🛍️'], ['dpr', 'Gedung DPR', '🏛️']]],
   ['JB', 'Jakarta Barat', 100, 550, 110, 110, [
     ['kalideres', 'Terminal Kalideres', '🚌'], ['pooljoglo', 'Pool Depot Joglo', '🚖'], ['kembangan', 'Kantor Wali Kota Jakbar', '🏢'], ['kebonjeruk', 'Kebon Jeruk', '🍊'], ['meruya', 'Meruya', '🏘️'],
@@ -50,7 +50,7 @@ const ISLANDS = [
     ['grogol', 'Terminal Grogol', '🚌'], ['trisakti', 'Kampus Trisakti', '🎓'], ['tamananggrek', 'Mal Taman Anggrek', '🛍️'], ['centralpark', 'Central Park', '🌳'],
     ['harapankita', 'RS Harapan Kita', '🏥'], ['roxy', 'Roxy Mas', '📱']]],
   ['AP', 'Bandara Soekarno-Hatta', -110, 150, 110, 180, [
-    ['soetta', 'Bandara Soekarno-Hatta', '✈️'], ['poolcengkareng', 'Pool Depot Cengkareng', '🚖'], ['t1', 'Terminal 1 Soetta', '🛫'], ['t2', 'Terminal 2 Soetta', '🛫'], ['t3', 'Terminal 3 Soetta', '🛬'],
+    ['soetta', 'Bandara Soekarno-Hatta', '✈️'], ['spkluap', 'SPKLU Umum Soetta', '⚡'], ['poolcengkareng', 'Pool Depot Cengkareng', '🚖'], ['t1', 'Terminal 1 Soetta', '🛫'], ['t2', 'Terminal 2 Soetta', '🛫'], ['t3', 'Terminal 3 Soetta', '🛬'],
     ['kabandara', 'Stasiun KA Bandara', '🚆'], ['endap', 'Pengendapan Taksi', '🅿️'], ['kosambi', 'Kosambi', '🏘️']]],
   ['TG', 'Kota Tangerang', -110, 420, 110, 200, [
     ['tangerang', 'Kota Tangerang', '🏙️'], ['tangcity', 'Tang City Mall', '🛍️'], ['cisadane', 'Sungai Cisadane', '🚣'], ['alazhom', 'Masjid Raya Al-Azhom', '🕌'],
@@ -58,7 +58,7 @@ const ISLANDS = [
   ['KR', 'Karawaci', -110, 760, 110, 110, [
     ['karawaci', 'Lippo Karawaci', '🏙️'], ['uph', 'Universitas Pelita Harapan', '🎓'], ['citraraya', 'Citra Raya', '🏘️'], ['jatake', 'Kawasan Industri Jatake', '🏭']]],
   ['SB', 'Serpong · BSD', 40, 760, 280, 110, [
-    ['alamsutera', 'Alam Sutera', '🏘️'], ['sms', 'Summarecon Mall Serpong', '🛍️'], ['ice', 'ICE BSD', '🎪'], ['aeon', 'AEON Mall BSD', '🛍️'],
+    ['alamsutera', 'Alam Sutera', '🏘️'], ['livingworld', 'Living World Alam Sutera', '🛍️'], ['qbig', 'QBIG BSD', '🛍️'], ['stockyard', 'Stockyard Gunung Sindur', '🚗'], ['sms', 'Summarecon Mall Serpong', '🛍️'], ['ice', 'ICE BSD', '🎪'], ['aeon', 'AEON Mall BSD', '🛍️'],
     ['bsd', 'BSD City', '🏙️'], ['stserpong', 'Stasiun Serpong', '🚉']]],
   ['BC', 'Bintaro · Ciputat', 370, 760, 310, 110, [
     ['bintaro', 'Bintaro Jaya Xchange', '🛍️'], ['jurangmangu', 'Stasiun Jurangmangu', '🚉'], ['pondokaren', 'Pondok Aren', '🏘️'], ['ciputat', 'Pasar Ciputat', '🧺'],
@@ -67,20 +67,20 @@ const ISLANDS = [
     ['ui', 'Kampus UI Depok', '🎓'], ['margonda', 'Margonda', '🍜'], ['margocity', 'Margo City', '🛍️'], ['depokbaru', 'Stasiun Depok Baru', '🚉'],
     ['sawangan', 'Sawangan', '🌾'], ['cinere', 'Cinere', '🏘️'], ['poolcinere', 'Pool Depot Cinere', '🚖']]],
   ['CB', 'Cibubur · Cimanggis', 760, 560, 110, 120, [
-    ['cibubur', 'Cibubur Junction', '🛍️'], ['kotawisata', 'Kota Wisata', '🏘️'], ['buperta', 'Bumi Perkemahan Cibubur', '⛺'], ['cimanggis', 'Cimanggis', '🏘️'],
+    ['cibubur', 'Cibubur Junction', '🛍️'], ['tsm', 'Trans Studio Mall Cibubur', '🛍️'], ['kotawisata', 'Kota Wisata', '🏘️'], ['buperta', 'Bumi Perkemahan Cibubur', '⛺'], ['cimanggis', 'Cimanggis', '🏘️'],
     ['harjamukti', 'LRT Harjamukti', '🚈']]],
   ['BK', 'Kota Bekasi', 760, 260, 110, 160, [
     ['bekasi', 'Kota Bekasi', '🏙️'], ['stbekasi', 'Stasiun Bekasi', '🚉'], ['bengkel', 'Bengkel Langit', '🔧', { at: 0.3 }], ['smb', 'Summarecon Mall Bekasi', '🛍️'],
-    ['patriot', 'Stadion Patriot', '⚽'], ['galaxy', 'Grand Galaxy', '🏘️'], ['metmall', 'Metropolitan Mall', '🏬'], ['harapan', 'Harapan Indah', '🏘️'], ['poolbekasi', 'Pool Depot Bekasi', '🚖']]],
+    ['patriot', 'Stadion Patriot', '⚽'], ['galaxy', 'Grand Galaxy Park', '🌳'], ['spklubk', 'SPKLU Umum Bekasi', '⚡'], ['metmall', 'Metropolitan Mall', '🏬'], ['harapan', 'Harapan Indah', '🏘️'], ['poolbekasi', 'Pool Depot Bekasi', '🚖']]],
   ['CI', 'Cibitung', 760, -110, 110, 110, [
     ['tambun', 'Tambun', '🏘️'], ['grandwisata', 'Grand Wisata', '🏘️'], ['mm2100', 'Kawasan MM2100', '🏭'], ['stcibitung', 'Stasiun Cibitung', '🚉']]],
   ['CL', 'Cilincing · Marunda', 400, -110, 220, 110, [
     ['cilincing', 'Pantai Cilincing', '🏖️'], ['marunda', 'Rumah Si Pitung', '🏠'], ['kbn', 'KBN Marunda', '🏭'], ['jic', 'Jakarta Islamic Centre', '🕌']]],
   ['CK', 'Cikarang', 950, 200, 110, 120, [
-    ['jababeka', 'Kawasan Jababeka', '🏭'], ['lippocikarang', 'Lippo Cikarang', '🏙️'], ['deltamas', 'Kota Deltamas', '🏘️'], ['stcikarang', 'Stasiun Cikarang', '🚉']]],
+    ['jababeka', 'Kawasan Jababeka', '🏭'], ['lippocikarang', 'Lippo Cikarang', '🏙️'], ['deltamas', 'Kota Deltamas', '🏘️'], ['aeondeltamas', 'AEON Mall Deltamas', '🛍️'], ['stcikarang', 'Stasiun Cikarang', '🚉']]],
   ['BG', 'Bogor', 965, 760, 120, 130, [
     ['kebunraya', 'Kebun Raya Bogor', '🌳'], ['istanabogor', 'Istana Bogor', '🏛️'], ['stbogor', 'Stasiun Bogor', '🚉'], ['botani', 'Botani Square', '🛍️'],
-    ['ipb', 'IPB Dramaga', '🎓'], ['puncak', 'Puncak', '⛰️'], ['sentul', 'Sirkuit Sentul', '🏎️'], ['pakansari', 'Stadion Pakansari', '⚽']]]
+    ['ipb', 'IPB Dramaga', '🎓'], ['puncak', 'Puncak', '⛰️'], ['sentul', 'Sirkuit Sentul', '🏎️'], ['aeonsentul', 'AEON Mall Sentul', '🛍️'], ['pakansari', 'Stadion Pakansari', '⚽']]]
 ];
 
 // ---------- jalan tol ----------
@@ -260,7 +260,18 @@ export const DEPOT_DEFAULT = 'kemayoran';
 export const LAMBUNG_DIGITS = 5;
 export const lambungOf = (depot, no) => (no ? (DEPOTS[depot] || DEPOTS[DEPOT_DEFAULT]).kode + ' ' + no : '');
 const POOL_PADS = Object.values(DEPOTS).map((d) => d.pad).filter((k) => k !== 'pool');
-export const STOPS = Object.keys(DEF).filter((k) => !['spklu', 'antre', 'bengkel', 'residence', ...POOL_PADS].includes(k));
+// SPKLU umum (milik pihak lain): lebih mahal, tanpa antrean panjang
+export const SPKLU_UMUM = ['spkluap', 'spklujs', 'spklubk'];
+export const STOCKYARD = 'stockyard'; // Stockyard Gunung Sindur: mitra driver baru mengambil unit taksinya di sini
+export const STOPS = Object.keys(DEF).filter((k) => !['spklu', 'antre', 'bengkel', 'residence', STOCKYARD, ...SPKLU_UMUM, ...POOL_PADS].includes(k));
+// POI Taksi: tempat mangkal saat belum ada penumpang. Order datang lebih cepat di POI.
+export const POI = {
+  livingworld: 'Living World Alam Sutera', qbig: 'QBIG BSD', aeondeltamas: 'AEON Deltamas Cikarang', aeonsentul: 'AEON Sentul', aeon: 'AEON BSD',
+  jgc: 'AEON Jakarta Garden City', galaxy: 'Grand Galaxy Park Bekasi', metmall: 'Metropolitan Mall Bekasi', tsm: 'TSM Cibubur', ashta: 'Ashta District 8',
+  kcic: 'KCIC Halim', lippokemang: 'Lippo Mall Kemang', lmn: 'Lippo Mall Nusantara', blokm: 'Blok M', itckuningan: 'ITC Kuningan', lotteave: 'Lotte Avenue',
+  ciputraworld: 'Ciputra World 2', jatinegara: 'Stasiun Jatinegara', tangcity: 'TangCity Mall', pikave: 'PIK Avenue', moi: 'Mall of Indonesia', dukuhatas: 'Event MRT Dukuh Atas'
+};
+export const POI_WAIT = 0.6; // jeda menunggu order di POI (x)
 export const KM = 45; // satuan dunia per km
 export const DRAIN = 0.8; // % baterai per km
 // Waktu tempuh per satuan dunia (ms): tol lebih cepat dari jalan biasa.
@@ -334,6 +345,18 @@ export const driveMs = (route) => 900 + (route ? route.ms : 0);
 export const minTripMs = (r1, r2) => Math.round(0.75 * (driveMs(r1) + driveMs(r2)));
 
 export const CHARGE = { reg: { cost: 3 }, fast: { cost: 8 }, sun: { cost: 0 }, petir: { cost: 15 } };
+// Tarif SPKLU Taksi Langit (Langit Residence): diskon 50% pukul 06.00–23.00, GRATIS 23.00–06.00 (jam Kota Langit),
+// tetapi antreannya panjang, apalagi malam hari. SPKLU umum lebih mahal (×2) tanpa antrean panjang; hanya Reguler & Fast.
+export const SPKLU_GRATIS = (h) => h >= 23 || h < 6;
+export function tarifIsi(type, h, umum) {
+  const c = CHARGE[type]; if (!c) return null;
+  if (umum) return type === 'reg' || type === 'fast' ? c.cost * 2 : null;
+  if (SPKLU_GRATIS(h)) return 0;
+  return Math.ceil(c.cost / 2);
+}
+// Antrean SPKLU Taksi Langit: jumlah taksi di depanmu (malam lebih panjang). r = angka acak 0..1
+export const antreanSpklu = (h, r) => (SPKLU_GRATIS(h) ? 3 + Math.floor(r * 4) : 1 + Math.floor(r * 3));
+export const BONUS_DAFTAR = 45; // koin untuk mitra driver baru setelah lulus SIM Langit
 export const SKIP_COST = 4;
 export const DEREK_COST = 10;
 export const SERVIS_COST = 12; // servis di Bengkel Langit mengembalikan kondisi taksi ke 100%

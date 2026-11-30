@@ -22,6 +22,7 @@ export const I18N = {
   id: {
     brandSub: 'Mitra Driver Taksi Listrik · Bandara Soekarno-Hatta',
     tabs: {
+      'daftar-driver': 'Daftar Driver',
       'misi-hijau': 'Misi Hijau EV',
       ringkasan: 'Ringkasan',
       keselamatan: 'Keselamatan',
@@ -57,6 +58,7 @@ export const I18N = {
   en: {
     brandSub: '100% Electric Airport Taxi · Soekarno-Hatta Int’l Airport',
     tabs: {
+      'daftar-driver': 'Become a Driver',
       'misi-hijau': 'Green EV Mission',
       ringkasan: 'Overview',
       keselamatan: 'Road Safety',

@@ -21,7 +21,7 @@ import {
   initPwaInstallHook,
   triggerPwaInstall,
   openCampaignInterestModal
-} from './extras-v27.js?v=80';
+} from './extras-v27.js?v=81';
 let EN_ARTICLE_MAP = {};
 let EN_QUIZ = [];
 let __tlEnLoaded = false;
@@ -426,7 +426,7 @@ const APP_VERSION = 'v80';
   new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true });
   document.addEventListener('DOMContentLoaded', scan);
 })();
-let ui = { metric: 'km', selDate: null, period: 'all', metric2: null, filterDate: '', areaGroup: 'all', tripFilter: 'all', tripMonth: '2026-11', tripLimit: 5, tripExpanded: false, routeMonth: 'all', routeQuery: '', routeLimit: 15, mstatExpanded: false, dearnMonth: '2026-10', dearnExpanded: false, mstatMetric: 'trips', selMstatPeriod: null, selDearnDate: null, tripSearch: '', editingTripId: null, zoneFilter: 'all', hasUnpublished: false, pubTab: 'misi-hijau', sceneTerm: 'T1', sceneSpeed: 'normal', scenePhaseIdx: 0, scenePaused: false, gmvFilter: 'all', homeRepTab: 'gmv', prestasiSubTab: 'gmv', trophyModalOpen: false, selBadgeId: null, ecoSimRoute: 'sudirman', selEcoMonth: null, safeCat: 'all', openSafeArtId: 'defensive-driving-3detik', safeSpeed: 60, safeRoad: 'dry', quizIdx: 0, quizAns: {}, safeDemoChk: [true, true, true, true, true], mitraSub: 'baterai', mitraBatPct: 65, mitraBatRoute: 'bekasi', mitraBatLoad: 'normal', mitraPhraseCat: 'pickup', mitraTargetNet: 10000000, mitraWorkDays: 24, lang: getSavedLang(), spkluZone: 'all' };
+let ui = { metric: 'km', selDate: null, period: 'all', metric2: null, filterDate: '', areaGroup: 'all', tripFilter: 'all', tripMonth: '2026-11', tripLimit: 5, tripExpanded: false, routeMonth: 'all', routeQuery: '', routeLimit: 15, mstatExpanded: false, dearnMonth: '2026-10', dearnExpanded: false, mstatMetric: 'trips', selMstatPeriod: null, selDearnDate: null, tripSearch: '', editingTripId: null, zoneFilter: 'all', hasUnpublished: false, pubTab: 'daftar-driver', sceneTerm: 'T1', sceneSpeed: 'normal', scenePhaseIdx: 0, scenePaused: false, gmvFilter: 'all', homeRepTab: 'gmv', prestasiSubTab: 'gmv', trophyModalOpen: false, selBadgeId: null, ecoSimRoute: 'sudirman', selEcoMonth: null, safeCat: 'all', openSafeArtId: 'defensive-driving-3detik', safeSpeed: 60, safeRoad: 'dry', quizIdx: 0, quizAns: {}, safeDemoChk: [true, true, true, true, true], mitraSub: 'baterai', mitraBatPct: 65, mitraBatRoute: 'bekasi', mitraBatLoad: 'normal', mitraPhraseCat: 'pickup', mitraTargetNet: 10000000, mitraWorkDays: 24, lang: getSavedLang(), spkluZone: 'all' };
 let published = null;
 
 
@@ -1392,7 +1392,8 @@ function renderMitraJoinFormHtml(formId) {
       </label>
       <label class="mf-field">
         <span>Nomor SIM *</span>
-        <input type="text" name="mfSim" required inputmode="numeric" maxlength="20" placeholder="12–14 digit, sesuai kartu SIM" autocomplete="off" />
+        <input type="text" name="mfSim" required inputmode="numeric" maxlength="20" placeholder="SIM baru 14 digit · SIM lama 12 digit" autocomplete="off" data-sim-count="1" />
+        <small class="sim-count" aria-live="polite">Ketik semua angka di kartu SIM. SIM terbaru berisi 14 digit.</small>
       </label>
       <label class="mf-field">
         <span>Pool/Depot yang Anda pilih? *</span>
@@ -1580,7 +1581,7 @@ function openMitraJoinModal() {
 }
 
 /* ---------- Bagikan halaman & alamat per halaman (#/tab/sub) ---------- */
-const PUB_TAB_IDS = ['misi-hijau', 'ringkasan', 'keselamatan', 'panduan-mitra', 'pendapatan', 'rute', 'statistik', 'prestasi'];
+const PUB_TAB_IDS = ['daftar-driver', 'misi-hijau', 'ringkasan', 'keselamatan', 'panduan-mitra', 'pendapatan', 'rute', 'statistik', 'prestasi'];
 const PRESTASI_SUBS = ['gmv', 'badges', 'safety'];
 
 function applyHashToUi() {
@@ -1692,7 +1693,8 @@ function renderHome(m, el, banner) {
   const hasMonthlyStats = Array.isArray(m.monthlyStats) && m.monthlyStats.length > 0;
   const tLbl = tr(ui.lang, 'tabs');
   const pubTabs = [
-    { id: 'misi-hijau', lbl: tLbl['misi-hijau'], ico: '🌿', featured: true },
+    { id: 'daftar-driver', lbl: tLbl['daftar-driver'] || 'Daftar Driver', ico: '🚕', featured: true },
+    { id: 'misi-hijau', lbl: tLbl['misi-hijau'], ico: '🌿' },
     { id: 'ringkasan', lbl: tLbl.ringkasan, ico: '⚡' },
     { id: 'keselamatan', lbl: tLbl.keselamatan, ico: '🛡️' },
     { id: 'panduan-mitra', lbl: tLbl['panduan-mitra'], ico: '🚕' }
@@ -1702,7 +1704,7 @@ function renderHome(m, el, banner) {
   if (hasMonthlyStats) pubTabs.push({ id: 'statistik', lbl: tLbl.statistik, ico: '📊' });
   pubTabs.push({ id: 'prestasi', lbl: tLbl.prestasi, ico: '🏆' });
 
-  const curTab = pubTabs.some((tb) => tb.id === ui.pubTab) ? ui.pubTab : 'misi-hijau';
+  const curTab = pubTabs.some((tb) => tb.id === ui.pubTab) ? ui.pubTab : 'daftar-driver';
 
   let heroHost = el.querySelector('#pubHeroMount');
   let bodyHost = el.querySelector('#pubBodyMount');
@@ -1757,6 +1759,44 @@ function renderHome(m, el, banner) {
     h += `<button type="button" class="pub-nav-btn${tb.featured ? ' is-campaign' : ''}" role="tab" data-pub-tab="${tb.id}" aria-selected="${curTab === tb.id}"><span aria-hidden="true">${tb.ico}</span><span>${tb.lbl}</span></button>`;
   });
   h += '</nav>';
+
+  // === TAB UTAMA: DAFTAR DRIVER (Pendaftaran Mitra Pengemudi) ===
+  if (curTab === 'daftar-driver') {
+    const waLink = 'https://wa.me/62895395110000?text=' + encodeURIComponent('Halo Taksi Langit, saya ingin tanya pendaftaran mitra pengemudi Green SM.');
+    h += `<section class="dd-hero" id="daftarDriverHero">
+      <span class="dd-kicker">🚕 Pendaftaran Mitra Pengemudi · Taksi Listrik Green SM</span>
+      <h2>Jadi Mitra Pengemudi Taksi Listrik Green SM</h2>
+      <p>Kerja dengan mobil listrik VinFast, tanpa biaya bensin. Isi formulir singkat, tim kami bantu arahkan ke depot rekrutmen terdekat.</p>
+      <div class="dd-cta-row">
+        <button type="button" class="dd-cta-main" data-open-mitra-modal="1">🚕 Daftar Sekarang</button>
+        <a class="dd-cta-wa" href="${waLink}" target="_blank" rel="noopener">💬 Tanya via WhatsApp</a>
+      </div>
+    </section>
+    <section class="panel dd-panel">
+      <h2>Benefit Mitra Pengemudi</h2>
+      <div class="dd-benefits">
+        <div class="dd-benefit"><span>🎓</span><b>Bonus insentif selama training</b></div>
+        <div class="dd-benefit"><span>🛡️</span><b>Jaminan pendapatan</b></div>
+        <div class="dd-benefit"><span>🏆</span><b>Bonus kinerja</b></div>
+        <div class="dd-benefit"><span>⚡</span><b>Charging gratis</b></div>
+      </div>
+    </section>
+    <section class="panel dd-panel">
+      <h2>Skema Pendaftaran</h2>
+      <ol class="dd-steps">
+        <li><b>Isi formulir</b> di situs ini: nama, nomor HP, nomor SIM, dan pilihan depot.</li>
+        <li><b>Verifikasi berkas</b>: e-KTP, Kartu Keluarga, SKCK aktif, SIM A / A Umum / BI Umum, rekening atas nama pribadi.</li>
+        <li><b>Wawancara dan tes mengemudi</b> dengan VinFast di depot rekrutmen Green SM.</li>
+        <li><b>Training</b> layanan, keselamatan, aplikasi pengemudi, dan pengisian daya.</li>
+        <li><b>Serah terima unit</b>, lalu mulai beroperasi.</li>
+      </ol>
+      <p class="fineprint">Syarat umum: usia 21–55 tahun, smartphone Android dengan GPS. Syarat resmi bisa berubah; pastikan di kanal resmi Green SM. <a href="/gabung-mitra-green-sm/">Baca syarat lengkap →</a></p>
+      <div class="dd-cta-row">
+        <button type="button" class="dd-cta-main" data-open-mitra-modal="1">🚕 Daftar Sekarang</button>
+        <a class="dd-cta-wa" href="${waLink}" target="_blank" rel="noopener">💬 Hubungi Lebih Lanjut</a>
+      </div>
+    </section>`;
+  }
 
   // === TAB UTAMA: PENJAGA LANGIT BIRU · MISI HIJAU EV ===
   if (curTab === 'misi-hijau') {
@@ -3790,3 +3830,17 @@ if (!window.__tlVisPauseHooked && typeof document !== 'undefined') {
 }
 
 boot();
+
+// Penghitung digit nomor SIM (mencegah nomor SIM baru 14 digit terketik kurang).
+document.addEventListener('input', (e) => {
+  const el = e.target;
+  if (!el || !el.matches || !el.matches('[data-sim-count]')) return;
+  const n = String(el.value || '').replace(/\D/g, '').length;
+  const out = el.parentElement && el.parentElement.querySelector('.sim-count');
+  if (!out) return;
+  out.textContent = n === 0 ? 'Ketik semua angka di kartu SIM. SIM terbaru berisi 14 digit.'
+    : n === 14 ? '✓ 14 digit (SIM baru).'
+    : n === 12 ? '12 digit: benar untuk SIM lama. Kalau SIM Anda model baru, pastikan 14 digit dan tidak ada angka terlewat.'
+    : n + ' digit. Nomor SIM berisi 12 digit (SIM lama) atau 14 digit (SIM baru).';
+  out.classList.toggle('warn', n !== 0 && n !== 14);
+});

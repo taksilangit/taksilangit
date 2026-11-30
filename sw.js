@@ -1,11 +1,11 @@
-const CACHE_NAME = 'taksilangit-v99';
+const CACHE_NAME = 'taksilangit-v100';
 const CORE_ASSETS = [
   '/',
   '/index.html',
-  '/styles.css?v=98',
-  '/app.js?v=99',
+  '/styles.css?v=99',
+  '/app.js?v=100',
   '/content-data.js?v=81',
-  '/extras-v27.js?v=80',
+  '/extras-v27.js?v=81',
   '/poster-gen.js?v=80',
   '/share-page.js?v=80',
   '/manifest.json',

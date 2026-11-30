@@ -2,7 +2,7 @@ import { jsonRes } from './_utils.js';
 import { cleanText } from '../../validasi.js';
 import { ensureTables, getByToken, publicWarga, rankOf, allow, maybePurge } from './_warga-lib.js';
 import { displayName } from './_saring.js';
-import { makePads, STOPS, manhattan, padRoute, padKey, KM, payFor, minTripMs, CHARGE, SKIP_COST, DEREK_COST, SERVIS_COST, gameClock, weatherAt, PLACES, DEPOTS, DEPOT_DEFAULT, LAMBUNG_DIGITS, lambungOf, POI, POI_WAIT, SPKLU_UMUM, STOCKYARD, tarifIsi, BONUS_DAFTAR, bagianDriver, r1, BENGKEL_BUKA, CUCI_COST, KOPI_COST, KOPI_MIN, shiftMalam } from '../../kota-langit/peta.js';
+import { makePads, STOPS, manhattan, padRoute, padKey, KM, payFor, minTripMs, CHARGE, SKIP_COST, DEREK_COST, SERVIS_COST, gameClock, weatherAt, PLACES, DEPOTS, DEPOT_DEFAULT, LAMBUNG_DIGITS, lambungOf, POI, POI_WAIT, SPKLU_UMUM, STOCKYARD, tarifIsi, BONUS_DAFTAR, isSpkluUmum, bagianDriver, r1, BENGKEL_BUKA, CUCI_COST, KOPI_COST, KOPI_MIN, shiftMalam } from '../../kota-langit/peta.js';
 import { BANDARA, isBandara, jamSibuk, isMalam, BONUS, misiHari, MISI, hariWIB, lencanaBaru, LENCANA, AJAK_KOIN, AJAK_MAX, EVENT, eventAktif } from '../../kota-langit/progres.js';
 import { KERJA_MAX, STREAK_MAX, ISTIRAHAT, SEHAT_STREAK, SEHAT_HARI, SEHAT_CEPAT, gameMinMs, msToGameMin, SOAL, soalHariIni, LULUS_MIN, TD_RUTE, hitungKerja } from '../../kota-langit/aturan.js';
 
@@ -411,7 +411,7 @@ export async function onRequestPost(context) {
       await tick(false); // isi daya / servis = istirahat
       const bal = Number(w.gmv) - Number(w.spent);
       let cost, ket;
-      const umum = SPKLU_UMUM.includes(String(data.spklu || '')), lokasi = umum ? String(data.spklu) : 'spklu';
+      const umum = isSpkluUmum(String(data.spklu || '')), lokasi = umum ? String(data.spklu) : 'spklu';
       if (act === 'derek') { cost = Math.min(DEREK_COST, Math.max(0, bal)); ket = 'Derek Awan'; }
       else if (data.skip) { cost = SKIP_COST; ket = 'Lewati waktu isi daya'; }
       else {

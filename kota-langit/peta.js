@@ -14,6 +14,10 @@
 
 export const C = 0.866;
 const INS = 18; // jarak jalan lingkar pulau dari tepi pulau
+// Skala kota: semua koordinat pulau, tol, dan jembatan dikali SC supaya bangunan tidak berdempetan.
+// Satuan per km (KM) ikut dikali SC, jadi jarak dalam km, tarif, dan waktu tempuh tidak berubah.
+export const SC = 1.4;
+const sc = (x) => Math.round(x * SC);
 
 // ---------- pulau wilayah & tempat ----------
 // [kode, nama, a0, b0, lebar a, lebar b, tempat[]]. Tempat: [kunci, nama, ikon, opsi]. Opsi: at (posisi 0..1 di jalan lingkar), node.
@@ -106,6 +110,7 @@ const TOLL_LINES = [
   ['jg', [520, 520], [935, 520], [935, 850]],
   ['da', [690, 600], [725, 600], [725, 790]]
 ];
+for (const L of TOLL_LINES) for (let i = 1; i < L.length; i++) L[i] = [sc(L[i][0]), sc(L[i][1])];
 // Papan nama ruas (nama asli ruas tol): [jenis, nama, a, b]
 export const SIGNS = [
   ['td', 'Cawang–Tomang–Pluit', 380, 520], ['td', 'Cawang–Tj. Priok–Pluit', 380, 240],
@@ -114,6 +119,7 @@ export const SIGNS = [
   ['j2', 'Cimanggis–Cibitung', 900, 400], ['j2', 'Cibitung–Cilincing', 700, -140],
   ['sd', 'Prof. Sedyatmo', 150, 240], ['jt', 'Jakarta–Tangerang', 150, 520], ['jc', 'Jakarta–Cikampek', 610, 240], ['jg', 'Jagorawi', 610, 520], ['da', 'Depok–Antasari', 725, 700]
 ];
+for (const sg of SIGNS) { sg[2] = sc(sg[2]); sg[3] = sc(sg[3]); }
 // Jembatan jalan biasa antarpulau: [pulau A, pulau B, koordinat silang]
 const LINKS = [
   ['JP', 'LR', 300], ['JP', 'KG', 450], ['JP', 'CH', 300], ['JP', 'SS', 400], ['JP', 'GS', 400], ['JP', 'CH', 450], ['JP', 'SS', 300],
@@ -123,6 +129,7 @@ const LINKS = [
   ['AP', 'TG', -55], ['TG', 'KR', -55], ['KR', 'SB', 815], ['SB', 'BC', 815], ['BC', 'DP', 815], ['CB', 'DP', 815], ['BK', 'CB', 815],
   ['BK', 'CK', 290], ['DP', 'BG', 815]
 ];
+for (const l of LINKS) l[2] = sc(l[2]);
 // Jalan biasa penghubung ujung tol ke pulau: [[a,b],[a,b]]
 // Gerbang tol: hanya di titik ini jembatan jalan biasa tersambung ke tol. Persilangan lain lewat di bawah tol
 // (tidak ada simpang), supaya perjalanan tol memakai ruas panjang dari gerbang ke gerbang.
@@ -131,17 +138,18 @@ const GATES = new Set([
   '70,180', '70,460', '150,690', '440,690', '690,620', '690,340', '590,70', // JORR
   '900,290', '900,815', // JORR 2 (selain kedua ujungnya)
   '150,520', '600,240', '815,240', '600,520', '815,520', '935,815', '725,620' // radial
-]);
+].map((k) => k.split(',').map((v) => sc(+v)).join(',')));
 const RAMPS = [
-  [[35, 240], [-INS, 240]], [[35, 520], [-INS, 520]], [[925, 240], [950 + INS, 240]], [[935, 850], [965 + INS, 850]],
-  [[660 - INS, 600], [690, 600]], [[725, 790], [760 + INS, 790]], [[-140, 240], [-110 + INS, 240]], [[470, -140], [470, -110 + INS]]
+  [[sc(35), sc(240)], [sc(0) - INS, sc(240)]], [[sc(35), sc(520)], [sc(0) - INS, sc(520)]], [[sc(925), sc(240)], [sc(950) + INS, sc(240)]], [[sc(935), sc(850)], [sc(965) + INS, sc(850)]],
+  [[sc(660) - INS, sc(600)], [sc(690), sc(600)]], [[sc(725), sc(790)], [sc(760) + INS, sc(790)]], [[sc(-140), sc(240)], [sc(-110) + INS, sc(240)]], [[sc(470), sc(-140)], [sc(470), sc(-110) + INS]]
 ];
 
 // ---------- pembangun jaringan ----------
 export const ISL = {};
 const PLACE_DEF = {};
 const segs = []; // { p:[a,b], q:[a,b], t }
-for (const [k, n, a0, b0, sa, sb, places] of ISLANDS) {
+for (const [k, n, a00, b00, sa0, sb0, places] of ISLANDS) {
+  const a0 = sc(a00), b0 = sc(b00), sa = sc(a00 + sa0) - sc(a00), sb = sc(b00 + sb0) - sc(b00);
   const r = { a0: a0 + INS, b0: b0 + INS, a1: a0 + sa - INS, b1: b0 + sb - INS };
   ISL[k] = { k, n, a0, b0, sa, sb, ring: r, depth: a0 + b0 + sa + sb };
   const ringPts = [[r.a0, r.b0], [r.a1, r.b0], [r.a1, r.b1], [r.a0, r.b1]];
@@ -262,6 +270,16 @@ export const lambungOf = (depot, no) => (no ? (DEPOTS[depot] || DEPOTS[DEPOT_DEF
 const POOL_PADS = Object.values(DEPOTS).map((d) => d.pad).filter((k) => k !== 'pool');
 // SPKLU umum (milik pihak lain): lebih mahal, tanpa antrean panjang
 export const SPKLU_UMUM = ['spkluap', 'spklujs', 'spklubk'];
+// Setiap stasiun KRL punya SPKLU umum (tarif umum, tanpa antrean panjang). Stasiun tetap bisa jadi titik jemput/antar.
+export const SPKLU_STASIUN = ['manggarai', 'jatinegara', 'dukuhatas', 'depokbaru', 'stbogor', 'stbekasi', 'stcibitung', 'stcikarang', 'poris', 'jurangmangu', 'stserpong'];
+export const isSpkluUmum = (k) => SPKLU_UMUM.includes(k) || SPKLU_STASIUN.includes(k);
+// Jalur kereta layang mengikuti konsep rute KRL Jabodetabek: urutan stasiun per lintas.
+export const KRL = [
+  { n: 'Lintas Bogor', c: '#e5484d', st: ['manggarai', 'depokbaru', 'stbogor'] },
+  { n: 'Lintas Cikarang', c: '#2563eb', st: ['dukuhatas', 'manggarai', 'jatinegara', 'stbekasi', 'stcibitung', 'stcikarang'] },
+  { n: 'Lintas Tangerang', c: '#8b5a2b', st: ['dukuhatas', 'poris'] },
+  { n: 'Lintas Rangkasbitung', c: '#16a34a', st: ['dukuhatas', 'jurangmangu', 'stserpong'] }
+];
 export const STOCKYARD = 'stockyard'; // Stockyard Gunung Sindur: mitra driver baru mengambil unit taksinya di sini
 export const STOPS = Object.keys(DEF).filter((k) => !['spklu', 'antre', 'bengkel', 'residence', STOCKYARD, ...SPKLU_UMUM, ...POOL_PADS].includes(k));
 // POI Taksi: tempat mangkal saat belum ada penumpang. Order datang lebih cepat di POI.
@@ -273,7 +291,7 @@ export const POI = {
 };
 export const POI_WAIT = 0.6; // jeda menunggu order di POI (x)
 export const GAME_RATE = 0.5; // menit Kota Langit per detik nyata (dipakai jam & waktu tempuh)
-export const KM = 45; // satuan dunia per km
+export const KM = 45 * SC; // satuan dunia per km
 export const KWH = 40; // kapasitas baterai (kWh)
 export const KM_PER_KWH = 6; // efisiensi: 1 kWh = 6 km -> jarak penuh 240 km
 export const DRAIN = 100 / (KWH * KM_PER_KWH); // % baterai per km

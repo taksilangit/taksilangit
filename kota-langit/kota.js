@@ -2,8 +2,8 @@
 // Jabodetabek di atas awan: pulau wilayah, jalan biasa, jembatan layang, tiga tol layang (Tol Dalam Kota, JORR, JORR 2),
 // Langit Residence (rumah semua driver), Bengkel Langit, landmark, ikon tempat, cuaca, dan taksi listrik toska (#2DCCD3).
 import {
-  O, P, W2S, VIEW, ISL, NODES, EDGES, ROAD_W, TOLLS, SIGNS, SPEED, makePads, shortestPath, summarize, edgeType, NEIGHBORS
-} from '/kota-langit/peta.js?v=104';
+  O, P, W2S, VIEW, ISL, NODES, EDGES, ROAD_W, TOLLS, SIGNS, SPEED, makePads, shortestPath, summarize, edgeType, NEIGHBORS, KRL, SPKLU_STASIUN, DEPOTS
+} from '/kota-langit/peta.js?v=105';
 
 const NS = 'http://www.w3.org/2000/svg';
 const TOLLZ = 13; // ketinggian dek tol layang
@@ -394,8 +394,17 @@ export function createCity(svg, opts = {}) {
   for (const [p, q, t] of EDGES) if (t !== 'j') for (const n of [p, q]) if (isGate(n)) gates.add(n);
   [...gates].sort((m, n) => NODES[m][0] + NODES[m][1] - NODES[n][0] - NODES[n][1]).forEach((n) => drawPlaza(L.toll, n));
   // papan nama ruas tol (nama asli)
-  for (const [t, name, a, b] of SIGNS) {
-    const [x, y] = W2S(a, b, TOLLZ + 12);
+  // papan nama ruas menempel di kanopi gerbang tol terdekat dari ruas tersebut (bukan melayang di atas jalan)
+  const usedGate = {};
+  for (const [t, name, a0s, b0s] of SIGNS) {
+    let a = a0s, b = b0s, best = Infinity;
+    for (const n of gates) {
+      if (!(NEIGHBORS[n] || []).some(([, tt]) => tt === t)) continue;
+      const d = Math.abs(NODES[n][0] - a0s) + Math.abs(NODES[n][1] - b0s) + (usedGate[NODES[n][0] + ',' + NODES[n][1]] ? 400 : 0);
+      if (d < best) { best = d; a = NODES[n][0]; b = NODES[n][1]; }
+    }
+    const gk = a + ',' + b; usedGate[gk] = (usedGate[gk] || 0) + 1;
+    const [x, y] = W2S(a, b, 15.5 + (usedGate[gk] - 1) * 15);
     const gb = el('g', { class: 'tsign tsign-' + t }, L.badge);
     const w = name.length * 5.6 + 14;
     el('rect', { x: x - w / 2, y: y - 9, width: w, height: 14, rx: 3 }, gb);
@@ -406,8 +415,8 @@ export function createCity(svg, opts = {}) {
   const ANCH = landmarks(L.land, PADS);
   for (const k in ISL) {
     const i = ISL[k];
-    const [x, y] = W2S(i.a0 + i.sa / 2, i.b0 + i.sb / 2, 30);
-    el('text', { x, y, class: 'kn-lbl', 'text-anchor': 'middle' }, L.badge).textContent = i.n;
+    const [x, y] = W2S(i.a0 + i.sa / 2, i.b0 + i.sb / 2, 0); // nama wilayah tertulis di tanah, tidak melayang
+    el('text', { x, y, class: 'kn-lbl kn-lbl-ground', 'text-anchor': 'middle' }, L.ground).textContent = i.n;
   }
   const plates = [];
   for (const k in PADS) {
@@ -416,12 +425,11 @@ export function createCity(svg, opts = {}) {
     // papan nama menempel di atap bangunannya (ikon + nama dalam satu papan)
     const an = ANCH[k] || [p.a, p.b, 8];
     const [x, y0] = W2S(an[0], an[1], an[2]);
-    const y = y0 - 4, w = p.n.length * 4.9 + 24;
+    const y = y0 - 7, w = p.n.length * 4.9 + 24; // papan menempel langsung di atap bangunan
     const gb = el('g', { class: 'pin-ic', 'data-k': k }, L.badge);
-    el('line', { x1: x, y1: y0, x2: x, y2: y + 6, class: 'pin-stem' }, gb);
     const plate = el('rect', { x: x - w / 2, y: y - 7, width: w, height: 13, rx: 6.5, class: 'pin-plate' }, gb);
     const ic = el('text', { x: x - w / 2 + 8, y: y + 3, class: 'pin-e', 'text-anchor': 'middle' }, gb); ic.textContent = p.i;
-    const nm = el('text', { x: x - w / 2 + 16, y: y + 2.6, class: 'pin-n', 'text-anchor': 'start' }, gb); nm.textContent = p.n;
+    const nm = el('text', { x: x - w / 2 + 16, y: y + 2.6, class: 'pin-n', 'text-anchor': 'start' }, gb); nm.textContent = p.n + (SPKLU_STASIUN.includes(k) ? ' · ⚡SPKLU' : '');
     plates.push([plate, ic, nm, x, k, gb]);
     // jendela menyala saat malam
     if (!HEMAT && ['tall', 'mall', 'civic', 'church', 'mosque', 'factory', 'garage', 'air', 'station'].includes(an[3])) {
@@ -447,6 +455,50 @@ export function createCity(svg, opts = {}) {
     if (hit) gb.classList.add('pin-minor'); else placed.push([bx, by, bw, bh]);
   });
   const pinEls = {}; for (const [, , , , k, gb] of plates) pinEls[k] = gb;
+  // ---------- barisan taksi parkir di pool, depot, area pengendapan, dan lahan antrean SPKLU ----------
+  const parkRow = (k, n, rows = 1, big = false) => {
+    const p = PADS[k]; if (!p) return;
+    const off = ROAD_W / 2 + 4, along = !!p.ib, dir = p.ib || p.ia || 1;
+    const len = Math.max(26, n * 6 + 4), dep = rows * 10 + 4;
+    const A0 = along ? p.a - len / 2 : (dir > 0 ? p.a + off : p.a - off - dep), B0 = along ? (dir > 0 ? p.b + off : p.b - off - dep) : p.b - len / 2;
+    if (big) el('polygon', { class: 'lot', points: pts([W2S(A0, B0, 0.3), W2S(A0 + (along ? len : dep), B0, 0.3), W2S(A0 + (along ? len : dep), B0 + (along ? dep : len), 0.3), W2S(A0, B0 + (along ? dep : len), 0.3)]) }, L.land);
+    for (let r = 0; r < rows; r++) for (let i = 0; i < n; i++) {
+      const u = 2 + i * 6, v = 2 + r * 10;
+      const a = along ? A0 + u : A0 + v, b = along ? B0 + v : B0 + u;
+      wbox(L.land, a, b, along ? 4 : 7, along ? 7 : 4, 0, 3.5, 'w'); wbox(L.land, a + (along ? 0.5 : 2), b + (along ? 2 : 0.5), 3, 3, 3.5, 5.5, 'b');
+    }
+  };
+  for (const d of Object.values(DEPOTS)) parkRow(d.pad, 5, 2);
+  parkRow('endap', 7, 3, true);
+  parkRow('antre', 6, 2, true);
+  // ---------- jalur kereta layang (konsep rute KRL Jabodetabek) ----------
+  {
+    const KZ = 40;
+    const krlG = el('g', { class: 'krl' }, L.ground);
+    for (const ln of KRL) {
+      const pts2 = [];
+      for (let i = 0; i < ln.st.length; i++) {
+        const p = PADS[ln.st[i]]; if (!p) continue;
+        if (pts2.length) { const q = pts2[pts2.length - 1]; pts2.push([p.a, q[1]]); }
+        pts2.push([p.a, p.b]);
+      }
+      if (pts2.length < 2) continue;
+      for (let i = 1; i < pts2.length; i++) {
+        const [a0, b0] = pts2[i - 1], [a1, b1] = pts2[i], len = Math.abs(a1 - a0) + Math.abs(b1 - b0), nP = Math.max(1, Math.round(len / 60));
+        for (let j = 0; j <= nP; j++) { const t = j / nP, a = a0 + (a1 - a0) * t, b = b0 + (b1 - b0) * t; const [x0, y0] = W2S(a, b, 0), [x1, y1] = W2S(a, b, KZ); el('line', { x1: x0, y1: y0, x2: x1, y2: y1, class: 'krl-pil' }, krlG); }
+      }
+      const d = pts2.map(([a, b], i) => { const [x, y] = W2S(a, b, KZ); return (i ? 'L' : 'M') + f1(x) + ' ' + f1(y); }).join(' ');
+      el('path', { d, class: 'krl-deck' }, krlG);
+      el('path', { d, class: 'krl-line', stroke: ln.c }, krlG);
+      for (const k of ln.st) { const p = PADS[k]; if (!p) continue; const [x, y] = W2S(p.a, p.b, KZ); el('rect', { x: f1(x - 9), y: f1(y - 4), width: 18, height: 6, rx: 2, class: 'krl-st' }, krlG); }
+      if (!opts.reduce && !HEMAT) {
+        const tr = el('g', { class: 'krl-train' }, krlG);
+        el('rect', { x: -11, y: -4, width: 22, height: 6, rx: 2.5, fill: ln.c }, tr);
+        const am = el('animateMotion', { dur: Math.round(30 + pts2.length * 6) + 's', repeatCount: 'indefinite', path: d, keyPoints: '0;1;0', keyTimes: '0;0.5;1', calcMode: 'linear' }, tr);
+        void am;
+      }
+    }
+  }
   // tandai tempat jemput & tujuan (selalu tampil, papan kuning)
   const markPads = (keys) => { for (const k in pinEls) { const on = keys.includes(k); pinEls[k].classList.toggle('pin-on', on); if (on) pinEls[k].parentNode.appendChild(pinEls[k]); } };
   // SPKLU Langit Residence: kanopi, colokan, mercusuar

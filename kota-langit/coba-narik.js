@@ -5,11 +5,11 @@
 // Jam Kota Langit (1 detik = 1 menit) mengatur siang-malam; cuaca berganti tiap 3 jam Kota Langit. Sama di semua perangkat.
 // Pengunjung melihat taksi warga lain yang sedang aktif secara realtime (/api/kota), lengkap dengan balon nama.
 // Parameter uji: ?cepat=1 (animasi 4x lebih cepat), ?jam=19&menit=30 (paksa jam Kota Langit), ?cuaca=hujan, ?baterai=5, ?antre=1|0.
-import { W2S, STOPS as STOPS0, KM as KM0, DRAIN as DRAIN0, CHARGE, SKIP_COST as SKIP0, SERVIS_COST, START, padKey, gameClock, GAME_RATE, weatherAt, WEATHER, TOLLS, DEPOTS, DEPOT_DEFAULT, lambungOf, ISL, POI, SPKLU_UMUM, STOCKYARD, tarifIsi, antreanSpklu, SPKLU_GRATIS, BONUS_DAFTAR, setSibuk, CUCI_COST, KOPI_COST, DEREK_COST, BENGKEL_BUKA } from '/kota-langit/peta.js?v=104';
+import { W2S, STOPS as STOPS0, KM as KM0, DRAIN as DRAIN0, CHARGE, SKIP_COST as SKIP0, SERVIS_COST, START, padKey, gameClock, GAME_RATE, weatherAt, WEATHER, TOLLS, DEPOTS, DEPOT_DEFAULT, lambungOf, ISL, POI, SPKLU_UMUM, STOCKYARD, tarifIsi, antreanSpklu, SPKLU_GRATIS, BONUS_DAFTAR, setSibuk, SPKLU_STASIUN, isSpkluUmum, CUCI_COST, KOPI_COST, DEREK_COST, BENGKEL_BUKA } from '/kota-langit/peta.js?v=105';
 import { openShare } from '/kota-langit/bagikan.js?v=98';
-import { LENCANA, PANGKAT, EVENT, eventAktif, AJAK_KOIN, jamSibuk } from '/kota-langit/progres.js?v=104';
-import { KERJA_MAX, STREAK_MAX, ISTIRAHAT, TIPS, TD_RUTE, msToGameMin, gameMinMs, hitungKerja } from '/kota-langit/aturan.js?v=104';
-import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-langit/kota.js?v=104';
+import { LENCANA, PANGKAT, EVENT, eventAktif, AJAK_KOIN, jamSibuk } from '/kota-langit/progres.js?v=105';
+import { KERJA_MAX, STREAK_MAX, ISTIRAHAT, TIPS, TD_RUTE, msToGameMin, gameMinMs, hitungKerja } from '/kota-langit/aturan.js?v=105';
+import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-langit/kota.js?v=105';
 
 (function () {
   'use strict';
@@ -396,6 +396,19 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     }
   }
   npcs.forEach((n) => ambient(n));
+  // lalu-lalang 24 jam: taksi keluar-masuk pool depot, area pengendapan, dan SPKLU
+  async function poolLoop(tx, k) {
+    const P = PADS[k]; if (!P) return;
+    tx.at(P); if (reduce) return;
+    const dekat = STOPS.filter((s2) => PADS[s2]).sort((x, y) => (Math.abs(PADS[x].a - P.a) + Math.abs(PADS[x].b - P.b)) - (Math.abs(PADS[y].a - P.a) + Math.abs(PADS[y].b - P.b))).slice(0, 4);
+    for (;;) {
+      await new Promise((r) => setTimeout(r, rand(4000, 12000) * SPT));
+      await fly(tx, PADS[pick(dekat)]);
+      await new Promise((r) => setTimeout(r, rand(3000, 9000) * SPT));
+      await fly(tx, P);
+    }
+  }
+  [...Object.values(DEPOTS).map((d) => d.pad), 'endap', 'spklu'].filter((k) => PADS[k]).slice(0, hemat ? 3 : 9).forEach((k) => poolLoop(new Taxi(true), k));
 
   // ---------- panel ----------
   const MODE = () => (sesi ? `<span class="kn-mode">${sesi.tipe === 'sementara' ? 'Warga sementara ⏳' : 'Warga'} @${escH(sesi.username)}</span>` : '');
@@ -727,7 +740,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     st.busy = true; st.doing = 'cuci';
     const d = await mainApi({ act: 'cuci' });
     if (!d.ok) { st.busy = false; st.doing = ''; idle('<span class="kn-bad">' + escH(d.error) + '</span>'); return; }
-    const umum = SPKLU_UMUM.filter((k) => PADS[k]).map((k) => ({ k, need: needTo(player, PADS[k]) })).sort((a, b) => a.need - b.need)[0];
+    const umum = [...SPKLU_UMUM, ...SPKLU_STASIUN].filter((k) => PADS[k]).map((k) => ({ k, need: needTo(player, PADS[k]) })).sort((a, b) => a.need - b.need)[0];
     const k = umum && umum.need < needTo(player, PADS.spklu) ? umum.k : 'spklu';
     await pergiKe(k, 'Menuju tempat cuci', 'Tempat cuci mobil ada di dekat SPKLU.');
     addCoins(-d.cost);
@@ -784,7 +797,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     const h = gameNow().h, gratis = SPKLU_GRATIS(h);
     const need = player.atKey === 'spklu' ? 0 : needTo(player, PADS.spklu);
     // SPKLU umum terdekat (lebih mahal, tanpa antrean panjang)
-    const um = SPKLU_UMUM.filter((k) => PADS[k]).map((k) => ({ k, need: player.atKey === k ? 0 : needTo(player, PADS[k]) })).sort((a, b) => a.need - b.need)[0];
+    const um = [...SPKLU_UMUM, ...SPKLU_STASIUN].filter((k) => PADS[k]).map((k) => ({ k, need: player.atKey === k ? 0 : needTo(player, PADS[k]) })).sort((a, b) => a.need - b.need)[0];
     const row = (k, spklu, nd) => {
       const arrive = Math.max(0, st.batt - nd);
       const c = CH[k], cost = tarifIsi(k, h, !!spklu, 100 - arrive);
@@ -803,7 +816,7 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
   async function startCharge(type, spklu) {
     if (st.busy || !sesi) return;
     st.busy = true; sfx('klik'); manual = null; st.doing = 'isi';
-    const umum = SPKLU_UMUM.includes(spklu || '') && PADS[spklu];
+    const umum = isSpkluUmum(spklu || '') && PADS[spklu];
     const T = CH[type], target = umum ? PADS[spklu] : PADS.spklu, here = umum ? spklu : 'spklu';
     focus = player; boost = TRAVEL();
     let srvLast = null;

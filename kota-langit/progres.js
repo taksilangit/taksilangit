@@ -5,7 +5,7 @@
 export const BANDARA = ['soetta', 't1', 't2', 't3', 'kabandara', 'endap', 'kosambi', 'poolcengkareng'];
 export const isBandara = (k) => BANDARA.includes(k);
 // Jam sibuk Kota Langit: pagi 06.00–09.00 dan sore 16.00–20.00.
-export const jamSibuk = (h) => (h >= 6 && h < 9) || (h >= 16 && h < 20);
+export const jamSibuk = (h) => (h >= 6 && h < 9) || (h >= 16 && h < 19);
 export const isMalam = (h) => h >= 19 || h < 5;
 // Bonus bayaran per jenis order (dikalikan berurutan).
 export const BONUS = {

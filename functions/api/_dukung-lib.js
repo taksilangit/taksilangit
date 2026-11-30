@@ -8,7 +8,7 @@ export const RP_PER_KOIN = 15000; // 1 Kopi Awan di Trakteer
 export const HARI_PER_KOIN = 2; // lama tayang awan: 2 hari Kota Langit per koin (Rp15.000)
 export const MAX_HARI = 365; // ±6 hari nyata
 export const AWAN_MAX = 40; // nama aktif yang dikirim ke game (bergantian 5 sekaligus)
-// 1 hari Kota Langit = 1440 menit game; GAME_RATE menit game per detik nyata (1 -> 24 menit nyata)
+// 1 hari Kota Langit = 1440 menit game; GAME_RATE menit game per detik nyata (0,5 -> 48 menit nyata)
 export const GAME_DAY_MS = (1440 * 1000) / GAME_RATE;
 
 let ready = false;

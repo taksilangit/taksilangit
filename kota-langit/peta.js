@@ -272,11 +272,19 @@ export const POI = {
   ciputraworld: 'Ciputra World 2', jatinegara: 'Stasiun Jatinegara', tangcity: 'TangCity Mall', pikave: 'PIK Avenue', moi: 'Mall of Indonesia', dukuhatas: 'Event MRT Dukuh Atas'
 };
 export const POI_WAIT = 0.6; // jeda menunggu order di POI (x)
+export const GAME_RATE = 0.5; // menit Kota Langit per detik nyata (dipakai jam & waktu tempuh)
 export const KM = 45; // satuan dunia per km
-export const DRAIN = 0.8; // % baterai per km
+export const KWH = 40; // kapasitas baterai (kWh)
+export const KM_PER_KWH = 6; // efisiensi: 1 kWh = 6 km -> jarak penuh 240 km
+export const DRAIN = 100 / (KWH * KM_PER_KWH); // % baterai per km
 // Waktu tempuh per satuan dunia (ms): tol lebih cepat dari jalan biasa.
 // Dibuat pelan supaya gerak taksi halus: jalan biasa ±67 satuan/detik, tol ±2x lebih cepat.
-export const SPEED = { j: 15, td: 8.4, jr: 7.5, j2: 6.6, sd: 7.8, jt: 7.8, jc: 7.2, jg: 7.2, da: 7.8 };
+// Waktu tempuh (menit Kota Langit per km): tol 1, dalam kota 2, dalam kota jam sibuk 5. Nilai = ms nyata per satuan dunia.
+const MS_PER_KM = (gm) => (gm * 60000) / (GAME_RATE * 60) / KM;
+export const SPEED = { j: 0, td: 0, jr: 0, j2: 0, sd: 0, jt: 0, jc: 0, jg: 0, da: 0 };
+for (const k of Object.keys(SPEED)) SPEED[k] = MS_PER_KM(k === 'j' ? 2 : 1);
+// Browser: jalan dalam kota melambat saat jam sibuk (server tetap memakai waktu normal sebagai batas minimum).
+export const setSibuk = (on) => { SPEED.j = MS_PER_KM(on ? 5 : 2); };
 export const segLen = (p, q) => Math.abs(NODES[p][0] - NODES[q][0]) + Math.abs(NODES[p][1] - NODES[q][1]);
 const ADJ = {};
 const ETYPE = {};
@@ -338,33 +346,45 @@ export function padRoute(fromPad, toPad, tol = false) {
 }
 
 // Bayaran dihitung dari jarak jalan biasa (adil, tidak tergantung pilihan tol).
-export const payFor = (len2) => Math.round(len2 / KM) + 3;
+// Tarif 2 koin per 3 km (hanya saat ada penumpang), dibulatkan ke atas ke koin utuh per perjalanan.
+export const payFor = (len2) => Math.max(1, Math.ceil((len2 / KM) * 2 / 3));
+// Bagi hasil tarif: 58% perusahaan, 42% pengemudi (koin boleh desimal 1 angka). Tips 100% pengemudi; tol & parkir dibayar pelanggan.
+export const BAGI_DRIVER = 0.42;
+export const bagianDriver = (fare) => Math.round(Number(fare || 0) * BAGI_DRIVER * 10) / 10;
+export const r1 = (x) => Math.round(Number(x || 0) * 10) / 10;
 // Lama berkendara satu kaki (ms, kecepatan normal): mulai + berhenti + jalan.
 export const driveMs = (route) => 900 + (route ? route.ms : 0);
 // Server menolak penyelesaian lebih cepat dari ini (75% waktu kedua kaki).
 export const minTripMs = (r1, r2) => Math.round(0.75 * (driveMs(r1) + driveMs(r2)));
 
-export const CHARGE = { reg: { cost: 3 }, fast: { cost: 8 }, sun: { cost: 0 }, petir: { cost: 15 } };
+// Biaya isi penuh 40 kWh & lama isi penuh (menit Kota Langit). Surya 1 koin = 8 kWh, Reguler 1 koin = 4 kWh, Fast 1 koin = 2 kWh.
+export const CHARGE = { sun: { cost: 5, min: 60 }, reg: { cost: 10, min: 40 }, fast: { cost: 20, min: 15 }, petir: { cost: 20, min: 5 } };
 // Tarif SPKLU Taksi Langit (Langit Residence): diskon 50% pukul 06.00–23.00, GRATIS 23.00–06.00 (jam Kota Langit),
 // tetapi antreannya panjang, apalagi malam hari. SPKLU umum lebih mahal (×2) tanpa antrean panjang; hanya Reguler & Fast.
-export const SPKLU_GRATIS = (h) => h >= 23 || h < 6;
-export function tarifIsi(type, h, umum) {
+// SPKLU Taksi Langit = SPKLU gratis wilayah ini (Surya & Reguler, antrean paling lama). SPKLU umum: Surya, Reguler, Fast berbayar.
+export const SPKLU_GRATIS = () => true;
+export function tarifIsi(type, h, umum, pct = 100) {
   const c = CHARGE[type]; if (!c) return null;
-  if (umum) return type === 'reg' || type === 'fast' ? c.cost * 2 : null;
-  if (SPKLU_GRATIS(h)) return 0;
-  return Math.ceil(c.cost / 2);
+  if (!umum) return type === 'reg' || type === 'sun' ? 0 : null;
+  if (type === 'petir') return null;
+  return Math.round(c.cost * Math.max(0, Math.min(100, Number(pct) || 0)) / 10) / 10; // sebanding kWh yang diisi
 }
 // Antrean SPKLU Taksi Langit: jumlah taksi di depanmu (malam lebih panjang). r = angka acak 0..1
-export const antreanSpklu = (h, r) => (SPKLU_GRATIS(h) ? 3 + Math.floor(r * 4) : 1 + Math.floor(r * 3));
+export const antreanSpklu = (h, r) => 4 + Math.floor(r * 4) + (h >= 21 || h < 6 ? 2 : 0);
 export const BONUS_DAFTAR = 45; // koin untuk mitra driver baru setelah lulus SIM Langit
 export const SKIP_COST = 4;
-export const DEREK_COST = 10;
-export const SERVIS_COST = 12; // servis di Bengkel Langit mengembalikan kondisi taksi ke 100%
+export const DEREK_COST = 50; // derek balon udara saat kehabisan baterai
+export const SERVIS_COST = 15; // servis tiap 1.000 km; kondisi turun 0,1% per km
+export const SERVIS_KM = 1000;
+export const BENGKEL_BUKA = (h) => h >= 8 && h < 15; // Bengkel Langit buka 08.00–15.00
+export const CUCI_COST = 4; // cuci mobil di dekat SPKLU
+export const KOPI_COST = 2; // kopi: lanjut kerja >8 jam & wajib saat shift malam
+export const KOPI_MIN = 4 * 60; // satu kopi berlaku 4 jam Kota Langit
+export const shiftMalam = (h) => h >= 21 || h < 5;
 
 // ---------- jam & cuaca Kota Langit (sama untuk semua pemain, dihitung dari waktu server) ----------
-// 1 detik nyata = 1 menit Kota Langit -> 1 hari Kota Langit = 24 menit nyata (satu order ±30-90 menit Kota Langit).
+// 2 detik nyata = 1 menit Kota Langit -> 1 jam Kota Langit = 2 menit nyata, 1 hari = 48 menit nyata.
 export const GAME_EPOCH = Date.UTC(2026, 10, 1, 0, 0, 0); // hari ke-1, pukul 06.00
-export const GAME_RATE = 1; // menit Kota Langit per detik nyata
 export function gameClock(nowMs) {
   const mins = ((nowMs - GAME_EPOCH) / 1000) * GAME_RATE + 6 * 60;
   const day = Math.floor(mins / 1440) + 1;
@@ -387,6 +407,6 @@ export function weatherAt(nowMs) {
   const g = gameClock(nowMs);
   const block = (g.day * 8) + Math.floor(g.h / 3);
   const r = hash32(block * 2654435761);
-  const k = r < 0.45 ? 'cerah' : r < 0.72 ? 'berawan' : r < 0.92 ? 'hujan' : 'badai';
+  const k = r < 0.5 ? 'cerah' : r < 0.84 ? 'berawan' : r < 0.97 ? 'hujan' : 'badai'; // hujan ±1–2 kali per hari
   return { k, ...WEATHER[k] };
 }

@@ -3,7 +3,7 @@ const CORE_ASSETS = [
   '/',
   '/index.html',
   '/styles.css?v=99',
-  '/app.js?v=100',
+  '/app.js?v=101',
   '/content-data.js?v=81',
   '/extras-v27.js?v=81',
   '/poster-gen.js?v=80',
@@ -11,7 +11,7 @@ const CORE_ASSETS = [
   '/manifest.json',
   '/icon.svg',
   '/og-banner.svg',
-  '/validasi.js?v=80',
+  '/validasi.js?v=81',
   '/hit.js?v=80'
 ];
 

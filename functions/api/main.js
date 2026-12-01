@@ -214,14 +214,14 @@ export async function onRequestPost(context) {
     }
     if (act === 'td_mulai') {
       if (!Number(w.latih_at)) return jsonRes({ ok: false, code: 'latih', error: 'Selesaikan pelatihan keselamatan dulu.' }, 409);
-      const r1 = padRoute(TD_RUTE[0], TD_RUTE[1], false), r2 = padRoute(TD_RUTE[1], TD_RUTE[2], false);
+      const ra = padRoute(TD_RUTE[0], TD_RUTE[1], false), rb = padRoute(TD_RUTE[1], TD_RUTE[2], false);
       await db.prepare("UPDATE warga SET td_start = ?, pos = 'residence' WHERE id = ?").bind(now, w.id).run();
-      return jsonRes({ ok: true, rute: TD_RUTE, minMs: minTripMs(r1, r2) });
+      return jsonRes({ ok: true, rute: TD_RUTE, minMs: minTripMs(ra, rb) });
     }
     if (act === 'td_selesai') {
       const st = Number(w.td_start || 0);
       if (!st || !Number(w.latih_at)) return jsonRes({ ok: false, error: 'Test drive belum dimulai.' }, 409);
-      const r1 = padRoute(TD_RUTE[0], TD_RUTE[1], false), r2 = padRoute(TD_RUTE[1], TD_RUTE[2], false), need = minTripMs(r1, r2);
+      const ra = padRoute(TD_RUTE[0], TD_RUTE[1], false), rb = padRoute(TD_RUTE[1], TD_RUTE[2], false), need = minTripMs(ra, rb);
       if (now - st < need) return jsonRes({ ok: false, code: 'cepat', retryMs: need - (now - st), error: 'Test drive belum selesai.' }, 425);
       const simNo = w.sim_no || 'SL-' + String(100000 + randInt(900000)) + '-' + String(w.id).padStart(4, '0');
       // pendaftaran selesai (SIM pertama): bonus koin dan unit taksi diambil di Stockyard Gunung Sindur
@@ -332,12 +332,12 @@ export async function onRequestPost(context) {
       }
       const tol = data.tol ? 1 : 0;
       // bayaran dari jarak jalan biasa (adil, tidak tergantung pilihan tol); waktu minimum dan tarif dari rute yang dipilih
-      const r1 = padRoute(from.k, pickup, !!tol), r2 = padRoute(pickup, dest, !!tol);
+      const ra = padRoute(from.k, pickup, !!tol), rb = padRoute(pickup, dest, !!tol);
       const d2 = padRoute(pickup, dest, false).len;
       const gc = gameClock(now), cu = weatherAt(now).k;
       const bonus = [isBandara(pickup) || isBandara(dest) ? 'bandara' : '', jamSibuk(gc.h) ? 'sibuk' : '', cu === 'hujan' || cu === 'badai' ? cu : ''].filter(Boolean);
       const payB = payFor(d2); // tarif kotor (GMV); pengemudi menerima 42%
-      const o = { id: orderId(), pickup, dest, pay: payB, bonus: [], km: Math.round((r1.len + r2.len) / KM), minMs: minTripMs(r1, r2), tol, fee: r1.fee + r2.fee, tolls: [...new Set([...r1.tolls, ...r2.tolls])] };
+      const o = { id: orderId(), pickup, dest, pay: payB, bonus: [], km: Math.round((ra.len + rb.len) / KM), minMs: minTripMs(ra, rb), tol, fee: ra.fee + rb.fee, tolls: [...new Set([...ra.tolls, ...rb.tolls])] };
       await db.batch([
         db.prepare("UPDATE warga SET next_order_at = 0, last_seen = ?, state = 'narik' WHERE id = ?").bind(now, w.id),
         db.prepare("UPDATE kl_order SET status = 'batal' WHERE warga_id = ? AND status = 'buka'").bind(w.id),
@@ -383,10 +383,10 @@ export async function onRequestPost(context) {
       ]);
       // kiriman ganda bersamaan: hanya satu yang boleh mengubah status order
       if (!res[0] || !res[0].meta || res[0].meta.changes !== 1) return jsonRes({ ok: false, error: 'Order sudah selesai.' }, 409);
-      // misi harian & lencana
+      // misi harian & lencana (nama rA/rB: jangan pakai r1, itu fungsi pembulatan dari peta.js)
       const jenis = String(o.jenis || '').split(',');
-      const r1 = padRoute(o.src || o.pickup, o.pickup, !!o.tol), r2 = padRoute(o.pickup, o.dest, !!o.tol);
-      const tolls = [...(r1 ? r1.tolls : []), ...(r2 ? r2.tolls : [])];
+      const rA = padRoute(o.src || o.pickup, o.pickup, !!o.tol), rB = padRoute(o.pickup, o.dest, !!o.tol);
+      const tolls = [...(rA ? rA.tolls : []), ...(rB ? rB.tolls : [])];
       const ctx = { pay: Number(o.pay), tol: tolls.length > 0, tolls, bandara: jenis.includes('bandara'), malam: isMalam(g.h), cuaca: weatherAt(now).k, sibuk: jenis.includes('sibuk'), destIsl: PLACES[o.dest] ? PLACES[o.dest].isl : '' };
       const mi = await majuMisi(db, w.id, now, ctx);
       const le = await beriLencana(db, w.id, [...lencanaBaru({ ...ctx, trips: Number(w.trips) + 1 }), ...(mi.semua ? ['misi'] : []), ...(eventAktif(now) ? ['pionir'] : [])], now);

@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kantor Agen AI · Taksi Langit</title>
+<meta name="description" content="Kantor virtual sembilan agen AI Taksi Langit, bergaya pos pengendapan taksi Bandara Soekarno-Hatta.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b1f29">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<style>
+:root{--bg:#f4fafb;--fg:#0b2a36;--mut:#4a6b78;--card:#fff;--line:#cfe4ea;--acc:#0e8f98;--cta:#ffce00}
+@media(prefers-color-scheme:dark){:root{--bg:#07151d;--fg:#eaf7fb;--mut:#9cc0cc;--card:#0e2530;--line:#1f4352;--acc:#37d0d8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header,main{max-width:1040px;margin:0 auto;padding:0 14px}
+header{padding-top:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+header a.brand{font-weight:800;color:var(--fg);text-decoration:none;font-size:1.1rem}
+nav a{color:var(--acc);margin-left:12px;font-size:.9rem}
+h1{font-size:1.5rem;line-height:1.25;margin:16px 0 4px}
+.lead{color:var(--mut);margin:0 0 12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+.bar button{font:inherit;font-size:.9rem;padding:7px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.bar button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.status{font-size:.9rem;color:var(--mut)}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+svg{display:block;width:100%;height:auto}
+.hint{display:none;font-size:.8rem;color:var(--mut);margin:0 0 6px}
+@media (max-width:760px){.stage{overflow-x:auto;-webkit-overflow-scrolling:touch}.stage svg{width:820px;max-width:none}.hint{display:block}}
+.desk{cursor:pointer}
+.desk .lamp{transition:opacity .3s}
+.desk:focus{outline:none}
+.desk:focus .plate{stroke:#ffce00;stroke-width:3}
+.panel{margin:12px 0 28px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.panel h2{margin:0 0 4px;font-size:1.1rem}
+.panel p{margin:4px 0}
+.panel .k{font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0 0}
+.grid button{font:inherit;font-size:.85rem;text-align:left;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
+.grid button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+@media (prefers-reduced-motion:reduce){.desk .lamp{transition:none}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/">Taksi Langit</a><nav aria-label="Halaman"><a href="/">Beranda</a><a href="/kota-langit/">Kota Langit</a><a href="/gabung-mitra-green-sm/">Jadi Mitra</a></nav></header>
+<main>
+<h1>Kantor Agen AI Taksi Langit</h1>
+<p class="lead">Sembilan agen bekerja di pos pengendapan virtual. Kartu tugas antre dari meja ke meja seperti taksi, lalu berangkat ke TikTok, Instagram, Facebook, dan YouTube setelah disetujui Mega.</p>
+<div class="bar">
+  <button type="button" id="play" class="on" aria-pressed="true">Jeda</button>
+  <button type="button" id="step">Langkah berikut</button>
+  <span class="status" id="status" aria-live="polite"></span>
+</div>
+<p class="hint">Geser denah ke samping untuk melihat semua meja.</p>
+<div class="stage"><svg id="office" viewBox="0 0 1000 660" role="img" aria-labelledby="ot od"><title id="ot">Denah kantor agen AI</title><desc id="od">Sembilan meja agen, papan jadwal, antrean kartu tugas, dan gerbang platform.</desc></svg></div>
+<section class="panel" aria-live="polite">
+  <h2 id="pName">Pilih meja</h2>
+  <p id="pRole">Ketuk meja mana pun untuk melihat tugas agennya.</p>
+  <p id="pIn"></p>
+  <p id="pOut"></p>
+  <div class="grid" id="list"></div>
+</section>
+</main>
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  var svg = document.getElementById('office');
+  function el(tag, attrs, parent, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    (parent || svg).appendChild(e);
+    return e;
+  }
+
+  var AGENTS = [
+    { id: 'smm', n: 'Social Media Manager', s: 'Meja dispatcher', x: 120, y: 520, c: '#0e8f98',
+      t: 'Memegang kalender konten, membagi kerja, dan menyiapkan versi untuk semua platform.',
+      i: 'Jadwal mingguan, hasil analis berita, catatan Mega.', o: 'Daftar tugas harian, checklist, jadwal unggah per platform.' },
+    { id: 'berita', n: 'Analis Berita', s: 'Pojok jendela landasan', x: 40, y: 170, c: '#2b7bd6',
+      t: 'Tiap pagi mengecek cuaca, macet, dan berita Jabodetabek serta Bandara Soekarno-Hatta.', i: 'Berita dan cuaca hari itu.', o: 'Tiga poin dan satu ide cerita untuk tema hari itu.' },
+    { id: 'naskah', n: 'Penulis Naskah', s: 'Meja mikrofon', x: 270, y: 170, c: '#8a5cd6',
+      t: 'Menulis naskah voice over 45–60 detik, teks layar, caption, dan hashtag.', i: 'Tema hari itu dan ide analis berita.', o: 'Naskah siap tempel ke ElevenLabs.' },
+    { id: 'editor', n: 'Editor Video', s: 'Dua monitor', x: 500, y: 170, c: '#d65c8a',
+      t: 'Menyusun video 9:16 dengan suara ElevenLabs, musik, dan subtitle.', i: 'Naskah dan file suara.', o: 'Video untuk TikTok, Reels, dan Shorts.' },
+    { id: 'desain', n: 'Desainer Grafis', s: 'Dinding poster unit', x: 730, y: 170, c: '#e08a1e',
+      t: 'Membuat thumbnail, sampul, poster, dan aset flat 2D sesuai master aset.', i: 'Lembar master aset dan logo Green SM.', o: 'Thumbnail YouTube, sampul TikTok, gambar IG dan FB.' },
+    { id: 'daftar', n: 'Admin Pendaftaran', s: 'Loket pendaftaran', x: 40, y: 345, c: '#1f9e5a',
+      t: 'Memeriksa data calon driver dari formulir Daftar Driver dan melapor lewat Telegram.', i: 'Notifikasi Telegram dan data formulir.', o: 'Ringkasan pendaftar dan draf balasan.' },
+    { id: 'komunitas', n: 'Pengelola Komunitas', s: 'Papan komentar', x: 270, y: 345, c: '#c94a3a',
+      t: 'Membalas komentar dan DM, mengumpulkan usulan untuk tab Dibangun Netizen.', i: 'Komentar dan DM yang disalin Mega.', o: 'Draf balasan dan usulan netizen mingguan.' },
+    { id: 'performa', n: 'Analis Performa', s: 'Layar grafik', x: 500, y: 345, c: '#3a6fc9',
+      t: 'Tiap Senin mengecek views dan engagement minggu sebelumnya di semua platform.', i: 'Angka dari tiap platform.', o: 'Tiga konten terbaik dan satu saran.' },
+    { id: 'kerjasama', n: 'Agen Kerja Sama', s: 'Ruang rapat brand', x: 730, y: 345, c: '#a2781a',
+      t: 'Mengurus rate card, tawaran brand, dan jadwal tayang endorse.', i: 'Tawaran brand dan jadwal mingguan.', o: 'Draf balasan, ringkasan brief, slot tayang.' }
+  ];
+  var byId = {}; AGENTS.forEach(function (a) { byId[a.id] = a; });
+
+  // --- ruangan: dinding, jendela landasan, lantai
+  el('rect', { x: 0, y: 0, width: 1000, height: 660, fill: '#e7f2f3' });
+  el('rect', { x: 0, y: 0, width: 1000, height: 120, fill: '#0b4a55' });
+  var win = el('g', {});
+  el('rect', { x: 20, y: 18, width: 220, height: 84, rx: 6, fill: '#9fdcf0' }, win);
+  el('rect', { x: 20, y: 76, width: 220, height: 26, fill: '#6b7f86' }, win);
+  el('rect', { x: 30, y: 87, width: 200, height: 3, fill: '#f4f4f4' }, win);
+  var plane = el('g', { id: 'plane' }, win);
+  el('path', { d: 'M0 0 h46 l10 -6 h6 l-6 8 h-56 z', fill: '#ffffff' }, plane);
+  el('path', { d: 'M18 0 l10 -14 h6 l-4 14 z', fill: '#0e8f98' }, plane);
+  el('text', { x: 130, y: 34, 'text-anchor': 'middle', 'font-size': 11, fill: '#0b4a55', 'font-weight': 700 }, win, 'Landasan Soetta');
+
+  // papan jadwal
+  var board = el('g', {});
+  el('rect', { x: 270, y: 16, width: 450, height: 90, rx: 8, fill: '#06262d', stroke: '#ffce00', 'stroke-width': 2 }, board);
+  el('text', { x: 495, y: 36, 'text-anchor': 'middle', 'font-size': 13, fill: '#ffce00', 'font-weight': 700 }, board, 'PAPAN JADWAL POSTING');
+  var DAYS = [['Sen', 'Rekap minggu'], ['Sel', 'Cerita trip'], ['Rab', 'Tips driver'], ['Kam', 'Charging/antrean'], ['Jum', 'Cerita penumpang']];
+  var dayCells = [];
+  DAYS.forEach(function (d, i) {
+    var gx = 282 + i * 87;
+    var g = el('g', {}, board);
+    var r = el('rect', { x: gx, y: 46, width: 80, height: 50, rx: 5, fill: '#0b3b44' }, g);
+    el('text', { x: gx + 40, y: 66, 'text-anchor': 'middle', 'font-size': 13, fill: '#fff', 'font-weight': 700 }, g, d[0]);
+    el('text', { x: gx + 40, y: 84, 'text-anchor': 'middle', 'font-size': 9.5, fill: '#bfe9ee' }, g, d[1]);
+    dayCells.push(r);
+  });
+  var wib = new Date(Date.now() + 7 * 3600e3).getUTCDay();
+  if (wib >= 1 && wib <= 5) { dayCells[wib - 1].setAttribute('fill', '#0e8f98'); }
+  el('text', { x: 860, y: 50, 'text-anchor': 'middle', 'font-size': 22, fill: '#ffce00', 'font-weight': 800 }, null, 'TAKSI LANGIT');
+  el('text', { x: 860, y: 72, 'text-anchor': 'middle', 'font-size': 12, fill: '#bfe9ee' }, null, 'Pos Pengendapan Agen AI');
+  el('text', { x: 860, y: 92, 'text-anchor': 'middle', 'font-size': 11, fill: '#bfe9ee' }, null, 'Minggu: libur posting');
+
+  // jalur antrean kartu tugas (garis putus seperti marka parkir)
+  el('path', { d: 'M150 300 H900 M150 475 H900', stroke: '#b8d4d8', 'stroke-width': 3, 'stroke-dasharray': '14 10', fill: 'none' });
+
+  // --- karakter
+  function robot(g, cx, cy, color) {
+    el('line', { x1: cx, y1: cy - 30, x2: cx, y2: cy - 38, stroke: '#3c5a63', 'stroke-width': 2 }, g);
+    el('circle', { cx: cx, cy: cy - 40, r: 3, fill: '#ffce00' }, g);
+    el('rect', { x: cx - 13, y: cy - 30, width: 26, height: 20, rx: 6, fill: '#f4fbfc', stroke: color, 'stroke-width': 2 }, g);
+    el('circle', { cx: cx - 5, cy: cy - 20, r: 2.6, fill: color }, g);
+    el('circle', { cx: cx + 5, cy: cy - 20, r: 2.6, fill: color }, g);
+    el('rect', { x: cx - 11, y: cy - 8, width: 22, height: 18, rx: 4, fill: color }, g);
+  }
+  function mega(g, cx, cy) {
+    el('circle', { cx: cx, cy: cy - 22, r: 10, fill: '#c98d5e' }, g);
+    el('path', { d: 'M' + (cx - 10) + ' ' + (cy - 26) + ' q10 -12 20 0 v-3 q-10 -9 -20 0 z', fill: '#1b1b1b' }, g);
+    el('rect', { x: cx - 13, y: cy - 11, width: 26, height: 24, rx: 5, fill: '#0e8f98' }, g);
+    for (var i = 0; i < 3; i++) for (var j = 0; j < 2; j++) el('circle', { cx: cx - 7 + i * 7, cy: cy - 4 + j * 9, r: 1.6, fill: '#bfeee9' }, g);
+    el('rect', { x: cx - 17, y: cy - 10, width: 5, height: 12, rx: 2, fill: '#0e8f98' }, g);
+    el('rect', { x: cx + 12, y: cy - 10, width: 5, height: 12, rx: 2, fill: '#0e8f98' }, g);
+    el('rect', { x: cx - 17, y: cy, width: 5, height: 3, fill: '#ffce00' }, g);
+    el('rect', { x: cx + 12, y: cy, width: 5, height: 3, fill: '#ffffff' }, g);
+    el('rect', { x: cx - 11, y: cy + 13, width: 9, height: 16, fill: '#1b1b1b' }, g);
+    el('rect', { x: cx + 2, y: cy + 13, width: 9, height: 16, fill: '#1b1b1b' }, g);
+  }
+
+  // --- meja
+  var deskEls = {};
+  var lamps = {};
+  AGENTS.forEach(function (a) {
+    var w = 215, h = 122;
+    var g = el('g', { class: 'desk', tabindex: 0, role: 'button', 'aria-label': a.n + ', ' + a.s });
+    el('rect', { class: 'plate', x: a.x, y: a.y, width: w, height: h, rx: 12, fill: '#ffffff', stroke: '#cfe4ea', 'stroke-width': 1.5 }, g);
+    var lamp = el('rect', { class: 'lamp', x: a.x, y: a.y, width: w, height: h, rx: 12, fill: a.c, opacity: 0 }, g);
+    el('rect', { x: a.x + 68, y: a.y + 66, width: 136, height: 36, rx: 6, fill: '#d7c2a0' }, g);
+    // properti khas meja
+    var px = a.x + 140, py = a.y + 66;
+    if (a.id === 'editor') { el('rect', { x: px - 40, y: py - 26, width: 36, height: 24, rx: 3, fill: '#22313a' }, g); el('rect', { x: px + 2, y: py - 26, width: 36, height: 24, rx: 3, fill: '#22313a' }, g); el('rect', { x: px - 36, y: py - 12, width: 70, height: 4, fill: '#d65c8a' }, g); }
+    else if (a.id === 'naskah') { el('rect', { x: px - 2, y: py - 22, width: 6, height: 18, rx: 3, fill: '#3c5a63' }, g); el('rect', { x: px - 8, y: py - 28, width: 18, height: 12, rx: 6, fill: '#8a5cd6' }, g); el('text', { x: px + 30, y: py - 10, 'font-size': 9, fill: '#6b5a8a' }, g, 'VO'); }
+    else if (a.id === 'desain') { el('rect', { x: px - 40, y: py - 26, width: 30, height: 24, fill: '#37d0d8' }, g); el('rect', { x: px - 4, y: py - 26, width: 30, height: 24, fill: '#ffce00' }, g); el('text', { x: px - 25, y: py - 11, 'text-anchor': 'middle', 'font-size': 8, fill: '#06262d' }, g, 'VFe34'); el('text', { x: px + 11, y: py - 11, 'text-anchor': 'middle', 'font-size': 8, fill: '#06262d' }, g, 'VF5'); }
+    else if (a.id === 'berita') { el('rect', { x: px - 30, y: py - 26, width: 56, height: 24, rx: 3, fill: '#22313a' }, g); el('circle', { cx: px - 16, cy: py - 16, r: 6, fill: '#ffce00' }, g); el('path', { d: 'M' + (px - 4) + ' ' + (py - 10) + ' l8 -8 l8 6 l8 -10', stroke: '#e05050', 'stroke-width': 2, fill: 'none' }, g); }
+    else if (a.id === 'performa') { el('rect', { x: px - 30, y: py - 28, width: 60, height: 26, rx: 3, fill: '#22313a' }, g); [6, 12, 9, 17].forEach(function (v, k) { el('rect', { x: px - 24 + k * 13, y: py - 6 - v, width: 8, height: v, fill: '#37d0d8' }, g); }); }
+    else if (a.id === 'komunitas') { el('rect', { x: px - 34, y: py - 26, width: 66, height: 24, rx: 3, fill: '#f3e3b5' }, g); [0, 1, 2].forEach(function (k) { el('rect', { x: px - 30 + k * 21, y: py - 22, width: 17, height: 11, fill: ['#ffce00', '#9fdcf0', '#f5b3c0'][k] }, g); }); }
+    else if (a.id === 'daftar') { el('rect', { x: px - 34, y: py - 32, width: 66, height: 18, rx: 3, fill: '#1f9e5a' }, g); el('text', { x: px - 1, y: py - 19, 'text-anchor': 'middle', 'font-size': 10, fill: '#fff', 'font-weight': 700 }, g, 'LOKET'); }
+    else if (a.id === 'kerjasama') { el('ellipse', { cx: px, cy: py - 14, rx: 34, ry: 11, fill: '#b48a4a' }, g); el('text', { x: px, y: py - 11, 'text-anchor': 'middle', 'font-size': 9, fill: '#fff' }, g, 'BRAND'); }
+    else if (a.id === 'smm') { el('rect', { x: px - 34, y: py - 30, width: 66, height: 26, rx: 3, fill: '#06262d' }, g); el('text', { x: px - 1, y: py - 13, 'text-anchor': 'middle', 'font-size': 10, fill: '#ffce00', 'font-weight': 700 }, g, 'DISPATCH'); }
+    robot(g, a.x + 36, a.y + 92, a.c);
+    el('text', { x: a.x + 12, y: a.y + 20, 'font-size': 14, 'font-weight': 700, fill: '#0b2a36' }, g, a.n);
+    el('text', { x: a.x + 12, y: a.y + 36, 'font-size': 11, fill: '#4a6b78' }, g, a.s);
+    g.addEventListener('click', function () { show(a.id); });
+    g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(a.id); } });
+    deskEls[a.id] = g; lamps[a.id] = lamp;
+  });
+
+  // gerbang persetujuan Mega + platform
+  var gate = el('g', {});
+  el('rect', { x: 380, y: 520, width: 150, height: 115, rx: 12, fill: '#fff7d1', stroke: '#ffce00', 'stroke-width': 2 }, gate);
+  el('text', { x: 392, y: 540, 'font-size': 14, 'font-weight': 700, fill: '#0b2a36' }, gate, 'Mega · Persetujuan');
+  el('text', { x: 392, y: 556, 'font-size': 11, fill: '#4a6b78' }, gate, 'Driver, penentu akhir');
+  mega(gate, 455, 600);
+  var megaLamp = el('rect', { x: 380, y: 520, width: 150, height: 115, rx: 12, fill: '#ffce00', opacity: 0 }, gate);
+  var PLAT = [['TikTok', '#111111'], ['Instagram', '#c13584'], ['Facebook', '#1877f2'], ['YouTube', '#e62117']];
+  var platLamp = [];
+  PLAT.forEach(function (p, i) {
+    var gx = 570 + i * 105;
+    el('rect', { x: gx, y: 545, width: 92, height: 64, rx: 10, fill: p[1] });
+    platLamp.push(el('rect', { x: gx - 3, y: 542, width: 98, height: 70, rx: 12, fill: 'none', stroke: '#ffce00', 'stroke-width': 4, opacity: 0 }));
+    el('text', { x: gx + 46, y: 582, 'text-anchor': 'middle', 'font-size': 13, fill: '#fff', 'font-weight': 700 }, null, p[0]);
+  });
+  el('text', { x: 780, y: 535, 'text-anchor': 'middle', 'font-size': 11, fill: '#4a6b78' }, null, 'Gerbang keberangkatan konten');
+
+  // kartu tugas berbentuk taksi
+  var card = el('g', { id: 'card' });
+  el('rect', { x: -34, y: -14, width: 68, height: 28, rx: 9, fill: '#37d0d8', stroke: '#0b4a55', 'stroke-width': 1.5 }, card);
+  el('rect', { x: -14, y: -22, width: 28, height: 9, rx: 3, fill: '#ffce00', stroke: '#0b4a55', 'stroke-width': 1 }, card);
+  el('circle', { cx: -20, cy: 15, r: 5, fill: '#1b1b1b' }, card);
+  el('circle', { cx: 20, cy: 15, r: 5, fill: '#1b1b1b' }, card);
+  var cardTxt = el('text', { x: 0, y: 4, 'text-anchor': 'middle', 'font-size': 10, fill: '#06262d', 'font-weight': 700 }, card, 'Tugas');
+
+  // --- alur kerja harian
+  function center(id) { var a = byId[id]; return [a.x + 115, a.y + (a.y > 300 ? 130 : 130)]; }
+  var FLOW = [
+    { who: ['smm'], at: [235, 475], label: 'Rencana', msg: 'Social Media Manager membagi tugas hari ini sesuai papan jadwal.' },
+    { who: ['berita'], at: [155, 300], label: '3 poin', msg: 'Analis Berita mengirim tiga poin: cuaca, macet, dan kabar bandara.' },
+    { who: ['naskah'], at: [385, 300], label: 'Naskah', msg: 'Penulis Naskah menyiapkan voice over, teks layar, dan caption.' },
+    { who: ['naskah'], at: [455, 475], label: 'Suara', msg: 'Mega membuat suara di ElevenLabs dari naskah.', mega: true },
+    { who: ['editor'], at: [615, 300], label: 'Video', msg: 'Editor Video menggabungkan animasi, suara, musik, dan subtitle.' },
+    { who: ['desain'], at: [845, 300], label: 'Sampul', msg: 'Desainer membuat thumbnail dan sampul tiap platform.' },
+    { who: ['smm'], at: [235, 475], label: 'Cek', msg: 'Social Media Manager mengecek checklist sebelum posting.' },
+    { who: [], at: [455, 475], label: 'Setuju', msg: 'Mega menyetujui konten di gerbang.', mega: true },
+    { who: [], at: [780, 475], label: 'Berangkat', msg: 'Konten berangkat ke TikTok, Instagram, Facebook, dan YouTube.', plat: true },
+    { who: ['daftar', 'komunitas'], at: [500, 475], label: 'Sampingan', msg: 'Sementara itu Admin Pendaftaran memeriksa pendaftar baru dan Pengelola Komunitas membalas komentar.' },
+    { who: ['performa', 'kerjasama'], at: [730, 475], label: 'Senin', msg: 'Tiap Senin Analis Performa membaca angka minggu lalu; Agen Kerja Sama menjaga slot endorse.' }
+  ];
+  var pos = [235, 475], step = -1, timer = null, playing = true;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var statusEl = document.getElementById('status');
+
+  function place(p) { card.setAttribute('transform', 'translate(' + p[0] + ',' + p[1] + ')'); }
+  place(pos);
+  function animateTo(target, done) {
+    if (reduce) { pos = target; place(pos); done && done(); return; }
+    var from = pos.slice(), t0 = null, dur = 900;
+    function f(ts) {
+      if (!t0) t0 = ts;
+      var k = Math.min(1, (ts - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      pos = [from[0] + (target[0] - from[0]) * e, from[1] + (target[1] - from[1]) * e];
+      place(pos);
+      if (k < 1) requestAnimationFrame(f); else done && done();
+    }
+    requestAnimationFrame(f);
+  }
+  function next() {
+    step = (step + 1) % FLOW.length;
+    var s = FLOW[step];
+    Object.keys(lamps).forEach(function (id) { lamps[id].setAttribute('opacity', s.who.indexOf(id) >= 0 ? .22 : 0); });
+    megaLamp.setAttribute('opacity', s.mega ? .3 : 0);
+    platLamp.forEach(function (r) { r.setAttribute('opacity', s.plat ? 1 : 0); });
+    cardTxt.textContent = s.label;
+    statusEl.textContent = (step + 1) + '/' + FLOW.length + ' · ' + s.msg;
+    animateTo(s.at);
+  }
+  function loop() { next(); timer = setTimeout(loop, 2600); }
+  var playBtn = document.getElementById('play');
+  playBtn.addEventListener('click', function () {
+    playing = !playing;
+    playBtn.textContent = playing ? 'Jeda' : 'Putar';
+    playBtn.classList.toggle('on', playing);
+    playBtn.setAttribute('aria-pressed', String(playing));
+    clearTimeout(timer);
+    if (playing) loop();
+  });
+  document.getElementById('step').addEventListener('click', function () {
+    if (playing) playBtn.click();
+    next();
+  });
+
+  // pesawat lewat di jendela
+  var px0 = -70;
+  function fly() { px0 += 1.2; if (px0 > 300) px0 = -70; plane.setAttribute('transform', 'translate(' + px0 + ',' + (70 - Math.max(0, px0 - 60) * .18) + ')'); requestAnimationFrame(fly); }
+  if (!reduce) requestAnimationFrame(fly); else plane.setAttribute('transform', 'translate(120,55)');
+
+  // --- panel detail
+  var list = document.getElementById('list');
+  AGENTS.forEach(function (a) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = a.n; b.setAttribute('aria-pressed', 'false'); b.dataset.id = a.id;
+    b.addEventListener('click', function () { show(a.id); });
+    list.appendChild(b);
+  });
+  function show(id) {
+    var a = byId[id];
+    document.getElementById('pName').textContent = a.n + ' · ' + a.s;
+    document.getElementById('pRole').innerHTML = '<span class="k">Tugas:</span> ' + a.t;
+    document.getElementById('pIn').innerHTML = '<span class="k">Masukan:</span> ' + a.i;
+    document.getElementById('pOut').innerHTML = '<span class="k">Hasil:</span> ' + a.o;
+    Array.prototype.forEach.call(list.children, function (b) { b.setAttribute('aria-pressed', String(b.dataset.id === id)); });
+  }
+  loop();
+})();
+</script>
+</body>
+</html>

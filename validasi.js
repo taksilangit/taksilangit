@@ -75,7 +75,7 @@ export function checkPhone(raw) {
 export function checkSimNumber(raw) {
   const digits = String(raw || '').replace(/[\s.\-]/g, '');
   if (!/^\d+$/.test(digits)) return { error: 'Nomor SIM hanya boleh berisi angka.' };
-  if (digits.length < 12 || digits.length > 14) return { error: 'Nomor SIM harus 12–14 digit sesuai yang tertera di kartu SIM.' };
+  if (digits.length !== 16) return { error: 'Nomor SIM harus 16 digit (sama dengan NIK di KTP).' };
   if (looksFakeDigits(digits)) return { error: 'Nomor SIM tampak tidak asli (angka berulang/berurutan). Mohon periksa kembali kartu SIM Anda.' };
   return { value: digits };
 }

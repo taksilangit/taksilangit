@@ -1,4 +1,4 @@
-import { checkName, checkPhone, checkSimNumber, checkSimType, checkDepot } from './validasi.js?v=80';
+import { checkName, checkPhone, checkSimNumber, checkSimType, checkDepot } from './validasi.js?v=81';
 import {
   MITRA_SUBTABS,
   AIRPORT_WAVES,
@@ -1392,8 +1392,8 @@ function renderMitraJoinFormHtml(formId) {
       </label>
       <label class="mf-field">
         <span>Nomor SIM *</span>
-        <input type="text" name="mfSim" required inputmode="numeric" maxlength="20" placeholder="SIM baru 14 digit · SIM lama 12 digit" autocomplete="off" data-sim-count="1" />
-        <small class="sim-count" aria-live="polite">Ketik semua angka di kartu SIM. SIM terbaru berisi 14 digit.</small>
+        <input type="text" name="mfSim" required inputmode="numeric" maxlength="20" placeholder="16 digit, sama dengan NIK" autocomplete="off" data-sim-count="1" />
+        <small class="sim-count" aria-live="polite">Nomor SIM sekarang 16 digit, sama dengan NIK di KTP.</small>
       </label>
       <label class="mf-field">
         <span>Pool/Depot yang Anda pilih? *</span>
@@ -3831,16 +3831,15 @@ if (!window.__tlVisPauseHooked && typeof document !== 'undefined') {
 
 boot();
 
-// Penghitung digit nomor SIM (mencegah nomor SIM baru 14 digit terketik kurang).
+// Penghitung digit nomor SIM (nomor SIM = NIK, 16 digit).
 document.addEventListener('input', (e) => {
   const el = e.target;
   if (!el || !el.matches || !el.matches('[data-sim-count]')) return;
   const n = String(el.value || '').replace(/\D/g, '').length;
   const out = el.parentElement && el.parentElement.querySelector('.sim-count');
   if (!out) return;
-  out.textContent = n === 0 ? 'Ketik semua angka di kartu SIM. SIM terbaru berisi 14 digit.'
-    : n === 14 ? '✓ 14 digit (SIM baru).'
-    : n === 12 ? '12 digit: benar untuk SIM lama. Kalau SIM Anda model baru, pastikan 14 digit dan tidak ada angka terlewat.'
-    : n + ' digit. Nomor SIM berisi 12 digit (SIM lama) atau 14 digit (SIM baru).';
-  out.classList.toggle('warn', n !== 0 && n !== 14);
+  out.textContent = n === 0 ? 'Nomor SIM sekarang 16 digit, sama dengan NIK di KTP.'
+    : n === 16 ? '✓ 16 digit.'
+    : n + ' digit. Nomor SIM harus 16 digit (sama dengan NIK).';
+  out.classList.toggle('warn', n !== 0 && n !== 16);
 });

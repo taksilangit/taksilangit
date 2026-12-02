@@ -3,9 +3,10 @@ import { cleanText, normalizePhoneId, DEPOTS, GENDERS, EXP_DURATIONS } from '../
 
 // Halaman Kelola Mitra (/kelola/): baca, tambah, ubah, ganti status, hapus calon mitra Green SM.
 // Dilindungi PIN admin (header X-Admin-Pin). Hanya data rekrutmen; akun game Kota Langit tidak ada di sini.
-// Status: pending = Baru, approved = Proses, unit = Menunggu Info Unit, bergabung = Sudah Bergabung, rejected = Batal.
+// Status (urutan alur): pending = Baru, potensial = Potensial, approved = Proses, verifikasi_de = Verifikasi DE,
+// unit = Menunggu Info Unit, bergabung = Sudah Bergabung, rejected = Batal.
 
-export const STATUSES = ['pending', 'approved', 'unit', 'bergabung', 'rejected'];
+export const STATUSES = ['pending', 'potensial', 'approved', 'verifikasi_de', 'unit', 'bergabung', 'rejected'];
 const NOT_RECRUIT = "('kota-langit-waitlist', 'campaign-interest-modal')";
 const SIM_TYPES = ['', 'SIM A', 'SIM A Umum', 'SIM BI Umum', 'SIM B', 'SIM B1'];
 const COLS = 'id, name, contact, sim_number, sim_type, depot, gender, experience, exp_duration, notes, channel, status, source, message, submitted_at, updated_at';

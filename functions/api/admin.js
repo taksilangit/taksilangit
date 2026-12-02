@@ -3,7 +3,8 @@ import { jsonRes, verifyAdminHeader } from './_utils.js';
 // Admin pendaftaran calon mitra Green SM (PIN lewat header X-Admin-Pin).
 // Hanya rekrutmen sungguhan. Akun permainan Kota Langit ada di tabel warga (bagian Kota Langit di admin),
 // jadi baris lama daftar tunggu Kota Langit dan minat kampanye tidak ikut ditampilkan di sini.
-// Status, disamakan dengan spreadsheet: pending = Baru, approved = Proses, bergabung = Sudah Bergabung, rejected = Batal.
+// Status: pending = Baru, potensial = Potensial, approved = Proses, verifikasi_de = Verifikasi DE, unit = Menunggu Info Unit,
+// bergabung = Sudah Bergabung, rejected = Batal. Ubah status lengkap ada di /kelola/.
 
 export async function onRequestGet(context) {
   if (!verifyAdminHeader(context.request, context.env)) {

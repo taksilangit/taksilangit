@@ -3,7 +3,7 @@ import { jsonRes } from './_utils.js';
 // Daftar mitra untuk halaman depan (tab Daftar Driver), langsung dari database.
 // PRIVASI: yang keluar dari sini hanya nama samaran (huruf depan tiap kata + ***), depot, dan status.
 // Nama asli, nomor WA, nomor SIM, dan catatan tidak pernah dikirim. Yang batal (rejected) dan baris
-// non-rekrutmen tidak ikut. Status: 'ok' = Sudah Bergabung, 'pr' = Dalam Proses (Baru/Proses/Menunggu Unit).
+// non-rekrutmen tidak ikut. Status: 'ok' = Sudah Bergabung, 'pr' = Dalam Proses (Baru/Potensial/Proses/Verifikasi DE/Menunggu Unit).
 
 const DEPOT_NONE = 'Depot menyusul';
 

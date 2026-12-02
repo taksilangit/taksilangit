@@ -65,9 +65,11 @@
     .s-pending{background:var(--warn-soft);color:var(--warn)}
     .s-approved{background:var(--blue-soft);color:var(--blue)}
     .s-unit{background:#fff0e0;color:#a65a00}
+    .s-potensial{background:#f1e6fb;color:#7b3fb0}
+    .s-verifikasi_de{background:var(--accent-soft);color:var(--accent-ink)}
     .s-bergabung{background:var(--ok-soft);color:var(--ok)}
     .s-rejected{background:var(--bad-soft);color:var(--bad)}
-    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .s-unit{background:#3a2610;color:#ffb35c}}
+    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .s-unit{background:#3a2610;color:#ffb35c}:root:not([data-theme="light"]) .s-potensial{background:#2d1f3d;color:#d3a8f5}}
     .miss{font-size:.8rem;color:var(--warn);background:var(--warn-soft);padding:6px 10px;border-radius:10px}
     .notes{font-size:.84rem;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0}
     .c-act{display:grid;grid-template-columns:1fr 1fr auto;gap:6px}
@@ -92,7 +94,7 @@
     .st-opts{display:grid;gap:8px}
     .st-opt{display:flex;align-items:center;justify-content:space-between;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-weight:600;text-align:left}
     .dot{width:12px;height:12px;border-radius:50%}
-    .dot.s-pending{background:var(--warn)}.dot.s-approved{background:var(--blue)}.dot.s-unit{background:#e07b00}.dot.s-bergabung{background:var(--ok)}.dot.s-rejected{background:var(--bad)}
+    .dot.s-pending{background:var(--warn)}.dot.s-approved{background:var(--blue)}.dot.s-unit{background:#e07b00}.dot.s-potensial{background:#9b59d0}.dot.s-verifikasi_de{background:var(--accent-ink)}.dot.s-bergabung{background:var(--ok)}.dot.s-rejected{background:var(--bad)}
     .st-opt[aria-current="true"]{border-color:var(--accent-ink);box-shadow:0 0 0 2px var(--accent-soft)}
     .f{display:grid;gap:5px;margin-bottom:12px}
     .f>span,.f legend{font-size:.8rem;font-weight:700;color:var(--muted)}
@@ -159,7 +161,9 @@
   var PIN_KEY = 'tl_admin_pin_session';
   var ST = [
     ['pending', 'Baru'],
+    ['potensial', 'Potensial'],
     ['approved', 'Proses'],
+    ['verifikasi_de', 'Verifikasi DE'],
     ['unit', 'Menunggu Info Unit'],
     ['bergabung', 'Sudah Bergabung'],
     ['rejected', 'Batal']
@@ -222,7 +226,7 @@
     var counts = { semua: items.length, aktif: 0 };
     ST.forEach(function (s) { counts[s[0]] = 0; });
     items.forEach(function (a) { counts[a.status] = (counts[a.status] || 0) + 1; if (a.status !== 'rejected') counts.aktif++; });
-    var short = { unit: 'Tunggu Unit', bergabung: 'Bergabung' };
+    var short = { verifikasi_de: 'Verif. DE', unit: 'Tunggu Unit', bergabung: 'Bergabung' };
     var chipDefs = [['aktif', 'Aktif']].concat(ST.map(function (s) { return [s[0], short[s[0]] || s[1]]; })).concat([['semua', 'Semua']]);
     $('chips').innerHTML = chipDefs.map(function (c) {
       return '<button type="button" class="chip" data-st="' + c[0] + '" aria-pressed="' + (ui.st === c[0]) + '"><b>' + (counts[c[0]] || 0) + '</b><span>' + c[1] + '</span></button>';

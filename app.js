@@ -1,5 +1,5 @@
 import { checkName, checkPhone, checkSimNumber, checkSimType, checkDepot, checkGender, checkExperience, checkExpDuration, toWa62, DEPOTS, EXP_DURATIONS } from './validasi.js?v=87';
-import { MITRA_TL, MITRA_TL_UPDATED } from './mitra-data.js?v=1';
+import { MITRA_TL, MITRA_TL_UPDATED } from './mitra-data.js?v=2';
 import {
   MITRA_SUBTABS,
   AIRPORT_WAVES,
@@ -389,7 +389,7 @@ function renderAntreanHtml() {
   return s;
 }
 
-const APP_VERSION = 'v104';
+const APP_VERSION = 'v105';
 
 (function aqObserver() {
   if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
@@ -1391,6 +1391,8 @@ function renderMitraTlSection() {
   const depots = Object.keys(byDepot).sort((a, b) => {
     const oa = byDepot[a].filter((r) => r[2] === 'ok').length;
     const ob = byDepot[b].filter((r) => r[2] === 'ok').length;
+    const la = a === 'Depot menyusul', lb = b === 'Depot menyusul';
+    if (la !== lb) return la ? 1 : -1;
     return ob - oa || byDepot[b].length - byDepot[a].length || a.localeCompare(b, 'id');
   });
   const chip = (id, txt, n) => `<button type="button" class="mtl-chip" data-mtl-filter="${id}" aria-pressed="${f === id}">${txt} <span>${n}</span></button>`;
@@ -1411,7 +1413,7 @@ function renderMitraTlSection() {
     <div class="mtl-stats">
       <div class="mtl-stat is-ok"><b>${nOk}</b><span>Sudah Bergabung</span></div>
       <div class="mtl-stat is-pr"><b>${nPr}</b><span>Dalam Proses</span></div>
-      <div class="mtl-stat"><b>${depots.length}</b><span>Depot</span></div>
+      <div class="mtl-stat"><b>${depots.filter((d) => d !== 'Depot menyusul').length}</b><span>Depot</span></div>
     </div>
     <div class="mtl-chips" role="group" aria-label="Saring status">${chip('all', 'Semua', list.length)}${chip('ok', 'Sudah Bergabung', nOk)}${chip('pr', 'Dalam Proses', nPr)}</div>
     <div class="mtl-grid">${cards}</div>

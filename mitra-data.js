@@ -1,6 +1,7 @@
 // Daftar calon mitra Green SM yang didampingi Taksi Langit (tampil di halaman depan, tab Daftar Driver).
 // PRIVASI: hanya huruf depan tiap kata nama; sisanya selalu 3 bintang supaya panjang nama asli tidak ketahuan.
 // Nama asli, nomor WA, dan nomor SIM TIDAK boleh masuk ke file ini. Yang batal tidak ditampilkan.
+// Depot 'Depot menyusul' = depot belum dipilih (tidak dihitung sebagai depot, tampil paling akhir).
 // Status: 'ok' = Sudah Bergabung, 'pr' = Dalam Proses.
 export const MITRA_TL_UPDATED = '2 Desember 2026';
 export const MITRA_TL = [
@@ -31,5 +32,9 @@ export const MITRA_TL = [
   ['S***', 'Bekasi', 'pr'],
   ['P*** P***', 'Bekasi', 'pr'],
   ['M*** E*** H***', 'Lampung', 'pr'],
-  ['J***', 'Lampung', 'pr']
+  ['J***', 'Lampung', 'pr'],
+  ['R*** D*** S***', 'Bekasi', 'pr'],
+  ['M*** Y*** A***', 'Surabaya', 'pr'],
+  ['R*** R***', 'Depot menyusul', 'pr'],
+  ['I*** M***', 'Depot menyusul', 'pr']
 ];

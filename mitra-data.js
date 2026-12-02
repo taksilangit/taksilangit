@@ -1,12 +1,14 @@
-// Daftar calon mitra Green SM yang didampingi Taksi Langit (tampil di halaman depan, tab Daftar Driver).
-// PRIVASI: hanya huruf depan tiap kata nama; sisanya selalu 3 bintang supaya panjang nama asli tidak ketahuan.
-// Nama asli, nomor WA, dan nomor SIM TIDAK boleh masuk ke file ini. Yang batal tidak ditampilkan.
-// Depot 'Depot menyusul' = depot belum dipilih (tidak dihitung sebagai depot, tampil paling akhir).
-// Status: 'ok' = Sudah Bergabung, 'pr' = Dalam Proses.
+// CADANGAN daftar mitra untuk halaman depan, dipakai hanya kalau /api/mitra-publik gagal dimuat.
+// Sumber utama sekarang database (dikelola di /kelola/). Salinan ini dibuat dari database 2 Des 2026.
+// PRIVASI: hanya huruf depan tiap kata nama + ***. Nama asli, nomor WA, dan nomor SIM TIDAK boleh masuk ke sini.
+// Depot 'Depot menyusul' = depot belum dipilih. Status: 'ok' = Sudah Bergabung, 'pr' = Dalam Proses. Yang batal tidak ada.
 export const MITRA_TL_UPDATED = '2 Desember 2026';
 export const MITRA_TL = [
-  ['D***', 'Joglo', 'ok'],
-  ['D*** S***', 'Bekasi', 'ok'],
+  ['R*** R***', 'Depot menyusul', 'pr'],
+  ['R*** S***', 'Lampung', 'pr'],
+  ['R*** D*** S***', 'Bekasi', 'pr'],
+  ['M*** Y*** A***', 'Surabaya', 'pr'],
+  ['I*** M***', 'Depot menyusul', 'pr'],
   ['M*** R*** F***', 'Ciater', 'pr'],
   ['I*** H***', 'Cinere', 'pr'],
   ['S***', 'Cinere', 'pr'],
@@ -27,14 +29,16 @@ export const MITRA_TL = [
   ['H***', 'Lampung', 'pr'],
   ['A*** Y***', 'Lampung', 'pr'],
   ['C*** M***', 'Lampung', 'pr'],
-  ['R*** S***', 'Lampung', 'pr'],
+  ['D***', 'Joglo', 'ok'],
+  ['D*** S***', 'Bekasi', 'ok'],
   ['H*** R***', 'Padang', 'pr'],
   ['S***', 'Bekasi', 'pr'],
   ['P*** P***', 'Bekasi', 'pr'],
   ['M*** E*** H***', 'Lampung', 'pr'],
-  ['J***', 'Lampung', 'pr'],
-  ['R*** D*** S***', 'Bekasi', 'pr'],
-  ['M*** Y*** A***', 'Surabaya', 'pr'],
-  ['R*** R***', 'Depot menyusul', 'pr'],
-  ['I*** M***', 'Depot menyusul', 'pr']
+  ['Y*** M***', 'Depot menyusul', 'pr'],
+  ['D*** P***', 'Depot menyusul', 'pr'],
+  ['I***', 'Depot menyusul', 'pr'],
+  ['K*** P***', 'Depot menyusul', 'pr'],
+  ['M*** I***', 'Depot menyusul', 'pr'],
+  ['J***', 'Lampung', 'pr']
 ];

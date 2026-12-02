@@ -1,9 +1,9 @@
-const CACHE_NAME = 'taksilangit-v105';
+const CACHE_NAME = 'taksilangit-v106';
 const CORE_ASSETS = [
   '/',
   '/index.html',
   '/styles.css?v=101',
-  '/app.js?v=105',
+  '/app.js?v=106',
   '/content-data.js?v=81',
   '/extras-v27.js?v=81',
   '/poster-gen.js?v=80',
@@ -12,7 +12,7 @@ const CORE_ASSETS = [
   '/icon.svg',
   '/og-banner.svg',
   '/validasi.js?v=87',
-  '/mitra-data.js?v=2',
+  '/mitra-data.js?v=3',
   '/hit.js?v=80'
 ];
 
@@ -37,6 +37,8 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // Data API (termasuk data calon mitra di /kelola/) tidak pernah disimpan di cache perangkat.
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/kelola')) return;
 
   event.respondWith(
     fetch(req)

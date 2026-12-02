@@ -234,6 +234,7 @@
           <option value="pending">Baru masuk</option>
           <option value="all">Semua Status</option>
           <option value="approved">Proses</option>
+          <option value="unit">Menunggu Info Unit</option>
           <option value="bergabung">Sudah Bergabung</option>
           <option value="rejected">Batal</option>
         </select>
@@ -271,7 +272,7 @@
       $('appsList').innerHTML = list.length ? list.map((a) => {
         const st = a.status || 'pending';
         const cls = st === 'bergabung' ? 'b-approved' : (st === 'rejected' ? 'b-rejected' : (st === 'approved' ? 'b-waitlist' : 'b-pending'));
-        const stLabel = { pending: 'baru', approved: 'proses', bergabung: 'sudah bergabung', rejected: 'batal' }[st] || st;
+        const stLabel = { pending: 'baru', approved: 'proses', unit: 'menunggu info unit', bergabung: 'sudah bergabung', rejected: 'batal' }[st] || st;
         const wa = String(a.contact || '').replace(/^0/, '62').replace(/[^0-9]/g, '');
         const waLink = /^628\d{7,12}$/.test(wa) ? `<a class="btn-wa" target="_blank" rel="noopener" href="https://wa.me/${wa}">💬 WhatsApp</a>` : '';
         return `<div class="item">

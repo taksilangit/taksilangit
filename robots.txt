@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin.html
+Disallow: /kelola/
 Disallow: /api/
 
 Sitemap: https://taksilangit.my.id/sitemap.xml

@@ -1,5 +1,5 @@
 import { checkName, checkPhone, checkSimNumber, checkSimType, checkDepot, checkGender, checkExperience, checkExpDuration, toWa62, DEPOTS, EXP_DURATIONS } from './validasi.js?v=87';
-import { MITRA_TL, MITRA_TL_UPDATED } from './mitra-data.js?v=2';
+import { MITRA_TL, MITRA_TL_UPDATED } from './mitra-data.js?v=3';
 import {
   MITRA_SUBTABS,
   AIRPORT_WAVES,
@@ -389,7 +389,7 @@ function renderAntreanHtml() {
   return s;
 }
 
-const APP_VERSION = 'v105';
+const APP_VERSION = 'v106';
 
 (function aqObserver() {
   if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
@@ -1380,8 +1380,35 @@ async function ensureRouteArchiveLoaded(rerenderFn) {
 }
 
 // Bagian "Mitra via Taksi Langit": daftar nama samaran per depot (data: mitra-data.js).
+// Daftar mitra diambil langsung dari database (/api/mitra-publik, sudah tersamar di server),
+// jadi ikut berubah begitu status diubah di halaman /kelola/. mitra-data.js hanya cadangan kalau API gagal.
+let mitraLive = null;
+let mitraLiveAt = '';
+let mitraLiveLoading = false;
+function loadMitraLive() {
+  if (mitraLive || mitraLiveLoading) return;
+  mitraLiveLoading = true;
+  fetch('/api/mitra-publik', { cache: 'no-cache' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (!d || !d.ok || !Array.isArray(d.list) || !d.list.length) return;
+      mitraLive = d.list;
+      mitraLiveAt = d.updatedAt || '';
+      const sec = document.getElementById('mitraTaksiLangit');
+      if (sec) sec.outerHTML = renderMitraTlSection();
+    })
+    .catch(() => {})
+    .finally(() => { mitraLiveLoading = false; });
+}
+function mitraUpdatedLabel() {
+  const t = Date.parse(mitraLiveAt || '');
+  if (!t) return MITRA_TL_UPDATED;
+  return new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' });
+}
+
 function renderMitraTlSection() {
-  const list = Array.isArray(MITRA_TL) ? MITRA_TL : [];
+  loadMitraLive();
+  const list = Array.isArray(mitraLive) ? mitraLive : Array.isArray(MITRA_TL) ? MITRA_TL : [];
   if (!list.length) return '';
   const f = ['all', 'ok', 'pr'].includes(ui.mitraTlFilter) ? ui.mitraTlFilter : 'all';
   const nOk = list.filter((r) => r[2] === 'ok').length;
@@ -1417,7 +1444,7 @@ function renderMitraTlSection() {
     </div>
     <div class="mtl-chips" role="group" aria-label="Saring status">${chip('all', 'Semua', list.length)}${chip('ok', 'Sudah Bergabung', nOk)}${chip('pr', 'Dalam Proses', nPr)}</div>
     <div class="mtl-grid">${cards}</div>
-    <p class="fineprint" style="margin:0">Diperbarui ${esc(MITRA_TL_UPDATED)}. Yang batal tidak ditampilkan.</p>
+    <p class="fineprint" style="margin:0">Diperbarui ${esc(mitraUpdatedLabel())}. Yang batal tidak ditampilkan.</p>
   </section>`;
 }
 

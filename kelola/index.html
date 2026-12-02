@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="robots" content="noindex,nofollow" />
+  <meta name="theme-color" content="#0b1f29" />
+  <title>Kelola Mitra · Taksi Langit</title>
+  <link rel="icon" href="/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" />
+  <style>
+    :root{--bg:#f0f6f7;--surface:#fff;--fg:#0f2a2d;--muted:#5b7174;--line:#d6e5e7;--accent:#2DCCD3;--accent-ink:#0a7a82;--accent-soft:#dcf5f6;--navy:#0b1f29;--yellow:#FFCE00;--ok:#0f9f62;--ok-soft:#dcf6e8;--warn:#8a6400;--warn-soft:#fff3c4;--bad:#c0352b;--bad-soft:#fde6e3;--blue:#2b6cb0;--blue-soft:#e1edfb;--gray-soft:#eef2f3;--shadow:0 1px 2px rgba(6,24,33,.06),0 4px 14px rgba(6,24,33,.06);color-scheme:light}
+    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1719;--surface:#122427;--fg:#e6f6f7;--muted:#93afb2;--line:#22393d;--accent-ink:#5fe0e6;--accent-soft:#123a3e;--ok:#3ccf8e;--ok-soft:#113426;--warn:#ffd54a;--warn-soft:#3a3208;--bad:#ff8a7a;--bad-soft:#40201c;--blue:#8ab8f0;--blue-soft:#16283f;--gray-soft:#1a2f33;--shadow:none;color-scheme:dark}}
+    *{box-sizing:border-box}
+    html,body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+    button,input,select,textarea{font:inherit;color:inherit}
+    button{cursor:pointer}
+    h1,h2,h3{font-family:Sora,Inter,sans-serif;margin:0}
+    [hidden]{display:none!important}
+    .wrap{max-width:640px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
+
+    /* Masuk */
+    .login{min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
+    .login-card{width:100%;max-width:360px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px 20px;display:grid;gap:14px;box-shadow:var(--shadow)}
+    .login-card img{width:44px;height:44px}
+    .login-card p{margin:0;color:var(--muted);font-size:.9rem}
+    .pin{font-size:1.5rem;letter-spacing:.4em;text-align:center;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);width:100%}
+    .err{color:var(--bad);font-size:.85rem;min-height:1.2em;margin:0}
+
+    /* Bilah atas */
+    .top{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;margin:0 -16px}
+    .top-row{display:flex;align-items:center;gap:10px;max-width:608px;margin:0 auto}
+    .top h1{font-size:1.05rem;flex:1;min-width:0}
+    .top h1 small{display:block;font-family:Inter,sans-serif;font-weight:500;font-size:.74rem;color:#9fdbe0}
+    .icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;display:grid;place-items:center;font-size:1.05rem}
+    .icon-btn:active{transform:scale(.96)}
+    .icon-btn.txt{width:auto;padding:0 12px;font-size:.82rem;font-weight:600}
+
+    /* Ringkasan + saring */
+    .chips{display:flex;gap:8px;overflow-x:auto;padding:14px 16px 4px;margin:0 -16px;scrollbar-width:none;scroll-snap-type:x proximity}
+    .chips::-webkit-scrollbar{display:none}
+    .chip{flex:0 0 auto;scroll-snap-align:start;display:grid;gap:0;text-align:left;min-width:86px;padding:9px 12px;border-radius:14px;border:1px solid var(--line);background:var(--surface)}
+    .chip b{font-family:Sora,sans-serif;font-size:1.35rem;line-height:1.1;font-variant-numeric:tabular-nums}
+    .chip span{font-size:.74rem;color:var(--muted);font-weight:600;white-space:nowrap}
+    .chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+    .chip[aria-pressed="true"] span{color:#9fdbe0}
+    .tools{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
+    .search{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:16px}
+    .sel{padding:11px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:.9rem;max-width:44vw}
+    .toggle{display:flex;align-items:center;gap:8px;margin:10px 0 2px;font-size:.86rem;font-weight:600;color:var(--muted)}
+    .toggle input{width:20px;height:20px;accent-color:var(--accent-ink)}
+    .count{font-size:.8rem;color:var(--muted);margin:10px 2px 6px}
+
+    /* Kartu calon */
+    .list{display:grid;gap:10px}
+    .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:8px;box-shadow:var(--shadow)}
+    .c-head{display:flex;gap:10px;align-items:flex-start}
+    .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--accent-soft);color:var(--accent-ink);flex:0 0 auto}
+    .c-name{flex:1;min-width:0}
+    .c-name b{display:block;font-size:1rem;line-height:1.25;word-break:break-word}
+    .c-meta{font-size:.8rem;color:var(--muted)}
+    .pill{flex:0 0 auto;font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap;border:0}
+    .s-pending{background:var(--warn-soft);color:var(--warn)}
+    .s-approved{background:var(--blue-soft);color:var(--blue)}
+    .s-unit{background:#fff0e0;color:#a65a00}
+    .s-bergabung{background:var(--ok-soft);color:var(--ok)}
+    .s-rejected{background:var(--bad-soft);color:var(--bad)}
+    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .s-unit{background:#3a2610;color:#ffb35c}}
+    .miss{font-size:.8rem;color:var(--warn);background:var(--warn-soft);padding:6px 10px;border-radius:10px}
+    .notes{font-size:.84rem;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0}
+    .c-act{display:grid;grid-template-columns:1fr 1fr auto;gap:6px}
+    .act{display:flex;align-items:center;justify-content:center;gap:5px;min-height:42px;padding:8px 6px;border-radius:11px;border:1px solid var(--line);background:var(--bg);font-size:.82rem;font-weight:600;text-decoration:none;color:var(--fg)}
+    .act.wa{background:#12b76a;border-color:#12b76a;color:#fff}
+    .act.wa[aria-disabled="true"]{opacity:.4;pointer-events:none}
+    .act.edit{width:44px}
+    .act:active{transform:scale(.97)}
+    .empty{text-align:center;color:var(--muted);padding:40px 10px}
+
+    /* Tombol tambah */
+    .fab{position:fixed;right:max(16px,calc(50vw - 304px));bottom:calc(18px + env(safe-area-inset-bottom));z-index:25;display:flex;align-items:center;gap:8px;padding:14px 20px;border-radius:999px;border:0;background:var(--yellow);color:#1b1500;font-weight:800;font-size:.95rem;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+
+    /* Lembar bawah */
+    .sheet-bg{position:fixed;inset:0;z-index:40;background:rgba(4,14,18,.55);display:flex;align-items:flex-end;justify-content:center}
+    .sheet{width:100%;max-width:640px;max-height:92dvh;overflow:auto;background:var(--surface);border-radius:20px 20px 0 0;padding:8px 16px calc(18px + env(safe-area-inset-bottom));animation:up .18s ease-out}
+    @keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+    @media (prefers-reduced-motion:reduce){.sheet{animation:none}}
+    .grab{width:40px;height:4px;border-radius:4px;background:var(--line);margin:4px auto 12px}
+    .sheet h2{font-size:1.05rem;margin-bottom:4px}
+    .sheet .sub{font-size:.84rem;color:var(--muted);margin:0 0 12px}
+    .st-opts{display:grid;gap:8px}
+    .st-opt{display:flex;align-items:center;justify-content:space-between;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-weight:600;text-align:left}
+    .dot{width:12px;height:12px;border-radius:50%}
+    .dot.s-pending{background:var(--warn)}.dot.s-approved{background:var(--blue)}.dot.s-unit{background:#e07b00}.dot.s-bergabung{background:var(--ok)}.dot.s-rejected{background:var(--bad)}
+    .st-opt[aria-current="true"]{border-color:var(--accent-ink);box-shadow:0 0 0 2px var(--accent-soft)}
+    .f{display:grid;gap:5px;margin-bottom:12px}
+    .f>span,.f legend{font-size:.8rem;font-weight:700;color:var(--muted)}
+    .f input,.f select,.f textarea{width:100%;padding:11px 12px;border-radius:11px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+    .f textarea{min-height:76px;resize:vertical}
+    fieldset.f{border:0;padding:0;margin:0 0 12px;min-width:0}
+    .seg{display:flex;flex-wrap:wrap;gap:6px}
+    .seg label{flex:1 1 auto;display:flex}
+    .seg input{position:absolute;opacity:0;pointer-events:none}
+    .seg span{flex:1;text-align:center;padding:10px 8px;border-radius:11px;border:1px solid var(--line);background:var(--bg);font-size:.86rem;font-weight:600}
+    .seg input:checked+span{background:var(--accent-soft);border-color:var(--accent-ink);color:var(--accent-ink)}
+    .seg input:focus-visible+span{outline:2px solid var(--accent-ink)}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .sheet-act{display:grid;grid-template-columns:auto 1fr;gap:8px;margin-top:6px;position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));background:var(--surface);padding:10px 0 4px}
+    .btn{min-height:48px;padding:12px 16px;border-radius:13px;border:1px solid var(--line);background:var(--bg);font-weight:700}
+    .btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+    .btn.danger{color:var(--bad)}
+    :focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+
+    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.primary,:root:not([data-theme="light"]) .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#06282b}:root:not([data-theme="light"]) .chip[aria-pressed="true"] span{color:#06282b}:root:not([data-theme="light"]) .top{border-bottom:1px solid var(--line)}}
+    .toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;font-size:.88rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100vw - 32px)}
+    .loading{padding:40px 0;text-align:center;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <!-- Masuk dengan PIN admin (sama dengan halaman admin) -->
+  <div class="login" id="login" hidden>
+    <form class="login-card" id="loginForm">
+      <img src="/icon.svg" alt="" />
+      <h1>Kelola Mitra</h1>
+      <p>Calon mitra pengemudi Green SM dari website, TikTok, dan WhatsApp. Masukkan PIN admin.</p>
+      <input class="pin" id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12" placeholder="••••••" aria-label="PIN admin" required />
+      <p class="err" id="loginErr" role="alert"></p>
+      <button class="btn primary" type="submit">Masuk</button>
+    </form>
+  </div>
+
+  <div class="wrap" id="app" hidden>
+    <header class="top">
+      <div class="top-row">
+        <h1>Kelola Mitra <small id="sub">Memuat…</small></h1>
+        <button class="icon-btn" id="refresh" type="button" aria-label="Muat ulang">↻</button>
+        <button class="icon-btn txt" id="logout" type="button">Keluar</button>
+      </div>
+    </header>
+
+    <div class="chips" id="chips" role="group" aria-label="Saring status"></div>
+    <div class="tools">
+      <input class="search" id="q" type="search" placeholder="Cari nama / WA" autocomplete="off" />
+      <select class="sel" id="depot" aria-label="Saring depot"><option value="">Semua depot</option></select>
+    </div>
+    <label class="toggle"><input type="checkbox" id="missOnly" /> Hanya yang datanya belum lengkap untuk Google Form</label>
+    <p class="count" id="count"></p>
+    <div class="list" id="list"><p class="loading">Memuat data…</p></div>
+  </div>
+
+  <button class="fab" id="add" type="button" hidden>＋ Tambah calon</button>
+  <div id="sheetHost"></div>
+  <div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+  var PIN_KEY = 'tl_admin_pin_session';
+  var ST = [
+    ['pending', 'Baru'],
+    ['approved', 'Proses'],
+    ['unit', 'Menunggu Info Unit'],
+    ['bergabung', 'Sudah Bergabung'],
+    ['rejected', 'Batal']
+  ];
+  var ST_LABEL = {}; ST.forEach(function (s) { ST_LABEL[s[0]] = s[1]; });
+  var GENDERS = ['Laki-Laki', 'Perempuan'];
+  var DURS = ['1 - 3 bulan', '4 - 6 bulan', '6 - 12 bulan', 'Lebih dari 1 Tahun'];
+  var SIMT = ['SIM A', 'SIM A Umum', 'SIM BI Umum', 'SIM B', 'SIM B1'];
+  var CHANNELS = ['TikTok', 'WhatsApp', 'TikTok + WhatsApp', 'Website', 'Instagram', 'Langsung'];
+  var DEPOTS = ['Bekasi', 'Ciater', 'Cinere', 'Joglo', 'Kapuk', 'Kemayoran', 'VIVO Neglasari (Banten)', 'Bali', 'Banjarbaru', 'Banjarmasin', 'Lampung', 'Makassar', 'Padang', 'Palembang', 'Pekanbaru', 'Surabaya'];
+
+  var pin = '';
+  try { pin = sessionStorage.getItem(PIN_KEY) || ''; } catch (e) {}
+  var items = [];
+  var ui = { st: 'aktif', q: '', depot: '', miss: false };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var wa62 = function (c) { c = String(c || ''); return c.charAt(0) === '0' ? '62' + c.slice(1) : c; };
+
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.hidden = false;
+    clearTimeout(toast._t); toast._t = setTimeout(function () { t.hidden = true; }, 2200);
+  }
+
+  function api(method, body) {
+    return fetch('/api/kelola', {
+      method: method,
+      headers: { 'Content-Type': 'application/json', 'X-Admin-Pin': pin },
+      body: body ? JSON.stringify(body) : undefined,
+      cache: 'no-store'
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (r.status === 401) { logout(); throw new Error(d.error || 'PIN salah.'); }
+        if (!r.ok || d.ok === false) { var e = new Error(d.error || 'Terjadi kesalahan.'); e.data = d; e.status = r.status; throw e; }
+        return d;
+      });
+    });
+  }
+
+  // Isian yang dibutuhkan Google Form referral (pertanyaan 1–7).
+  function missing(a) {
+    var m = [];
+    if (!a.gender) m.push('jenis kelamin');
+    if (!a.depot || a.depot === 'Belum tahu') m.push('depot');
+    if (!a.sim_number) m.push('No. SIM');
+    if (!a.experience) m.push('pengalaman');
+    else if (a.experience === 'Ya' && !a.exp_duration) m.push('lama aktif');
+    if (!/^08\d{8,11}$/.test(a.contact || '')) m.push('No. WA perlu dicek');
+    return m;
+  }
+
+  function ago(iso) {
+    var t = Date.parse(iso || ''); if (!t) return '';
+    var d = Math.floor((Date.now() - t) / 86400000);
+    return d <= 0 ? 'hari ini' : d === 1 ? 'kemarin' : d + ' hari lalu';
+  }
+
+  function render() {
+    var counts = { semua: items.length, aktif: 0 };
+    ST.forEach(function (s) { counts[s[0]] = 0; });
+    items.forEach(function (a) { counts[a.status] = (counts[a.status] || 0) + 1; if (a.status !== 'rejected') counts.aktif++; });
+    var short = { unit: 'Tunggu Unit', bergabung: 'Bergabung' };
+    var chipDefs = [['aktif', 'Aktif']].concat(ST.map(function (s) { return [s[0], short[s[0]] || s[1]]; })).concat([['semua', 'Semua']]);
+    $('chips').innerHTML = chipDefs.map(function (c) {
+      return '<button type="button" class="chip" data-st="' + c[0] + '" aria-pressed="' + (ui.st === c[0]) + '"><b>' + (counts[c[0]] || 0) + '</b><span>' + c[1] + '</span></button>';
+    }).join('');
+    $('sub').textContent = counts.bergabung + ' bergabung · ' + counts.aktif + ' aktif · ' + items.length + ' total';
+
+    var q = ui.q.toLowerCase();
+    var list = items.filter(function (a) {
+      if (ui.st === 'aktif' && a.status === 'rejected') return false;
+      if (ui.st !== 'aktif' && ui.st !== 'semua' && a.status !== ui.st) return false;
+      if (ui.depot === '_none' ? (a.depot && a.depot !== 'Belum tahu') : (ui.depot && a.depot !== ui.depot)) return false;
+      if (ui.miss && !missing(a).length) return false;
+      if (q) {
+        var hay = [a.name, a.contact, wa62(a.contact), a.sim_number, a.depot, a.notes, a.channel].join(' ').toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+    $('count').textContent = list.length + ' calon ditampilkan';
+    $('list').innerHTML = list.length ? list.map(card).join('') : '<p class="empty">Tidak ada calon mitra pada saringan ini.</p>';
+  }
+
+  function card(a) {
+    var m = missing(a);
+    var wa = wa62(a.contact);
+    var waOk = /^628\d{7,12}$/.test(wa);
+    var meta = [a.depot ? '📍 ' + esc(a.depot) : '📍 Depot belum dipilih', a.channel ? esc(a.channel) : '', ago(a.updated_at || a.submitted_at)].filter(Boolean).join(' · ');
+    return '<article class="card" data-id="' + a.id + '">' +
+      '<div class="c-head"><span class="av" aria-hidden="true">' + esc((a.name || '?').charAt(0).toUpperCase()) + '</span>' +
+      '<div class="c-name"><b>' + esc(a.name) + '</b><span class="c-meta">' + meta + '</span></div>' +
+      '<button type="button" class="pill s-' + esc(a.status) + '" data-status="' + a.id + '" aria-label="Ubah status ' + esc(a.name) + '">' + esc(ST_LABEL[a.status] || a.status) + ' ▾</button></div>' +
+      (m.length && a.status !== 'rejected' ? '<div class="miss">⚠️ Belum lengkap: ' + m.join(', ') + '</div>' : '') +
+      (a.notes ? '<p class="notes">' + esc(a.notes) + '</p>' : '') +
+      '<div class="c-act">' +
+        '<a class="act wa" ' + (waOk ? 'href="https://wa.me/' + wa + '" target="_blank" rel="noopener"' : 'aria-disabled="true"') + '>💬 WA</a>' +
+        '<button type="button" class="act" data-copy="' + a.id + '">📋 Salin form</button>' +
+        '<button type="button" class="act edit" data-edit="' + a.id + '" aria-label="Ubah data ' + esc(a.name) + '">✏️</button>' +
+      '</div></article>';
+  }
+
+  function formText(a) {
+    var dash = '—';
+    return [
+      '1. ' + (a.name || dash),
+      '2. ' + (wa62(a.contact) || dash),
+      '3. ' + (a.gender || dash),
+      '4. ' + (a.depot || dash),
+      '5. ' + (a.sim_number || dash),
+      '6. ' + (a.experience || dash),
+      '7. ' + (a.experience === 'Ya' ? (a.exp_duration || dash) : '(lewati)')
+    ].join('\n');
+  }
+
+  function copy(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+    return new Promise(function (res, rej) {
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); res(); } catch (e) { rej(e); } finally { ta.remove(); }
+    });
+  }
+
+  // ---- Lembar bawah ----
+  function openSheet(html, onMount) {
+    var host = $('sheetHost');
+    host.innerHTML = '<div class="sheet-bg" data-close-bg="1"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>' + html + '</div></div>';
+    document.body.style.overflow = 'hidden';
+    if (onMount) onMount(host.querySelector('.sheet'));
+    var f = host.querySelector('[autofocus]') || host.querySelector('button');
+    if (f) f.focus();
+  }
+  function closeSheet() { $('sheetHost').innerHTML = ''; document.body.style.overflow = ''; }
+
+  function byId(id) { id = Number(id); for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i]; return null; }
+
+  function statusSheet(a) {
+    openSheet('<h2>' + esc(a.name) + '</h2><p class="sub">Pilih status baru</p><div class="st-opts">' +
+      ST.map(function (s) {
+        return '<button type="button" class="st-opt" data-set-st="' + s[0] + '" aria-current="' + (a.status === s[0]) + '"><span>' + s[1] + '</span>' + (a.status === s[0] ? '<span class="pill s-' + s[0] + '">sekarang</span>' : '<span class="dot s-' + s[0] + '"></span>') + '</button>';
+      }).join('') + '</div>', function (sh) {
+      sh.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-set-st]'); if (!b) return;
+        var st = b.getAttribute('data-set-st');
+        if (st === a.status) { closeSheet(); return; }
+        b.disabled = true;
+        api('POST', { action: 'status', id: a.id, status: st }).then(function () {
+          a.status = st; a.updated_at = new Date().toISOString();
+          closeSheet(); render(); toast(a.name + ' → ' + ST_LABEL[st]);
+        }).catch(function (err) { b.disabled = false; toast(err.message); });
+      });
+    });
+  }
+
+  function opts(list, cur, empty) {
+    var h = empty != null ? '<option value="">' + empty + '</option>' : '';
+    var has = !cur || list.indexOf(cur) >= 0;
+    return h + list.map(function (v) { return '<option' + (v === cur ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join('') + (has ? '' : '<option selected>' + esc(cur) + '</option>');
+  }
+  function seg(name, list, cur) {
+    return '<div class="seg">' + list.map(function (v) {
+      return '<label><input type="radio" name="' + name + '" value="' + esc(v) + '"' + (v === cur ? ' checked' : '') + ' /><span>' + esc(v) + '</span></label>';
+    }).join('') + '</div>';
+  }
+
+  function editSheet(a) {
+    var isNew = !a;
+    a = a || { status: 'approved', channel: 'TikTok' };
+    openSheet(
+      '<h2>' + (isNew ? 'Tambah calon mitra' : 'Ubah data') + '</h2><p class="sub">Urutan 1–7 sama dengan Google Form referral Green SM.</p>' +
+      '<form id="ef" novalidate>' +
+      '<label class="f"><span>1. Nama lengkap *</span><input name="name" value="' + esc(a.name || '') + '" maxlength="60" autocomplete="off" ' + (isNew ? 'autofocus' : '') + ' required /></label>' +
+      '<label class="f"><span>2. Nomor WhatsApp *</span><input name="contact" type="tel" inputmode="tel" value="' + esc(a.contact ? wa62(a.contact) : '') + '" placeholder="62812xxxxxxxx" required /></label>' +
+      '<fieldset class="f"><legend>3. Jenis kelamin</legend>' + seg('gender', GENDERS, a.gender) + '</fieldset>' +
+      '<label class="f"><span>4. Depot</span><select name="depot">' + opts(DEPOTS.concat(['Belum tahu']), a.depot, '— Pilih depot —') + '</select></label>' +
+      '<div class="row2"><label class="f"><span>5. Nomor SIM</span><input name="sim_number" inputmode="numeric" value="' + esc(a.sim_number || '') + '" placeholder="16 digit" /></label>' +
+      '<label class="f"><span>Jenis SIM</span><select name="sim_type">' + opts(SIMT, a.sim_type, '—') + '</select></label></div>' +
+      '<fieldset class="f"><legend>6. Pengalaman di layanan serupa</legend>' + seg('experience', ['Ya', 'Tidak'], a.experience) + '</fieldset>' +
+      '<fieldset class="f" id="durBox"' + (a.experience === 'Ya' ? '' : ' hidden') + '><legend>7. Lama aktif</legend>' + seg('exp_duration', DURS, a.exp_duration) + '</fieldset>' +
+      '<div class="row2"><label class="f"><span>Status</span><select name="status">' + ST.map(function (s) { return '<option value="' + s[0] + '"' + (a.status === s[0] ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') + '</select></label>' +
+      '<label class="f"><span>Asal</span><select name="channel">' + opts(CHANNELS, a.channel, '—') + '</select></label></div>' +
+      '<label class="f"><span>Catatan</span><textarea name="notes" maxlength="500" placeholder="Misal: tanyakan pengalaman, mau gabung Sabtu–Minggu">' + esc(a.notes || '') + '</textarea></label>' +
+      '<p class="err" id="efErr" role="alert"></p>' +
+      '<div class="sheet-act">' + (isNew ? '<button type="button" class="btn" data-cancel="1">Batal</button>' : '<button type="button" class="btn danger" data-del="1">Hapus</button>') +
+      '<button type="submit" class="btn primary">' + (isNew ? 'Simpan calon' : 'Simpan perubahan') + '</button></div>' +
+      '</form>',
+      function (sh) {
+        var form = sh.querySelector('#ef');
+        form.addEventListener('change', function (e) {
+          if (e.target.name === 'experience') {
+            var box = sh.querySelector('#durBox'); box.hidden = e.target.value !== 'Ya';
+            if (box.hidden) box.querySelectorAll('input').forEach(function (r) { r.checked = false; });
+          }
+        });
+        sh.addEventListener('click', function (e) {
+          if (e.target.closest('[data-cancel]')) closeSheet();
+          if (e.target.closest('[data-del]')) {
+            if (!confirm('Hapus ' + a.name + ' dari daftar? Tidak bisa dibatalkan.')) return;
+            api('POST', { action: 'delete', id: a.id }).then(function () {
+              items = items.filter(function (x) { return x.id !== a.id; });
+              closeSheet(); render(); toast('Dihapus');
+            }).catch(function (err) { toast(err.message); });
+          }
+        });
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var fd = new FormData(form);
+          var body = { action: 'save', id: isNew ? 0 : a.id };
+          ['name', 'contact', 'gender', 'depot', 'sim_number', 'sim_type', 'experience', 'exp_duration', 'status', 'channel', 'notes'].forEach(function (k) { body[k] = fd.get(k) || ''; });
+          var btn = form.querySelector('[type="submit"]'); btn.disabled = true;
+          var go = function (force) {
+            body.force = !!force;
+            return api('POST', body).then(function () {
+              closeSheet(); toast(isNew ? 'Calon mitra ditambahkan' : 'Perubahan disimpan'); return load();
+            });
+          };
+          go(false).catch(function (err) {
+            if (err.status === 409 && err.data && err.data.duplicate && confirm(err.message + ' Tetap simpan?')) return go(true);
+            throw err;
+          }).catch(function (err) { $('efErr').textContent = err.message; btn.disabled = false; });
+        });
+      }
+    );
+  }
+
+  // ---- Data ----
+  function load() {
+    return api('GET').then(function (d) {
+      items = (d.items || []).map(function (a) { a.id = Number(a.id); return a; });
+      var dsel = $('depot'); var cur = dsel.value;
+      var used = {}; items.forEach(function (a) { if (a.depot && a.depot !== 'Belum tahu') used[a.depot] = (used[a.depot] || 0) + 1; });
+      dsel.innerHTML = '<option value="">Semua depot</option>' + Object.keys(used).sort().map(function (k) { return '<option value="' + esc(k) + '">' + esc(k) + ' (' + used[k] + ')</option>'; }).join('') + '<option value="_none">Depot belum dipilih</option>';
+      dsel.value = cur;
+      render();
+    });
+  }
+
+  function showApp() {
+    $('login').hidden = true; $('app').hidden = false; $('add').hidden = false;
+    load().catch(function (e) { $('list').innerHTML = '<p class="empty">' + esc(e.message) + '</p>'; });
+  }
+  function logout() {
+    pin = ''; try { sessionStorage.removeItem(PIN_KEY); } catch (e) {}
+    $('app').hidden = true; $('add').hidden = true; $('login').hidden = false; closeSheet();
+  }
+
+  $('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    pin = $('pin').value.trim();
+    $('loginErr').textContent = '';
+    api('GET').then(function () {
+      try { sessionStorage.setItem(PIN_KEY, pin); } catch (e2) {}
+      showApp();
+    }).catch(function (err) { $('loginErr').textContent = err.message; pin = ''; });
+  });
+  $('logout').addEventListener('click', logout);
+  $('refresh').addEventListener('click', function () { load().then(function () { toast('Data terbaru dimuat'); }).catch(function (e) { toast(e.message); }); });
+  $('add').addEventListener('click', function () { editSheet(null); });
+  $('q').addEventListener('input', function (e) { ui.q = e.target.value.trim(); render(); });
+  $('depot').addEventListener('change', function (e) { ui.depot = e.target.value; render(); });
+  $('missOnly').addEventListener('change', function (e) { ui.miss = e.target.checked; render(); });
+  $('chips').addEventListener('click', function (e) { var c = e.target.closest('[data-st]'); if (c) { ui.st = c.getAttribute('data-st'); render(); } });
+  $('list').addEventListener('click', function (e) {
+    var s = e.target.closest('[data-status]'); if (s) { statusSheet(byId(s.getAttribute('data-status'))); return; }
+    var ed = e.target.closest('[data-edit]'); if (ed) { editSheet(byId(ed.getAttribute('data-edit'))); return; }
+    var cp = e.target.closest('[data-copy]');
+    if (cp) {
+      var a = byId(cp.getAttribute('data-copy'));
+      copy(formText(a)).then(function () {
+        var m = missing(a); toast(m.length ? 'Disalin · belum lengkap: ' + m.join(', ') : 'Disalin, siap ditempel ke Google Form');
+      }).catch(function () { toast('Gagal menyalin'); });
+    }
+  });
+  $('sheetHost').addEventListener('click', function (e) { if (e.target.getAttribute && e.target.getAttribute('data-close-bg')) closeSheet(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('sheetHost').firstChild) closeSheet(); });
+
+  if (pin) showApp(); else $('login').hidden = false;
+})();
+</script>
+</body>
+</html>

@@ -83,8 +83,9 @@ export async function onRequestPost(context) {
     const result = await db
       .prepare(
         `INSERT INTO pendaftaran_mitra
-          (name, contact, sim_number, sim_type, role, interest_level, message, requirements_checked, source, lang, status, submitted_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`
+          (name, contact, sim_number, sim_type, role, interest_level, message, requirements_checked, source, lang, status, submitted_at,
+           depot, gender, experience, exp_duration, channel, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?, 'Website', ?)`
       )
       .bind(
         clean.name,
@@ -97,6 +98,11 @@ export async function onRequestPost(context) {
         reqChecked,
         source,
         data.lang === 'en' ? 'en' : 'id',
+        new Date().toISOString(),
+        isInterest ? '' : clean.depot || '',
+        isInterest ? '' : clean.gender || '',
+        isInterest ? '' : clean.experience || '',
+        isInterest ? '' : clean.expDuration || '',
         new Date().toISOString()
       )
       .run();
@@ -104,6 +110,7 @@ export async function onRequestPost(context) {
     // Pemberitahuan ke Telegram (opsional; aktif jika TELEGRAM_BOT_TOKEN dan TELEGRAM_CHAT_ID diisi).
     const env = context.env || {};
     if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {
+      // Kelola di https://taksilangit.my.id/kelola/
       // Urutan sama dengan Google Form referral, supaya bisa langsung disalin ke formulirnya.
       const text = isInterest
         ? '🌿 Minat kampanye baru\n' + clean.name + (clean.contact ? '\n' + clean.contact : '')
@@ -114,7 +121,8 @@ export async function onRequestPost(context) {
           '\n4. ' + clean.depot +
           '\n5. ' + clean.simNumber + ' (' + simType + ')' +
           '\n6. ' + clean.experience +
-          (clean.expDuration ? '\n7. ' + clean.expDuration : '');
+          (clean.expDuration ? '\n7. ' + clean.expDuration : '') +
+          '\n\nKelola: https://taksilangit.my.id/kelola/';
       const send = fetch('https://api.telegram.org/bot' + env.TELEGRAM_BOT_TOKEN + '/sendMessage', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

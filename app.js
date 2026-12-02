@@ -389,7 +389,7 @@ function renderAntreanHtml() {
   return s;
 }
 
-const APP_VERSION = 'v80';
+const APP_VERSION = 'v104';
 
 (function aqObserver() {
   if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
@@ -807,7 +807,7 @@ function buildSceneSvg(termCode) {
   const tCode = termCode === 'T1' || termCode === 'T2' ? termCode : 'T3';
   const tLabel = tCode === 'T1' ? 'TERMINAL 1 →' : (tCode === 'T2' ? 'TERMINAL 2 →' : 'TERMINAL 3 →');
   const bubbleTxt = tCode === 'T1' ? 'Jemput Terminal 1 Soetta' : (tCode === 'T2' ? 'Jemput Terminal 2 Soetta' : 'Green SM · Terminal 3 EV');
-  return `<svg class="scene" viewBox="0 0 800 300" role="img" aria-label="Animasi armada taksi listrik Green SM VinFast VF e34 melaju di Bandara Soekarno-Hatta">
+  return `<svg class="scene" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Animasi armada taksi listrik Green SM VinFast VF e34 melaju di Bandara Soekarno-Hatta">
   <defs>
     <linearGradient id="skyPagi" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#5cc2e6"/><stop offset="60%" stop-color="#b9ecfa"/><stop offset="100%" stop-color="#fff0c7"/>
@@ -1416,7 +1416,6 @@ function renderMitraTlSection() {
     <div class="mtl-chips" role="group" aria-label="Saring status">${chip('all', 'Semua', list.length)}${chip('ok', 'Sudah Bergabung', nOk)}${chip('pr', 'Dalam Proses', nPr)}</div>
     <div class="mtl-grid">${cards}</div>
     <p class="fineprint" style="margin:0">Diperbarui ${esc(MITRA_TL_UPDATED)}. Yang batal tidak ditampilkan.</p>
-    <div class="dd-cta-row"><button type="button" class="dd-cta-main" data-open-mitra-modal="1">🚕 Daftar Jadi Mitra Sekarang</button></div>
   </section>`;
 }
 
@@ -1724,10 +1723,9 @@ function afterHomeRender(m, gm, curTab, root) {
   if (curTab === 'panduan-mitra') anchor = root.querySelector('.mitra-subnav');
   else if (curTab === 'prestasi') anchor = root.querySelector('.tabs[aria-label="Sub-Tab Prestasi"]');
   if (!anchor) anchor = root.querySelector('.pub-nav-tabs');
-  if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(bar, anchor.nextSibling);
-  const foot = bar.cloneNode(true);
-  foot.classList.add('share-bar-foot');
-  root.appendChild(foot);
+  // Satu tombol bagikan saja, di akhir halaman.
+  bar.classList.add('share-bar-foot');
+  root.appendChild(bar);
 }
 
 async function openPageShareModal(id) {
@@ -1816,7 +1814,6 @@ function renderHome(m, el, banner) {
       <div class="hero-hud-bottom">
         <div class="hero-status-row">
           <div class="op-status"><span class="op-dot ${opCls}" aria-hidden="true"></span><span>Status: <b>${esc(op.label)}</b></span></div>
-          <button type="button" class="hero-join-cta" data-open-mitra-modal="1">🚕 <span>Daftar Mitra</span></button>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button type="button" class="pwa-install-btn" data-pwa-install="1">📲 ${tr(ui.lang, 'installBtn')}</button></div>
       </div>
@@ -1866,10 +1863,6 @@ function renderHome(m, el, banner) {
         <li><b>Serah terima unit</b>, lalu mulai beroperasi.</li>
       </ol>
       <p class="fineprint">Syarat umum: usia 21–54 tahun, pengalaman mengemudi minimal 6 bulan, smartphone Android dengan GPS. Syarat resmi bisa berubah; pastikan di kanal resmi Green SM. <a href="/gabung-mitra-green-sm/">Baca syarat lengkap →</a></p>
-      <div class="dd-cta-row">
-        <button type="button" class="dd-cta-main" data-open-mitra-modal="1">🚕 Daftar Sekarang</button>
-        <a class="dd-cta-wa" href="${waLink}" target="_blank" rel="noopener">💬 Hubungi Lebih Lanjut</a>
-      </div>
     </section>`;
     h += renderMitraTlSection();
   }
@@ -3149,7 +3142,7 @@ function renderHome(m, el, banner) {
           <span class="hud-badge gold">Info Calon Mitra</span>
         </div>
         <div class="fleet-spec-grid">
-          <div class="fleet-spec-card"><span>Usia &amp; Fisik</span><b>21 – 55 Tahun</b><small>Sehat jasmani dan rohani, berpenampilan rapi, serta siap melayani penumpang secara ramah.</small></div>
+          <div class="fleet-spec-card"><span>Usia &amp; Fisik</span><b>21 – 54 Tahun</b><small>Sehat jasmani dan rohani, berpenampilan rapi, serta siap melayani penumpang secara ramah.</small></div>
           <div class="fleet-spec-card"><span>Lisensi Mengemudi</span><b>SIM A / A Umum / BI</b><small>Memiliki SIM aktif (SIM A, SIM A Umum, atau SIM BI Umum) dengan rekam jejak berkendara baik.</small></div>
           <div class="fleet-spec-card"><span>Dokumen Umum</span><b>KTP · KK · SKCK</b><small>Menyiapkan e-KTP asli, Kartu Keluarga, SKCK aktif, serta nomor HP dan rekening aktif atas nama pribadi.</small></div>
           <div class="fleet-spec-card"><span>Perangkat</span><b>Smartphone Android</b><small>Ponsel dengan GPS akurat, baterai sehat, dan kuota internet stabil untuk menjalankan aplikasi mitra.</small></div>
@@ -3166,27 +3159,12 @@ function renderHome(m, el, banner) {
         <div class="pickup-tips" style="margin-top:12px">💡 <b>Tips Adaptasi Minggu Pertama di Bandara Soetta:</b> Jangan terburu-buru mengejar angka besar di hari pertama. Fokus mengenal jalur masuk-keluar Terminal 1, 2, dan 3, membiasakan karakter pedal gas &amp; regen braking VF e34, serta menjaga rating <b>5,0 ★</b> sejak trip pertama. Untuk informasi rekrutmen terbaru, selalu pastikan melalui kanal resmi Green SM atau <b>Hotline 14068</b>.</div>
       </section>`;
 
-      // Formulir Pendaftaran Calon Mitra (Nama, No HP, No SIM & Checklist Persyaratan)
-      h += `<section class="panel panel-anim-outline" id="mitraJoinFormPanel">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-          <div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <h2>Formulir Minat Bergabung Mitra Green SM</h2>
-              <span class="try-pill">📝 Daftar Sekarang</span>
-            </div>
-            <p class="fineprint" style="margin:3px 0 0">Lengkapi data diri dan centang persyaratan di bawah ini untuk mengajukan minat bergabung sebagai mitra pengemudi Green SM.</p>
-          </div>
-          <span class="hud-badge">Gratis · Tanpa Biaya</span>
-        </div>
-
-        ${renderMitraJoinFormHtml('mitraJoinForm')}
-      </section>`;
+      // Pendaftaran cukup satu tempat: tab Daftar Driver (formulir sama dengan Google Form referral).
+      h += `<section class="panel dd-panel"><h2>Siap mendaftar?</h2><p class="fineprint" style="margin:0">Pendaftaran mitra Green SM ada di tab Daftar Driver. Isiannya sama dengan formulir referral resmi Green SM.</p><div class="dd-cta-row"><button type="button" class="dd-cta-main" data-pub-tab="daftar-driver">🚕 Ke Halaman Daftar Driver</button></div></section>`;
     }
   }
 
     h += '<div style="display:flex;justify-content:flex-end"><button type="button" class="back-top-btn" data-scroll-top="1">↑ Kembali ke Atas</button></div>';
-  h += TL_SOCIAL_BAR;
-
   if (ui.trophyModalOpen) {
     h += `<div class="trophy-backdrop" data-close-trophy-bg="1" role="dialog" aria-modal="true" aria-label="Lemari Trofi GMV Bandara">
       <div class="trophy-modal">
@@ -3591,9 +3569,8 @@ function mountPublic() {
           <div class="header-controls">${TL_SOCIAL_TOP}<button type="button" class="lang-toggle-btn" data-lang-toggle="1" title="Ganti Bahasa / Switch Language">${ui.lang === 'en' ? '🌐 EN' : '🌐 ID'}</button><button type="button" class="theme-toggle-btn" data-theme-toggle="1"></button></div>
         </div>
         <nav class="kl-nav" aria-label="Kota Langit">
-          <a class="kl-menu" href="/kota-langit/tentang/">☁️ Kota Langit</a>
+          <a class="kl-cta" href="/kota-langit/"><span class="kl-cta-car" aria-hidden="true">🎮</span> Main Kota Langit<span class="kl-cta-new">GAME</span></a>
           <a class="kl-menu" href="/dukung/">☕ Dukung</a>
-          <a class="kl-cta" href="/kota-langit/"><span class="kl-cta-car" aria-hidden="true">🚖</span> Jelajahi Kota Langit<span class="kl-cta-new">BARU</span></a>
         </nav>
       </header>
       <div class="view" id="home"></div>

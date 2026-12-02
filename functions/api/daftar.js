@@ -18,7 +18,11 @@ export async function onRequestPost(context) {
 
     const source = cleanText(data.source || 'mitra-join-form', 40);
     const isInterest = source === 'campaign-interest-modal';
-    const isWaitlist = source === WAITLIST_SOURCE;
+    // Pendaftaran permainan Kota Langit tidak lewat sini lagi (akun game ada di /api/warga, tabel warga).
+    if (source === WAITLIST_SOURCE) {
+      return jsonRes({ ok: false, error: 'Pendaftaran Kota Langit (game) lewat halaman /kota-langit/. Formulir ini khusus rekrutmen mitra Green SM.' }, 400);
+    }
+    const isWaitlist = false;
 
     // Jebakan bot: kolom tersembunyi terisi => pura-pura sukses, tidak disimpan.
     if (cleanText(data.hp, 40)) return jsonRes({ ok: true, id: null });

@@ -231,11 +231,11 @@
       </section>
       <div class="row" style="justify-content:space-between;margin-bottom:10px">
         <select id="filterStatus">
-          <option value="pending">Menunggu</option>
+          <option value="pending">Baru masuk</option>
           <option value="all">Semua Status</option>
-          <option value="approved">Disetujui</option>
-          <option value="rejected">Ditolak</option>
-          <option value="waitlist">Daftar tunggu Kota Langit</option>
+          <option value="approved">Proses</option>
+          <option value="bergabung">Sudah Bergabung</option>
+          <option value="rejected">Batal</option>
         </select>
         <button type="button" id="refreshBtn" class="btn-ghost">↻ Segarkan</button>
       </div>
@@ -264,22 +264,24 @@
 
     function render() {
       const count = (st) => apps.filter((a) => (a.status || 'pending') === st).length;
-      $('stats').innerHTML = [['Menunggu', count('pending')], ['Disetujui', count('approved')], ['Ditolak', count('rejected')], ['Kota Langit', count('waitlist')], ['Total', apps.length]]
+      $('stats').innerHTML = [['Baru masuk', count('pending')], ['Proses', count('approved')], ['Sudah Bergabung', count('bergabung')], ['Batal', count('rejected')], ['Total rekrutmen', apps.length]]
         .map(([l, n]) => `<div class="stat"><span>${l}</span><b>${n}</b></div>`).join('');
       const f = $('filterStatus').value;
       const list = apps.filter((a) => f === 'all' || (a.status || 'pending') === f);
       $('appsList').innerHTML = list.length ? list.map((a) => {
         const st = a.status || 'pending';
-        const cls = st === 'approved' ? 'b-approved' : (st === 'rejected' ? 'b-rejected' : (st === 'waitlist' ? 'b-waitlist' : 'b-pending'));
+        const cls = st === 'bergabung' ? 'b-approved' : (st === 'rejected' ? 'b-rejected' : (st === 'approved' ? 'b-waitlist' : 'b-pending'));
+        const stLabel = { pending: 'baru', approved: 'proses', bergabung: 'sudah bergabung', rejected: 'batal' }[st] || st;
         const wa = String(a.contact || '').replace(/^0/, '62').replace(/[^0-9]/g, '');
         const waLink = /^628\d{7,12}$/.test(wa) ? `<a class="btn-wa" target="_blank" rel="noopener" href="https://wa.me/${wa}">💬 WhatsApp</a>` : '';
         return `<div class="item">
-          <div class="item-top"><div><b>${esc(a.name)}</b> · <span>${esc(a.contact)}</span></div><span class="badge ${cls}">${esc(st)}</span></div>
+          <div class="item-top"><div><b>${esc(a.name)}</b> · <span>${esc(a.contact)}</span></div><span class="badge ${cls}">${esc(stLabel)}</span></div>
           <div class="meta">${(/Depot: ([^|]+)/.exec(a.message || '') || [])[1] ? `Depot: <b>${esc(/Depot: ([^|]+)/.exec(a.message)[1].trim())}</b> · ` : ''}${a.sim_type || a.sim_number ? `SIM: <b>${esc(a.sim_type)} ${esc(a.sim_number)}</b> · ` : ''}Sumber: ${esc(a.source || '-')} · ${esc(String(a.submitted_at || '').slice(0, 16).replace('T', ' '))}<br/>${esc(a.message || '')}</div>
           <div class="row">
             ${waLink}
-            ${st !== 'approved' && st !== 'waitlist' ? `<button type="button" class="btn-ok" data-approve="${a.id}">✓ Setujui</button>` : ''}
-            ${st === 'pending' ? `<button type="button" class="btn-bad" data-reject="${a.id}">Tolak</button>` : ''}
+            ${st === 'pending' || st === 'rejected' ? `<button type="button" class="btn-ok" data-approve="${a.id}">Proses</button>` : ''}
+            ${st !== 'bergabung' ? `<button type="button" class="btn-ok" data-join="${a.id}">✓ Sudah Bergabung</button>` : ''}
+            ${st !== 'rejected' ? `<button type="button" class="btn-bad" data-reject="${a.id}">Batal</button>` : ''}
             <button type="button" class="btn-ghost" data-del-app="${a.id}">Hapus</button>
           </div>
         </div>`;
@@ -317,7 +319,7 @@
     function notifyNew() {
       const maxId = apps.reduce((m, a) => Math.max(m, Number(a.id) || 0), 0);
       if (seenMax !== null && maxId > seenMax) {
-        const fresh = apps.filter((a) => Number(a.id) > seenMax && a.source !== 'campaign-interest-modal' && a.source !== 'kota-langit-waitlist');
+        const fresh = apps.filter((a) => Number(a.id) > seenMax);
         if (fresh.length) {
           document.title = '(' + fresh.length + ') Pendaftar baru — Admin Taksi Langit';
           try {
@@ -585,13 +587,14 @@
 
     document.addEventListener('click', async (e) => {
       const ap = e.target.closest('[data-approve]');
+      const jn = e.target.closest('[data-join]');
       const rj = e.target.closest('[data-reject]');
       const dl = e.target.closest('[data-del-app]');
-      const t = ap || rj || dl;
+      const t = ap || jn || rj || dl;
       if (!t) return;
       if (dl && !confirm('Hapus data pendaftar ini?')) return;
-      const action = ap ? 'approve' : (rj ? 'reject' : 'delete_app');
-      const id = Number(t.getAttribute(ap ? 'data-approve' : (rj ? 'data-reject' : 'data-del-app')));
+      const action = ap ? 'approve' : jn ? 'join' : rj ? 'reject' : 'delete_app';
+      const id = Number(t.getAttribute(ap ? 'data-approve' : jn ? 'data-join' : rj ? 'data-reject' : 'data-del-app'));
       try { await api('POST', { action, id }); await load(); } catch (err) { alert(err.message); }
     });
 

@@ -1,7 +1,9 @@
 import { jsonRes, verifyAdminHeader } from './_utils.js';
 
-// Admin pendaftaran calon mitra (PIN lewat header X-Admin-Pin). Portal akun mitra sudah dihapus,
-// jadi di sini hanya meninjau pendaftar: setujui, tolak, atau hapus.
+// Admin pendaftaran calon mitra Green SM (PIN lewat header X-Admin-Pin).
+// Hanya rekrutmen sungguhan. Akun permainan Kota Langit ada di tabel warga (bagian Kota Langit di admin),
+// jadi baris lama daftar tunggu Kota Langit dan minat kampanye tidak ikut ditampilkan di sini.
+// Status, disamakan dengan spreadsheet: pending = Baru, approved = Proses, bergabung = Sudah Bergabung, rejected = Batal.
 
 export async function onRequestGet(context) {
   if (!verifyAdminHeader(context.request, context.env)) {
@@ -9,7 +11,7 @@ export async function onRequestGet(context) {
   }
   try {
     const apps = await context.env.DB
-      .prepare('SELECT * FROM pendaftaran_mitra ORDER BY id DESC LIMIT 300')
+      .prepare("SELECT * FROM pendaftaran_mitra WHERE source NOT IN ('kota-langit-waitlist', 'campaign-interest-modal') ORDER BY id DESC LIMIT 300")
       .all();
     let visits = null;
     try {
@@ -40,6 +42,10 @@ export async function onRequestPost(context) {
 
     if (action === 'approve') {
       await db.prepare("UPDATE pendaftaran_mitra SET status = 'approved' WHERE id = ?").bind(id).run();
+      return jsonRes({ ok: true });
+    }
+    if (action === 'join') {
+      await db.prepare("UPDATE pendaftaran_mitra SET status = 'bergabung' WHERE id = ?").bind(id).run();
       return jsonRes({ ok: true });
     }
     if (action === 'reject') {

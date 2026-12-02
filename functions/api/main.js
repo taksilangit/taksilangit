@@ -228,7 +228,7 @@ export async function onRequestPost(context) {
       const baru = !w.sim_no;
       await db.prepare("UPDATE warga SET td_at = ?, td_start = 0, sim_no = ?, sim_at = CASE WHEN sim_at = 0 THEN ? ELSE sim_at END, pos = ?, spent = spent - ? WHERE id = ?").bind(now, simNo, now, baru ? STOCKYARD : 'residence', baru ? BONUS_DAFTAR : 0, w.id).run();
       const le = await beriLencana(db, w.id, ['sim'], now);
-      await db.batch([...le.stmts, ...(baru ? [koin(db, w.id, BONUS_DAFTAR, 'bonus', 'Bonus mitra driver baru', now)] : [])]);
+      await db.batch([...le.stmts, ...(baru ? [koin(db, w.id, BONUS_DAFTAR, 'bonus', 'Bonus driver baru Kota Langit', now)] : [])]);
       return out({ sim: simNo, lencanaBaru: le.baru, bonusDaftar: baru ? BONUS_DAFTAR : 0, stockyard: baru });
     }
 

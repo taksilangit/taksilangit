@@ -1236,11 +1236,11 @@ import { createCity, phaseAtMin, easeInOut as eIO, easeOut as eO } from '/kota-l
     if (res.stockyard && PADS[STOCKYARD]) {
       // mitra driver baru: unit taksi diambil di Stockyard Gunung Sindur
       player.at(PADS[STOCKYARD]); player.atKey = STOCKYARD; focus = player; boost = 1.15; dust(player);
-      setTimeout(() => toast(`🚗 Unit taksimu siap di Stockyard Gunung Sindur · Bonus mitra baru +${res.bonusDaftar || BONUS_DAFTAR} koin`), 600);
+      setTimeout(() => toast(`🚗 Unit taksimu siap di Stockyard Gunung Sindur · Bonus driver baru Kota Langit +${res.bonusDaftar || BONUS_DAFTAR} koin`), 600);
     }
     setStage('SIM', 3, 3, 'SIM Langit terbit');
     panel.innerHTML = `${MODE()}<h3>🪪 SIM Langit terbit!</h3>${simCard(res.warga)}
-      <p>Selamat, kamu resmi jadi driver Kota Langit.${res.stockyard ? ` Unit taksimu sudah diambil di <b>Stockyard Gunung Sindur</b>, tempat ratusan unit menunggu mitra driver baru, dan kamu dapat <b>bonus ${res.bonusDaftar || BONUS_DAFTAR} Koin Awan</b>.` : ''} Utamakan keselamatan: maksimal 8 jam kerja sehari, istirahat 30 menit tiap 4 jam.</p>
+      <p>Selamat, kamu resmi jadi driver Kota Langit.${res.stockyard ? ` Unit taksimu sudah diambil di <b>Stockyard Gunung Sindur</b>, tempat ratusan unit menunggu driver baru, dan kamu dapat <b>bonus ${res.bonusDaftar || BONUS_DAFTAR} Koin Awan</b>.` : ''} Utamakan keselamatan: maksimal 8 jam kerja sehari, istirahat 30 menit tiap 4 jam.</p>
       <div class="kn-acts">${btn('profil', '🚖 Pilih pool depot & nomor lambung', 'btn-gold')}</div>`;
   }
 

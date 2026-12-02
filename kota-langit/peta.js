@@ -389,7 +389,7 @@ export function tarifIsi(type, h, umum, pct = 100) {
 }
 // Antrean SPKLU Taksi Langit: jumlah taksi di depanmu (malam lebih panjang). r = angka acak 0..1
 export const antreanSpklu = (h, r) => 4 + Math.floor(r * 4) + (h >= 21 || h < 6 ? 2 : 0);
-export const BONUS_DAFTAR = 45; // koin untuk mitra driver baru setelah lulus SIM Langit
+export const BONUS_DAFTAR = 45; // koin untuk driver baru Kota Langit (game) setelah lulus SIM Langit
 export const SKIP_COST = 4;
 export const DEREK_COST = 50; // derek balon udara saat kehabisan baterai
 export const SERVIS_COST = 15; // servis tiap 1.000 km; kondisi turun 0,1% per km

@@ -389,7 +389,7 @@ function renderAntreanHtml() {
   return s;
 }
 
-const APP_VERSION = 'v106';
+const APP_VERSION = 'v107';
 
 (function aqObserver() {
   if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
@@ -1827,25 +1827,12 @@ function renderHome(m, el, banner) {
       </div>
       ${buildSceneSvg(ui.sceneTerm)}
     </div>
-    <div class="hero-hud-foot">
-      <div class="hero-hud-top">
-        <div class="hero-hud-title">
-          <h1>${m.name ? 'Perjalanan ' + esc(m.name) : 'Taksi Langit · Green SM'}</h1>
-          <span>Armada Taksi Listrik VinFast VF e34 · Bandara Soekarno-Hatta</span>
-        </div>
-        <div class="hud-badges" aria-label="Pencapaian Pengemudi">
-          <button type="button" class="hud-badge eco-hero-btn" data-jump-eco="1" title="Lihat Misi Hijau EV &amp; Dampak Lingkungan">🌿 ${esc(gm.eco.ecoTier)}</button>
-          <button type="button" class="hud-badge gold btn-trophy" data-open-trophy="1" title="Buka Lemari Trofi GMV Bandara">🏆 ${(gmv.summary && gmv.summary.gold) || 5}× Juara 1 GMV</button>
-          <span class="hud-badge gold">★ 5,0 · Rank S</span>
-          <span class="hud-badge">100% Penerimaan</span>
-        </div>
-      </div>
-      <div class="hero-hud-bottom">
-        <div class="hero-status-row">
-          <div class="op-status"><span class="op-dot ${opCls}" aria-hidden="true"></span><span>Status: <b>${esc(op.label)}</b></span></div>
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button type="button" class="pwa-install-btn" data-pwa-install="1">📲 ${tr(ui.lang, 'installBtn')}</button></div>
-      </div>
+    <div class="hero-join-wrap">
+      <button type="button" class="hero-join" data-open-mitra-modal="1">
+        <span class="hj-ico" aria-hidden="true">🚕</span>
+        <span class="hj-txt"><b>Daftar Jadi Mitra Green SM</b><small>Gratis · taksi listrik · dibantu sampai bergabung</small></span>
+        <span class="hj-arrow" aria-hidden="true">→</span>
+      </button>
     </div>
   </section>`;
 
@@ -1867,10 +1854,9 @@ function renderHome(m, el, banner) {
     h += `<section class="dd-hero" id="daftarDriverHero">
       <span class="dd-kicker">🚕 Pendaftaran Mitra Pengemudi · Taksi Listrik Green SM</span>
       <h2>Jadi Mitra Pengemudi Taksi Listrik Green SM</h2>
-      <p>Kerja dengan mobil listrik VinFast, tanpa biaya bensin. Isi formulir singkat, tim kami bantu arahkan ke depot rekrutmen terdekat.</p>
+      <p>Kerja dengan mobil listrik VinFast, tanpa biaya bensin. Daftar lewat tombol kuning di atas, tim kami bantu arahkan ke depot rekrutmen terdekat.</p>
       <div class="dd-cta-row">
-        <button type="button" class="dd-cta-main" data-open-mitra-modal="1">🚕 Daftar Sekarang</button>
-        <a class="dd-cta-wa" href="${waLink}" target="_blank" rel="noopener">💬 Tanya via WhatsApp</a>
+        <a class="dd-cta-wa" href="${waLink}" target="_blank" rel="noopener">💬 Ada pertanyaan? Tanya via WhatsApp</a>
       </div>
     </section>
     <section class="panel dd-panel">

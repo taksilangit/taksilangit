@@ -180,3 +180,25 @@
 /* v104: Halaman utama lebih ringkas di layar lebar: animasi bandara tidak lebih tinggi dari 240px
    (bagian langit dipotong, jalan & taksi tetap utuh), supaya pendaftaran mitra langsung terlihat. */
 @media (min-width:761px){.hero-unified .scenebox svg.scene{display:block;width:100%;height:240px}}
+
+/* v107: Kartu atas = animasi bandara + satu tombol utama Daftar Mitra yang menonjol dan beranimasi */
+.hero-join-wrap{padding:14px}
+.hero-join{position:relative;overflow:hidden;width:100%;display:flex;align-items:center;gap:14px;padding:16px 18px;border:0;border-radius:18px;
+  background:linear-gradient(135deg,#FFCE00 0%,#ffe066 45%,#2DCCD3 130%);color:#13220a;text-align:left;cursor:pointer;
+  box-shadow:0 10px 26px rgba(255,206,0,.35),0 0 0 0 rgba(255,206,0,.55);animation:hjPulse 2.4s ease-out infinite}
+.hero-join::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.65) 48%,transparent 66%);transform:translateX(-120%);animation:hjShine 3.2s ease-in-out infinite}
+.hj-ico{font-size:1.9rem;line-height:1;display:inline-block;animation:hjDrive 2.4s ease-in-out infinite}
+.hj-txt{flex:1;min-width:0;display:grid;gap:2px}
+.hj-txt b{font-family:var(--font-display);font-size:1.16rem;line-height:1.2}
+.hj-txt small{font-size:.8rem;font-weight:600;opacity:.8}
+.hj-arrow{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#0b1f29;color:#FFCE00;font-weight:800;font-size:1.15rem;flex:0 0 auto;animation:hjNudge 1.2s ease-in-out infinite}
+.hero-join:hover{transform:translateY(-1px)}.hero-join:active{transform:scale(.98)}
+.hero-join:focus-visible{outline:3px solid #0b1f29;outline-offset:3px}
+@keyframes hjPulse{0%{box-shadow:0 10px 26px rgba(255,206,0,.35),0 0 0 0 rgba(255,206,0,.55)}70%{box-shadow:0 10px 26px rgba(255,206,0,.35),0 0 0 14px rgba(255,206,0,0)}100%{box-shadow:0 10px 26px rgba(255,206,0,.35),0 0 0 0 rgba(255,206,0,0)}}
+@keyframes hjShine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+@keyframes hjNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+@keyframes hjDrive{0%,100%{transform:translateX(0) rotate(0)}50%{transform:translateX(3px) rotate(-4deg)}}
+@media (prefers-reduced-motion:reduce){.hero-join,.hero-join::after,.hj-arrow,.hj-ico{animation:none}}
+@media (min-width:761px){.hero-join{padding:18px 22px}.hj-txt b{font-size:1.3rem}}
+.hero-join>span{position:relative;z-index:1}.hero-join::after{z-index:0;pointer-events:none}
+.hj-txt b{color:#0b1f29}.hj-txt small{color:#1d3a2a;opacity:1}

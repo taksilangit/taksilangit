@@ -87,7 +87,8 @@ export function checkSimType(raw) {
 }
 
 // Mengembalikan { errors: [...], clean: {...} } untuk pendaftaran calon mitra penuh.
-export const DEPOTS = ['Kemayoran', 'Cinere', 'Kapuk', 'Joglo', 'Bekasi', 'Angkasa', 'Surabaya', 'Bali', 'Makassar', 'Banjarbaru', 'Balikpapan', 'Padang', 'Manado', 'Banjarmasin', 'Pekanbaru', 'Palembang'];
+// Urutan dan nama depot disamakan persis dengan Google Form referral Green SM (pertanyaan 4).
+export const DEPOTS = ['Bekasi', 'Ciater', 'Cinere', 'Joglo', 'Kapuk', 'Kemayoran', 'VIVO Neglasari (Banten)', 'Bali', 'Banjarbaru', 'Banjarmasin', 'Lampung', 'Makassar', 'Padang', 'Palembang', 'Pekanbaru', 'Surabaya'];
 export const DEPOT_UNKNOWN = 'Belum tahu';
 
 export function checkDepot(v) {
@@ -95,6 +96,35 @@ export function checkDepot(v) {
   if (!x) return { error: 'Pilih lokasi pool/depot yang Anda inginkan.' };
   if (x !== DEPOT_UNKNOWN && !DEPOTS.includes(x)) return { error: 'Lokasi pool/depot tidak valid.' };
   return { value: x };
+}
+
+// Isian tambahan Google Form referral: jenis kelamin (3), pengalaman layanan serupa (6), lama aktif (7).
+export const GENDERS = ['Laki-Laki', 'Perempuan'];
+export const EXP_DURATIONS = ['1 - 3 bulan', '4 - 6 bulan', '6 - 12 bulan', 'Lebih dari 1 Tahun'];
+
+export function checkGender(v) {
+  const x = cleanText(v, 20);
+  if (!GENDERS.includes(x)) return { error: 'Pilih jenis kelamin.' };
+  return { value: x };
+}
+
+export function checkExperience(v) {
+  const x = cleanText(v, 10);
+  if (x !== 'Ya' && x !== 'Tidak') return { error: 'Jawab apakah pernah punya pengalaman di layanan serupa (Grab, Gojek, Blue Bird, dll.).' };
+  return { value: x };
+}
+
+export function checkExpDuration(exp, v) {
+  const x = cleanText(v, 30);
+  if (exp !== 'Ya') return { value: '' };
+  if (!EXP_DURATIONS.includes(x)) return { error: 'Pilih berapa lama aktif di layanan tersebut.' };
+  return { value: x };
+}
+
+// Nomor WA dalam format Google Form: diawali 62, tanpa spasi (contoh 62812xxxxxxx).
+export function toWa62(phone08) {
+  const p = String(phone08 || '');
+  return p.startsWith('0') ? '62' + p.slice(1) : p;
 }
 
 export function validateMitraJoin(data) {
@@ -110,6 +140,12 @@ export function validateMitraJoin(data) {
   if (t.error) errors.push(t.error); else clean.simType = t.value;
   const d = checkDepot(data.depot);
   if (d.error) errors.push(d.error); else clean.depot = d.value;
+  const g = checkGender(data.gender);
+  if (g.error) errors.push(g.error); else clean.gender = g.value;
+  const e = checkExperience(data.experience);
+  if (e.error) errors.push(e.error); else clean.experience = e.value;
+  const ed = checkExpDuration(clean.experience, data.expDuration);
+  if (ed.error) errors.push(ed.error); else clean.expDuration = ed.value;
 
   const reqs = Array.isArray(data.requirementsChecked) ? data.requirementsChecked.map((r) => cleanText(r, 120)).filter(Boolean) : [];
   if (reqs.length < 4) errors.push('Seluruh 4 persyaratan calon mitra harus dicentang.');

@@ -1,4 +1,5 @@
-import { checkName, checkPhone, checkSimNumber, checkSimType, checkDepot } from './validasi.js?v=81';
+import { checkName, checkPhone, checkSimNumber, checkSimType, checkDepot, checkGender, checkExperience, checkExpDuration, toWa62, DEPOTS, EXP_DURATIONS } from './validasi.js?v=87';
+import { MITRA_TL, MITRA_TL_UPDATED } from './mitra-data.js?v=1';
 import {
   MITRA_SUBTABS,
   AIRPORT_WAVES,
@@ -426,7 +427,7 @@ const APP_VERSION = 'v80';
   new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true });
   document.addEventListener('DOMContentLoaded', scan);
 })();
-let ui = { metric: 'km', selDate: null, period: 'all', metric2: null, filterDate: '', areaGroup: 'all', tripFilter: 'all', tripMonth: '2026-11', tripLimit: 5, tripExpanded: false, routeMonth: 'all', routeQuery: '', routeLimit: 15, mstatExpanded: false, dearnMonth: '2026-10', dearnExpanded: false, mstatMetric: 'trips', selMstatPeriod: null, selDearnDate: null, tripSearch: '', editingTripId: null, zoneFilter: 'all', hasUnpublished: false, pubTab: 'daftar-driver', sceneTerm: 'T1', sceneSpeed: 'normal', scenePhaseIdx: 0, scenePaused: false, gmvFilter: 'all', homeRepTab: 'gmv', prestasiSubTab: 'gmv', trophyModalOpen: false, selBadgeId: null, ecoSimRoute: 'sudirman', selEcoMonth: null, safeCat: 'all', openSafeArtId: 'defensive-driving-3detik', safeSpeed: 60, safeRoad: 'dry', quizIdx: 0, quizAns: {}, safeDemoChk: [true, true, true, true, true], mitraSub: 'baterai', mitraBatPct: 65, mitraBatRoute: 'bekasi', mitraBatLoad: 'normal', mitraPhraseCat: 'pickup', mitraTargetNet: 10000000, mitraWorkDays: 24, lang: getSavedLang(), spkluZone: 'all' };
+let ui = { metric: 'km', selDate: null, period: 'all', metric2: null, filterDate: '', areaGroup: 'all', tripFilter: 'all', tripMonth: '2026-11', tripLimit: 5, tripExpanded: false, routeMonth: 'all', routeQuery: '', routeLimit: 15, mstatExpanded: false, dearnMonth: '2026-10', dearnExpanded: false, mstatMetric: 'trips', selMstatPeriod: null, selDearnDate: null, tripSearch: '', editingTripId: null, zoneFilter: 'all', hasUnpublished: false, pubTab: 'daftar-driver', sceneTerm: 'T1', sceneSpeed: 'normal', scenePhaseIdx: 0, scenePaused: false, gmvFilter: 'all', homeRepTab: 'gmv', prestasiSubTab: 'gmv', trophyModalOpen: false, selBadgeId: null, ecoSimRoute: 'sudirman', selEcoMonth: null, safeCat: 'all', openSafeArtId: 'defensive-driving-3detik', safeSpeed: 60, safeRoad: 'dry', quizIdx: 0, quizAns: {}, safeDemoChk: [true, true, true, true, true], mitraSub: 'baterai', mitraBatPct: 65, mitraBatRoute: 'bekasi', mitraBatLoad: 'normal', mitraPhraseCat: 'pickup', mitraTargetNet: 10000000, mitraWorkDays: 24, mitraTlFilter: 'all', lang: getSavedLang(), spkluZone: 'all' };
 let published = null;
 
 
@@ -1378,30 +1379,79 @@ async function ensureRouteArchiveLoaded(rerenderFn) {
   }
 }
 
+// Bagian "Mitra via Taksi Langit": daftar nama samaran per depot (data: mitra-data.js).
+function renderMitraTlSection() {
+  const list = Array.isArray(MITRA_TL) ? MITRA_TL : [];
+  if (!list.length) return '';
+  const f = ['all', 'ok', 'pr'].includes(ui.mitraTlFilter) ? ui.mitraTlFilter : 'all';
+  const nOk = list.filter((r) => r[2] === 'ok').length;
+  const nPr = list.length - nOk;
+  const byDepot = {};
+  list.forEach((r) => { (byDepot[r[1]] = byDepot[r[1]] || []).push(r); });
+  const depots = Object.keys(byDepot).sort((a, b) => {
+    const oa = byDepot[a].filter((r) => r[2] === 'ok').length;
+    const ob = byDepot[b].filter((r) => r[2] === 'ok').length;
+    return ob - oa || byDepot[b].length - byDepot[a].length || a.localeCompare(b, 'id');
+  });
+  const chip = (id, txt, n) => `<button type="button" class="mtl-chip" data-mtl-filter="${id}" aria-pressed="${f === id}">${txt} <span>${n}</span></button>`;
+  const cards = depots.map((d) => {
+    const rows = byDepot[d].slice().sort((a, b) => (a[2] === b[2] ? 0 : a[2] === 'ok' ? -1 : 1)).filter((r) => f === 'all' || r[2] === f);
+    if (!rows.length) return '';
+    return `<article class="mtl-depot">
+      <header><b>📍 ${esc(d)}</b><span>${rows.length} orang</span></header>
+      <ul>${rows.map((r) => `<li class="mtl-person is-${r[2]}"><span class="mtl-av" aria-hidden="true">${esc(r[0].charAt(0))}</span><span class="mtl-name">${esc(r[0])}</span><span class="mtl-badge">${r[2] === 'ok' ? '✓ Bergabung' : 'Proses'}</span></li>`).join('')}</ul>
+    </article>`;
+  }).join('');
+  return `<section class="panel dd-panel mtl" id="mitraTaksiLangit" aria-labelledby="mtlTitle">
+    <div class="mtl-head">
+      <span class="dd-kicker mtl-kicker">🤝 Bukti nyata</span>
+      <h2 id="mtlTitle">Mitra Bergabung via Taksi Langit</h2>
+      <p class="fineprint" style="margin:0">Calon mitra pengemudi Green SM yang kami dampingi dari daftar sampai serah terima unit. Nama disamarkan demi privasi.</p>
+    </div>
+    <div class="mtl-stats">
+      <div class="mtl-stat is-ok"><b>${nOk}</b><span>Sudah Bergabung</span></div>
+      <div class="mtl-stat is-pr"><b>${nPr}</b><span>Dalam Proses</span></div>
+      <div class="mtl-stat"><b>${depots.length}</b><span>Depot</span></div>
+    </div>
+    <div class="mtl-chips" role="group" aria-label="Saring status">${chip('all', 'Semua', list.length)}${chip('ok', 'Sudah Bergabung', nOk)}${chip('pr', 'Dalam Proses', nPr)}</div>
+    <div class="mtl-grid">${cards}</div>
+    <p class="fineprint" style="margin:0">Diperbarui ${esc(MITRA_TL_UPDATED)}. Yang batal tidak ditampilkan.</p>
+    <div class="dd-cta-row"><button type="button" class="dd-cta-main" data-open-mitra-modal="1">🚕 Daftar Jadi Mitra Sekarang</button></div>
+  </section>`;
+}
+
 function renderMitraJoinFormHtml(formId) {
   return `<form id="${formId}" class="mitra-join-form" data-mitra-join-form="1" data-t0="${Date.now()}" novalidate>
     <input type="text" name="mfWebsite" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" />
+    <p class="fineprint" style="margin:0 0 10px">Isian 1–7 sama dengan formulir referral resmi Green SM, jadi data Anda langsung bisa kami teruskan tanpa ada yang terlewat.</p>
     <div class="mitra-form-grid">
       <label class="mf-field">
-        <span>Nama Lengkap *</span>
+        <span>1. Nama Lengkap (sesuai KTP) *</span>
         <input type="text" name="mfName" required maxlength="60" placeholder="Contoh: Budi Santoso" autocomplete="name" />
       </label>
       <label class="mf-field">
-        <span>Nomor HP / WhatsApp *</span>
-        <input type="tel" name="mfPhone" required maxlength="18" placeholder="Contoh: 0812xxxxxxxx" autocomplete="tel" />
+        <span>2. Nomor WhatsApp Aktif *</span>
+        <input type="tel" name="mfPhone" required maxlength="18" placeholder="Contoh: 62812xxxxxxxx" autocomplete="tel" />
       </label>
+      <fieldset class="mf-field mf-radio-group" data-mf-group="mfGender">
+        <legend>3. Jenis Kelamin *</legend>
+        <div class="mf-radios">
+          <label class="mf-radio"><input type="radio" name="mfGender" value="Laki-Laki" /><span>Laki-Laki</span></label>
+          <label class="mf-radio"><input type="radio" name="mfGender" value="Perempuan" /><span>Perempuan</span></label>
+        </div>
+      </fieldset>
       <label class="mf-field">
-        <span>Nomor SIM *</span>
-        <input type="text" name="mfSim" required inputmode="numeric" maxlength="20" placeholder="16 digit, sama dengan NIK" autocomplete="off" data-sim-count="1" />
-        <small class="sim-count" aria-live="polite">Nomor SIM sekarang 16 digit, sama dengan NIK di KTP.</small>
-      </label>
-      <label class="mf-field">
-        <span>Pool/Depot yang Anda pilih? *</span>
+        <span>4. Depot Tujuan Pendaftaran *</span>
         <select name="mfDepot" required>
-          <option value="">— Pilih lokasi depot —</option>
-          ${['Kemayoran', 'Cinere', 'Kapuk', 'Joglo', 'Bekasi', 'Angkasa', 'Surabaya', 'Bali', 'Makassar', 'Banjarbaru', 'Balikpapan', 'Padang', 'Manado', 'Banjarmasin', 'Pekanbaru', 'Palembang'].map((d) => `<option value="${d}">${d}</option>`).join('')}
+          <option value="">— Pilih depot —</option>
+          ${DEPOTS.map((d) => `<option value="${d}">${d}</option>`).join('')}
           <option value="Belum tahu">Belum tahu, tolong beri info</option>
         </select>
+      </label>
+      <label class="mf-field">
+        <span>5. Nomor SIM *</span>
+        <input type="text" name="mfSim" required inputmode="numeric" maxlength="20" placeholder="16 digit, sama dengan NIK" autocomplete="off" data-sim-count="1" />
+        <small class="sim-count" aria-live="polite">Nomor SIM sekarang 16 digit, sama dengan NIK di KTP.</small>
       </label>
       <label class="mf-field">
         <span>Jenis SIM *</span>
@@ -1411,13 +1461,26 @@ function renderMitraJoinFormHtml(formId) {
           <option value="SIM BI Umum">SIM BI Umum</option>
         </select>
       </label>
+      <fieldset class="mf-field mf-radio-group mf-wide" data-mf-group="mfExp">
+        <legend>6. Pernah punya pengalaman di layanan serupa? (Grab, Gojek, Blue Bird, inDrive, Maxim, Lalamove, dll.) *</legend>
+        <div class="mf-radios">
+          <label class="mf-radio"><input type="radio" name="mfExp" value="Ya" data-mf-exp="1" /><span>Ya</span></label>
+          <label class="mf-radio"><input type="radio" name="mfExp" value="Tidak" data-mf-exp="1" /><span>Tidak</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="mf-field mf-radio-group mf-wide" data-mf-group="mfExpDur" data-mf-expdur="1" hidden>
+        <legend>7. Berapa lama aktif di layanan tersebut? *</legend>
+        <div class="mf-radios">
+          ${EXP_DURATIONS.map((d) => `<label class="mf-radio"><input type="radio" name="mfExpDur" value="${d}" /><span>${d}</span></label>`).join('')}
+        </div>
+      </fieldset>
     </div>
 
     <div class="kicker" style="margin-top:14px">Checklist Persyaratan Calon Mitra (Wajib Dicentang)</div>
     <div class="mf-checklist">
-      <label class="mf-chk-item"><input type="checkbox" name="mfReq" value="Usia 21-55 tahun & sehat jasmani/rohani" /><span>Berusia <b>21 – 55 tahun</b>, sehat jasmani &amp; rohani, serta berpenampilan rapi.</span></label>
-      <label class="mf-chk-item"><input type="checkbox" name="mfReq" value="SIM A / A Umum / BI Umum aktif" /><span>Memiliki <b>SIM A / SIM A Umum / SIM BI Umum</b> yang masih berlaku.</span></label>
-      <label class="mf-chk-item"><input type="checkbox" name="mfReq" value="Siap membawa e-KTP, KK, SKCK aktif & rekening pribadi" /><span>Menyiapkan <b>e-KTP asli, KK, SKCK aktif</b>, serta rekening bank atas nama pribadi.</span></label>
+      <label class="mf-chk-item"><input type="checkbox" name="mfReq" value="Usia 21-54 tahun & sehat jasmani/rohani" /><span>Berusia <b>21 – 54 tahun</b>, sehat jasmani &amp; rohani, serta berpenampilan rapi.</span></label>
+      <label class="mf-chk-item"><input type="checkbox" name="mfReq" value="SIM A / A Umum / BI Umum aktif & pengalaman mengemudi min. 6 bulan" /><span>Memiliki <b>SIM A / SIM A Umum / SIM BI Umum</b> yang masih berlaku dan <b>pengalaman mengemudi minimal 6 bulan</b>.</span></label>
+      <label class="mf-chk-item"><input type="checkbox" name="mfReq" value="Siap membawa e-KTP/IKD, fotokopi KK, SKCK & surat tes kesehatan (boleh menyusul)" /><span>Menyiapkan <b>e-KTP asli (atau IKD), fotokopi KK</b>, serta <b>SKCK dan surat tes kesehatan</b> (dua terakhir boleh menyusul).</span></label>
       <label class="mf-chk-item"><input type="checkbox" name="mfReq" value="Smartphone Android aktif & siap mengikuti pelatihan Green SM" /><span>Memiliki <b>smartphone Android</b> dengan GPS akurat &amp; siap mengikuti pelatihan Green SM.</span></label>
     </div>
 
@@ -1438,6 +1501,10 @@ async function handleMitraJoinFormSubmit(form, sourceTag) {
   const simNo = String((form.querySelector('[name="mfSim"]') || {}).value || '').trim();
   const simType = String((form.querySelector('[name="mfSimType"]') || {}).value || 'SIM A').trim();
   const depot = String((form.querySelector('[name="mfDepot"]') || {}).value || '').trim();
+  const radioVal = (n) => String((form.querySelector('input[name="' + n + '"]:checked') || {}).value || '');
+  const gender = radioVal('mfGender');
+  const experience = radioVal('mfExp');
+  const expDuration = experience === 'Ya' ? radioVal('mfExpDur') : '';
   const reqBoxes = Array.from(form.querySelectorAll('input[name="mfReq"]'));
   const checkedReqs = reqBoxes.filter((b) => b.checked).map((b) => b.value);
 
@@ -1452,18 +1519,23 @@ async function handleMitraJoinFormSubmit(form, sourceTag) {
     ['mfPhone', checkPhone(phone)],
     ['mfSim', checkSimNumber(simNo)],
     ['mfSimType', checkSimType(simType)],
-    ['mfDepot', checkDepot(depot)]
+    ['mfDepot', checkDepot(depot)],
+    ['mfGender', checkGender(gender)],
+    ['mfExp', checkExperience(experience)],
+    ['mfExpDur', checkExpDuration(experience, expDuration)]
   ];
   const problems = [];
   fields.forEach(([fname, r]) => {
-    const input = form.querySelector('[name="' + fname + '"]');
+    const group = form.querySelector('[data-mf-group="' + fname + '"]');
+    const input = group || form.querySelector('[name="' + fname + '"]');
     if (input) input.setAttribute('aria-invalid', r.error ? 'true' : 'false');
     if (r.error) problems.push(r.error);
   });
   if (problems.length) {
     setErr(problems.join(' '));
     const firstBad = form.querySelector('[aria-invalid="true"]');
-    if (firstBad && firstBad.focus) firstBad.focus();
+    const focusEl = firstBad && (firstBad.matches('fieldset') ? firstBad.querySelector('input') : firstBad);
+    if (focusEl && focusEl.focus) focusEl.focus();
     return;
   }
   const nameClean = fields[0][1].value;
@@ -1494,6 +1566,9 @@ async function handleMitraJoinFormSubmit(form, sourceTag) {
     simNumber: simClean,
     simType,
     depot,
+    gender,
+    experience,
+    expDuration,
     requirementsChecked: checkedReqs,
     source: sourceTag || 'mitra-join-form',
     lang: ui.lang === 'en' ? 'en' : 'id',
@@ -1522,7 +1597,7 @@ async function handleMitraJoinFormSubmit(form, sourceTag) {
   form.innerHTML = `<div class="mf-success">
     <div style="font-size:1.9rem;line-height:1">✅</div>
     <b>Pendaftaran Calon Mitra Berhasil Dikirim!</b>
-    <p>Terima kasih, <b>${esc(nameClean)}</b>. Data Anda (<b>${esc(phoneClean)}</b> · <b>${esc(simType)} ${esc(simClean)}</b>) dan seluruh 4 persyaratan telah tercatat.</p>
+    <p>Terima kasih, <b>${esc(nameClean)}</b>. Data Anda (<b>${esc(toWa62(phoneClean))}</b> · <b>${esc(simType)} ${esc(simClean)}</b> · depot <b>${esc(depot)}</b>) dan seluruh 4 persyaratan telah tercatat.</p>
     <p><b>Langkah berikutnya:</b> kami akan menghubungi Anda lewat nomor di atas. Sementara itu, pastikan HP aktif dan dokumen SIM siap.</p>
   </div>`;
 }
@@ -1784,18 +1859,19 @@ function renderHome(m, el, banner) {
     <section class="panel dd-panel">
       <h2>Skema Pendaftaran</h2>
       <ol class="dd-steps">
-        <li><b>Isi formulir</b> di situs ini: nama, nomor HP, nomor SIM, dan pilihan depot.</li>
+        <li><b>Isi formulir</b> di situs ini: nama, nomor WhatsApp, jenis kelamin, depot, nomor SIM, dan pengalaman. Isiannya sama dengan formulir referral resmi Green SM.</li>
         <li><b>Verifikasi berkas</b>: e-KTP, Kartu Keluarga, SKCK aktif, SIM A / A Umum / BI Umum, rekening atas nama pribadi.</li>
         <li><b>Wawancara dan tes mengemudi</b> dengan VinFast di depot rekrutmen Green SM.</li>
         <li><b>Training</b> layanan, keselamatan, aplikasi pengemudi, dan pengisian daya.</li>
         <li><b>Serah terima unit</b>, lalu mulai beroperasi.</li>
       </ol>
-      <p class="fineprint">Syarat umum: usia 21–55 tahun, smartphone Android dengan GPS. Syarat resmi bisa berubah; pastikan di kanal resmi Green SM. <a href="/gabung-mitra-green-sm/">Baca syarat lengkap →</a></p>
+      <p class="fineprint">Syarat umum: usia 21–54 tahun, pengalaman mengemudi minimal 6 bulan, smartphone Android dengan GPS. Syarat resmi bisa berubah; pastikan di kanal resmi Green SM. <a href="/gabung-mitra-green-sm/">Baca syarat lengkap →</a></p>
       <div class="dd-cta-row">
         <button type="button" class="dd-cta-main" data-open-mitra-modal="1">🚕 Daftar Sekarang</button>
         <a class="dd-cta-wa" href="${waLink}" target="_blank" rel="noopener">💬 Hubungi Lebih Lanjut</a>
       </div>
     </section>`;
+    h += renderMitraTlSection();
   }
 
   // === TAB UTAMA: PENJAGA LANGIT BIRU · MISI HIJAU EV ===
@@ -3381,6 +3457,8 @@ function homeEvents(el, rawRerender) {
     }
 
     if (t.getAttribute('data-open-mitra-modal')) { openMitraJoinModal(); return; }
+    const mtlF = t.getAttribute('data-mtl-filter');
+    if (mtlF) { ui.mitraTlFilter = mtlF; rerender(); return; }
     if (t.getAttribute('data-pwa-install')) {
       triggerPwaInstall(ui.lang);
       return;
@@ -3842,4 +3920,16 @@ document.addEventListener('input', (e) => {
     : n === 16 ? '✓ 16 digit.'
     : n + ' digit. Nomor SIM harus 16 digit (sama dengan NIK).';
   out.classList.toggle('warn', n !== 0 && n !== 16);
+});
+
+// Pertanyaan 7 (lama aktif) hanya muncul kalau pertanyaan 6 dijawab "Ya", sama seperti Google Form.
+document.addEventListener('change', (e) => {
+  const el = e.target;
+  if (!el || !el.matches || !el.matches('[data-mf-exp]')) return;
+  const form = el.closest('form');
+  const box = form && form.querySelector('[data-mf-expdur="1"]');
+  if (!box) return;
+  const show = el.value === 'Ya';
+  box.hidden = !show;
+  if (!show) box.querySelectorAll('input').forEach((r) => { r.checked = false; });
 });

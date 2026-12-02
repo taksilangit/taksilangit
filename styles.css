@@ -140,3 +140,39 @@
 .dd-steps{margin:0;padding-left:20px;display:grid;gap:6px}
 .sim-count{font-size:.74rem;text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)}.sim-count.warn{color:var(--warn)}
 @media (max-width:760px){.dd-benefits{grid-template-columns:1fr}}
+
+/* v103: Formulir mitra disamakan dengan Google Form referral (pertanyaan 3, 6, 7) */
+.mf-radio-group{border:0;margin:0;padding:0;min-width:0}.mf-radio-group legend{padding:0;margin-bottom:5px;font-size:.76rem;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--fg);line-height:1.4}
+.mitra-form-grid{align-items:start}
+.mf-wide{grid-column:1/-1}
+.mf-radios{display:flex;flex-wrap:wrap;gap:8px}
+.mf-radio{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface-subtle,var(--bg));font-size:.86rem;font-weight:500;text-transform:none;letter-spacing:0;cursor:pointer}
+.mf-field .mf-radio input{width:18px;height:18px;margin:0;padding:0;accent-color:var(--accent);flex:0 0 auto}
+.mf-radio:has(input:checked){border-color:var(--accent);background:var(--accent-soft);font-weight:700}
+.mf-radio-group[aria-invalid="true"] .mf-radio,.mf-field input[aria-invalid="true"],.mf-field select[aria-invalid="true"]{border-color:var(--bad)}
+
+/* v103: Mitra bergabung via Taksi Langit (tab Daftar Driver) */
+.mtl{gap:14px}
+.mtl-head{display:grid;gap:4px}.mtl-kicker{color:var(--accent-ink)}
+.mtl-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mtl-stat{display:grid;gap:2px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.mtl-stat b{font-family:var(--font-display);font-size:1.7rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.mtl-stat span{font-size:.78rem;color:var(--muted);font-weight:600}
+.mtl-stat.is-ok{background:linear-gradient(135deg,#0b1f29,#103240);border-color:transparent;color:#fff}.mtl-stat.is-ok span{color:#bfeef6}.mtl-stat.is-ok b{color:var(--yellow)}
+.mtl-stat.is-pr b{color:var(--accent-ink)}
+.mtl-chips{display:flex;flex-wrap:wrap;gap:8px}
+.mtl-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font-weight:600;font-size:.84rem;cursor:pointer}
+.mtl-chip span{font-size:.74rem;padding:1px 7px;border-radius:999px;background:var(--track);font-variant-numeric:tabular-nums}
+.mtl-chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}.mtl-chip[aria-pressed="true"] span{background:rgba(6,40,43,.15)}
+.mtl-chip:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.mtl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;align-items:start}
+.mtl-depot{border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden}
+.mtl-depot header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);background:var(--surface)}
+.mtl-depot header b{font-family:var(--font-display);font-size:.92rem}.mtl-depot header span{font-size:.74rem;color:var(--muted);font-weight:600}
+.mtl-depot ul{list-style:none;margin:0;padding:6px;display:grid;gap:4px}
+.mtl-person{display:flex;align-items:center;gap:9px;padding:6px;border-radius:8px}
+.mtl-av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.8rem;background:var(--accent-soft);color:var(--accent-ink);flex:0 0 auto}
+.mtl-name{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86rem;letter-spacing:.02em;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mtl-badge{font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--track);color:var(--muted);white-space:nowrap}
+.mtl-person.is-ok{background:var(--warn-soft)}.mtl-person.is-ok .mtl-av{background:var(--yellow);color:#1b1500}.mtl-person.is-ok .mtl-badge{background:#12b76a;color:#fff}
+@media (max-width:480px){.mtl-stat b{font-size:1.35rem}.mtl-stat{padding:10px}}

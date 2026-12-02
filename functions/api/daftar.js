@@ -1,5 +1,5 @@
 import { jsonRes } from './_utils.js';
-import { cleanText, validateMitraJoin, validateInterest, validateWaitlist } from '../../validasi.js';
+import { cleanText, validateMitraJoin, validateInterest, validateWaitlist, toWa62 } from '../../validasi.js';
 
 const MAX_PER_10_MIN = 30; // batas global untuk meredam banjir pendaftaran palsu
 const MIN_FILL_MS = 4000; // formulir yang terisi lebih cepat dari ini hampir pasti bot
@@ -71,7 +71,10 @@ export async function onRequestPost(context) {
     const simType = clean.simType || '';
     const message = isInterest
       ? cleanText(data.note || data.message, 300)
-      : 'SIM: ' + simType + ' (' + clean.simNumber + ') | Depot: ' + (clean.depot || '-') + ' | Syarat: ' + clean.requirementsChecked.length + ' terpenuhi';
+      : 'SIM: ' + simType + ' (' + clean.simNumber + ') | Depot: ' + (clean.depot || '-') +
+        ' | WA: ' + toWa62(clean.contact) + ' | Kelamin: ' + clean.gender +
+        ' | Pengalaman: ' + clean.experience + (clean.expDuration ? ' (' + clean.expDuration + ')' : '') +
+        ' | Syarat: ' + clean.requirementsChecked.length + ' terpenuhi';
 
     const result = await db
       .prepare(
@@ -97,7 +100,17 @@ export async function onRequestPost(context) {
     // Pemberitahuan ke Telegram (opsional; aktif jika TELEGRAM_BOT_TOKEN dan TELEGRAM_CHAT_ID diisi).
     const env = context.env || {};
     if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {
-      const text = (isInterest ? '🌿 Minat kampanye baru' : '🚕 Pendaftar mitra baru') + '\n' + clean.name + (clean.contact ? '\n' + clean.contact : '') + (simType ? '\n' + simType : '') + (clean.depot ? '\nDepot: ' + clean.depot : '');
+      // Urutan sama dengan Google Form referral, supaya bisa langsung disalin ke formulirnya.
+      const text = isInterest
+        ? '🌿 Minat kampanye baru\n' + clean.name + (clean.contact ? '\n' + clean.contact : '')
+        : '🚕 Pendaftar mitra baru' +
+          '\n1. ' + clean.name +
+          '\n2. ' + toWa62(clean.contact) +
+          '\n3. ' + clean.gender +
+          '\n4. ' + clean.depot +
+          '\n5. ' + clean.simNumber + ' (' + simType + ')' +
+          '\n6. ' + clean.experience +
+          (clean.expDuration ? '\n7. ' + clean.expDuration : '');
       const send = fetch('https://api.telegram.org/bot' + env.TELEGRAM_BOT_TOKEN + '/sendMessage', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

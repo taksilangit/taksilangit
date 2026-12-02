@@ -389,7 +389,7 @@ function renderAntreanHtml() {
   return s;
 }
 
-const APP_VERSION = 'v107';
+const APP_VERSION = 'v108';
 
 (function aqObserver() {
   if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
@@ -1828,11 +1828,15 @@ function renderHome(m, el, banner) {
       ${buildSceneSvg(ui.sceneTerm)}
     </div>
     <div class="hero-join-wrap">
+      <span class="dd-kicker">🚕 Pendaftaran Mitra Pengemudi · Green SM</span>
+      <h1 class="hj-title">Jadi Mitra Pengemudi Taksi Listrik Green SM</h1>
+      <p class="hj-lead">Kerja dengan mobil listrik VinFast, tanpa biaya bensin. Tim Taksi Langit bantu sampai Anda diarahkan ke depot rekrutmen terdekat.</p>
       <button type="button" class="hero-join" data-open-mitra-modal="1">
         <span class="hj-ico" aria-hidden="true">🚕</span>
-        <span class="hj-txt"><b>Daftar Jadi Mitra Green SM</b><small>Gratis · taksi listrik · dibantu sampai bergabung</small></span>
+        <span class="hj-txt"><b>Daftar Jadi Mitra</b><small>Gratis · isian sama dengan form resmi</small></span>
         <span class="hj-arrow" aria-hidden="true">→</span>
       </button>
+      <a class="hj-wa" href="https://wa.me/62895395110000?text=${encodeURIComponent('Halo Taksi Langit, saya ingin tanya pendaftaran mitra pengemudi Green SM.')}" target="_blank" rel="noopener">💬 Ada pertanyaan? <u>Tanya via WhatsApp</u></a>
     </div>
   </section>`;
 
@@ -1851,15 +1855,7 @@ function renderHome(m, el, banner) {
   // === TAB UTAMA: DAFTAR DRIVER (Pendaftaran Mitra Pengemudi) ===
   if (curTab === 'daftar-driver') {
     const waLink = 'https://wa.me/62895395110000?text=' + encodeURIComponent('Halo Taksi Langit, saya ingin tanya pendaftaran mitra pengemudi Green SM.');
-    h += `<section class="dd-hero" id="daftarDriverHero">
-      <span class="dd-kicker">🚕 Pendaftaran Mitra Pengemudi · Taksi Listrik Green SM</span>
-      <h2>Jadi Mitra Pengemudi Taksi Listrik Green SM</h2>
-      <p>Kerja dengan mobil listrik VinFast, tanpa biaya bensin. Daftar lewat tombol kuning di atas, tim kami bantu arahkan ke depot rekrutmen terdekat.</p>
-      <div class="dd-cta-row">
-        <a class="dd-cta-wa" href="${waLink}" target="_blank" rel="noopener">💬 Ada pertanyaan? Tanya via WhatsApp</a>
-      </div>
-    </section>
-    <section class="panel dd-panel">
+    h += `<section class="panel dd-panel">
       <h2>Benefit Mitra Pengemudi</h2>
       <div class="dd-benefits">
         <div class="dd-benefit"><span>🎓</span><b>Bonus insentif selama training</b></div>

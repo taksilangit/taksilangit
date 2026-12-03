@@ -9,7 +9,11 @@ import { cleanText, normalizePhoneId, DEPOTS, GENDERS, EXP_DURATIONS } from '../
 export const STATUSES = ['pending', 'potensial', 'approved', 'verifikasi_de', 'unit', 'bergabung', 'rejected'];
 const NOT_RECRUIT = "('kota-langit-waitlist', 'campaign-interest-modal')";
 const SIM_TYPES = ['', 'SIM A', 'SIM A Umum', 'SIM BI Umum', 'SIM B', 'SIM B1'];
-const COLS = 'id, name, contact, sim_number, sim_type, depot, gender, experience, exp_duration, notes, channel, status, source, message, submitted_at, updated_at';
+const COLS = 'id, name, contact, sim_number, sim_type, depot, gender, experience, exp_duration, notes, channel, status, source, message, submitted_at, updated_at, proses_at';
+
+// Tanggal masuk Proses: diisi saat status berubah ke Proses, tetap sama selama masih Proses (diedit tidak menggeser batas).
+// Parameter: (status baru, waktu sekarang). Ekspresi SQL memakai nilai status LAMA di baris itu.
+const PROSES_AT = `CASE WHEN ? = 'approved' THEN (CASE WHEN status = 'approved' AND proses_at IS NOT NULL THEN proses_at ELSE ? END) ELSE proses_at END`;
 
 function pick(v, list) { return list.includes(v) ? v : ''; }
 
@@ -67,7 +71,7 @@ export async function onRequestPost(context) {
     if (action === 'status') {
       const st = pick(String(b.status || ''), STATUSES);
       if (!id || !st) return jsonRes({ ok: false, error: 'Status tidak valid.' }, 400);
-      await db.prepare(`UPDATE pendaftaran_mitra SET status = ?, updated_at = ? WHERE id = ? AND source NOT IN ${NOT_RECRUIT}`).bind(st, now, id).run();
+      await db.prepare(`UPDATE pendaftaran_mitra SET status = ?, updated_at = ?, proses_at = ${PROSES_AT} WHERE id = ? AND source NOT IN ${NOT_RECRUIT}`).bind(st, now, st, now, id).run();
       return jsonRes({ ok: true });
     }
     if (action === 'save') {
@@ -80,15 +84,15 @@ export async function onRequestPost(context) {
       if (dup && !b.force) return jsonRes({ ok: false, duplicate: dup, error: 'Nomor WA ini sudah dipakai ' + dup.name + '.' }, 409);
       if (id) {
         await db
-          .prepare(`UPDATE pendaftaran_mitra SET name = ?, contact = ?, sim_number = ?, sim_type = ?, depot = ?, gender = ?, experience = ?, exp_duration = ?, notes = ?, channel = ?, status = ?, updated_at = ? WHERE id = ? AND source NOT IN ${NOT_RECRUIT}`)
-          .bind(f.name, f.contact, f.sim_number, f.sim_type, f.depot, f.gender, f.experience, f.exp_duration, f.notes, f.channel, f.status, now, id)
+          .prepare(`UPDATE pendaftaran_mitra SET name = ?, contact = ?, sim_number = ?, sim_type = ?, depot = ?, gender = ?, experience = ?, exp_duration = ?, notes = ?, channel = ?, status = ?, updated_at = ?, proses_at = ${PROSES_AT} WHERE id = ? AND source NOT IN ${NOT_RECRUIT}`)
+          .bind(f.name, f.contact, f.sim_number, f.sim_type, f.depot, f.gender, f.experience, f.exp_duration, f.notes, f.channel, f.status, now, f.status, now, id)
           .run();
         return jsonRes({ ok: true, id });
       }
       const r = await db
-        .prepare(`INSERT INTO pendaftaran_mitra (name, contact, sim_number, sim_type, depot, gender, experience, exp_duration, notes, channel, status, source, message, submitted_at, updated_at)
-                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'kelola', 'Ditambahkan dari halaman Kelola Mitra', ?, ?)`)
-        .bind(f.name, f.contact, f.sim_number, f.sim_type, f.depot, f.gender, f.experience, f.exp_duration, f.notes, f.channel, f.status, now, now)
+        .prepare(`INSERT INTO pendaftaran_mitra (name, contact, sim_number, sim_type, depot, gender, experience, exp_duration, notes, channel, status, source, message, submitted_at, updated_at, proses_at)
+                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'kelola', 'Ditambahkan dari halaman Kelola Mitra', ?, ?, ?)`)
+        .bind(f.name, f.contact, f.sim_number, f.sim_type, f.depot, f.gender, f.experience, f.exp_duration, f.notes, f.channel, f.status, now, now, f.status === 'approved' ? now : null)
         .run();
       return jsonRes({ ok: true, id: (r.meta && r.meta.last_row_id) || null });
     }

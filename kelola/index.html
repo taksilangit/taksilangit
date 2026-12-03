@@ -70,6 +70,8 @@
     .s-bergabung{background:var(--ok-soft);color:var(--ok)}
     .s-rejected{background:var(--bad-soft);color:var(--bad)}
     @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .s-unit{background:#3a2610;color:#ffb35c}:root:not([data-theme="light"]) .s-potensial{background:#2d1f3d;color:#d3a8f5}}
+    .batas{font-size:.8rem;font-weight:700;padding:6px 10px;border-radius:10px}
+    .batas.ok{color:var(--ok);background:var(--ok-soft)}.batas.warn{color:var(--warn);background:var(--warn-soft)}.batas.bad{color:var(--bad);background:var(--bad-soft)}
     .miss{font-size:.8rem;color:var(--warn);background:var(--warn-soft);padding:6px 10px;border-radius:10px}
     .notes{font-size:.84rem;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0}
     .c-act{display:grid;grid-template-columns:1fr 1fr auto;gap:6px}
@@ -222,6 +224,21 @@
     return m;
   }
 
+  // Batas referral: 12 hari sejak masuk Proses (batas resmi 15 hari, dipakai 12 hari supaya aman).
+  var BATAS_HARI = 12;
+  function ts(v) { var x = String(v || '').trim(); if (/^\d{4}-\d{2}-\d{2} \d/.test(x)) x = x.replace(' ', 'T') + 'Z'; return Date.parse(x) || 0; }
+  function batasRef(a) { var t = ts(a.proses_at) || ts(a.updated_at) || ts(a.submitted_at); return t ? new Date(t + BATAS_HARI * 86400000) : null; }
+  function tglPendek(d) { return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', timeZone: 'Asia/Jakarta' }); }
+  function batasBadge(a) {
+    if (a.status !== 'approved') return '';
+    var b = batasRef(a); if (!b) return '';
+    var hari = function (d) { return Date.parse(d.toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' }) + 'T00:00:00Z'); };
+    var sisa = Math.round((hari(b) - hari(new Date())) / 86400000);
+    var cls = sisa < 0 ? 'bad' : sisa <= 3 ? 'warn' : 'ok';
+    var txt = sisa < 0 ? '⛔ Lewat batas ' + (-sisa) + ' hari' : sisa === 0 ? '⏳ Batas referral hari ini' : '⏳ Sisa ' + sisa + ' hari';
+    return '<div class="batas ' + cls + '">' + txt + ' · batas ' + tglPendek(b) + '</div>';
+  }
+
   function ago(iso) {
     var t = Date.parse(iso || ''); if (!t) return '';
     var d = Math.floor((Date.now() - t) / 86400000);
@@ -264,6 +281,7 @@
       '<div class="c-head"><span class="av" aria-hidden="true">' + esc((a.name || '?').charAt(0).toUpperCase()) + '</span>' +
       '<div class="c-name"><b>' + esc(a.name) + '</b><span class="c-meta">' + meta + '</span></div>' +
       '<button type="button" class="pill s-' + esc(a.status) + '" data-status="' + a.id + '" aria-label="Ubah status ' + esc(a.name) + '">' + esc(ST_LABEL[a.status] || a.status) + ' ▾</button></div>' +
+      batasBadge(a) +
       (m.length && a.status !== 'rejected' ? '<div class="miss">⚠️ Belum lengkap: ' + m.join(', ') + '</div>' : '') +
       (a.notes ? '<p class="notes">' + esc(a.notes) + '</p>' : '') +
       (a.status === 'pending' || a.status === 'potensial'
@@ -329,8 +347,7 @@
     var depot = a.depot && a.depot !== 'Belum tahu' ? a.depot : '';
     var ad = DEPOT_ADDR[depot];
     var mulai = nextWorkday(new Date());
-    var base = Date.parse(a.updated_at || '') || Date.now();
-    var batas = new Date(base + 15 * 86400000);
+    var batas = batasRef(a) || new Date(Date.now() + BATAS_HARI * 86400000);
     var lok = depot
       ? (ad && ad[2]
           ? 'Depot Green SM ' + depot + '\n' + ad[2]
@@ -479,6 +496,7 @@
         if (st === a.status) { closeSheet(); return; }
         b.disabled = true;
         api('POST', { action: 'status', id: a.id, status: st }).then(function () {
+          if (st === 'approved' && !(a.status === 'approved' && a.proses_at)) a.proses_at = new Date().toISOString();
           a.status = st; a.updated_at = new Date().toISOString();
           closeSheet(); render(); toast(a.name + ' → ' + ST_LABEL[st]);
         }).catch(function (err) { b.disabled = false; toast(err.message); });

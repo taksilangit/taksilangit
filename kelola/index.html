@@ -280,7 +280,7 @@
         (a.status === 'pending' || a.status === 'potensial' || a.status === 'approved'
           ? ''
           : '<a class="act wa" ' + (waOk ? 'href="https://wa.me/' + wa + '" target="_blank" rel="noopener"' : 'aria-disabled="true"') + '>💬 Chat WA</a>') +
-        '<button type="button" class="act" data-copy="' + a.id + '">📋 Salin form</button>' +
+        '<button type="button" class="act" data-form="' + a.id + '">📝 Isi form DE</button>' +
         '<button type="button" class="act edit" data-edit="' + a.id + '" aria-label="Ubah data ' + esc(a.name) + '">✏️</button>' +
       '</div></article>';
   }
@@ -384,6 +384,50 @@
       '6. ' + (a.experience || dash),
       '7. ' + (a.experience === 'Ya' ? (a.exp_duration || dash) : '(lewati)')
     ].join('\n');
+  }
+
+  // Google Form referral DE: kode kolom diambil server dari form publik (/api/form-de), lalu dibuat link yang sudah terisi.
+  var FORM_DE_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfHuOuwGV4FRyklRcaHaT2qsR7ig11G1lYdFpdbKTEWNMFUPg/viewform';
+  var formDe = null;
+  function loadFormDe() {
+    return fetch('/api/form-de').then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.ok || !j.fields) return;
+      var used = {}, f = j.fields;
+      function pick(re, not) {
+        for (var i = 0; i < f.length; i++) if (!used[i] && re.test(f[i].title) && !(not && not.test(f[i].title))) { used[i] = 1; return f[i]; }
+        return null;
+      }
+      formDe = {
+        url: j.url || FORM_DE_URL,
+        dur: pick(/berapa lama|lama aktif/i),
+        name: pick(/nama/i),
+        wa: pick(/handphone|whats ?app|\bwa\b|nomor hp/i),
+        gender: pick(/jenis kelamin/i),
+        depot: pick(/depot/i),
+        sim: pick(/\bsim\b/i),
+        exp: pick(/pengalaman/i)
+      };
+    }).catch(function () {});
+  }
+  function optVal(fld, v) {
+    if (!fld || !v) return '';
+    if (!fld.options || !fld.options.length) return v;
+    var lv = String(v).trim().toLowerCase();
+    for (var i = 0; i < fld.options.length; i++) if (fld.options[i].trim().toLowerCase() === lv) return fld.options[i];
+    return '';
+  }
+  function prefillUrl(a) {
+    if (!formDe) return '';
+    var q = [];
+    function put(fld, v) { if (fld && v) q.push('entry.' + fld.entry + '=' + encodeURIComponent(v)); }
+    put(formDe.name, String(a.name || '').trim());
+    put(formDe.wa, wa62(a.contact));
+    put(formDe.gender, optVal(formDe.gender, a.gender));
+    put(formDe.depot, optVal(formDe.depot, a.depot));
+    put(formDe.sim, String(a.sim_number || '').replace(/\s+/g, ''));
+    put(formDe.exp, optVal(formDe.exp, a.experience));
+    if (a.experience === 'Ya') put(formDe.dur, optVal(formDe.dur, a.exp_duration));
+    return formDe.url + '?usp=pp_url' + (q.length ? '&' + q.join('&') : '');
   }
 
   function copy(text) {
@@ -499,6 +543,7 @@
 
   // ---- Data ----
   function load() {
+    if (!formDe) loadFormDe();
     return api('GET').then(function (d) {
       items = (d.items || []).map(function (a) { a.id = Number(a.id); return a; });
       var dsel = $('depot'); var cur = dsel.value;
@@ -539,12 +584,21 @@
     var ed = e.target.closest('[data-edit]'); if (ed) { editSheet(byId(ed.getAttribute('data-edit'))); return; }
     var sv = e.target.closest('[data-vcf]');
     if (sv) { saveContact(byId(sv.getAttribute('data-vcf'))); sv.classList.add('done'); sv.textContent = '✓ Kontak diunduh'; toast('Buka file kontaknya, lalu pilih Simpan'); return; }
-    var cp = e.target.closest('[data-copy]');
-    if (cp) {
-      var a = byId(cp.getAttribute('data-copy'));
-      copy(formText(a)).then(function () {
-        var m = missing(a); toast(m.length ? 'Disalin · belum lengkap: ' + m.join(', ') : 'Disalin, siap ditempel ke Google Form');
-      }).catch(function () { toast('Gagal menyalin'); });
+    var fm = e.target.closest('[data-form]');
+    if (fm) {
+      var a = byId(fm.getAttribute('data-form'));
+      var m = missing(a);
+      var link = prefillUrl(a);
+      if (link) {
+        window.open(link, '_blank', 'noopener');
+        toast(m.length ? 'Form DE dibuka · belum lengkap: ' + m.join(', ') : 'Form DE dibuka sudah terisi. Cek lalu tekan Berikutnya');
+      } else {
+        // Cadangan kalau kode kolom belum terbaca: salin isian, lalu buka form kosong.
+        copy(formText(a)).catch(function () {});
+        window.open(FORM_DE_URL, '_blank', 'noopener');
+        toast('Isian disalin, tempel manual di form DE');
+        loadFormDe();
+      }
     }
   });
   $('sheetHost').addEventListener('click', function (e) { if (e.target.getAttribute && e.target.getAttribute('data-close-bg')) closeSheet(); });

@@ -423,13 +423,20 @@
         for (var i = 0; i < f.length; i++) if (!used[i] && re.test(f[i].title) && !(not && not.test(f[i].title))) { used[i] = 1; return f[i]; }
         return null;
       }
+      function pickAll(re) {
+        var out = [];
+        for (var i = 0; i < f.length; i++) if (!used[i] && re.test(f[i].title)) { used[i] = 1; out.push(f[i]); }
+        return out;
+      }
       formDe = {
         url: j.url || FORM_DE_URL,
-        rName: pick(/nama lengkap anda/i),
-        rSap: pick(/\bsap\b/i),
-        rWa: pick(/(handphone|telepon|nomor hp|wa) anda/i),
-        rDepot: pick(/asal depot|depot anda/i),
-        rRole: pick(/peran anda/i),
+        // Data perujuk bisa ada di beberapa bagian form (mis. bagian Karyawan & Mitra Pengemudi): isi semua yang cocok.
+        rName: pickAll(/nama lengkap anda/i),
+        rSap: pickAll(/\bsap\b|driver id|kode pengemudi/i),
+        rWa: pickAll(/(handphone|telepon|nomor hp|wa) anda|^nomor (hp|telepon)\b(?!.*(direkomendasikan|kandidat))/i),
+        rDepot: pickAll(/asal depot|depot anda|depot bekerja/i),
+        rRole: pickAll(/peran anda/i),
+        rSource: pickAll(/mengetahui program/i),
         dur: pick(/berapa lama|lama aktif/i),
         name: pick(/nama/i),
         wa: pick(/handphone|telepon|whats ?app|\bwa\b|nomor hp/i),
@@ -457,6 +464,7 @@
     if (!formDe) return '';
     var q = [];
     function put(fld, v) { if (fld && v) q.push('entry.' + fld.entry + '=' + encodeURIComponent(v)); }
+    function putAll(list, v, isOpt) { (list || []).forEach(function (fld) { put(fld, isOpt ? optVal(fld, v) : v); }); }
     put(formDe.name, String(a.name || '').trim());
     put(formDe.wa, wa62(a.contact));
     put(formDe.gender, optVal(formDe.gender, a.gender));
@@ -465,11 +473,12 @@
     put(formDe.exp, optVal(formDe.exp, a.experience));
     if (a.experience === 'Ya') put(formDe.dur, optVal(formDe.dur, a.exp_duration));
     if (referrer) {
-      put(formDe.rName, referrer.name);
-      put(formDe.rSap, referrer.sap);
-      put(formDe.rWa, referrer.wa);
-      put(formDe.rDepot, optVal(formDe.rDepot, referrer.depot));
-      put(formDe.rRole, optVal(formDe.rRole, referrer.role));
+      putAll(formDe.rName, referrer.name);
+      putAll(formDe.rSap, referrer.sap);
+      putAll(formDe.rWa, referrer.wa);
+      putAll(formDe.rDepot, referrer.depot, true);
+      putAll(formDe.rRole, referrer.role, true);
+      putAll(formDe.rSource, referrer.source, true);
     }
     return formDe.url + '?usp=pp_url' + (q.length ? '&' + q.join('&') : '');
   }

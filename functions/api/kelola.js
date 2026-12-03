@@ -45,7 +45,7 @@ function readFields(b) {
 }
 
 // Data perujuk (halaman 2 form DE). Hanya dikirim ke pemegang PIN, tidak ada di file publik.
-const REFERRER = { name: 'Mega Udianto', sap: '7000004252', wa: '62895395110000', depot: 'Bandara (SHIA)', role: 'Mitra pengemudi' };
+const REFERRER = { name: 'Mega Udianto', sap: '7000004252', wa: '62895395110000', depot: 'Bandara (CG)', role: 'Mitra pengemudi', source: 'Pengemudi' };
 
 export async function onRequestGet(context) {
   if (!verifyAdminHeader(context.request, context.env)) return jsonRes({ ok: false, error: 'PIN salah atau belum diisi.' }, 401);

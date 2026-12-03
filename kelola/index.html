@@ -304,7 +304,7 @@
 
   // Alamat depot resmi (id.greensm.com, dicek 3 Des 2026); [alamat, kueri peta, pin Google Maps dari Mas Mega]. Depot tanpa alamat: dikabari menyusul.
   var DEPOT_ADDR = {
-    'Kapuk': ['Jl. Kapuk Kamal Raya No. 69, Kamal Muara, Penjaringan, Jakarta Utara'],
+    'Kapuk': ['Jl. Kapuk Kamal Raya No. 69, Kamal Muara, Penjaringan, Jakarta Utara', '', 'https://maps.app.goo.gl/ZR1LdFRLaCWkYDfE8'],
     'Cinere': ['Jl. Limo Raya No. 44, Limo, Depok, Jawa Barat', '', 'https://maps.app.goo.gl/aMMKjTditZWBiyLs7'],
     'Kemayoran': ['Jl. Rajawali Selatan I No. 5, Gunung Sahari Utara, Sawah Besar, Jakarta Pusat 10720', '', 'https://maps.app.goo.gl/mCJfKRedz5SCPExMA'],
     'Joglo': ["Depot Induk Green SM, Jl. H. Sa'aba RT.4/RW.1, Joglo, Kembangan, Jakarta Barat 11650", '', 'https://maps.app.goo.gl/h9UuN2NHd2v6DRPY7'],
@@ -332,7 +332,9 @@
     var base = Date.parse(a.updated_at || '') || Date.now();
     var batas = new Date(base + 15 * 86400000);
     var lok = depot
-      ? 'Depot ' + depot + '\nAlamat: ' + (ad ? ad[0] : 'akan kami kirim menyusul') + (ad ? '\nPeta: ' + (ad[2] || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(ad[1] || ad[0])) : '')
+      ? (ad && ad[2]
+          ? 'Depot Green SM ' + depot + '\n' + ad[2]
+          : 'Depot Green SM ' + depot + '\nAlamat: ' + (ad ? ad[0] : 'akan kami kirim menyusul') + (ad ? '\nPeta: https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(ad[1] || ad[0]) : ''))
       : '[depot tujuan]';
     return [
       'Halo ' + sap + ' ' + String(a.name || '').trim() + ', data ' + dia + ' sudah kami daftarkan ke formulir resmi tim Driver Engagement Green SM.',

@@ -314,7 +314,8 @@
     'Makassar': ['Jl. Tun Abdul Razak, Kel. Paccinongang, Kec. Somba Opu, Kab. Gowa (samping Mie Gacoan Gowa)', 'Jl. Tun Abdul Razak, Kel. Paccinongang, Kec. Somba Opu, Kab. Gowa'],
     'Bali': ['Central Parking Kuta, Kuta, Badung, Bali (Mini Parking Area)', 'Central Parking Kuta, Kuta, Badung Regency, Bali'],
     'Lampung': ['Jl. Lintas Sumatra, Sentot Alibasyah, Ketapang, Kota Bandar Lampung (depan CV Sinar Laut Lampung / Warung Pak Sahlan)', 'Jl. Lintas Sumatra, Sentot Alibasyah, Ketapang, Kota Bandar Lampung'],
-    'Palembang': ['Asrama Haji Palembang, Ruang Jabal Rahmah, Jl. Letjen Harun Sohar, Kebun Bunga, Sukarami, Palembang', 'Asrama Haji Palembang, Jl. Letjen Harun Sohar, Kebun Bunga, Sukarami, Palembang']
+    // Palembang: pin langsung dari Mas Mega (3 Des 2026), titik "Depot Taksi Green SM" Kebun Bunga.
+    'Palembang': ['Depot Taksi Green SM, area Asrama Haji Palembang, Jl. Letjen Harun Sohar, Kebun Bunga, Sukarami, Palembang', '', 'https://maps.app.goo.gl/LcCJSShxiz9yaCpQ6']
   };
   function tglId(d) { return d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Jakarta' }); }
   function nextWorkday(d) { var x = new Date(d.getTime()); do { x.setDate(x.getDate() + 1); } while (x.getDay() === 0 || x.getDay() === 6); return x; }
@@ -328,7 +329,7 @@
     var base = Date.parse(a.updated_at || '') || Date.now();
     var batas = new Date(base + 15 * 86400000);
     var lok = depot
-      ? 'Depot ' + depot + '\nAlamat: ' + (ad ? ad[0] : 'akan kami kirim menyusul') + (ad ? '\nPeta: https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(ad[1] || ad[0]) : '')
+      ? 'Depot ' + depot + '\nAlamat: ' + (ad ? ad[0] : 'akan kami kirim menyusul') + (ad ? '\nPeta: ' + (ad[2] || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(ad[1] || ad[0])) : '')
       : '[depot tujuan]';
     return [
       'Halo ' + sap + ' ' + String(a.name || '').trim() + ', data ' + dia + ' sudah kami daftarkan ke formulir resmi tim Driver Engagement Green SM.',

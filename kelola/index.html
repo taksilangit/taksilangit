@@ -72,7 +72,7 @@
     @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .s-unit{background:#3a2610;color:#ffb35c}:root:not([data-theme="light"]) .s-potensial{background:#2d1f3d;color:#d3a8f5}}
     .miss{font-size:.8rem;color:var(--warn);background:var(--warn-soft);padding:6px 10px;border-radius:10px}
     .notes{font-size:.84rem;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0}
-    .c-act{display:grid;grid-template-columns:1fr 1fr auto;gap:6px}
+    .c-act{display:grid;grid-template-columns:1.35fr 1fr auto;gap:6px}
     .act{display:flex;align-items:center;justify-content:center;gap:5px;min-height:42px;padding:8px 6px;border-radius:11px;border:1px solid var(--line);background:var(--bg);font-size:.82rem;font-weight:600;text-decoration:none;color:var(--fg)}
     .act.wa{background:#12b76a;border-color:#12b76a;color:#fff}
     .act.wa[aria-disabled="true"]{opacity:.4;pointer-events:none}
@@ -261,10 +261,33 @@
       (m.length && a.status !== 'rejected' ? '<div class="miss">⚠️ Belum lengkap: ' + m.join(', ') + '</div>' : '') +
       (a.notes ? '<p class="notes">' + esc(a.notes) + '</p>' : '') +
       '<div class="c-act">' +
-        '<a class="act wa" ' + (waOk ? 'href="https://wa.me/' + wa + '" target="_blank" rel="noopener"' : 'aria-disabled="true"') + '>💬 WA</a>' +
+        (a.status === 'pending' || a.status === 'potensial'
+          ? '<a class="act wa" ' + (waOk ? 'href="https://wa.me/' + wa + '?text=' + encodeURIComponent(confirmText(a)) + '" target="_blank" rel="noopener"' : 'aria-disabled="true"') + '>💬 Kirim WA konfirmasi</a>'
+          : '<a class="act wa" ' + (waOk ? 'href="https://wa.me/' + wa + '" target="_blank" rel="noopener"' : 'aria-disabled="true"') + '>💬 Chat WA</a>') +
         '<button type="button" class="act" data-copy="' + a.id + '">📋 Salin form</button>' +
         '<button type="button" class="act edit" data-edit="' + a.id + '" aria-label="Ubah data ' + esc(a.name) + '">✏️</button>' +
       '</div></article>';
+  }
+
+  // Template 1 SOP: terima kasih + konfirmasi data 1-7 (status Baru / Potensial).
+  function confirmText(a) {
+    var dash = '(belum ada)';
+    var nama = String(a.name || '').trim();
+    var bu = a.gender === 'Perempuan';
+    return [
+      'Halo ' + (bu ? 'Bu ' : 'Pak ') + nama + ', terima kasih sudah mendaftar jadi mitra pengemudi taksi listrik Green SM lewat Taksi Langit. Saya Mega dari Taksi Langit.',
+      '',
+      'Mohon dicek, apakah data berikut sudah benar:',
+      '1. Nama lengkap: ' + (nama || dash),
+      '2. No. WhatsApp: ' + (wa62(a.contact) || dash),
+      '3. Jenis kelamin: ' + (a.gender || dash),
+      '4. Depot tujuan: ' + (a.depot || dash),
+      '5. No. SIM: ' + (a.sim_number || dash),
+      '6. Pengalaman di layanan serupa (Grab, Gojek, Blue Bird, dll.): ' + (a.experience || dash),
+      '7. Lama aktif: ' + (a.experience === 'Ya' ? (a.exp_duration || dash) : '-'),
+      '',
+      'Kalau sudah benar, cukup balas "BENAR". Kalau ada yang salah atau masih kosong, tulis bagian yang perlu diperbaiki. Setelah itu data ' + (bu ? 'Ibu' : 'Bapak') + ' kami lanjutkan ke pendaftaran resmi Green SM. Semua prosesnya gratis, tanpa biaya.'
+    ].join('\n');
   }
 
   function formText(a) {

@@ -388,7 +388,7 @@
 
   // Google Form referral DE: kode kolom diambil server dari form publik (/api/form-de), lalu dibuat link yang sudah terisi.
   var FORM_DE_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfHuOuwGV4FRyklRcaHaT2qsR7ig11G1lYdFpdbKTEWNMFUPg/viewform';
-  var formDe = null;
+  var formDe = null, referrer = null;
   function loadFormDe() {
     return fetch('/api/form-de').then(function (r) { return r.json(); }).then(function (j) {
       if (!j || !j.ok || !j.fields) return;
@@ -399,6 +399,10 @@
       }
       formDe = {
         url: j.url || FORM_DE_URL,
+        rName: pick(/nama lengkap anda/i),
+        rSap: pick(/\bsap\b/i),
+        rWa: pick(/handphone anda|nomor hp anda|wa anda/i),
+        rDepot: pick(/asal depot/i),
         dur: pick(/berapa lama|lama aktif/i),
         name: pick(/nama/i),
         wa: pick(/handphone|whats ?app|\bwa\b|nomor hp/i),
@@ -427,6 +431,12 @@
     put(formDe.sim, String(a.sim_number || '').replace(/\s+/g, ''));
     put(formDe.exp, optVal(formDe.exp, a.experience));
     if (a.experience === 'Ya') put(formDe.dur, optVal(formDe.dur, a.exp_duration));
+    if (referrer) {
+      put(formDe.rName, referrer.name);
+      put(formDe.rSap, referrer.sap);
+      put(formDe.rWa, referrer.wa);
+      put(formDe.rDepot, optVal(formDe.rDepot, referrer.depot));
+    }
     return formDe.url + '?usp=pp_url' + (q.length ? '&' + q.join('&') : '');
   }
 
@@ -545,6 +555,7 @@
   function load() {
     if (!formDe) loadFormDe();
     return api('GET').then(function (d) {
+      referrer = d.referrer || null;
       items = (d.items || []).map(function (a) { a.id = Number(a.id); return a; });
       var dsel = $('depot'); var cur = dsel.value;
       var used = {}; items.forEach(function (a) { if (a.depot && a.depot !== 'Belum tahu') used[a.depot] = (used[a.depot] || 0) + 1; });

@@ -40,13 +40,16 @@ function readFields(b) {
   };
 }
 
+// Data perujuk (halaman 2 form DE). Hanya dikirim ke pemegang PIN, tidak ada di file publik.
+const REFERRER = { name: 'Mega Udianto', sap: '7000004252', wa: '62895395110000', depot: 'Bandara (SHIA)' };
+
 export async function onRequestGet(context) {
   if (!verifyAdminHeader(context.request, context.env)) return jsonRes({ ok: false, error: 'PIN salah atau belum diisi.' }, 401);
   try {
     const r = await context.env.DB
       .prepare(`SELECT ${COLS} FROM pendaftaran_mitra WHERE source NOT IN ${NOT_RECRUIT} ORDER BY id DESC LIMIT 1000`)
       .all();
-    return jsonRes({ ok: true, items: r.results || [], depots: DEPOTS });
+    return jsonRes({ ok: true, items: r.results || [], depots: DEPOTS, referrer: REFERRER });
   } catch (e) {
     return jsonRes({ ok: false, error: 'Gagal memuat data calon mitra.' }, 500);
   }

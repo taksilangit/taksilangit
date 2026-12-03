@@ -313,9 +313,10 @@
     'Surabaya': ['Jl. Wisata Menanggal, Dukuh Menanggal, Kec. Gayungan, Surabaya'],
     'Makassar': ['Jl. Tun Abdul Razak, Kel. Paccinongang, Kec. Somba Opu, Kab. Gowa (samping Mie Gacoan Gowa)', 'Jl. Tun Abdul Razak, Kel. Paccinongang, Kec. Somba Opu, Kab. Gowa'],
     'Bali': ['Central Parking Kuta, Kuta, Badung, Bali (Mini Parking Area)', 'Central Parking Kuta, Kuta, Badung Regency, Bali'],
-    'Lampung': ['Jl. Lintas Sumatra, Sentot Alibasyah, Ketapang, Kota Bandar Lampung (depan CV Sinar Laut Lampung / Warung Pak Sahlan)', 'Jl. Lintas Sumatra, Sentot Alibasyah, Ketapang, Kota Bandar Lampung'],
+    // Lampung: pin langsung dari Mas Mega (3 Des 2026), titik "Depot Green SM Lampung".
+    'Lampung': ['Jl. Sentot Alibasa (Jl. Lintas Sumatra), Ketapang, Telukbetung Selatan, Kota Bandar Lampung 35245 (depan CV Sinar Laut Lampung / Warung Pak Sahlan)', '', 'https://maps.app.goo.gl/2n6z87X2HSssYLUw9'],
     // Palembang: pin langsung dari Mas Mega (3 Des 2026), titik "Depot Taksi Green SM" Kebun Bunga.
-    'Palembang': ['Depot Taksi Green SM, area Asrama Haji Palembang, Jl. Letjen Harun Sohar, Kebun Bunga, Sukarami, Palembang', '', 'https://maps.app.goo.gl/LcCJSShxiz9yaCpQ6']
+    'Palembang': ['Asrama Haji Palembang, Ruang Jabal Rahmah, Jl. Letjen Harun Sohar, Kebun Bunga, Sukarami, Palembang', '', 'https://maps.app.goo.gl/LcCJSShxiz9yaCpQ6']
   };
   function tglId(d) { return d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Jakarta' }); }
   function nextWorkday(d) { var x = new Date(d.getTime()); do { x.setDate(x.getDate() + 1); } while (x.getDay() === 0 || x.getDay() === 6); return x; }

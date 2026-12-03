@@ -302,14 +302,14 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
   }
 
-  // Alamat depot resmi (id.greensm.com, dicek 3 Des 2026). Depot tanpa alamat: dikabari menyusul.
+  // Alamat depot resmi (id.greensm.com, dicek 3 Des 2026); [alamat, kueri peta, pin Google Maps dari Mas Mega]. Depot tanpa alamat: dikabari menyusul.
   var DEPOT_ADDR = {
     'Kapuk': ['Jl. Kapuk Kamal Raya No. 69, Kamal Muara, Penjaringan, Jakarta Utara'],
-    'Cinere': ['Jl. Limo Raya No. 44, Limo, Depok, Jawa Barat'],
-    'Kemayoran': ['Jl. Rajawali Selatan Raya No. 23, Gunung Sahari Utara, Sawah Besar, Jakarta Pusat'],
-    'Joglo': ["Jl. H. Sa'aba, Joglo, Kembangan, Jakarta Barat"],
-    'Ciater': ['Parkir Blok B9, Jl. Angkasa Blok B No. 9, Gn. Sahari Selatan, Kemayoran, Jakarta Pusat (area Benyamin Sueb)', 'Jl. Angkasa Blok B No. 9, Gn. Sahari Selatan, Kemayoran, Jakarta Pusat'],
-    'Bekasi': ['Jl. Cut Mutia Blok A No.11, Sepanjang Jaya, Rawalumbu, Kota Bekasi 17114 (seberang kampus Perbanas Bekasi)', 'Jl. Cut Mutia Blok A No.11, Sepanjang Jaya, Rawalumbu, Kota Bekasi 17114'],
+    'Cinere': ['Jl. Limo Raya No. 44, Limo, Depok, Jawa Barat', '', 'https://maps.app.goo.gl/aMMKjTditZWBiyLs7'],
+    'Kemayoran': ['Jl. Rajawali Selatan I No. 5, Gunung Sahari Utara, Sawah Besar, Jakarta Pusat 10720', '', 'https://maps.app.goo.gl/mCJfKRedz5SCPExMA'],
+    'Joglo': ["Depot Induk Green SM, Jl. H. Sa'aba RT.4/RW.1, Joglo, Kembangan, Jakarta Barat 11650", '', 'https://maps.app.goo.gl/h9UuN2NHd2v6DRPY7'],
+    'Ciater': ['Parkir Blok B9, Jl. Angkasa Blok B No. 9, Gn. Sahari Selatan, Kemayoran, Jakarta Pusat 10610 (area Benyamin Sueb)', '', 'https://maps.app.goo.gl/5jUXaDsZz7fzjSwdA'],
+    'Bekasi': ['Jl. Cut Mutia Blok A No.11, Sepanjang Jaya, Rawalumbu, Kota Bekasi 17114 (seberang kampus Perbanas Bekasi)', '', 'https://maps.app.goo.gl/GyJsjEN3VrsgYu996'],
     // Surabaya: pin langsung dari Mas Mega (3 Des 2026), titik "Depot Taxi Green SM Surabaya".
     'Surabaya': ['Jl. Dukuh Menanggal Blok C.3, RT.003/RW.09, Dukuh Menanggal, Gayungan, Surabaya 60234 (area Wisata Menanggal)', '', 'https://maps.app.goo.gl/3efy1jawVYHK2BiW8'],
     // Makassar: pin langsung dari Mas Mega (3 Des 2026), titik "GreenSM Makassar" (Google: Tombolo, Somba Opu).

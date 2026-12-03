@@ -413,10 +413,10 @@
   }
 
   // Google Form referral DE: kode kolom diambil server dari form publik (/api/form-de), lalu dibuat link yang sudah terisi.
-  var FORM_DE_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfHuOuwGV4FRyklRcaHaT2qsR7ig11G1lYdFpdbKTEWNMFUPg/viewform';
+  var FORM_DE_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSemETWtCvdTU_G_NZowsfcFLReAPKFbLZvgcBrcKmPsz3E-qA/viewform';
   var formDe = null, referrer = null;
   function loadFormDe() {
-    return fetch('/api/form-de').then(function (r) { return r.json(); }).then(function (j) {
+    return fetch('/api/form-de?f=2').then(function (r) { return r.json(); }).then(function (j) {
       if (!j || !j.ok || !j.fields) return;
       var used = {}, f = j.fields;
       function pick(re, not) {
@@ -427,23 +427,30 @@
         url: j.url || FORM_DE_URL,
         rName: pick(/nama lengkap anda/i),
         rSap: pick(/\bsap\b/i),
-        rWa: pick(/handphone anda|nomor hp anda|wa anda/i),
-        rDepot: pick(/asal depot/i),
+        rWa: pick(/(handphone|telepon|nomor hp|wa) anda/i),
+        rDepot: pick(/asal depot|depot anda/i),
+        rRole: pick(/peran anda/i),
         dur: pick(/berapa lama|lama aktif/i),
         name: pick(/nama/i),
-        wa: pick(/handphone|whats ?app|\bwa\b|nomor hp/i),
+        wa: pick(/handphone|telepon|whats ?app|\bwa\b|nomor hp/i),
         gender: pick(/jenis kelamin/i),
-        depot: pick(/depot/i),
+        depot: pick(/depot|wilayah/i),
         sim: pick(/\bsim\b/i),
         exp: pick(/pengalaman/i)
       };
     }).catch(function () {});
   }
+  // Cocokkan isian ke pilihan di form, toleran beda spasi/penulisan ("1 - 3 bulan" = "1-3 bulan",
+  // "VIVO Neglasari (Banten)" = "VIVO Neglasari", "Lebih dari 1 Tahun" = "di atas 1 tahun").
+  var OPT_ALIAS = { lebihdari1tahun: ['diatas1tahun', 'lebihdari1tahun', '1tahun'] };
+  function optNorm(x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
   function optVal(fld, v) {
     if (!fld || !v) return '';
     if (!fld.options || !fld.options.length) return v;
-    var lv = String(v).trim().toLowerCase();
-    for (var i = 0; i < fld.options.length; i++) if (fld.options[i].trim().toLowerCase() === lv) return fld.options[i];
+    var o = fld.options, n = optNorm(v), i, k;
+    var tries = OPT_ALIAS[n] || [n];
+    for (k = 0; k < tries.length; k++) for (i = 0; i < o.length; i++) if (optNorm(o[i]) === tries[k]) return o[i];
+    for (i = 0; i < o.length; i++) { var on = optNorm(o[i]); if (on && (n.indexOf(on) === 0 || on.indexOf(n) === 0)) return o[i]; }
     return '';
   }
   function prefillUrl(a) {
@@ -462,6 +469,7 @@
       put(formDe.rSap, referrer.sap);
       put(formDe.rWa, referrer.wa);
       put(formDe.rDepot, optVal(formDe.rDepot, referrer.depot));
+      put(formDe.rRole, optVal(formDe.rRole, referrer.role));
     }
     return formDe.url + '?usp=pp_url' + (q.length ? '&' + q.join('&') : '');
   }

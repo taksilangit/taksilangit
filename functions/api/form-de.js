@@ -4,7 +4,7 @@ import { jsonRes } from './_utils.js';
 // Dipakai halaman /kelola/ untuk membuat link form yang sudah terisi (prefill). Tidak ada data pribadi di sini:
 // isinya hanya judul pertanyaan, kode entry, dan pilihan jawaban yang memang terlihat publik di form.
 
-export const FORM_ID = '1FAIpQLSfHuOuwGV4FRyklRcaHaT2qsR7ig11G1lYdFpdbKTEWNMFUPg';
+export const FORM_ID = '1FAIpQLSemETWtCvdTU_G_NZowsfcFLReAPKFbLZvgcBrcKmPsz3E-qA';
 export const FORM_URL = 'https://docs.google.com/forms/d/e/' + FORM_ID + '/viewform';
 
 export function parseForm(html) {
@@ -27,7 +27,7 @@ export function parseForm(html) {
 
 export async function onRequestGet(context) {
   const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const key = new Request('https://taksilangit.my.id/api/form-de?v=1');
+  const key = new Request('https://taksilangit.my.id/api/form-de?f=' + FORM_ID);
   if (cache) {
     const hit = await cache.match(key);
     if (hit) return hit;

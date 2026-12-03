@@ -418,7 +418,10 @@
   function loadFormDe() {
     return fetch('/api/form-de?f=2').then(function (r) { return r.json(); }).then(function (j) {
       if (!j || !j.ok || !j.fields) return;
-      var used = {}, f = j.fields;
+      // Rapikan judul: buang nomor urut ("2.  Nomor HP" -> "Nomor HP") dan spasi ganda/tak terlihat.
+      var used = {}, f = j.fields.map(function (x) {
+        return { entry: x.entry, options: x.options, title: String(x.title || '').replace(/[\s\u00a0\u200b]+/g, ' ').replace(/^\s*\d+\s*[.)]\s*/, '').trim() };
+      });
       function pick(re, not) {
         for (var i = 0; i < f.length; i++) if (!used[i] && re.test(f[i].title) && !(not && not.test(f[i].title))) { used[i] = 1; return f[i]; }
         return null;
@@ -476,7 +479,11 @@
       putAll(formDe.rName, referrer.name);
       putAll(formDe.rSap, referrer.sap);
       putAll(formDe.rWa, referrer.wa);
-      putAll(formDe.rDepot, referrer.depot, true);
+      (formDe.rDepot || []).forEach(function (fld) {
+        var v = optVal(fld, referrer.depot);
+        if (!v) (fld.options || []).forEach(function (o) { if (!v && /bandara/i.test(o)) v = o; });
+        put(fld, v);
+      });
       putAll(formDe.rRole, referrer.role, true);
       putAll(formDe.rSource, referrer.source, true);
     }

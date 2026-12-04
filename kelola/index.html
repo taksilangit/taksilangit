@@ -367,28 +367,28 @@
     var batas = batasRef(a) || new Date(Date.now() + BATAS_HARI * 86400000);
     var lok = depot
       ? (ad && ad[2]
-          ? 'Depot Green SM ' + depot + '\n' + ad[2]
-          : 'Depot Green SM ' + depot + '\nAlamat: ' + (ad ? ad[0] : 'akan kami kirim menyusul') + (ad ? '\nPeta: https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(ad[1] || ad[0]) : ''))
+          ? '📍 Depot Green SM ' + depot + '\n🗺️ ' + ad[2]
+          : '📍 Depot Green SM ' + depot + '\nAlamat: ' + (ad ? ad[0] : 'akan kami kirim menyusul') + (ad ? '\nPeta: https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(ad[1] || ad[0]) : ''))
       : '[depot tujuan]';
     return [
-      'Halo ' + sap + ' ' + String(a.name || '').trim() + ', data ' + dia + ' sudah kami daftarkan ke formulir resmi tim Driver Engagement Green SM.',
+      'Halo ' + sap + ' ' + String(a.name || '').trim() + ' 👋, kabar baik! 🎉 Data ' + dia + ' sudah kami daftarkan ke formulir resmi tim Driver Engagement Green SM ✅',
       '',
-      dia + ' kami undang hadir untuk interview dan melanjutkan proses pendaftaran di:',
+      '🤝 ' + dia + ' kami undang hadir untuk interview dan melanjutkan proses pendaftaran di:',
       lok,
       '',
-      'Waktu: hari kerja Senin\u2013Jumat, jam kerja. Paling cepat ' + tglId(mulai) + ', paling lambat ' + tglId(batas) + '.',
+      '🗓️ Waktu: hari kerja Senin\u2013Jumat, jam kerja. Paling cepat ' + tglId(mulai) + ', paling lambat ' + tglId(batas) + '.',
       '',
-      'Dokumen yang dibawa:',
-      '1. SIM A/B aktif',
-      '2. e-KTP asli (boleh diganti IKD)',
-      '3. Fotokopi KK',
-      '4. SKCK (boleh menyusul)',
-      '5. Surat tes kesehatan (boleh menyusul)',
+      '📄 Dokumen yang dibawa:',
+      '1️⃣ SIM A/B aktif',
+      '2️⃣ e-KTP asli (boleh diganti IKD)',
+      '3️⃣ Fotokopi KK',
+      '4️⃣ SKCK (boleh menyusul)',
+      '5️⃣ Surat tes kesehatan (boleh menyusul)',
       '',
-      'Pakaian: rapi dan sopan, kemeja berkerah, celana panjang, sepatu tertutup.',
+      '👔 Pakaian: rapi dan sopan, kemeja berkerah, celana panjang, sepatu tertutup 👞',
       '',
-      'Saat tiba, sampaikan ke petugas bahwa ' + dia + ' didaftarkan lewat program referral Taksi Langit.',
-      'Mohon kabari hari apa ' + dia + ' akan datang ya, ' + sap + '. Terima kasih!'
+      '💡 Saat tiba, sampaikan ke petugas bahwa ' + dia + ' didaftarkan lewat program referral Taksi Langit.',
+      '🙏 Mohon kabari hari apa ' + dia + ' akan datang ya, ' + sap + '. Terima kasih, semangat! 💪'
     ].join('\n');
   }
 
@@ -398,44 +398,44 @@
     var nama = String(a.name || '').trim();
     var bu = a.gender === 'Perempuan';
     return [
-      'Halo ' + (bu ? 'Bu ' : 'Pak ') + nama + ', terima kasih sudah mendaftar jadi mitra pengemudi taksi listrik Green SM lewat Taksi Langit. Saya Mega dari Taksi Langit.',
+      'Halo ' + (bu ? 'Bu ' : 'Pak ') + nama + ' 👋, terima kasih sudah mendaftar jadi mitra pengemudi taksi listrik Green SM ⚡🚕 lewat Taksi Langit. Saya Mega dari Taksi Langit 😊',
       '',
-      'Mohon dicek, apakah data berikut sudah benar:',
-      '1. Nama lengkap: ' + (nama || dash),
-      '2. No. WhatsApp: ' + (wa62(a.contact) || dash),
-      '3. Jenis kelamin: ' + (a.gender || dash),
-      '4. Depot tujuan: ' + (a.depot || dash),
-      '5. No. SIM: ' + (a.sim_number || dash),
-      '6. Pengalaman di layanan serupa (Grab, Gojek, Blue Bird, dll.): ' + (a.experience || dash),
-      '7. Lama aktif: ' + (a.experience === 'Ya' ? (a.exp_duration || dash) : '-'),
+      '📝 Mohon dicek, apakah data berikut sudah benar:',
+      '👤 1. Nama lengkap: ' + (nama || dash),
+      '📱 2. No. WhatsApp: ' + (wa62(a.contact) || dash),
+      '🚻 3. Jenis kelamin: ' + (a.gender || dash),
+      '📍 4. Depot tujuan: ' + (a.depot || dash),
+      '🪪 5. No. SIM: ' + (a.sim_number || dash),
+      '🚗 6. Pengalaman di layanan serupa (Grab, Gojek, Blue Bird, dll.): ' + (a.experience || dash),
+      '⏳ 7. Lama aktif: ' + (a.experience === 'Ya' ? (a.exp_duration || dash) : '-'),
       '',
-      'Kalau sudah benar, cukup balas "BENAR". Kalau ada yang salah atau masih kosong, tulis bagian yang perlu diperbaiki. Setelah itu data ' + (bu ? 'Ibu' : 'Bapak') + ' kami lanjutkan ke pendaftaran resmi Green SM. Semua prosesnya gratis, tanpa biaya.\n\nStatus pendaftaran bisa dicek kapan saja di taksilangit.my.id/cek-status (masukkan nomor WA dan 4 digit terakhir No. SIM).'
+      '✅ Kalau sudah benar, cukup balas "BENAR". Kalau ada yang salah atau masih kosong, tulis bagian yang perlu diperbaiki. Setelah itu data ' + (bu ? 'Ibu' : 'Bapak') + ' kami lanjutkan ke pendaftaran resmi Green SM. Semua prosesnya gratis, tanpa biaya 🙌\n\n🔎 Status pendaftaran bisa dicek kapan saja di taksilangit.my.id/cek-status (masukkan nomor WA dan 4 digit terakhir No. SIM).'
     ].join('\n');
   }
 
   // ---- Template chat per status (alur 4 Des 2026). Dipakai tombol di kartu dan Broadcast. ----
-  var CEK = 'Cek status pendaftaran kapan saja di taksilangit.my.id/cek-status (nomor WA + 4 digit terakhir No. SIM).';
+  var CEK = '🔎 Cek status pendaftaran kapan saja di taksilangit.my.id/cek-status (nomor WA + 4 digit terakhir No. SIM).';
   function sapa(a) { var bu = a.gender === 'Perempuan'; return { sap: bu ? 'Bu' : 'Pak', dia: bu ? 'Ibu' : 'Bapak', nama: String(a.name || '').trim() }; }
   function waitCity(a) { return a.status === 'undangan' || TUNGGU_UNDANGAN.indexOf(a.depot) >= 0; }
 
   function undanganText(a) {
     var x = sapa(a);
     return [
-      'Halo ' + x.sap + ' ' + x.nama + ', kabar dari Taksi Langit 🙏',
+      'Halo ' + x.sap + ' ' + x.nama + ' 👋, kabar dari Taksi Langit 📢',
       '',
-      'Data ' + x.dia + ' sudah kami daftarkan ke program referral resmi Green SM. Untuk Depot Green SM ' + (a.depot || '[depot]') + ', jadwal rekrutmen dibuka lewat *undangan dari tim rekrutmen Green SM*.',
+      '✅ Data ' + x.dia + ' sudah kami daftarkan ke program referral resmi Green SM. 📍 Untuk Depot Green SM ' + (a.depot || '[depot]') + ', jadwal rekrutmen dibuka lewat *undangan dari tim rekrutmen Green SM*.',
       '',
-      'Jadi untuk sementara mohon *belum datang ke depot* dulu ya, ' + x.sap + '. Begitu undangan keluar, kami kabari tanggal dan lokasinya.',
+      '⏸️ Jadi untuk sementara mohon *belum datang ke depot* dulu ya, ' + x.sap + '. Begitu undangan keluar 📩, kami kabari tanggal dan lokasinya.',
       '',
-      'Sambil menunggu, siapkan dokumennya:',
-      '1. SIM A/B aktif',
-      '2. e-KTP asli (boleh IKD)',
-      '3. Fotokopi KK',
-      '4. SKCK',
-      '5. Surat keterangan sehat',
+      '📄 Sambil menunggu, siapkan dokumennya:',
+      '1️⃣ SIM A/B aktif',
+      '2️⃣ e-KTP asli (boleh IKD)',
+      '3️⃣ Fotokopi KK',
+      '4️⃣ SKCK',
+      '5️⃣ Surat keterangan sehat',
       '',
       CEK,
-      'Mohon balas *SIAP* kalau ' + x.dia + ' masih berminat menunggu undangan. Terima kasih!'
+      '👉 Mohon balas *SIAP* kalau ' + x.dia + ' masih berminat menunggu undangan. Terima kasih! 🙏😊'
     ].join('\n');
   }
   function depotText(a) {
@@ -443,12 +443,12 @@
     return [
       'Halo ' + x.sap + ' ' + x.nama + ', terima kasih sudah datang ke Depot Green SM ' + (a.depot || '') + ' 🙏',
       '',
-      'Bagaimana hasil interview dan pemeriksaan dokumennya, ' + x.sap + '? Mohon dibalas singkat:',
-      '• *LANJUT*: kalau sudah dapat jadwal training (sebutkan tanggalnya ya)',
-      '• *MENYUSUL*: kalau masih ada dokumen yang harus dilengkapi (SKCK / surat sehat)',
-      '• *KENDALA*: kalau ada masalah, nanti kami bantu tanyakan',
+      '🤔 Bagaimana hasil interview dan pemeriksaan dokumennya, ' + x.sap + '? Mohon dibalas singkat:',
+      '✅ *LANJUT*: kalau sudah dapat jadwal training (sebutkan tanggalnya ya)',
+      '📄 *MENYUSUL*: kalau masih ada dokumen yang harus dilengkapi (SKCK / surat sehat)',
+      '⚠️ *KENDALA*: kalau ada masalah, nanti kami bantu tanyakan',
       '',
-      'Dokumen yang menyusul sebaiknya dilengkapi secepatnya supaya training tidak tertunda.',
+      '⏱️ Dokumen yang menyusul sebaiknya dilengkapi secepatnya supaya training tidak tertunda. Semangat! 💪',
       '',
       CEK
     ].join('\n');
@@ -458,12 +458,12 @@
     return [
       'Halo ' + x.sap + ' ' + x.nama + ', selamat sudah masuk tahap *training* di Green SM! 🚗⚡',
       '',
-      'Beberapa catatan:',
-      '• Training maksimal 3 hari, ikuti sampai selesai dan datang tepat waktu.',
-      '• Insentif training Rp150.000/hari (maks. 3 hari) dicairkan ke wallet driver *setelah serah terima mobil*.',
-      '• Perhatikan materi keselamatan, aplikasi driver, dan cara charging. Ini yang paling sering dipakai saat narik.',
+      '📌 Beberapa catatan:',
+      '⏰ Training maksimal 3 hari, ikuti sampai selesai dan datang tepat waktu.',
+      '💰 Insentif training Rp150.000/hari (maks. 3 hari) dicairkan ke wallet driver *setelah serah terima mobil*.',
+      '🛡️ Perhatikan materi keselamatan, 📱 aplikasi driver, dan 🔌 cara charging. Ini yang paling sering dipakai saat narik.',
       '',
-      'Mohon kabari kami kalau training sudah selesai ya, ' + x.sap + '. Balas *SELESAI* + tanggalnya.',
+      '🙏 Mohon kabari kami kalau training sudah selesai ya, ' + x.sap + '. Balas *SELESAI* + tanggalnya 🏁',
       '',
       CEK
     ].join('\n');
@@ -473,14 +473,14 @@
     return [
       'Halo ' + x.sap + ' ' + x.nama + ', selamat training sudah selesai! 🎉',
       '',
-      'Sekarang tahap terakhir: *menunggu jadwal serah terima unit mobil* dari Green SM. Pastikan HP selalu aktif supaya jadwalnya tidak terlewat.',
+      '🚗 Sekarang tahap terakhir: *menunggu jadwal serah terima unit mobil* dari Green SM. 📱 Pastikan HP selalu aktif supaya jadwalnya tidak terlewat.',
       '',
-      'Saat serah terima:',
-      '• Cek kondisi mobil bersama petugas (bodi, ban, kebersihan, daya baterai).',
-      '• Pastikan aplikasi driver sudah bisa login.',
-      '• Insentif training akan masuk ke wallet driver setelah serah terima.',
+      '🔑 Saat serah terima:',
+      '🔍 Cek kondisi mobil bersama petugas (bodi, ban, kebersihan, daya baterai 🔋).',
+      '📲 Pastikan aplikasi driver sudah bisa login.',
+      '💰 Insentif training akan masuk ke wallet driver setelah serah terima.',
       '',
-      'Kalau mobil sudah diterima, balas *SUDAH TERIMA* ya, ' + x.sap + '. Kalau lebih dari seminggu belum ada kabar, balas *BELUM* supaya kami bantu tanyakan.',
+      '✅ Kalau mobil sudah diterima, balas *SUDAH TERIMA* ya, ' + x.sap + '. Kalau lebih dari seminggu belum ada kabar, balas *BELUM* supaya kami bantu tanyakan.',
       '',
       CEK
     ].join('\n');
@@ -490,12 +490,12 @@
     return [
       'Selamat ' + x.sap + ' ' + x.nama + ', resmi bergabung sebagai mitra pengemudi Green SM! 🚙⚡🎉',
       '',
-      'Tips minggu pertama:',
-      '• Utamakan keselamatan. Tidak perlu terburu-buru mengejar trip.',
-      '• Jaga kebersihan mobil dan sapa penumpang dengan ramah, karena rating sangat berpengaruh.',
-      '• Rencanakan charging sebelum baterai di bawah 20%.',
+      '💡 Tips minggu pertama:',
+      '🛡️ Utamakan keselamatan. Tidak perlu terburu-buru mengejar trip.',
+      '✨ Jaga kebersihan mobil dan sapa penumpang dengan ramah 😊, karena rating ⭐ sangat berpengaruh.',
+      '🔌 Rencanakan charging sebelum baterai di bawah 20% 🔋',
       '',
-      'Kalau ada teman atau saudara yang juga ingin daftar, arahkan ke taksilangit.my.id. Gratis, tanpa biaya.',
+      '👥 Kalau ada teman atau saudara yang juga ingin daftar, arahkan ke taksilangit.my.id. Gratis, tanpa biaya 🙌',
       '',
       'Semoga lancar dan berkah narik-nya, ' + x.sap + '! Kalau berkenan, balas dengan cerita singkat hari pertama ' + x.dia + ' 🙏'
     ].join('\n');
@@ -505,9 +505,9 @@
     return [
       'Halo ' + x.sap + ' ' + x.nama + ', terima kasih sudah berminat menjadi mitra pengemudi Green SM lewat Taksi Langit 🙏',
       '',
-      'Untuk saat ini proses pendaftaran ' + x.dia + ' belum bisa kami lanjutkan. Kalau suatu saat kondisinya sudah memungkinkan, ' + x.dia + ' bisa mendaftar lagi kapan saja di taksilangit.my.id. Gratis, tanpa biaya.',
+      '🙂 Untuk saat ini proses pendaftaran ' + x.dia + ' belum bisa kami lanjutkan. Kalau suatu saat kondisinya sudah memungkinkan, ' + x.dia + ' bisa mendaftar lagi kapan saja di taksilangit.my.id. Gratis, tanpa biaya.',
       '',
-      'Semoga sukses selalu, ' + x.sap + '.'
+      '🌟 Semoga sukses selalu, ' + x.sap + '. Pintu kami selalu terbuka 🤝'
     ].join('\n');
   }
   // Tombol chat sesuai status: [label, teks]
@@ -527,14 +527,14 @@
 
   // Teks broadcast umum (tanpa nama) untuk Daftar Siaran WhatsApp / grup, per status.
   var BC_GENERIC = {
-    pending: 'Halo Bapak/Ibu calon mitra pengemudi Green SM 🙏\n\nTerima kasih sudah mendaftar lewat Taksi Langit. Mohon cek kembali data pendaftaran Anda (nama, nomor WA, depot tujuan, No. SIM, pengalaman). Balas *BENAR* kalau sudah sesuai, atau kirim bagian yang perlu diperbaiki.\n\nSemua proses gratis, tanpa biaya.\n' + CEK,
-    approved: 'Halo Bapak/Ibu calon mitra pengemudi Green SM 🙏\n\nData Anda sudah kami daftarkan ke program referral resmi Green SM. Silakan datang ke depot tujuan untuk interview pada hari kerja Senin–Jumat, jam kerja, paling lambat 12 hari setelah didaftarkan.\n\nBawa: SIM A/B aktif, e-KTP/IKD, fotokopi KK (SKCK & surat sehat boleh menyusul). Pakai kemeja berkerah, celana panjang, sepatu tertutup. Sampaikan ke petugas bahwa Anda didaftarkan lewat referral Taksi Langit.\n\nMohon balas dengan *tanggal rencana datang* ke depot.\n\n⚠️ Khusus calon depot Lampung, Palembang, dan Padang: mohon *belum datang*, tunggu undangan tim rekrutmen.\n' + CEK,
-    undangan: 'Halo Bapak/Ibu calon mitra pengemudi Green SM 🙏\n\nData Anda sudah didaftarkan ke program referral resmi Green SM. Untuk depot Anda, rekrutmen dibuka lewat *undangan dari tim rekrutmen*, jadi mohon *belum datang ke depot* dulu. Begitu undangan keluar, kami kabari.\n\nSambil menunggu, siapkan: SIM A/B aktif, e-KTP/IKD, fotokopi KK, SKCK, surat sehat.\n\nBalas *SIAP* kalau masih berminat menunggu undangan.\n' + CEK,
-    depot: 'Halo Bapak/Ibu calon mitra pengemudi Green SM 🙏\n\nTerima kasih sudah datang ke depot. Mohon kabari hasilnya:\n• *LANJUT* + tanggal training\n• *MENYUSUL* kalau masih ada dokumen yang dilengkapi\n• *KENDALA* kalau ada masalah\n\n' + CEK,
-    training: 'Halo Bapak/Ibu yang sedang training di Green SM 🚗⚡\n\nSemangat! Ikuti training sampai selesai (maks. 3 hari). Insentif training dicairkan ke wallet driver setelah serah terima mobil.\n\nBalas *SELESAI* + tanggal kalau training sudah selesai.\n' + CEK,
-    unit: 'Halo Bapak/Ibu calon mitra Green SM 🎉\n\nTraining sudah selesai, sekarang menunggu jadwal serah terima unit mobil. Pastikan HP selalu aktif.\n\nBalas *SUDAH TERIMA* kalau mobil sudah diterima, atau *BELUM* kalau lebih dari seminggu belum ada kabar.\n' + CEK,
-    bergabung: 'Selamat untuk Bapak/Ibu yang sudah resmi bergabung sebagai mitra pengemudi Green SM! 🚙⚡\n\nUtamakan keselamatan, jaga kebersihan mobil, dan rencanakan charging sebelum baterai di bawah 20%. Kalau ada teman yang ingin daftar, arahkan ke taksilangit.my.id (gratis).\n\nSemoga lancar dan berkah! 🙏',
-    rejected: 'Halo Bapak/Ibu 🙏\n\nTerima kasih sudah berminat menjadi mitra pengemudi Green SM lewat Taksi Langit. Kalau sekarang sudah siap, Anda bisa mendaftar lagi kapan saja di taksilangit.my.id. Gratis, tanpa biaya.'
+    pending: 'Halo Bapak/Ibu calon mitra pengemudi Green SM 🙏\n\nTerima kasih sudah mendaftar lewat Taksi Langit. 📝 Mohon cek kembali data pendaftaran Anda (nama, nomor WA, depot tujuan, No. SIM, pengalaman). ✅ Balas *BENAR* kalau sudah sesuai, atau kirim bagian yang perlu diperbaiki.\n\nSemua proses gratis, tanpa biaya 🙌\n' + CEK,
+    approved: 'Halo Bapak/Ibu calon mitra pengemudi Green SM 🙏\n\n✅ Data Anda sudah kami daftarkan ke program referral resmi Green SM. 🤝 Silakan datang ke depot tujuan untuk interview pada hari kerja Senin–Jumat, jam kerja, paling lambat 12 hari setelah didaftarkan.\n\n📄 Bawa: SIM A/B aktif, e-KTP/IKD, fotokopi KK (SKCK & surat sehat boleh menyusul). 👔 Pakai kemeja berkerah, celana panjang, sepatu tertutup. 💡 Sampaikan ke petugas bahwa Anda didaftarkan lewat referral Taksi Langit.\n\n🗓️ Mohon balas dengan *tanggal rencana datang* ke depot.\n\n⚠️ Khusus calon depot Lampung, Palembang, dan Padang: mohon *belum datang*, tunggu undangan tim rekrutmen.\n' + CEK,
+    undangan: 'Halo Bapak/Ibu calon mitra pengemudi Green SM 🙏\n\nData Anda sudah didaftarkan ke program referral resmi Green SM. Untuk depot Anda, rekrutmen dibuka lewat *undangan dari tim rekrutmen*, jadi mohon *belum datang ke depot* dulu. Begitu undangan keluar 📩, kami kabari.\n\n📄 Sambil menunggu, siapkan: SIM A/B aktif, e-KTP/IKD, fotokopi KK, SKCK, surat sehat.\n\n👉 Balas *SIAP* kalau masih berminat menunggu undangan.\n' + CEK,
+    depot: 'Halo Bapak/Ibu calon mitra pengemudi Green SM 🙏\n\nTerima kasih sudah datang ke depot 🏢. Mohon kabari hasilnya:\n✅ *LANJUT* + tanggal training\n📄 *MENYUSUL* kalau masih ada dokumen yang dilengkapi\n⚠️ *KENDALA* kalau ada masalah\n\n' + CEK,
+    training: 'Halo Bapak/Ibu yang sedang training di Green SM 🚗⚡\n\n💪 Semangat! Ikuti training sampai selesai (maks. 3 hari). 💰 Insentif training dicairkan ke wallet driver setelah serah terima mobil.\n\n🏁 Balas *SELESAI* + tanggal kalau training sudah selesai.\n' + CEK,
+    unit: 'Halo Bapak/Ibu calon mitra Green SM 🎉\n\nTraining sudah selesai ✅, sekarang menunggu jadwal serah terima unit mobil 🚗🔑. 📱 Pastikan HP selalu aktif.\n\n👉 Balas *SUDAH TERIMA* kalau mobil sudah diterima, atau *BELUM* kalau lebih dari seminggu belum ada kabar.\n' + CEK,
+    bergabung: 'Selamat untuk Bapak/Ibu yang sudah resmi bergabung sebagai mitra pengemudi Green SM! 🚙⚡\n\n🛡️ Utamakan keselamatan, ✨ jaga kebersihan mobil, dan 🔌 rencanakan charging sebelum baterai di bawah 20%. 👥 Kalau ada teman yang ingin daftar, arahkan ke taksilangit.my.id (gratis).\n\nSemoga lancar dan berkah! 🙏',
+    rejected: 'Halo Bapak/Ibu 🙏\n\nTerima kasih sudah berminat menjadi mitra pengemudi Green SM lewat Taksi Langit. 🌟 Kalau sekarang sudah siap, Anda bisa mendaftar lagi kapan saja di taksilangit.my.id. Gratis, tanpa biaya 🤝'
   };
 
   function formText(a) {

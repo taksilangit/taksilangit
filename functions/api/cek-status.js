@@ -4,7 +4,6 @@ import { jsonRes, normalizePhone } from './_utils.js';
 // Yang dikembalikan hanya nama depan, depot, tahap, dan langkah berikutnya. Tidak ada nomor WA/SIM.
 
 const NOT_RECRUIT = "('kota-langit-waitlist','campaign-interest-modal')";
-const TUNGGU_UNDANGAN = ['Lampung', 'Palembang', 'Padang'];
 const PIN = {
   Kapuk: 'https://maps.app.goo.gl/ZR1LdFRLaCWkYDfE8',
   Cinere: 'https://maps.app.goo.gl/aMMKjTditZWBiyLs7',
@@ -17,19 +16,18 @@ const PIN = {
   Lampung: 'https://maps.app.goo.gl/2n6z87X2HSssYLUw9',
   Palembang: 'https://maps.app.goo.gl/LcCJSShxiz9yaCpQ6'
 };
-// Alur baru (4 Des 2026). Lampung/Palembang/Padang punya tahap Tunggu Undangan setelah Proses.
+// Alur (4 Des 2026, revisi): Baru → Proses (Interview · Training · Test Drive) → Bergabung.
+// Pilihan samping: Menunggu Undangan (sebelum Proses) dan Batal.
 const LABEL = {
   pending: 'Pendaftaran diterima',
-  approved: 'Didaftarkan ke Green SM',
-  undangan: 'Tunggu undangan tim rekrutmen',
-  depot: 'Interview di depot',
-  training: 'Training',
-  unit: 'Menunggu unit mobil',
+  undangan: 'Menunggu undangan tim rekrutmen',
+  approved: 'Proses: Interview · Training · Test Drive',
   bergabung: 'Resmi bergabung',
   rejected: 'Pendaftaran tidak dilanjutkan'
 };
-const FLOW = ['pending', 'approved', 'depot', 'training', 'unit', 'bergabung'];
-const FLOW_WAIT = ['pending', 'approved', 'undangan', 'depot', 'training', 'unit', 'bergabung'];
+const PROSES_SUB = ['Interview', 'Training', 'Test Drive'];
+const FLOW = ['pending', 'approved', 'bergabung'];
+const FLOW_WAIT = ['pending', 'undangan', 'approved', 'bergabung'];
 const DOKUMEN = ['SIM A/B aktif', 'e-KTP asli (boleh IKD)', 'Fotokopi KK', 'SKCK (boleh menyusul)', 'Surat keterangan sehat (boleh menyusul)'];
 
 function firstName(n) {
@@ -51,26 +49,19 @@ function nextStep(r) {
       return missing.length
         ? { title: 'Lengkapi data Anda', text: 'Data yang belum ada: ' + missing.join(', ') + '. Kirim lewat WhatsApp supaya bisa segera kami daftarkan ke Green SM.', wa: true }
         : { title: 'Tunggu konfirmasi WhatsApp', text: 'Data Anda sudah kami terima. Kami akan menghubungi lewat WhatsApp untuk konfirmasi data, lalu mendaftarkan Anda ke Green SM.' };
-    case 'approved':
     case 'undangan':
-      if (r.status === 'undangan' || TUNGGU_UNDANGAN.includes(depot))
-        return { title: 'Tunggu undangan tim rekrutmen', text: 'Pendaftaran Anda sudah diteruskan ke tim rekrutmen Green SM. Untuk depot ' + depot + ', mohon belum datang ke depot. Tim rekrutmen Green SM akan mengirim undangan, dan kami kabari lewat WhatsApp.' };
+      return { title: 'Menunggu undangan tim rekrutmen', text: 'Pendaftaran Anda sudah diteruskan ke tim rekrutmen Green SM. Untuk Depot ' + depot + ', jadwal interview ditentukan lewat undangan resmi, jadi mohon belum datang ke depot. Begitu undangan keluar, kami kabari lewat WhatsApp. Sambil menunggu, siapkan dokumennya.', docs: DOKUMEN };
+    case 'approved':
       return {
-        title: 'Datang ke Depot Green SM ' + depot,
-        text: 'Silakan datang untuk interview dan proses pendaftaran pada hari kerja Senin–Jumat, jam kerja. Pakai pakaian rapi (kemeja berkerah, celana panjang, sepatu tertutup) dan sampaikan ke petugas bahwa Anda datang untuk interview calon mitra pengemudi.',
+        title: 'Proses di Depot Green SM ' + depot,
+        text: 'Tahapannya: (1) Interview dan verifikasi dokumen, (2) Training maksimal 3 hari, (3) Test drive unit mobil listrik. Datang pada hari kerja Senin–Jumat, jam kerja, dengan pakaian rapi (kemeja berkerah, celana panjang, sepatu tertutup), dan sampaikan ke petugas bahwa Anda datang untuk interview calon mitra pengemudi.',
         pin: PIN[depot] || '',
         docs: DOKUMEN
       };
-    case 'depot':
-      return { title: 'Ikuti proses di depot', text: 'Anda sudah datang ke depot. Ikuti arahan petugas untuk interview dan pemeriksaan dokumen. Kalau ada dokumen yang menyusul (SKCK, surat sehat), segera lengkapi.', pin: PIN[depot] || '' };
-    case 'training':
-      return { title: 'Sedang training', text: 'Ikuti training sampai selesai (maksimal 3 hari). Insentif training dicairkan ke wallet driver setelah serah terima mobil.' };
-    case 'unit':
-      return { title: 'Menunggu unit mobil', text: 'Training sudah selesai. Saat ini menunggu jadwal serah terima unit mobil dari Green SM. Kami kabari lewat WhatsApp.' };
     case 'bergabung':
       return { title: 'Selamat bergabung! 🎉', text: 'Anda sudah resmi menjadi mitra pengemudi Green SM. Selamat narik dan tetap utamakan keselamatan.' };
     default:
-      return { title: 'Pendaftaran tidak dilanjutkan', text: 'Kalau ingin mendaftar ulang atau ada pertanyaan, hubungi kami lewat WhatsApp.', wa: true };
+      return { title: 'Pendaftaran tidak dilanjutkan', text: 'Terima kasih atas minat Anda. Kalau suatu saat ingin melanjutkan lagi, atau punya teman/kerabat yang berminat menjadi mitra pengemudi, hubungi kami lewat WhatsApp.', wa: true };
   }
 }
 
@@ -108,12 +99,11 @@ export async function onRequestPost(context) {
       ? 'No. SIM Anda belum tercatat. Kirim No. SIM lewat WhatsApp supaya status bisa dicek.'
       : 'Data tidak ditemukan. Periksa lagi nomor WhatsApp dan 4 digit terakhir No. SIM yang Anda daftarkan.' }, 404);
   }
-  // Timeline mengikuti status di halaman kelola. Depot yang menunggu undangan punya tahap tambahan.
-  const wait = TUNGGU_UNDANGAN.includes(r.depot || '') || r.status === 'undangan';
+  // Timeline: Baru → Proses → Bergabung (Menunggu Undangan disisipkan bila statusnya itu).
+  const wait = r.status === 'undangan';
   const flow = wait ? FLOW_WAIT : FLOW;
   const steps = flow.map((k) => LABEL[k]);
   let step = flow.indexOf(r.status) + 1;
-  if (wait && r.status === 'approved') step = flow.indexOf('undangan') + 1;
   if (step === 0) step = 1;
   if (r.status === 'rejected') step = 0;
   return jsonRes({
@@ -122,7 +112,8 @@ export async function onRequestPost(context) {
     nama: firstName(r.name),
     depot: r.depot || '',
     status: r.status,
-    label: wait && r.status === 'approved' ? LABEL.undangan : (LABEL[r.status] || 'Pendaftaran diterima'),
+    label: r.status === 'approved' ? 'Proses' : (LABEL[r.status] || 'Pendaftaran diterima'),
+    sub: PROSES_SUB,
     step,
     updated: r.updated_at || r.submitted_at || '',
     next: nextStep(r)

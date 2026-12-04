@@ -50,6 +50,8 @@ ol.steps li.done i{background:var(--acc);border-color:var(--acc);color:#fff}
 ol.steps li.done:before{background:var(--acc)}
 ol.steps li.now{color:var(--fg);font-weight:800}
 ol.steps li.now i{border-color:var(--acc);color:var(--acc);box-shadow:0 0 0 4px var(--acc-soft)}
+ol.steps li .sub{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+ol.steps li .sub em{font-style:normal;font-size:.8rem;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--acc-soft);color:var(--acc)}
 .next{margin-top:14px;border-radius:14px;padding:14px;background:var(--acc-soft)}
 .next h2{font-size:1.05rem;margin:0 0 4px}
 .next p{margin:0;font-size:.95rem}
@@ -88,7 +90,7 @@ footer a{color:var(--acc)}
 <script>
 (function () {
   var WA = '62895395110000';
-  var STEPS = ['Pendaftaran diterima', 'Didaftarkan ke Green SM', 'Interview di depot', 'Training', 'Menunggu unit mobil', 'Resmi bergabung'];
+  var STEPS = ['Pendaftaran diterima', 'Proses: Interview · Training · Test Drive', 'Resmi bergabung'];
   var f = document.getElementById('f'), go = document.getElementById('go'), err = document.getElementById('err'), res = document.getElementById('res');
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function tgl(v) {
@@ -102,7 +104,8 @@ footer a{color:var(--acc)}
     var st = d.step || 0, n = d.next || {}, L = d.steps || STEPS;
     var steps = d.status === 'rejected' ? '' : '<ol class="steps">' + L.map(function (s, i) {
       var k = i + 1, cls = k < st || (k === st && st === L.length) ? 'done' : k === st ? 'now' : '';
-      return '<li class="' + cls + '"><i>' + (cls === 'done' ? '✓' : k) + '</i>' + esc(s) + '</li>';
+      var sub = /^Proses/.test(s) && d.sub ? '<span class="sub">' + d.sub.map(function (x, j) { return '<em>' + (j + 1) + '. ' + esc(x) + '</em>'; }).join('') + '</span>' : '';
+      return '<li class="' + cls + '"><i>' + (cls === 'done' ? '✓' : k) + '</i>' + esc(/^Proses/.test(s) ? 'Proses di depot' : s) + sub + '</li>';
     }).join('') + '</ol>';
     var pillCls = d.status === 'bergabung' ? 'ok' : d.status === 'rejected' ? 'bad' : '';
     var up = tgl(d.updated);

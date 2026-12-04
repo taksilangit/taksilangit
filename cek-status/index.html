@@ -99,9 +99,9 @@ footer a{color:var(--acc)}
     return 'https://wa.me/' + WA + '?text=' + encodeURIComponent('Halo Taksi Langit, saya ' + (nama || '') + ', ingin tanya status pendaftaran mitra Green SM saya.');
   }
   function show(d) {
-    var st = d.step || 0, n = d.next || {};
-    var steps = d.status === 'rejected' ? '' : '<ol class="steps">' + STEPS.map(function (s, i) {
-      var k = i + 1, cls = k < st || (k === st && st === 5) ? 'done' : k === st ? 'now' : '';
+    var st = d.step || 0, n = d.next || {}, L = d.steps || STEPS;
+    var steps = d.status === 'rejected' ? '' : '<ol class="steps">' + L.map(function (s, i) {
+      var k = i + 1, cls = k < st || (k === st && st === L.length) ? 'done' : k === st ? 'now' : '';
       return '<li class="' + cls + '"><i>' + (cls === 'done' ? '✓' : k) + '</i>' + esc(s) + '</li>';
     }).join('') + '</ol>';
     var pillCls = d.status === 'bergabung' ? 'ok' : d.status === 'rejected' ? 'bad' : '';

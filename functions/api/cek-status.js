@@ -103,13 +103,21 @@ export async function onRequestPost(context) {
       ? 'No. SIM Anda belum tercatat. Kirim No. SIM lewat WhatsApp supaya status bisa dicek.'
       : 'Data tidak ditemukan. Periksa lagi nomor WhatsApp dan 4 digit terakhir No. SIM yang Anda daftarkan.' }, 404);
   }
+  // Timeline mengikuti status di halaman kelola. Depot yang menunggu undangan punya tahap tambahan.
+  const wait = TUNGGU_UNDANGAN.includes(r.depot || '');
+  const steps = wait
+    ? ['Pendaftaran diterima', 'Didaftarkan ke Green SM', 'Tunggu undangan tim rekrutmen', 'Verifikasi tim Green SM', 'Menunggu info unit mobil', 'Resmi bergabung']
+    : ['Pendaftaran diterima', 'Didaftarkan ke Green SM', 'Verifikasi tim Green SM', 'Menunggu info unit mobil', 'Resmi bergabung'];
+  let step = STEP[r.status] ?? 1;
+  if (wait && step >= 2) step = r.status === 'approved' ? 3 : step + 1;
   return jsonRes({
     ok: true,
+    steps,
     nama: firstName(r.name),
     depot: r.depot || '',
     status: r.status,
-    label: LABEL[r.status] || 'Pendaftaran diterima',
-    step: STEP[r.status] ?? 1,
+    label: wait && r.status === 'approved' ? 'Tunggu undangan tim rekrutmen' : (LABEL[r.status] || 'Pendaftaran diterima'),
+    step,
     updated: r.updated_at || r.submitted_at || '',
     next: nextStep(r)
   });

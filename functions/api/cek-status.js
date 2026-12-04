@@ -17,16 +17,19 @@ const PIN = {
   Lampung: 'https://maps.app.goo.gl/2n6z87X2HSssYLUw9',
   Palembang: 'https://maps.app.goo.gl/LcCJSShxiz9yaCpQ6'
 };
-const STEP = { pending: 1, potensial: 1, approved: 2, verifikasi_de: 3, unit: 4, bergabung: 5, rejected: 0 };
+// Alur baru (4 Des 2026). Lampung/Palembang/Padang punya tahap Tunggu Undangan setelah Proses.
 const LABEL = {
   pending: 'Pendaftaran diterima',
-  potensial: 'Pendaftaran diterima',
   approved: 'Didaftarkan ke Green SM',
-  verifikasi_de: 'Verifikasi tim Green SM',
-  unit: 'Menunggu info unit mobil',
+  undangan: 'Tunggu undangan tim rekrutmen',
+  depot: 'Interview di depot',
+  training: 'Training',
+  unit: 'Menunggu unit mobil',
   bergabung: 'Resmi bergabung',
   rejected: 'Pendaftaran tidak dilanjutkan'
 };
+const FLOW = ['pending', 'approved', 'depot', 'training', 'unit', 'bergabung'];
+const FLOW_WAIT = ['pending', 'approved', 'undangan', 'depot', 'training', 'unit', 'bergabung'];
 const DOKUMEN = ['SIM A/B aktif', 'e-KTP asli (boleh IKD)', 'Fotokopi KK', 'SKCK (boleh menyusul)', 'Surat keterangan sehat (boleh menyusul)'];
 
 function firstName(n) {
@@ -45,12 +48,12 @@ function nextStep(r) {
   if (!r.experience) missing.push('pengalaman');
   switch (r.status) {
     case 'pending':
-    case 'potensial':
       return missing.length
         ? { title: 'Lengkapi data Anda', text: 'Data yang belum ada: ' + missing.join(', ') + '. Kirim lewat WhatsApp supaya bisa segera kami daftarkan ke Green SM.', wa: true }
         : { title: 'Tunggu konfirmasi WhatsApp', text: 'Data Anda sudah kami terima. Kami akan menghubungi lewat WhatsApp untuk konfirmasi data, lalu mendaftarkan Anda ke Green SM.' };
     case 'approved':
-      if (TUNGGU_UNDANGAN.includes(depot))
+    case 'undangan':
+      if (r.status === 'undangan' || TUNGGU_UNDANGAN.includes(depot))
         return { title: 'Tunggu undangan tim rekrutmen', text: 'Data Anda sudah didaftarkan ke Green SM. Untuk depot ' + depot + ', mohon belum datang ke depot. Tim rekrutmen Green SM akan mengirim undangan, dan kami kabari lewat WhatsApp.' };
       return {
         title: 'Datang ke Depot Green SM ' + depot,
@@ -58,10 +61,12 @@ function nextStep(r) {
         pin: PIN[depot] || '',
         docs: DOKUMEN
       };
-    case 'verifikasi_de':
-      return { title: 'Data sedang diverifikasi', text: 'Tim Green SM sedang memeriksa data Anda. Ikuti arahan petugas depot, dan kabari kami kalau ada kendala.' };
+    case 'depot':
+      return { title: 'Ikuti proses di depot', text: 'Anda sudah datang ke depot. Ikuti arahan petugas untuk interview dan pemeriksaan dokumen. Kalau ada dokumen yang menyusul (SKCK, surat sehat), segera lengkapi.', pin: PIN[depot] || '' };
+    case 'training':
+      return { title: 'Sedang training', text: 'Ikuti training sampai selesai (maksimal 3 hari). Insentif training dicairkan ke wallet driver setelah serah terima mobil.' };
     case 'unit':
-      return { title: 'Menunggu info unit mobil', text: 'Proses Anda sudah jalan. Saat ini menunggu informasi ketersediaan unit mobil dari Green SM. Kami kabari lewat WhatsApp.' };
+      return { title: 'Menunggu unit mobil', text: 'Training sudah selesai. Saat ini menunggu jadwal serah terima unit mobil dari Green SM. Kami kabari lewat WhatsApp.' };
     case 'bergabung':
       return { title: 'Selamat bergabung! 🎉', text: 'Anda sudah resmi menjadi mitra pengemudi Green SM. Selamat narik dan tetap utamakan keselamatan.' };
     default:
@@ -104,19 +109,20 @@ export async function onRequestPost(context) {
       : 'Data tidak ditemukan. Periksa lagi nomor WhatsApp dan 4 digit terakhir No. SIM yang Anda daftarkan.' }, 404);
   }
   // Timeline mengikuti status di halaman kelola. Depot yang menunggu undangan punya tahap tambahan.
-  const wait = TUNGGU_UNDANGAN.includes(r.depot || '');
-  const steps = wait
-    ? ['Pendaftaran diterima', 'Didaftarkan ke Green SM', 'Tunggu undangan tim rekrutmen', 'Verifikasi tim Green SM', 'Menunggu info unit mobil', 'Resmi bergabung']
-    : ['Pendaftaran diterima', 'Didaftarkan ke Green SM', 'Verifikasi tim Green SM', 'Menunggu info unit mobil', 'Resmi bergabung'];
-  let step = STEP[r.status] ?? 1;
-  if (wait && step >= 2) step = r.status === 'approved' ? 3 : step + 1;
+  const wait = TUNGGU_UNDANGAN.includes(r.depot || '') || r.status === 'undangan';
+  const flow = wait ? FLOW_WAIT : FLOW;
+  const steps = flow.map((k) => LABEL[k]);
+  let step = flow.indexOf(r.status) + 1;
+  if (wait && r.status === 'approved') step = flow.indexOf('undangan') + 1;
+  if (step === 0) step = 1;
+  if (r.status === 'rejected') step = 0;
   return jsonRes({
     ok: true,
     steps,
     nama: firstName(r.name),
     depot: r.depot || '',
     status: r.status,
-    label: wait && r.status === 'approved' ? 'Tunggu undangan tim rekrutmen' : (LABEL[r.status] || 'Pendaftaran diterima'),
+    label: wait && r.status === 'approved' ? LABEL.undangan : (LABEL[r.status] || 'Pendaftaran diterima'),
     step,
     updated: r.updated_at || r.submitted_at || '',
     next: nextStep(r)

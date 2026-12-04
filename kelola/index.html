@@ -65,11 +65,12 @@
     .s-pending{background:var(--warn-soft);color:var(--warn)}
     .s-approved{background:var(--blue-soft);color:var(--blue)}
     .s-unit{background:#fff0e0;color:#a65a00}
-    .s-potensial{background:#f1e6fb;color:#7b3fb0}
-    .s-verifikasi_de{background:var(--accent-soft);color:var(--accent-ink)}
+    .s-undangan{background:#f1e6fb;color:#7b3fb0}
+    .s-depot{background:var(--accent-soft);color:var(--accent-ink)}
+    .s-training{background:#e6f0ff;color:#2b55b8}
     .s-bergabung{background:var(--ok-soft);color:var(--ok)}
     .s-rejected{background:var(--bad-soft);color:var(--bad)}
-    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .s-unit{background:#3a2610;color:#ffb35c}:root:not([data-theme="light"]) .s-potensial{background:#2d1f3d;color:#d3a8f5}}
+    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .s-unit{background:#3a2610;color:#ffb35c}:root:not([data-theme="light"]) .s-undangan{background:#2d1f3d;color:#d3a8f5}:root:not([data-theme="light"]) .s-training{background:#16264a;color:#9dbaff}}
     .batas{font-size:.8rem;font-weight:700;padding:6px 10px;border-radius:10px}
     .batas.ok{color:var(--ok);background:var(--ok-soft)}.batas.warn{color:var(--warn);background:var(--warn-soft)}.batas.bad{color:var(--bad);background:var(--bad-soft)}.batas.info{color:var(--blue);background:var(--blue-soft)}
     .miss{font-size:.8rem;color:var(--warn);background:var(--warn-soft);padding:6px 10px;border-radius:10px}
@@ -102,7 +103,7 @@
     .st-opts{display:grid;gap:8px}
     .st-opt{display:flex;align-items:center;justify-content:space-between;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-weight:600;text-align:left}
     .dot{width:12px;height:12px;border-radius:50%}
-    .dot.s-pending{background:var(--warn)}.dot.s-approved{background:var(--blue)}.dot.s-unit{background:#e07b00}.dot.s-potensial{background:#9b59d0}.dot.s-verifikasi_de{background:var(--accent-ink)}.dot.s-bergabung{background:var(--ok)}.dot.s-rejected{background:var(--bad)}
+    .dot.s-pending{background:var(--warn)}.dot.s-approved{background:var(--blue)}.dot.s-unit{background:#e07b00}.dot.s-undangan{background:#9b59d0}.dot.s-depot{background:var(--accent-ink)}.dot.s-training{background:#2b55b8}.dot.s-bergabung{background:var(--ok)}.dot.s-rejected{background:var(--bad)}
     .st-opt[aria-current="true"]{border-color:var(--accent-ink);box-shadow:0 0 0 2px var(--accent-soft)}
     .f{display:grid;gap:5px;margin-bottom:12px}
     .f>span,.f legend{font-size:.8rem;font-weight:700;color:var(--muted)}
@@ -168,11 +169,14 @@
   'use strict';
   var PIN_KEY = 'tl_admin_pin_session';
   var ST = [
+    // Alur baru (4 Des 2026): Baru → Proses (form referral) → [Tunggu Undangan: Lampung/Palembang/Padang]
+    // → Interview di Depot → Training → Menunggu Unit → Sudah Bergabung. Jalur samping: Batal.
     ['pending', 'Baru'],
-    ['potensial', 'Potensial'],
     ['approved', 'Proses'],
-    ['verifikasi_de', 'Verifikasi DE'],
-    ['unit', 'Menunggu Info Unit'],
+    ['undangan', 'Tunggu Undangan'],
+    ['depot', 'Interview di Depot'],
+    ['training', 'Training'],
+    ['unit', 'Menunggu Unit'],
     ['bergabung', 'Sudah Bergabung'],
     ['rejected', 'Batal']
   ];
@@ -252,7 +256,7 @@
     var counts = { semua: items.length, aktif: 0 };
     ST.forEach(function (s) { counts[s[0]] = 0; });
     items.forEach(function (a) { counts[a.status] = (counts[a.status] || 0) + 1; if (a.status !== 'rejected') counts.aktif++; });
-    var short = { verifikasi_de: 'Verif. DE', unit: 'Tunggu Unit', bergabung: 'Bergabung' };
+    var short = { undangan: 'Undangan', depot: 'Di Depot', unit: 'Tunggu Unit', bergabung: 'Bergabung' };
     var chipDefs = [['aktif', 'Aktif']].concat(ST.map(function (s) { return [s[0], short[s[0]] || s[1]]; })).concat([['semua', 'Semua']]);
     $('chips').innerHTML = chipDefs.map(function (c) {
       return '<button type="button" class="chip" data-st="' + c[0] + '" aria-pressed="' + (ui.st === c[0]) + '"><b>' + (counts[c[0]] || 0) + '</b><span>' + c[1] + '</span></button>';
@@ -287,18 +291,18 @@
       batasBadge(a) +
       (m.length && a.status !== 'rejected' ? '<div class="miss">⚠️ Belum lengkap: ' + m.join(', ') + '</div>' : '') +
       (a.notes ? '<p class="notes">' + esc(a.notes) + '</p>' : '') +
-      (a.status === 'pending' || a.status === 'potensial'
+      (a.status === 'pending'
         ? '<div class="c-new">' +
             '<button type="button" class="act save" data-vcf="' + a.id + '"' + (waOk ? '' : ' disabled') + '>👤 1. Simpan kontak</button>' +
             '<a class="act wa" ' + (waOk ? 'href="https://wa.me/' + wa + '?text=' + encodeURIComponent(confirmText(a)) + '" target="_blank" rel="noopener"' : 'aria-disabled="true"') + '>💬 2. Kirim WA konfirmasi</a>' +
           '</div>'
-        : a.status === 'approved'
+        : a.status === 'approved' && TUNGGU_UNDANGAN.indexOf(a.depot) < 0
         ? '<div class="c-new one">' +
             '<a class="act wa" ' + (waOk ? 'href="https://wa.me/' + wa + '?text=' + encodeURIComponent(inviteText(a)) + '" target="_blank" rel="noopener"' : 'aria-disabled="true"') + '>💬 Kirim undangan interview ke depot</a>' +
           '</div>'
         : '') +
       '<div class="c-act">' +
-        (a.status === 'pending' || a.status === 'potensial' || a.status === 'approved'
+        (a.status === 'pending' || (a.status === 'approved' && TUNGGU_UNDANGAN.indexOf(a.depot) < 0)
           ? ''
           : '<a class="act wa" ' + (waOk ? 'href="https://wa.me/' + wa + '" target="_blank" rel="noopener"' : 'aria-disabled="true"') + '>💬 Chat WA</a>') +
         '<button type="button" class="act" data-form="' + a.id + '">📝 Isi form DE</button>' +

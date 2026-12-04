@@ -389,7 +389,7 @@ function renderAntreanHtml() {
   return s;
 }
 
-const APP_VERSION = 'v108';
+const APP_VERSION = 'v109';
 
 (function aqObserver() {
   if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
@@ -1627,6 +1627,7 @@ async function handleMitraJoinFormSubmit(form, sourceTag) {
     <b>Pendaftaran Calon Mitra Berhasil Dikirim!</b>
     <p>Terima kasih, <b>${esc(nameClean)}</b>. Data Anda (<b>${esc(toWa62(phoneClean))}</b> · <b>${esc(simType)} ${esc(simClean)}</b> · depot <b>${esc(depot)}</b>) dan seluruh 4 persyaratan telah tercatat.</p>
     <p><b>Langkah berikutnya:</b> kami akan menghubungi Anda lewat nomor di atas. Sementara itu, pastikan HP aktif dan dokumen SIM siap.</p>
+    <p><a class="mf-cek" href="/cek-status/">🔎 Cek status pendaftaran kapan saja →</a></p>
   </div>`;
 }
 
@@ -1837,6 +1838,7 @@ function renderHome(m, el, banner) {
         <span class="hj-arrow" aria-hidden="true">→</span>
       </button>
       <a class="hj-wa" href="https://wa.me/62895395110000?text=${encodeURIComponent('Halo Taksi Langit, saya ingin tanya pendaftaran mitra pengemudi Green SM.')}" target="_blank" rel="noopener">💬 Ada pertanyaan? <u>Tanya via WhatsApp</u></a>
+      <a class="hj-wa hj-cek" href="/cek-status/">🔎 Sudah daftar? <u>Cek status pendaftaran</u></a>
     </div>
   </section>`;
 

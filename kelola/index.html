@@ -75,7 +75,7 @@
     .batas.ok{color:var(--ok);background:var(--ok-soft)}.batas.warn{color:var(--warn);background:var(--warn-soft)}.batas.bad{color:var(--bad);background:var(--bad-soft)}.batas.info{color:var(--blue);background:var(--blue-soft)}
     .miss{font-size:.8rem;color:var(--warn);background:var(--warn-soft);padding:6px 10px;border-radius:10px}
     .notes{font-size:.84rem;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0}
-    .c-act{display:grid;grid-template-columns:1fr 1fr auto;gap:6px}
+    .c-act{display:grid;grid-template-columns:1fr auto;gap:6px}
     .c-act>:first-child:nth-last-child(2){grid-column:1/3}
     .c-new{display:grid;grid-template-columns:1fr 1.25fr;gap:6px}
     .c-new.one{grid-template-columns:1fr}
@@ -124,6 +124,21 @@
     :focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
 
     @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.primary,:root:not([data-theme="light"]) .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#06282b}:root:not([data-theme="light"]) .chip[aria-pressed="true"] span{color:#06282b}:root:not([data-theme="light"]) .top{border-bottom:1px solid var(--line)}}
+    .bc-st{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 10px;padding:0 16px;scrollbar-width:none}
+    .bc-st::-webkit-scrollbar{display:none}
+    .bc-st button{flex:0 0 auto;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:.82rem;color:var(--fg)}
+    .bc-st button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+    .bc-box{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg);margin-bottom:12px}
+    .bc-box h3{font-size:.9rem;margin:0 0 4px}
+    .bc-box p{font-size:.8rem;color:var(--muted);margin:0 0 8px}
+    .bc-box pre{white-space:pre-wrap;font:inherit;font-size:.82rem;max-height:150px;overflow:auto;margin:0 0 8px;padding:10px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
+    .bc-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+    .bc-row .who{flex:1;min-width:0;font-size:.88rem}
+    .bc-row .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .bc-row .who span{font-size:.76rem;color:var(--muted)}
+    .bc-row .act{min-height:38px;padding:6px 12px;flex:0 0 auto}
+    .bc-row.sent .act.wa{background:var(--ok-soft);border-color:var(--ok-soft);color:var(--ok)}
+    .bc-prog{font-size:.84rem;font-weight:700;margin:4px 0 8px}
     .toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;font-size:.88rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100vw - 32px)}
     .loading{padding:40px 0;text-align:center;color:var(--muted)}
   </style>
@@ -145,6 +160,7 @@
     <header class="top">
       <div class="top-row">
         <h1>Kelola Mitra <small id="sub">Memuat…</small></h1>
+        <button class="icon-btn txt" id="bcast" type="button">📣 Broadcast</button>
         <button class="icon-btn" id="refresh" type="button" aria-label="Muat ulang">↻</button>
         <button class="icon-btn txt" id="logout" type="button">Keluar</button>
       </div>
@@ -291,20 +307,14 @@
       batasBadge(a) +
       (m.length && a.status !== 'rejected' ? '<div class="miss">⚠️ Belum lengkap: ' + m.join(', ') + '</div>' : '') +
       (a.notes ? '<p class="notes">' + esc(a.notes) + '</p>' : '') +
-      (a.status === 'pending'
-        ? '<div class="c-new">' +
-            '<button type="button" class="act save" data-vcf="' + a.id + '"' + (waOk ? '' : ' disabled') + '>👤 1. Simpan kontak</button>' +
-            '<a class="act wa" ' + (waOk ? 'href="https://wa.me/' + wa + '?text=' + encodeURIComponent(confirmText(a)) + '" target="_blank" rel="noopener"' : 'aria-disabled="true"') + '>💬 2. Kirim WA konfirmasi</a>' +
-          '</div>'
-        : a.status === 'approved' && TUNGGU_UNDANGAN.indexOf(a.depot) < 0
-        ? '<div class="c-new one">' +
-            '<a class="act wa" ' + (waOk ? 'href="https://wa.me/' + wa + '?text=' + encodeURIComponent(inviteText(a)) + '" target="_blank" rel="noopener"' : 'aria-disabled="true"') + '>💬 Kirim undangan interview ke depot</a>' +
-          '</div>'
-        : '') +
+      (function () {
+        var ch = chatFor(a), href = waHref(a, ch[1]);
+        var waBtn = '<a class="act wa" ' + (href ? 'href="' + href + '" target="_blank" rel="noopener" data-sent="' + a.id + '"' : 'aria-disabled="true"') + '>' + ch[0] + '</a>';
+        return a.status === 'pending'
+          ? '<div class="c-new"><button type="button" class="act save" data-vcf="' + a.id + '"' + (waOk ? '' : ' disabled') + '>👤 1. Simpan kontak</button>' + waBtn.replace('💬 ', '💬 2. ') + '</div>'
+          : '<div class="c-new one">' + waBtn + '</div>';
+      })() +
       '<div class="c-act">' +
-        (a.status === 'pending' || (a.status === 'approved' && TUNGGU_UNDANGAN.indexOf(a.depot) < 0)
-          ? ''
-          : '<a class="act wa" ' + (waOk ? 'href="https://wa.me/' + wa + '" target="_blank" rel="noopener"' : 'aria-disabled="true"') + '>💬 Chat WA</a>') +
         '<button type="button" class="act" data-form="' + a.id + '">📝 Isi form DE</button>' +
         '<button type="button" class="act edit" data-edit="' + a.id + '" aria-label="Ubah data ' + esc(a.name) + '">✏️</button>' +
       '</div></article>';
@@ -402,6 +412,130 @@
       'Kalau sudah benar, cukup balas "BENAR". Kalau ada yang salah atau masih kosong, tulis bagian yang perlu diperbaiki. Setelah itu data ' + (bu ? 'Ibu' : 'Bapak') + ' kami lanjutkan ke pendaftaran resmi Green SM. Semua prosesnya gratis, tanpa biaya.\n\nStatus pendaftaran bisa dicek kapan saja di taksilangit.my.id/cek-status (masukkan nomor WA dan 4 digit terakhir No. SIM).'
     ].join('\n');
   }
+
+  // ---- Template chat per status (alur 4 Des 2026). Dipakai tombol di kartu dan Broadcast. ----
+  var CEK = 'Cek status pendaftaran kapan saja di taksilangit.my.id/cek-status (nomor WA + 4 digit terakhir No. SIM).';
+  function sapa(a) { var bu = a.gender === 'Perempuan'; return { sap: bu ? 'Bu' : 'Pak', dia: bu ? 'Ibu' : 'Bapak', nama: String(a.name || '').trim() }; }
+  function waitCity(a) { return a.status === 'undangan' || TUNGGU_UNDANGAN.indexOf(a.depot) >= 0; }
+
+  function undanganText(a) {
+    var x = sapa(a);
+    return [
+      'Halo ' + x.sap + ' ' + x.nama + ', kabar dari Taksi Langit 🙏',
+      '',
+      'Data ' + x.dia + ' sudah kami daftarkan ke program referral resmi Green SM. Untuk Depot Green SM ' + (a.depot || '[depot]') + ', jadwal rekrutmen dibuka lewat *undangan dari tim rekrutmen Green SM*.',
+      '',
+      'Jadi untuk sementara mohon *belum datang ke depot* dulu ya, ' + x.sap + '. Begitu undangan keluar, kami kabari tanggal dan lokasinya.',
+      '',
+      'Sambil menunggu, siapkan dokumennya:',
+      '1. SIM A/B aktif',
+      '2. e-KTP asli (boleh IKD)',
+      '3. Fotokopi KK',
+      '4. SKCK',
+      '5. Surat keterangan sehat',
+      '',
+      CEK,
+      'Mohon balas *SIAP* kalau ' + x.dia + ' masih berminat menunggu undangan. Terima kasih!'
+    ].join('\n');
+  }
+  function depotText(a) {
+    var x = sapa(a);
+    return [
+      'Halo ' + x.sap + ' ' + x.nama + ', terima kasih sudah datang ke Depot Green SM ' + (a.depot || '') + ' 🙏',
+      '',
+      'Bagaimana hasil interview dan pemeriksaan dokumennya, ' + x.sap + '? Mohon dibalas singkat:',
+      '• *LANJUT*: kalau sudah dapat jadwal training (sebutkan tanggalnya ya)',
+      '• *MENYUSUL*: kalau masih ada dokumen yang harus dilengkapi (SKCK / surat sehat)',
+      '• *KENDALA*: kalau ada masalah, nanti kami bantu tanyakan',
+      '',
+      'Dokumen yang menyusul sebaiknya dilengkapi secepatnya supaya training tidak tertunda.',
+      '',
+      CEK
+    ].join('\n');
+  }
+  function trainingText(a) {
+    var x = sapa(a);
+    return [
+      'Halo ' + x.sap + ' ' + x.nama + ', selamat sudah masuk tahap *training* di Green SM! 🚗⚡',
+      '',
+      'Beberapa catatan:',
+      '• Training maksimal 3 hari, ikuti sampai selesai dan datang tepat waktu.',
+      '• Insentif training Rp150.000/hari (maks. 3 hari) dicairkan ke wallet driver *setelah serah terima mobil*.',
+      '• Perhatikan materi keselamatan, aplikasi driver, dan cara charging. Ini yang paling sering dipakai saat narik.',
+      '',
+      'Mohon kabari kami kalau training sudah selesai ya, ' + x.sap + '. Balas *SELESAI* + tanggalnya.',
+      '',
+      CEK
+    ].join('\n');
+  }
+  function unitText(a) {
+    var x = sapa(a);
+    return [
+      'Halo ' + x.sap + ' ' + x.nama + ', selamat training sudah selesai! 🎉',
+      '',
+      'Sekarang tahap terakhir: *menunggu jadwal serah terima unit mobil* dari Green SM. Pastikan HP selalu aktif supaya jadwalnya tidak terlewat.',
+      '',
+      'Saat serah terima:',
+      '• Cek kondisi mobil bersama petugas (bodi, ban, kebersihan, daya baterai).',
+      '• Pastikan aplikasi driver sudah bisa login.',
+      '• Insentif training akan masuk ke wallet driver setelah serah terima.',
+      '',
+      'Kalau mobil sudah diterima, balas *SUDAH TERIMA* ya, ' + x.sap + '. Kalau lebih dari seminggu belum ada kabar, balas *BELUM* supaya kami bantu tanyakan.',
+      '',
+      CEK
+    ].join('\n');
+  }
+  function welcomeText(a) {
+    var x = sapa(a);
+    return [
+      'Selamat ' + x.sap + ' ' + x.nama + ', resmi bergabung sebagai mitra pengemudi Green SM! 🚙⚡🎉',
+      '',
+      'Tips minggu pertama:',
+      '• Utamakan keselamatan. Tidak perlu terburu-buru mengejar trip.',
+      '• Jaga kebersihan mobil dan sapa penumpang dengan ramah, karena rating sangat berpengaruh.',
+      '• Rencanakan charging sebelum baterai di bawah 20%.',
+      '',
+      'Kalau ada teman atau saudara yang juga ingin daftar, arahkan ke taksilangit.my.id. Gratis, tanpa biaya.',
+      '',
+      'Semoga lancar dan berkah narik-nya, ' + x.sap + '! Kalau berkenan, balas dengan cerita singkat hari pertama ' + x.dia + ' 🙏'
+    ].join('\n');
+  }
+  function rejectText(a) {
+    var x = sapa(a);
+    return [
+      'Halo ' + x.sap + ' ' + x.nama + ', terima kasih sudah berminat menjadi mitra pengemudi Green SM lewat Taksi Langit 🙏',
+      '',
+      'Untuk saat ini proses pendaftaran ' + x.dia + ' belum bisa kami lanjutkan. Kalau suatu saat kondisinya sudah memungkinkan, ' + x.dia + ' bisa mendaftar lagi kapan saja di taksilangit.my.id. Gratis, tanpa biaya.',
+      '',
+      'Semoga sukses selalu, ' + x.sap + '.'
+    ].join('\n');
+  }
+  // Tombol chat sesuai status: [label, teks]
+  function chatFor(a) {
+    switch (a.status) {
+      case 'pending': return ['💬 Kirim WA konfirmasi data', confirmText(a)];
+      case 'approved': return waitCity(a) ? ['💬 Info tunggu undangan', undanganText(a)] : ['💬 Kirim undangan interview ke depot', inviteText(a)];
+      case 'undangan': return ['💬 Info tunggu undangan', undanganText(a)];
+      case 'depot': return ['💬 Tanya hasil interview', depotText(a)];
+      case 'training': return ['💬 Semangati & info training', trainingText(a)];
+      case 'unit': return ['💬 Info tunggu unit mobil', unitText(a)];
+      case 'bergabung': return ['💬 Ucapan selamat bergabung', welcomeText(a)];
+      default: return ['💬 Pesan penutup', rejectText(a)];
+    }
+  }
+  function waHref(a, text) { var w = wa62(a.contact); return /^628\d{7,12}$/.test(w) ? 'https://wa.me/' + w + '?text=' + encodeURIComponent(text) : ''; }
+
+  // Teks broadcast umum (tanpa nama) untuk Daftar Siaran WhatsApp / grup, per status.
+  var BC_GENERIC = {
+    pending: 'Halo Bapak/Ibu calon mitra pengemudi Green SM 🙏\n\nTerima kasih sudah mendaftar lewat Taksi Langit. Mohon cek kembali data pendaftaran Anda (nama, nomor WA, depot tujuan, No. SIM, pengalaman). Balas *BENAR* kalau sudah sesuai, atau kirim bagian yang perlu diperbaiki.\n\nSemua proses gratis, tanpa biaya.\n' + CEK,
+    approved: 'Halo Bapak/Ibu calon mitra pengemudi Green SM 🙏\n\nData Anda sudah kami daftarkan ke program referral resmi Green SM. Silakan datang ke depot tujuan untuk interview pada hari kerja Senin–Jumat, jam kerja, paling lambat 12 hari setelah didaftarkan.\n\nBawa: SIM A/B aktif, e-KTP/IKD, fotokopi KK (SKCK & surat sehat boleh menyusul). Pakai kemeja berkerah, celana panjang, sepatu tertutup. Sampaikan ke petugas bahwa Anda didaftarkan lewat referral Taksi Langit.\n\nMohon balas dengan *tanggal rencana datang* ke depot.\n\n⚠️ Khusus calon depot Lampung, Palembang, dan Padang: mohon *belum datang*, tunggu undangan tim rekrutmen.\n' + CEK,
+    undangan: 'Halo Bapak/Ibu calon mitra pengemudi Green SM 🙏\n\nData Anda sudah didaftarkan ke program referral resmi Green SM. Untuk depot Anda, rekrutmen dibuka lewat *undangan dari tim rekrutmen*, jadi mohon *belum datang ke depot* dulu. Begitu undangan keluar, kami kabari.\n\nSambil menunggu, siapkan: SIM A/B aktif, e-KTP/IKD, fotokopi KK, SKCK, surat sehat.\n\nBalas *SIAP* kalau masih berminat menunggu undangan.\n' + CEK,
+    depot: 'Halo Bapak/Ibu calon mitra pengemudi Green SM 🙏\n\nTerima kasih sudah datang ke depot. Mohon kabari hasilnya:\n• *LANJUT* + tanggal training\n• *MENYUSUL* kalau masih ada dokumen yang dilengkapi\n• *KENDALA* kalau ada masalah\n\n' + CEK,
+    training: 'Halo Bapak/Ibu yang sedang training di Green SM 🚗⚡\n\nSemangat! Ikuti training sampai selesai (maks. 3 hari). Insentif training dicairkan ke wallet driver setelah serah terima mobil.\n\nBalas *SELESAI* + tanggal kalau training sudah selesai.\n' + CEK,
+    unit: 'Halo Bapak/Ibu calon mitra Green SM 🎉\n\nTraining sudah selesai, sekarang menunggu jadwal serah terima unit mobil. Pastikan HP selalu aktif.\n\nBalas *SUDAH TERIMA* kalau mobil sudah diterima, atau *BELUM* kalau lebih dari seminggu belum ada kabar.\n' + CEK,
+    bergabung: 'Selamat untuk Bapak/Ibu yang sudah resmi bergabung sebagai mitra pengemudi Green SM! 🚙⚡\n\nUtamakan keselamatan, jaga kebersihan mobil, dan rencanakan charging sebelum baterai di bawah 20%. Kalau ada teman yang ingin daftar, arahkan ke taksilangit.my.id (gratis).\n\nSemoga lancar dan berkah! 🙏',
+    rejected: 'Halo Bapak/Ibu 🙏\n\nTerima kasih sudah berminat menjadi mitra pengemudi Green SM lewat Taksi Langit. Kalau sekarang sudah siap, Anda bisa mendaftar lagi kapan saja di taksilangit.my.id. Gratis, tanpa biaya.'
+  };
 
   function formText(a) {
     var dash = '—';
@@ -513,6 +647,51 @@
     if (f) f.focus();
   }
   function closeSheet() { $('sheetHost').innerHTML = ''; document.body.style.overflow = ''; }
+
+  // ---- Broadcast: pemberitahuan & konfirmasi status ke banyak calon sekaligus ----
+  // WhatsApp pribadi tidak bisa kirim massal otomatis, jadi: (1) teks umum untuk Daftar Siaran/grup,
+  // (2) daftar penerima dengan pesan pribadi per orang, dikirim satu ketukan per orang + tanda terkirim.
+  var BC_SENT_KEY = 'tl_bc_sent_v1';
+  function bcSent() { try { return JSON.parse(localStorage.getItem(BC_SENT_KEY) || '{}'); } catch (e) { return {}; } }
+  function bcMark(id, st) { try { var m = bcSent(); m[st + ':' + id] = Date.now(); localStorage.setItem(BC_SENT_KEY, JSON.stringify(m)); } catch (e) {} }
+  function bcIsSent(id, st) { var t = bcSent()[st + ':' + id]; return t && Date.now() - t < 3 * 86400000; }
+  function bcReset(st) { try { var m = bcSent(); Object.keys(m).forEach(function (k) { if (k.indexOf(st + ':') === 0) delete m[k]; }); localStorage.setItem(BC_SENT_KEY, JSON.stringify(m)); } catch (e) {} }
+  var bcState = { st: 'approved' };
+  function broadcastSheet() {
+    function list() { return items.filter(function (a) { return a.status === bcState.st && /^628\d{7,12}$/.test(wa62(a.contact)); }); }
+    function draw(el) {
+      var L = list(), done = L.filter(function (a) { return bcIsSent(a.id, bcState.st); }).length;
+      var counts = {}; items.forEach(function (a) { counts[a.status] = (counts[a.status] || 0) + 1; });
+      el.innerHTML = '<div class="grab"></div><h2>📣 Broadcast status</h2><p class="sub">Pilih status, lalu kirim pemberitahuan & minta konfirmasi.</p>' +
+        '<div class="bc-st">' + ST.map(function (x) { return '<button type="button" data-bc-st="' + x[0] + '" aria-pressed="' + (bcState.st === x[0]) + '">' + esc(x[1]) + ' · ' + (counts[x[0]] || 0) + '</button>'; }).join('') + '</div>' +
+        '<div class="bc-box"><h3>1. Teks umum (Daftar Siaran / grup WA)</h3><p>Tanpa nama, sama untuk semua. Daftar Siaran WhatsApp hanya sampai ke kontak yang sudah menyimpan nomor Mas.</p>' +
+          '<pre>' + esc(BC_GENERIC[bcState.st] || '') + '</pre><button type="button" class="act" data-bc-copy="1">📋 Salin teks umum</button></div>' +
+        '<div class="bc-box"><h3>2. Pesan pribadi per orang</h3><p>Pesan pakai nama & depot masing-masing. Ketuk Kirim, WhatsApp terbuka, tekan kirim, lalu kembali ke sini.</p>' +
+          '<p class="bc-prog">' + done + ' / ' + L.length + ' terkirim</p>' +
+          (L.length ? '<button type="button" class="btn primary" data-bc-next="1" style="width:100%;margin-bottom:6px"' + (done >= L.length ? ' disabled' : '') + '>▶ Kirim ke berikutnya</button>' : '') +
+          (L.length ? L.map(function (a) {
+            var sent = bcIsSent(a.id, bcState.st);
+            return '<div class="bc-row' + (sent ? ' sent' : '') + '"><div class="who"><b>' + esc(a.name) + '</b><span>' + esc(a.depot || 'Depot belum dipilih') + '</span></div>' +
+              '<a class="act wa" href="' + waHref(a, chatFor(a)[1]) + '" target="_blank" rel="noopener" data-bc-send="' + a.id + '">' + (sent ? '✓ Terkirim' : 'Kirim') + '</a></div>';
+          }).join('') : '<p class="sub" style="margin:8px 0 0">Tidak ada calon dengan nomor WA valid di status ini.</p>') +
+          (done ? '<button type="button" class="again" data-bc-reset="1" style="background:none;border:0;color:var(--accent-ink);font-weight:700;padding:10px 0">↺ Hapus tanda terkirim status ini</button>' : '') +
+        '</div>';
+    }
+    openSheet('<div id="bcWrap"></div>', function (sheet) {
+      var el = sheet.querySelector('#bcWrap'); sheet.querySelector('.grab').remove(); draw(el);
+      sheet.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-bc-st]'); if (b) { bcState.st = b.getAttribute('data-bc-st'); draw(el); return; }
+        if (e.target.closest('[data-bc-copy]')) { copy(BC_GENERIC[bcState.st] || '').then(function () { toast('Teks umum disalin'); }).catch(function () { toast('Gagal menyalin'); }); return; }
+        if (e.target.closest('[data-bc-reset]')) { bcReset(bcState.st); draw(el); return; }
+        var sd = e.target.closest('[data-bc-send]'); if (sd) { bcMark(sd.getAttribute('data-bc-send'), bcState.st); setTimeout(function () { draw(el); }, 300); return; }
+        if (e.target.closest('[data-bc-next]')) {
+          var nx = list().filter(function (a) { return !bcIsSent(a.id, bcState.st); })[0]; if (!nx) return;
+          bcMark(nx.id, bcState.st); window.open(waHref(nx, chatFor(nx)[1]), '_blank', 'noopener');
+          setTimeout(function () { draw(el); }, 300);
+        }
+      });
+    });
+  }
 
   function byId(id) { id = Number(id); for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i]; return null; }
 
@@ -639,6 +818,7 @@
     }).catch(function (err) { $('loginErr').textContent = err.message; pin = ''; });
   });
   $('logout').addEventListener('click', logout);
+  $('bcast').addEventListener('click', function () { broadcastSheet(); });
   $('refresh').addEventListener('click', function () { load().then(function () { toast('Data terbaru dimuat'); }).catch(function (e) { toast(e.message); }); });
   $('add').addEventListener('click', function () { editSheet(null); });
   $('q').addEventListener('input', function (e) { ui.q = e.target.value.trim(); render(); });

@@ -54,10 +54,10 @@ function nextStep(r) {
     case 'approved':
     case 'undangan':
       if (r.status === 'undangan' || TUNGGU_UNDANGAN.includes(depot))
-        return { title: 'Tunggu undangan tim rekrutmen', text: 'Data Anda sudah didaftarkan ke Green SM. Untuk depot ' + depot + ', mohon belum datang ke depot. Tim rekrutmen Green SM akan mengirim undangan, dan kami kabari lewat WhatsApp.' };
+        return { title: 'Tunggu undangan tim rekrutmen', text: 'Pendaftaran Anda sudah diteruskan ke tim rekrutmen Green SM. Untuk depot ' + depot + ', mohon belum datang ke depot. Tim rekrutmen Green SM akan mengirim undangan, dan kami kabari lewat WhatsApp.' };
       return {
         title: 'Datang ke Depot Green SM ' + depot,
-        text: 'Silakan datang untuk interview dan proses pendaftaran pada hari kerja Senin–Jumat, jam kerja. Pakai pakaian rapi (kemeja berkerah, celana panjang, sepatu tertutup) dan sampaikan ke petugas bahwa Anda didaftarkan lewat program referral Taksi Langit.',
+        text: 'Silakan datang untuk interview dan proses pendaftaran pada hari kerja Senin–Jumat, jam kerja. Pakai pakaian rapi (kemeja berkerah, celana panjang, sepatu tertutup) dan sampaikan ke petugas bahwa Anda datang untuk interview calon mitra pengemudi.',
         pin: PIN[depot] || '',
         docs: DOKUMEN
       };

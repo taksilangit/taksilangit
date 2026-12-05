@@ -1,4 +1,4 @@
-import { checkName, checkPhone, checkSimNumber, checkSimType, checkDepot, checkGender, checkExperience, checkExpDuration, toWa62, DEPOTS, EXP_DURATIONS } from './validasi.js?v=87';
+import { checkName, checkPhone, checkSimNumber, checkSimType, checkDepot, checkGender, checkExperience, checkExpDuration, toWa62, DEPOTS, EXP_DURATIONS } from './validasi.js?v=88';
 import { MITRA_TL, MITRA_TL_UPDATED } from './mitra-data.js?v=3';
 import {
   MITRA_SUBTABS,
@@ -389,7 +389,7 @@ function renderAntreanHtml() {
   return s;
 }
 
-const APP_VERSION = 'v109';
+const APP_VERSION = 'v110';
 
 (function aqObserver() {
   if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;

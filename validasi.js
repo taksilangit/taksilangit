@@ -87,8 +87,8 @@ export function checkSimType(raw) {
 }
 
 // Mengembalikan { errors: [...], clean: {...} } untuk pendaftaran calon mitra penuh.
-// Urutan dan nama depot disamakan persis dengan Google Form referral Green SM (pertanyaan 4).
-export const DEPOTS = ['Bekasi', 'Ciater', 'Cinere', 'Joglo', 'Kapuk', 'Kemayoran', 'VIVO Neglasari (Banten)', 'Bali', 'Banjarbaru', 'Banjarmasin', 'Lampung', 'Makassar', 'Padang', 'Palembang', 'Pekanbaru', 'Surabaya'];
+// Urutan & nama sama dengan Google Form referral (Wilayah yang Dapat Bekerja), 5 Des 2026: 17 depot.
+export const DEPOTS = ['Kapuk', 'Cinere', 'Joglo', 'Makassar', 'Bekasi', 'Kemayoran', 'Ciater', 'VIVO Neglasari', 'Surabaya', 'Bali', 'Lampung', 'Palembang', 'Padang', 'Banjarbaru', 'Banjarmasin', 'Pekanbaru', 'Batam'];
 export const DEPOT_UNKNOWN = 'Belum tahu';
 
 export function checkDepot(v) {

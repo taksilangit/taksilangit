@@ -197,7 +197,8 @@
   var DURS = ['1 - 3 bulan', '4 - 6 bulan', '6 - 12 bulan', 'Lebih dari 1 Tahun'];
   var SIMT = ['SIM A', 'SIM A Umum', 'SIM BI Umum', 'SIM B', 'SIM B1'];
   var CHANNELS = ['TikTok', 'WhatsApp', 'TikTok + WhatsApp', 'Website', 'Instagram', 'Langsung'];
-  var DEPOTS = ['Bekasi', 'Ciater', 'Cinere', 'Joglo', 'Kapuk', 'Kemayoran', 'VIVO Neglasari (Banten)', 'Bali', 'Banjarbaru', 'Banjarmasin', 'Lampung', 'Makassar', 'Padang', 'Palembang', 'Pekanbaru', 'Surabaya'];
+  // Urutan & nama sama dengan Google Form referral (Wilayah yang Dapat Bekerja), 5 Des 2026: 17 depot.
+  var DEPOTS = ['Kapuk', 'Cinere', 'Joglo', 'Makassar', 'Bekasi', 'Kemayoran', 'Ciater', 'VIVO Neglasari', 'Surabaya', 'Bali', 'Lampung', 'Palembang', 'Padang', 'Banjarbaru', 'Banjarmasin', 'Pekanbaru', 'Batam'];
 
   var pin = '';
   try { pin = sessionStorage.getItem(PIN_KEY) || ''; } catch (e) {}
@@ -630,7 +631,7 @@
     }).catch(function () {});
   }
   // Cocokkan isian ke pilihan di form, toleran beda spasi/penulisan ("1 - 3 bulan" = "1-3 bulan",
-  // "VIVO Neglasari (Banten)" = "VIVO Neglasari", "Lebih dari 1 Tahun" = "di atas 1 tahun").
+  // "Lebih dari 1 Tahun" = "di atas 1 tahun").
   var OPT_ALIAS = { lebihdari1tahun: ['diatas1tahun', 'lebihdari1tahun', '1tahun'] };
   function optNorm(x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
   function optVal(fld, v) {

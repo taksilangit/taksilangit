@@ -1,0 +1,29 @@
+name: Cek Sintaks & Tes Akses Mitra
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil kode repositori
+        uses: actions/checkout@v4
+
+      - name: Siapkan Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Cek sintaks seluruh file JavaScript
+        run: |
+          find . -name "*.js" -not -path "./node_modules/*" -not -path "./.git/*" | while read -r file; do
+            echo "Cek sintaks: $file"
+            node --check "$file"
+          done
+
+      - name: Jalankan tes skenario akses profil & modul
+        run: node --test tests/mitra-access.test.mjs

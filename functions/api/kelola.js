@@ -97,63 +97,36 @@ export async function onRequestPost(context) {
       return jsonRes({ ok: true, id: (r.meta && r.meta.last_row_id) || null });
     }
     if (action === 'modul') {
-  // Akses modul hanya bisa diaktifkan untuk calon berstatus Proses.
-  // Menonaktifkan akses tidak menghapus progres maupun hasil kuis.
-  if (!Number.isSafeInteger(id) || id <= 0) {
-    return jsonRes({ ok: false, error: 'ID calon mitra tidak valid.' }, 400);
-  }
+      // Beri / cabut akses modul pembekalan. Hanya pengelola yang bisa; calon mitra tidak bisa meminta sendiri.
+      if (!Number.isInteger(id) || id <= 0) {
+        return jsonRes({ ok: false, error: 'ID calon mitra tidak valid.' }, 400);
+      }
+      if (typeof b.on !== 'boolean' && b.on !== 0 && b.on !== 1) {
+        return jsonRes({ ok: false, error: 'Nilai akses modul tidak valid.' }, 400);
+      }
+      const on = b.on === true || b.on === 1 ? 1 : 0;
+      const row = await db
+        .prepare(`SELECT id, status FROM pendaftaran_mitra WHERE id = ? AND source NOT IN ${NOT_RECRUIT}`)
+        .bind(id)
+        .first();
+      if (!row) {
+        return jsonRes({ ok: false, error: 'Calon mitra tidak ditemukan.' }, 404);
+      }
+      if (on === 1 && row.status !== 'approved') {
+        return jsonRes({ ok: false, error: 'Akses modul hanya dapat diaktifkan untuk calon mitra dengan status Proses.' }, 400);
+      }
+      const res = await db
+        .prepare(`UPDATE pendaftaran_mitra SET modul_akses = ?, modul_akses_at = CASE WHEN ? = 1 THEN ? ELSE modul_akses_at END, updated_at = ? WHERE id = ? AND source NOT IN ${NOT_RECRUIT}${on === 1 ? " AND status = 'approved'" : ''}`)
+        .bind(on, on, now, now, id)
+        .run();
+      const changes = Number((res && res.meta && res.meta.changes) || 0);
+      if (changes < 1) {
+        return jsonRes({ ok: false, error: 'Gagal memperbarui akses modul. Periksa status calon mitra.' }, 409);
+      }
+      return jsonRes({ ok: true, id, modul_akses: on });
+    }
 
-  if (![true, false, 1, 0].includes(b.on)) {
-    return jsonRes({ ok: false, error: 'Pilihan akses modul tidak valid.' }, 400);
-  }
-
-  const on = b.on === true || b.on === 1 ? 1 : 0;
-
-  const calon = await db
-    .prepare(
-      `SELECT id, status FROM pendaftaran_mitra
-       WHERE id = ? AND source NOT IN ${NOT_RECRUIT}`
-    )
-    .bind(id)
-    .first();
-
-  if (!calon) {
-    return jsonRes({ ok: false, error: 'Calon mitra tidak ditemukan.' }, 404);
-  }
-
-  if (on === 1 && calon.status !== 'approved') {
-    return jsonRes({
-      ok: false,
-      error: 'Modul hanya dapat diaktifkan untuk calon dengan status Proses.'
-    }, 403);
-  }
-
-  // Syarat status juga diperiksa saat UPDATE, untuk menghindari aktivasi
-  // jika status berubah setelah data calon dibaca.
-  const hasil = await db
-    .prepare(
-      `UPDATE pendaftaran_mitra
-       SET modul_akses = ?,
-           modul_akses_at = CASE WHEN ? = 1 THEN ? ELSE modul_akses_at END,
-           updated_at = ?
-       WHERE id = ?
-         AND source NOT IN ${NOT_RECRUIT}
-         AND (? = 0 OR status = 'approved')`
-    )
-    .bind(on, on, now, now, id, on)
-    .run();
-
-  if (!hasil.meta || !hasil.meta.changes) {
-    return jsonRes({
-      ok: false,
-      error: 'Akses tidak diubah. Data atau status calon mungkin sudah berubah; muat ulang halaman.'
-    }, 409);
-  }
-
-  return jsonRes({ ok: true });
-}
-
- if (action === 'delete') {
+    if (action === 'delete') {
       if (!id) return jsonRes({ ok: false, error: 'ID tidak valid.' }, 400);
       await db.prepare(`DELETE FROM pendaftaran_mitra WHERE id = ? AND source NOT IN ${NOT_RECRUIT}`).bind(id).run();
       return jsonRes({ ok: true });

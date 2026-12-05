@@ -69,7 +69,7 @@ footer a{color:var(--acc)}
 </style>
 </head>
 <body>
-<header><a class="brand" href="/">🚕 Taksi Langit</a><a class="back" href="/pembekalan/">📚 Pembekalan &amp; kuis →</a></header>
+<header><a class="brand" href="/">🚕 Taksi Langit</a><a class="back" href="/mitra/">🎓 Profil calon mitra →</a></header>
 <main>
   <h1>Cek Status Pendaftaran</h1>
   <p class="lead">Lihat sendiri sampai mana proses pendaftaran Anda sebagai calon mitra pengemudi Green SM lewat Taksi Langit.</p>
@@ -120,7 +120,7 @@ footer a{color:var(--acc)}
       '</div>' +
       '<div class="btns">' +
         (n.pin ? '<a class="b-map" href="' + esc(n.pin) + '" target="_blank" rel="noopener">📍 Buka lokasi Depot Green SM ' + esc(d.depot) + '</a>' : '') +
-        (d.status !== 'rejected' && d.status !== 'bergabung' ? '<a class="b-learn" href="/pembekalan/">📚 Pelajari modul pembekalan</a><a class="b-quiz" href="/pembekalan/kuis/">📝 Kerjakan kuis kesiapan (25 soal)</a>' : '') +
+        (d.status !== 'rejected' && d.status !== 'bergabung' ? '<a class="b-learn" href="/mitra/">🎓 Masuk profil calon mitra (modul &amp; kuis)</a>' : '') +
         '<a class="b-wa" href="' + waLink(d.nama) + '" target="_blank" rel="noopener">💬 ' + (n.wa ? 'Kirim data lewat WhatsApp' : 'Tanya admin lewat WhatsApp') + '</a>' +
       '</div>' +
       '<button type="button" class="again" id="again">↺ Cek nomor lain</button>';

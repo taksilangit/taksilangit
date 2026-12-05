@@ -9,7 +9,7 @@ import { cleanText, normalizePhoneId, DEPOTS, GENDERS, EXP_DURATIONS } from '../
 export const STATUSES = ['pending', 'approved', 'bergabung', 'undangan', 'rejected'];
 const NOT_RECRUIT = "('kota-langit-waitlist', 'campaign-interest-modal')";
 const SIM_TYPES = ['', 'SIM A', 'SIM A Umum', 'SIM BI Umum', 'SIM B', 'SIM B1'];
-const COLS = 'id, name, contact, sim_number, sim_type, depot, gender, experience, exp_duration, notes, channel, status, source, message, submitted_at, updated_at, proses_at';
+const COLS = 'id, name, contact, sim_number, sim_type, depot, gender, experience, exp_duration, notes, channel, status, source, message, submitted_at, updated_at, proses_at, modul_akses, modul_progress, kuis_json';
 
 // Tanggal masuk Proses: diisi saat status berubah ke Proses, tetap sama selama masih Proses (diedit tidak menggeser batas).
 // Parameter: (status baru, waktu sekarang). Ekspresi SQL memakai nilai status LAMA di baris itu.
@@ -96,6 +96,14 @@ export async function onRequestPost(context) {
         .run();
       return jsonRes({ ok: true, id: (r.meta && r.meta.last_row_id) || null });
     }
+    if (action === 'modul') {
+      // Beri / cabut akses modul pembekalan. Hanya pengelola yang bisa; calon mitra tidak bisa meminta sendiri.
+      const on = b.on ? 1 : 0;
+      await db.prepare(`UPDATE pendaftaran_mitra SET modul_akses = ?, modul_akses_at = CASE WHEN ? = 1 THEN ? ELSE modul_akses_at END, updated_at = ? WHERE id = ? AND source NOT IN ${NOT_RECRUIT}`)
+        .bind(on, on, now, now, id).run();
+      return jsonRes({ ok: true });
+    }
+
     if (action === 'delete') {
       if (!id) return jsonRes({ ok: false, error: 'ID tidak valid.' }, 400);
       await db.prepare(`DELETE FROM pendaftaran_mitra WHERE id = ? AND source NOT IN ${NOT_RECRUIT}`).bind(id).run();

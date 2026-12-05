@@ -1,19 +1,21 @@
 import { jsonRes, normalizePhone, createSessionToken, verifySessionToken } from './_utils.js';
 import { SECTIONS, QUIZ, MODULE_NAMES, PASS_PCT } from './_modul-data.js';
 
-// Profil calon mitra: login (username = nomor HP, password = nomor SIM lengkap), modul pembekalan, dan kuis.
-// Akses hanya bila pengelola mengaktifkannya di /kelola/ (kolom modul_akses). Materi & kunci jawaban tidak pernah
-// keluar sebagai file publik: materi dikirim per bagian setelah login, kunci jawaban tetap di server.
+// Profil calon mitra: login (username = nomor HP, password = nomor SIM lengkap), status, modul pembekalan, dan kuis.
+// Login profil dipisah dari otorisasi modul. Materi & kuis hanya dapat diakses bila status === 'approved' (Proses)
+// dan pengelola mengaktifkan modul_akses = 1 di /kelola/. Materi & kunci jawaban tetap di server.
 
 const NOT_RECRUIT = "('kota-langit-waitlist','campaign-interest-modal')";
 const MIN_READ_SEC = { pemanasan: 30, saku: 0 }; // bagian lain: 90 detik
 const STATUS_LABEL = { pending: 'Baru', approved: 'Proses', undangan: 'Menunggu undangan', bergabung: 'Sudah bergabung', rejected: 'Batal' };
+const MODUL_ACTIONS = ['buka', 'selesai', 'kuis_mulai', 'kuis_kirim'];
 
 function digits(v) { return String(v || '').replace(/\D/g, ''); }
 function parseJson(v, d) { try { const x = JSON.parse(v || ''); return x && typeof x === 'object' ? x : d; } catch (e) { return d; } }
 function progressOf(r) { const p = parseJson(r.modul_progress, {}); return { open: p.open || {}, done: Array.isArray(p.done) ? p.done : [] }; }
 function wajibIds() { return SECTIONS.filter((s) => s.wajib).map((s) => s.id); }
 function shuffle(a) { const c = a.slice(); for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; }
+function hasModulAccess(r) { return Boolean(r) && r.status === 'approved' && Number(r.modul_akses) === 1; }
 
 async function tooMany(request, bucket, max) {
   try {
@@ -35,21 +37,29 @@ async function authed(request, env) {
   const tok = await verifySessionToken(request, env);
   if (!tok || tok.kind !== 'mitra' || !tok.id) return null;
   const r = await rowById(env.DB, tok.id);
-  if (!r || Number(r.modul_akses) !== 1 || r.status === 'rejected') return null;
+  if (!r) return null;
   // Token lama tidak berlaku lagi bila nomor HP/SIM diubah pengelola.
   if (tok.h !== digits(r.contact).slice(-4) + digits(r.sim_number).slice(-4)) return null;
   return r;
 }
 
 function profile(r) {
+  const modulAkses = hasModulAccess(r);
+  const base = {
+    nama: String(r.name || '').trim(),
+    depot: r.depot || '',
+    statusKode: r.status || 'pending',
+    status: STATUS_LABEL[r.status] || 'Baru',
+    tanda: String(r.name || '').trim() + ' · ' + digits(r.contact).replace(/^0/, '62').replace(/(\d{4})\d+(\d{3})$/, '$1••••$2'),
+    modulAkses
+  };
+  if (!modulAkses) return base;
+
   const p = progressOf(r), k = parseJson(r.kuis_json, {});
   const wajib = wajibIds();
   const selesai = wajib.every((id) => p.done.includes(id));
   return {
-    nama: String(r.name || '').trim(),
-    depot: r.depot || '',
-    status: STATUS_LABEL[r.status] || 'Baru',
-    tanda: String(r.name || '').trim() + ' · ' + digits(r.contact).replace(/^0/, '62').replace(/(\d{4})\d+(\d{3})$/, '$1••••$2'),
+    ...base,
     sections: SECTIONS.map((s) => ({ id: s.id, title: s.title, wajib: s.wajib, done: p.done.includes(s.id) })),
     belajarSelesai: selesai,
     kuis: k.last ? { percobaan: k.attempts || 0, terbaik: k.best || 0, terakhir: k.last } : null,
@@ -76,17 +86,26 @@ export async function onRequestPost(context) {
     const rows = (await db.prepare(`SELECT id, contact, sim_number, status, modul_akses FROM pendaftaran_mitra WHERE contact = ? AND source NOT IN ${NOT_RECRUIT} ORDER BY id DESC`).bind(phone).all()).results || [];
     const r = rows.find((x) => digits(x.sim_number) === sim);
     if (!r) return jsonRes({ ok: false, error: 'Nomor HP atau nomor SIM salah.' }, 401);
-    if (Number(r.modul_akses) !== 1 || r.status === 'rejected') return jsonRes({ ok: false, error: 'Akun Anda belum diberi akses modul oleh pengelola Taksi Langit.' }, 403);
     const token = await createSessionToken({ kind: 'mitra', id: r.id, h: digits(r.contact).slice(-4) + sim.slice(-4) }, env);
     const full = await rowById(db, r.id);
     return jsonRes({ ok: true, token, profil: profile(full) });
   }
 
   const r = await authed(request, env);
-  if (!r) return jsonRes({ ok: false, auth: false, error: 'Sesi berakhir atau akses modul dicabut. Silakan masuk lagi.' }, 401);
-  const p = progressOf(r);
+  if (!r) return jsonRes({ ok: false, auth: false, error: 'Sesi berakhir. Silakan masuk lagi.' }, 401);
 
   if (action === 'profil') return jsonRes({ ok: true, profil: profile(r) });
+
+  if (MODUL_ACTIONS.includes(action) && !hasModulAccess(r)) {
+    return jsonRes({
+      ok: false,
+      modulAkses: false,
+      profil: profile(r),
+      error: 'Akses modul pembekalan belum tersedia atau telah dicabut.'
+    }, 403);
+  }
+
+  const p = progressOf(r);
 
   if (action === 'buka') {
     const s = SECTIONS.find((x) => x.id === body.id);

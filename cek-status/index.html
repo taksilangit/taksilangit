@@ -60,6 +60,8 @@ ol.steps li .sub em{font-style:normal;font-size:.8rem;font-weight:700;padding:3p
 .btns a{display:block;text-align:center;font-weight:800;padding:12px;border-radius:12px;text-decoration:none}
 .b-map{background:var(--navy);color:#fff}
 .b-wa{background:#1f8a4c;color:#fff}
+.b-learn{background:var(--acc-soft);color:var(--fg);border:1.5px solid var(--line)}
+.b-quiz{background:var(--cta);color:#1b1500}
 .again{margin-top:12px;background:none;border:0;color:var(--acc);font:inherit;font-weight:700;cursor:pointer;padding:6px 0}
 .note{font-size:.82rem;color:var(--mut);margin-top:16px}
 footer{padding:24px 16px 40px;font-size:.82rem;color:var(--mut)}
@@ -67,7 +69,7 @@ footer a{color:var(--acc)}
 </style>
 </head>
 <body>
-<header><a class="brand" href="/">🚕 Taksi Langit</a><a class="back" href="/#/daftar-driver">Daftar mitra →</a></header>
+<header><a class="brand" href="/">🚕 Taksi Langit</a><a class="back" href="/pembekalan/">📚 Pembekalan &amp; kuis →</a></header>
 <main>
   <h1>Cek Status Pendaftaran</h1>
   <p class="lead">Lihat sendiri sampai mana proses pendaftaran Anda sebagai calon mitra pengemudi Green SM lewat Taksi Langit.</p>
@@ -118,6 +120,7 @@ footer a{color:var(--acc)}
       '</div>' +
       '<div class="btns">' +
         (n.pin ? '<a class="b-map" href="' + esc(n.pin) + '" target="_blank" rel="noopener">📍 Buka lokasi Depot Green SM ' + esc(d.depot) + '</a>' : '') +
+        (d.status !== 'rejected' && d.status !== 'bergabung' ? '<a class="b-learn" href="/pembekalan/">📚 Pelajari modul pembekalan</a><a class="b-quiz" href="/pembekalan/kuis/">📝 Kerjakan kuis kesiapan (25 soal)</a>' : '') +
         '<a class="b-wa" href="' + waLink(d.nama) + '" target="_blank" rel="noopener">💬 ' + (n.wa ? 'Kirim data lewat WhatsApp' : 'Tanya admin lewat WhatsApp') + '</a>' +
       '</div>' +
       '<button type="button" class="again" id="again">↺ Cek nomor lain</button>';

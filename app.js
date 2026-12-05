@@ -389,7 +389,7 @@ function renderAntreanHtml() {
   return s;
 }
 
-const APP_VERSION = 'v110';
+const APP_VERSION = 'v111';
 
 (function aqObserver() {
   if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
@@ -1838,7 +1838,7 @@ function renderHome(m, el, banner) {
         <span class="hj-arrow" aria-hidden="true">→</span>
       </button>
       <a class="hj-wa" href="https://wa.me/62895395110000?text=${encodeURIComponent('Halo Taksi Langit, saya ingin tanya pendaftaran mitra pengemudi Green SM.')}" target="_blank" rel="noopener">💬 Ada pertanyaan? <u>Tanya via WhatsApp</u></a>
-      <a class="hj-wa hj-cek" href="/cek-status/">🔎 Sudah daftar? <u>Cek status pendaftaran</u></a>
+      <a class="hj-wa hj-cek" href="/cek-status/">🔎 Sudah daftar? <u>Cek status pendaftaran</u> · <u>Pembekalan &amp; kuis</u></a>
     </div>
   </section>`;
 
